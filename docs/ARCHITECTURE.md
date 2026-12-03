@@ -1,7 +1,15 @@
 # Architecture
 
-**Design v0.1 · 17 September 2026; implementation status updated 26 November
+**Design v0.1 · 17 September 2026; implementation status updated 3 December
 2026.** The general product architecture remains proposed.
+
+The [predictive-evidence extension](EDPI_PREDICTIVE.md) implements finite
+joint-scenario regret analysis within the existing engine. It proposes no action
+execution and leaves coverage, physical admission and fresh confirmation to
+their existing authorities. The separate landing-clock source experiment is
+retained with regressions and no controller promotion. Replaceable predictive
+providers are an architectural boundary; a learned predictive controller is not
+implemented by this addition.
 
 The [finite EDPI study](../experiments/edpi_finite/README.md) adds a research
 selector, a small CPU physical model and a separate rational reference audit.
@@ -203,6 +211,42 @@ different checks. The production SDK still withholds deployment when fresh
 confirmation or required runtime/population/scoring dependencies are absent.
 A software contract cannot supply an owner's missing physical acceptance rule.
 
+## Measurements, predictions and effective execution · 3 December 2026
+
+The [current-state map](STATE_OF_NISAYON.md) connects the implementation to its
+retained experiments. Offline instrumentation now supplies typed, bounded
+measurement inputs to the existing declared-check path. Finite predictive
+analysis is a separate calculation over caller-supplied joint scenarios. Its
+future model adapters must preserve clock, calibration, configuration and
+controller identities; the calculation itself establishes none of those premises.
+
+```mermaid
+flowchart TB
+    accTitle: Measurement and predictive evidence have different qualification premises
+    accDescr: Captured bytes, clock bounds and calibration support declared measurement checks. Joint supplied scenarios support finite loss and regret bounds. Future model integration and predictive control remain proposed. Native simulation separately records effective commands and consequences, then applies the original task and regression obligations.
+    C["Captured observations<br/>original bytes + clock identity"] --> M["Measurement checks<br/>bounds · calibration · missingness"]
+    M --> Q["Declared qualification checks<br/>dependencies + fresh confirmation"]
+    S["Joint loss scenarios<br/>explicit admissibility"] --> B["Finite predictive bounds<br/>regret + absolute loss"]
+    B -. "proposed provider integration" .-> Q
+    X["Frozen native controller experiment"] --> A["Issued and applied commands<br/>recomputed successor state"]
+    A --> T["Task + numerical + regression obligations"]
+    T --> R["Retained result<br/>candidate may be rejected"]
+    R --> L["Read-only laboratory inspection"]
+```
+
+The phase experiment is the concrete execution test: 68 runs, 34 exact original
+trajectory reproductions and 18,267 separately audited candidate clock updates.
+Completion rises from 14/34 to 19/34, but three prior completions regress. The
+candidate is rejected. A predicted feasible recovery must still survive the
+numerical solver, controller, delivery timing and actual task constraints.
+
+The native LongWAM record also extends the earlier synthetic continuation result:
+[N100](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb)
+retains real-data native updates and 60 simulator executions across 20 distinct
+conditions. It establishes bounded integration, with no observed improvement over
+the released baseline. It is a separate source-specific experiment, not a learned
+predictor integrated into the new finite module or a general SDK training backend.
+
 ## Implemented code and data flow
 
 Ricci's [27 November investigation](../experiments/ricci_brain02/README.md)
@@ -254,6 +298,8 @@ flowchart TB
 | Bounded integration cases | [Temporal runtime](../src/nisayon/engine/temporal_runtime.py), [processor cases](../src/nisayon/engine/processor_case.py) | [Temporal interface](experiments/TEMPORAL_INTERFACE.md); constructed software execution and retained readback, with no robot-performance inference. |
 | Phase II research proxies | [Source and observations](../experiments/edpi_phase2/README.md), [assigned-input reader](../experiments/edpi_phase2/audit/verify_v2.py) | Native physical/serving distinctions and retained reader failures; no owner enrollment, task confirmation or acquisition advantage. |
 | Ricci scientific inspection | [Research execution](../experiments/ricci_brain02/README.md), [contract and examples](../experiments/ricci_brain02/OBSERVABILITY.md) | Source-bound offline reconstruction; phase and QP findings remain development evidence. No live telemetry, exact controller checkpoint or deployment acceptance. |
+| Physical measurement checks | [Offline module](../src/nisayon/instrumentation/), [contract](engineering/PHYSICAL_INTERFACES.md) | Captured bytes and justified bounds; hardware calibration and physical truth remain external. |
+| Predictive sufficiency | [Finite module](../src/nisayon/engine/predictive.py), [mathematics](EDPI_PREDICTIVE.md) | Exact supplied-scenario bounds; unknown coverage and physical authorization remain explicit. |
 | Declared decision probes | [Finite API](../src/nisayon/engine/identifiability.py), [controls](../tests/engine/test_decision_probes.py) | Exact bounded enumeration; supplied models and labels are premises. |
 | Confirmation research | [Prediction-audit qualification](../scripts/experiments/qualify_prediction_audit.py), [cost challenge](../scripts/experiments/challenge_prediction_audit_cost.py) | Exposed finite arithmetic, separate from the production confirmation service. |
 | Upstream investigation | [Bounded worker](../src/nisayon/engagement_agent.py), [controls](../tests/test_engagement_agent.py) | [Manual invocation and review](ENGAGEMENT_INVESTIGATIONS.md); no automatic delivery, experiment execution or lesson promotion. |

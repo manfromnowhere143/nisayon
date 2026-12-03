@@ -100,7 +100,8 @@ export class InstrumentStore {
       ground: readGround(),
       reducedMotion: typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
       view: "three-quarter",
-      sceneFocus: typeof matchMedia === "function" && matchMedia("(min-width: 1024px)").matches ? "lab" : "workspace",
+      // Evidence locators select the recording, not the camera.
+      sceneFocus: "lab",
       diagnostics: params.get("diag") === "1",
       textScale: Number.isFinite(text) && text >= 50 && text <= 400 ? text : 100,
       copied: "idle",

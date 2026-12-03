@@ -1,6 +1,31 @@
 # Research direction and experiments
 
-## Current decision · 26 November 2026
+## Current decision · 3 December 2026
+
+Continue the [gated EDPI extension](EDPI_PREDICTIVE.md) alongside the physical
+measurement pilot. The [complete workstream map](STATE_OF_NISAYON.md) reconciles
+prior native model integration, negative selection comparisons and current
+implementation; it prevents a recent checkpoint from erasing completed research.
+
+The phase-clock candidate is rejected: 19/34 completions versus 14/34, but three
+lost completions and five censored cases. Reconstruct the rejected terminal QPs,
+compare credible numerical alternatives under original units and tolerances,
+and preserve nominal regression. Only a source candidate that clears these gates
+can enter fresh confirmation or a matched predictive-control comparison.
+
+The implemented finite predictive module preserves joint action uncertainty and
+separates regret, absolute loss and admissibility. It does not establish coverage
+or learn a dynamics model. Compare mechanistic, learned and hybrid predictors only
+after defining the physical decision, measurement requirement, permitted history
+and execution budget. Closed-loop outcomes and full costs determine utility.
+
+The first physical pilot must qualify measurement repeatability and independent
+references before attributing an effect to a gripper-pad change. The independent
+owner-value comparison remains open. No larger model, extra infrastructure or
+publication substitutes for either obligation.
+
+
+## Previous decision · 26 November 2026
 
 The [finite EDPI study](../experiments/edpi_finite/README.md) reproduces the
 exposed B2 semantic-transfer result and completes a four-case active qualification

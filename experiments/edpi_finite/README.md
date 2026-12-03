@@ -1,5 +1,10 @@
 # A finite qualification experiment that does not establish an acquisition advantage
 
+**Continuation · 3 December 2026.** [Phase II](../edpi_phase2/README.md) and
+[finite predictive sufficiency](../../docs/EDPI_PREDICTIVE.md) extend the research.
+They preserve this study's null acquisition result and symmetry limit. See the
+[current workstream map](../../docs/STATE_OF_NISAYON.md) for implemented scope.
+
 **Frozen campaign · 26 November 2026.** Four authored physical change cases,
 seven selection rules, three budgets and 264 executions test one small mechanism:
 choose allowed experiments, retain paired observations, and qualify or abstain

@@ -102,11 +102,17 @@ Interruption leaves an existing destination intact. A hard kill may leave a
 temporary directory; it does not promote it to the requested output. Platform
 qualification is limited to the recorded environment.
 
+Python `review FILE --sha256 DIGEST --plan-sha256 DIGEST` can additionally check
+external archive and plan identities. `inspect STORE --plan-sha256 DIGEST` checks
+the expected plan in a raw store. Supply these digests through a separate trusted
+channel; a self-consistent archive is not proof of an honest producer. These
+options require current source and do not change historical plan semantics.
+
 ## Connect the instrument
 
 The native ZIP [browser reader](../apps/instrument/src/qualification/bundle.ts)
 accepts the native bundle v1 family with plan v1 or the legacy
-`cpython_owner_reads_v1` policy. It refuses newer `cpython_bound_reads_v2` plans
+`cpython_owner_reads_v1` policy. It refuses newer `cpython_bound_reads_v2` plans (including v3 command-bound plans)
 and the separate check-bundle family. Use Python/CLI review for those packets;
 transport integrity alone does not extend the supported policy.
 

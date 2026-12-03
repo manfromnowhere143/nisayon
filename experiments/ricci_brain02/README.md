@@ -1,5 +1,11 @@
 # Ricci: separate decisions from physical interventions
 
+**Continuation · 3 December 2026.** The [phase-clock study](../ricci_phase03/README.md)
+implements explicit sampled landing semantics and retains 68 native runs. It
+reproduces the original trajectories but rejects the new candidate after three
+regressions. Numerical diagnosis remains open. This RB-02 record is unchanged
+in scientific scope.
+
 A recovery action can be selected without changing the robot's command. An
 optimizer can report success while violating the controller's numerical
 constraints. Before asking which information a physical agent needs, those

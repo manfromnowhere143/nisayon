@@ -1,5 +1,10 @@
 # Ricci
 
+**Continuation · 3 December 2026.** The [RB-02 inspection](../ricci_brain02/README.md) and
+[68-run explicit phase-clock study](../ricci_phase03/README.md) follow this frozen
+experiment. The latter retains three lost completions and rejects its candidate.
+The original experiment and its reproduction contract remain below.
+
 **A general-purpose humanoid research program.**
 
 A slipping foot and a moving load can both make a robot lurch. Knowing which one

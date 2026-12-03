@@ -75,6 +75,7 @@ vi.mock("../src/scene/renderer", async (importOriginal) => ({
         controlled.spatial(...args);
       },
       setWorkstation: vi.fn(), setContact: vi.fn(), setCollision: vi.fn(),
+    resetView: vi.fn(),
       setView: vi.fn(),
       setGround: vi.fn(),
       resize: controlled.resize,

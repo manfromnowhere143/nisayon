@@ -1,0 +1,461 @@
+/* A stationary rim and two shadow scales; no renderer or film colour grading. */
+:root[data-surface="home"],
+:root[data-surface="home"] body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+}
+.home-page {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  /* Only the page itself may scroll if larger type or expanded details need
+     space. At normal sizes the content fits without moving the document. */
+  overflow: hidden auto;
+  overscroll-behavior: none;
+  background: var(--ground);
+  color: var(--ink);
+  box-sizing: border-box;
+}
+.home-page {
+  --home-start: max(60px, calc(env(safe-area-inset-top) + 44px));
+  --intro-end: 51svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* The introduction is anchored to the viewport, not to the film's height. */
+  grid-template-rows: minmax(max-content, calc(var(--intro-end) - var(--home-start))) auto;
+  align-content: start;
+  justify-items: center;
+  row-gap: clamp(20px, 3svh, 30px);
+  padding: var(--home-start) max(20px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.home-intro {
+  align-self: end;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 620px);
+}
+.home-brand {
+  text-align: center;
+  max-width: 620px;
+}
+.home-page .home-brand h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .60em;
+  margin: 0;
+  outline: none;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(47px, 4vw, 60px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.home-end-mark {
+  display: block;
+  width: 1.57em;
+  height: 1.57em;
+}
+.home-company {
+  margin: 16px 0 9px;
+  font-size: clamp(17px, 2vw, 21px);
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+}
+.home-purpose {
+  max-width: 500px;
+  margin: 0 auto;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.home-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 14px 0 0;
+}
+.home-links a {
+  -webkit-tap-highlight-color: transparent;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0.015em;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding: 3px 2px;
+  transition:
+    border-color 140ms,
+    transform 140ms;
+}
+.home-links svg {
+  width: 29px;
+  height: 29px;
+  filter: drop-shadow(0 1px 1px #0006) drop-shadow(0 3px 7px #fff2);
+}
+.home-links [data-priority="true"] {
+  font-weight: 650;
+  border-bottom-color: var(--rule-strong);
+}
+:root[data-ground="paper"] .home-links svg {
+  filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 4px 7px #0002);
+}
+.home-skip {
+  position: absolute;
+  left: 20px;
+  top: 12px;
+  transform: translateY(-160%);
+  color: var(--ink);
+}
+.home-skip:focus {
+  transform: none;
+}
+.floating-film {
+  position: relative;
+  width: min(100%, 480px, max(320px, 36vw), max(240px, calc((100svh - var(--intro-end) - 159px) * 16 / 9)));
+  margin: 0 auto;
+  isolation: isolate;
+}
+.floating-picture {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #080808;
+  border: 1px solid #ffffff2b;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow:
+    0 36px 75px -34px #000c,
+    0 8px 25px -12px #000a,
+    0 0 38px -18px #ffffff30,
+    inset 0 1px 0 #ffffff55;
+}
+.floating-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    inset 0 -1px 0 #0008;
+}
+:root[data-ground="paper"] .floating-picture {
+  border-color: #15151526;
+  box-shadow:
+    0 38px 65px -32px #1116,
+    0 10px 22px -14px #0006,
+    0 0 0 1px #fff8,
+    inset 0 1px 0 #ffffffb3;
+}
+.floating-picture video,
+.floating-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #080808;
+}
+.floating-poster {
+  object-fit: cover;
+  object-position: 50% 36%;
+}
+.floating-picture video {
+  opacity: 0;
+}
+.floating-picture[data-frame-ready="true"] video {
+  opacity: 1;
+}
+.floating-picture[data-frame-ready="true"] .floating-poster {
+  visibility: hidden;
+}
+.film-console {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  margin: 12px 4px 0;
+  min-height: 48px;
+  color: var(--ink);
+}
+.film-transport,
+.film-options {
+  display: flex;
+  align-items: center;
+}
+.film-console button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.film-console button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.film-console svg {
+  width: 21px;
+  height: 21px;
+}
+.film-timeline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.film-timeline input {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 24px;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+.film-timeline input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--ink) var(--progress),
+    var(--rule-strong) var(--progress),
+    var(--rule-strong) var(--buffered),
+    var(--rule) var(--buffered)
+  );
+}
+.film-timeline input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  margin-top: -3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--ground);
+}
+.film-timeline input::-moz-range-track {
+  height: 2px;
+  background: var(--rule-strong);
+}
+.film-timeline input::-moz-range-thumb {
+  height: 8px;
+  width: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.film-time {
+  white-space: nowrap;
+  font: 10px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.film-announcement {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: white;
+  text-shadow:
+    0 1px 5px black,
+    0 0 12px black;
+  pointer-events: none;
+}
+.home-film-about {
+  margin: 9px auto 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 470px;
+}
+.home-film-about summary {
+  display: inline-block;
+  min-height: 32px;
+  padding: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+.home-film-about p {
+  font-size: 12px;
+  margin: 5px 0;
+}
+.floating-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #080808dd;
+  color: white;
+  font-size: 14px;
+}
+.floating-error button {
+  min-height: 44px;
+  color: white;
+  border: 1px solid #ffffff60;
+  background: transparent;
+  padding: 8px 20px;
+  border-radius: 6px;
+}
+.home-page :is(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+.floating-film:fullscreen,
+.floating-film[data-expanded="true"] {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  background: #050506;
+  color: white;
+  --ground: #050506;
+  --ink: #fff;
+  --ink-2: #c9c9c9;
+  --rule: #ffffff30;
+  --rule-strong: #ffffff60;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 0) max(12px, env(safe-area-inset-right))
+    env(safe-area-inset-bottom, 0);
+  box-sizing: border-box;
+}
+.floating-film[data-expanded="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  height: 100dvh;
+}
+.floating-film:is(:fullscreen, [data-expanded="true"]) .floating-picture {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  width: 100%;
+}
+.floating-film:is(:fullscreen, [data-expanded="true"]) .film-console {
+  width: 100%;
+  max-width: 1000px;
+  margin: 8px auto;
+  flex: none;
+}
+.floating-film:is(:fullscreen, [data-expanded="true"]) .home-film-about {
+  display: none;
+}
+@media (max-width: 600px) {
+  .home-page .home-brand h1 { font-size: clamp(38px, 10.9vw, 46px); }
+  .home-company {
+    margin-top: 13px;
+    font-size: 18px;
+  }
+  .home-purpose {
+    font-size: 13px;
+    max-width: 310px;
+  }
+  .home-links {
+    gap: 18px;
+    margin: 12px 0 0;
+  }
+  .home-links a {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .home-links svg {
+    width: 25px;
+    height: 25px;
+  }
+  .floating-picture {
+    border-radius: 10px;
+  }
+  .film-console {
+    gap: 3px;
+    margin: 10px -8px 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .film-console button {
+    padding: 13px;
+    width: 44px;
+  }
+  .film-console svg {
+    width: 18px;
+    height: 18px;
+  }
+  .film-timeline {
+    position: relative;
+    display: block;
+    padding: 0 4px 9px;
+  }
+  .film-time {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    text-align: center;
+    font-size: 9px;
+  }
+  .film-time > span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-links a {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-pointer-type="touch"]) .home-links a:hover {
+    border-bottom-color: var(--ink);
+    transform: translateY(-1px);
+  }
+  :root:not([data-pointer-type="touch"]) .film-console button:hover {
+    background: var(--selected);
+  }
+}
+
+.home-links a,
+.home-links [data-priority="true"] { border-bottom: 0; }
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .home-page { --intro-end: 46svh; }
+  .floating-film:not(:fullscreen, [data-expanded="true"]) {
+    width: min(calc(100% - 12px), 365px, max(210px, calc((100svh - var(--intro-end) - 146px) * 16 / 9)));
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .home-page { --intro-end: 49svh; }
+}
+
+@media (max-width: 600px) and (max-height: 620px) and (orientation: portrait) {
+  .home-page {
+    --home-start: max(54px, calc(env(safe-area-inset-top) + 44px));
+    row-gap: 12px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .home-page .home-brand h1 { gap: .5em; }
+}

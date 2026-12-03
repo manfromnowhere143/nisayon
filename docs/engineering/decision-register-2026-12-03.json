@@ -1,0 +1,1277 @@
+{
+  "schema": "nisayon.engineering.decision_register.v1",
+  "cutoff": "2026-12-03",
+  "scope": "All 25 requested subsystems, with public source/evidence paths and explicit remaining gates. The public component inventory covers this projection, separately from the canonical research workspace.",
+  "status": "in_progress",
+  "mission": "Complete a valid physical measurement pilot while advancing bounded predictive evidence and numerical diagnosis offline. No physical outcome, owner-value advantage or general predictive controller is established.",
+  "decisions": [
+    {
+      "id": "S01",
+      "subsystem": "Physical robotic instrumentation",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "NIST component metrology with independent displacement/force references",
+        "GCA-Bench and modern whole-task RGB-D grasp benchmarks",
+        "Controller-only current/position/contact reports"
+      ],
+      "verified_supporting_literature": [
+        "nist-gripper",
+        "nist-metrology",
+        "gca",
+        "grasp-comparison",
+        "robotiq",
+        "nist-measurement-control",
+        "gum-introduction",
+        "gum-amendment-2026"
+      ],
+      "comparative_evidence": [
+        "NIST separates component characterization from system performance; contemporary whole-task benchmarks include perception and execution costs.",
+        "No calibration, actual pad geometry, force transducer, camera, object set or completed physical outcome was found in the reviewed mission evidence.",
+        "The independent 2025 four-algorithm grasp study includes UR5e/Robotiq 2F-85 and demonstrates configuration effects. Its camera exposure unit and trial/table denominators require raw-record reconciliation before reuse.",
+        "No physical experiment or calibrated hardware result is established.",
+        "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs."
+      ],
+      "selected_technique": "Two-stage pilot: establish repeatability and pad-change observability using independent measurements before selective regression comparison.",
+      "selection_rationale": "A pad intervention must be measurable without allowing the changed gripper to define its own ground truth. Whole-task outcomes and component measurements answer different questions.",
+      "implementation_status": "interface_prepared",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/instrumentation/repeatability.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
+          "scope": "Constructed interval and missingness controls only; no physical calibration or population guarantee."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "UR model/firmware, camera and reference instruments need onsite inventory.",
+        "The reported OnRobot name is unresolved; do not silently normalize it to an RG2/RG6 model.",
+        "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open."
+      ],
+      "next_qualification": "Record actual hardware IDs, pad material/geometry/fastening, object masses and measurement tolerances; qualify repeatability and reversible restoration."
+    },
+    {
+      "id": "S02",
+      "subsystem": "Real-time telemetry acquisition",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Pinned vendor RTDE output-only capture",
+        "ROS 2/DDS or Zenoh bridge plus MCAP when the lab already provides it",
+        "Unqualified polling with receipt-time timestamps"
+      ],
+      "verified_supporting_literature": [
+        "ur-rtde",
+        "ur-client",
+        "mcap",
+        "ros-control"
+      ],
+      "comparative_evidence": [
+        "Official writer/serializer source inspected at 28db033e.",
+        "Offline exact parser compared with rational-only parser on 10,000 identical rows; result equality, adverse cases and timings retained."
+      ],
+      "selected_technique": "Retain original vendor CSV bytes and audit controller-clock intervals; keep acquisition, receipt and exposure clocks distinct.",
+      "selection_rationale": "RTDE can skip packets. The measured interval contract must use actual timestamps, without interpolation or assuming advertised maximum frequency.",
+      "implementation_status": "software_verified",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/rtde.py",
+        "src/nisayon/instrumentation/__main__.py"
+      ],
+      "verification_results": [
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-standard-2026-12-03/verification.json",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No live RTDE connection, duration completeness, Boolean field recipe, packet-receipt timestamp or hard-real-time claim.",
+        "Numeric CSV profile only; unsupported columns refuse.",
+        "Timestamp bounds enclose decimal CSV text, not original binary64 quantization or physical oscillator error. Tighter metrology requires raw wire timestamps and a justified error model."
+      ],
+      "next_qualification": "Pin negotiated protocol/output recipe and controller firmware; capture network/host durations and explicit end marker under supervised lab access."
+    },
+    {
+      "id": "S03",
+      "subsystem": "Hardware abstraction and interoperability",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Vendor adapters with typed immutable observation boundaries",
+        "ros2_control asynchronous hardware plugins",
+        "Whole-stack ROS migration or universal robot wrapper"
+      ],
+      "verified_supporting_literature": [
+        "ur-client",
+        "ros-control",
+        "mcap"
+      ],
+      "comparative_evidence": [
+        "Existing CheckContext captures declared immutable bytes and dependency identities.",
+        "ros2_control offers scheduling/lifecycle capabilities but introduces platform and deployment dependencies not yet justified by this bench.",
+        "Existing SDK integration exercised with captured numeric bytes, changed timing/capture invalidation, mandatory software confirmation and relocated archive review. Physical independence remains unresolved."
+      ],
+      "selected_technique": "Thin read-only adapters outside control; bridge captured bytes into the existing qualification SDK.",
+      "selection_rationale": "Preserve the lab's proven controller and separate motor authority from sensing and analysis. A standard schema does not erase device-specific semantics.",
+      "implementation_status": "interface_prepared",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/__init__.py",
+        "src/nisayon/qualification/checks.py",
+        "examples/qualification/instrumentation_checks.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No live device adapter or tested ROS interoperability.",
+        "Schema compatibility is not measured physical equivalence."
+      ],
+      "next_qualification": "Demonstrate one actual vendor capture and one independent reader before adding additional live transports."
+    },
+    {
+      "id": "S04",
+      "subsystem": "Multimodal sensor fusion",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "GTSAM factor graphs with asynchronous factors",
+        "Error-state filtering / fixed-lag smoothing",
+        "Learned visuotactile encoders with geometric and calibrated measurement verification"
+      ],
+      "verified_supporting_literature": [
+        "gtsam",
+        "ikalibr",
+        "lingbot",
+        "senseshift"
+      ],
+      "comparative_evidence": [
+        "GTSAM source identity and iKalibr prerequisites inspected.",
+        "LingBot encodes context across taxels/time; token addressing does not isolate independent measurements."
+      ],
+      "selected_technique": "Preserve modality-specific observations and uncertainty first; admit fusion only after clock/frame and correlation qualification.",
+      "selection_rationale": "The pilot should not gain apparent precision by combining correlated controller and image estimates. Factor graphs are a candidate when an observable model and enough sensors exist.",
+      "implementation_status": "interface_prepared",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/instrumentation/clocks.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No actual multi-sensor dataset, cross-covariance model or observability witness.",
+        "Fusion parameters and task-appropriate error model remain unresolved."
+      ],
+      "next_qualification": "Compare unfused references, calibrated geometric fusion and learned features on held-out synchronized captures."
+    },
+    {
+      "id": "S05",
+      "subsystem": "Temporal synchronization and clock estimation",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Hardware trigger / PTP with supported timestamp hardware",
+        "Kalibr/iKalibr continuous-time spatial/temporal calibration",
+        "Bounded affine shared-event clock fit",
+        "Offset-only or least-squares fits to network arrivals"
+      ],
+      "verified_supporting_literature": [
+        "ptp",
+        "ntp",
+        "ikalibr",
+        "kalibr",
+        "ur-rtde",
+        "edpi-modelica-clock",
+        "edpi-ros-clock",
+        "edpi-pi-rtc"
+      ],
+      "comparative_evidence": [
+        "Existing temporal_clocks is explicitly unit-rate; new physical fit leaves its historical semantics unchanged.",
+        "Adverse tests independently enumerate feasible affine models and test 1 ns changes at a 10^18 ns epoch.",
+        "Explicit sampled landing transitions compared against floating legacy control; all 18,267 candidate clock updates independently audited. Native promotion rejected."
+      ],
+      "selected_technique": "Exact set-membership affine fit from independently bounded shared-event markers; no extrapolation outside calibration span.",
+      "selection_rationale": "Retains all feasible offset/rate pairs, refuses contradictions and avoids epoch-scale float rounding. It is an offline fallback, not a substitute for supported hardware synchronization.",
+      "implementation_status": "software_verified",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/clocks.py",
+        "experiments/ricci_phase03/phase_clock.py",
+        "experiments/ricci_phase03/audit.py"
+      ],
+      "verification_results": [
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-standard-2026-12-03/verification.json",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Affine drift, oscillator bound and marker error bounds are premises, not inferred physical facts.",
+        "No one-way-arrival latency identification; temperature drift or clock reset invalidates fit.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Measure common events before/after capture; compare against hardware synchronization where supported, including exposure/readout delay."
+    },
+    {
+      "id": "S06",
+      "subsystem": "Camera calibration and physical metrology",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Traceable calibration target and distortion-aware geometric calibration",
+        "GeoCalib learned/geometric single-image inference",
+        "LiteCalib sparse learned camera representation",
+        "Kalibr/iKalibr for inertial rolling-shutter rigs"
+      ],
+      "verified_supporting_literature": [
+        "gum",
+        "opencv",
+        "geocalib",
+        "litecalib",
+        "ikalibr",
+        "nist-measurement-control",
+        "gum-introduction",
+        "gum-amendment-2026"
+      ],
+      "comparative_evidence": [
+        "GeoCalib provides CPU inference; LiteCalib v1 is dated 26 November 2026.",
+        "Target reprojection residual alone does not validate physical length, hand-eye transforms or rolling-shutter timing.",
+        "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs."
+      ],
+      "selected_technique": "Target-based metric reference with withheld validation geometry; learned intrinsics may initialize or cross-check after separate validation.",
+      "selection_rationale": "Single-image plausibility is not traceable metric scale. Learned methods remain serious candidates when target coverage is poor, with sensor/object accuracy measured independently.",
+      "implementation_status": "interface_prepared",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/instrumentation/repeatability.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
+          "scope": "Constructed interval and missingness controls only; no physical calibration or population guarantee."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No camera identity, images, lens settings, dimensional target or measured uncertainty budget.",
+        "2026 GUM nonlinearity amendment original text inspected; no nonlinear propagation backend or Braude uncertainty budget validated.",
+        "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open."
+      ],
+      "next_qualification": "Freeze focus/exposure/resolution, target dimensional uncertainty and withheld 3D checks; compare learned initialization and geometric fit without selecting by training residual."
+    },
+    {
+      "id": "S07",
+      "subsystem": "Object tracking and six-dimensional pose estimation",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "AprilTag/ChArUco + PnP and multi-view geometric verification",
+        "FoundationPose and MAPRPose render/refine estimators",
+        "PnP-Transformer versus EPnP-RANSAC on identical learned correspondences",
+        "CoTracker3 point tracks with explicit metric reconstruction"
+      ],
+      "verified_supporting_literature": [
+        "apriltag",
+        "opencv",
+        "foundationpose",
+        "maprpose",
+        "pnp-transformer",
+        "bop",
+        "senseshift",
+        "cotracker"
+      ],
+      "comparative_evidence": [
+        "Author-controlled PnP-Transformer ablation favors EPnP-RANSAC accuracy on six of seven datasets at extra latency; this refutes a blanket learned/classical preference.",
+        "FoundationPose's inspected implementation needs CUDA components; its source is not an M1-native qualified backend.",
+        "BOP tasks and SenseShift expose different modalities, priors and sensor shifts; scores are not interchangeable.",
+        "PnP-Transformer v2 retains the controlled geometry comparison. MAPRPose v3 omits the earlier experimental section; its v1 score/speed claims are not used as current verified evidence."
+      ],
+      "selected_technique": "Backend-neutral pose/measurement boundary; conditionally select calibrated fiducial/geometry measurement for visible non-contact surfaces, with learned proposals available for occlusion.",
+      "selection_rationale": "Neither marker pose nor learned pose is intrinsically ground truth. Require task tolerances, symmetry handling, visibility and independent dimensional validation before selection.",
+      "implementation_status": "interface_prepared",
+      "implementation_paths": [
+        "docs/engineering/PHYSICAL_INTERFACES.md",
+        "src/nisayon/instrumentation/measurement.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No local pose dataset or camera; physical pose backend not selected unconditionally.",
+        "Latest MAPRPose v3 omits the earlier experiments; PnP-Transformer v2 is inspected but not executed. CoTracker license restricts product use.",
+        "Markers can change mass/contact mechanics; avoid contact surfaces and quantify their effect."
+      ],
+      "next_qualification": "Benchmark fiducial, learned-plus-geometric and manual reference on actual recorded objects; report translation/rotation error, ambiguity, occlusion, p95 latency and failure rate."
+    },
+    {
+      "id": "S08",
+      "subsystem": "Contact-rich manipulation",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Existing supervised UR controller held fixed",
+        "Operational-space impedance / hybrid force-position control",
+        "Contact-Grounded Policy with tactile-state grounding"
+      ],
+      "verified_supporting_literature": [
+        "cgp",
+        "robotiq",
+        "sysid",
+        "edpi-world-models-lie",
+        "edpi-curewm"
+      ],
+      "comparative_evidence": [
+        "CGP uses dexterous tactile hands and compliance; its evidence does not transfer to parallel jaws automatically.",
+        "RB-02 retains feasible witnesses for rejected numerical QPs without proving physical recovery.",
+        "68 new native episodes: candidate 19/34 versus legacy 14/34, with eight gained and three lost completions. QP admission remains open; no controller promotion."
+      ],
+      "selected_technique": "Hold the competent lab control program constant during the pad-change pilot; treat controller changes as separate interventions.",
+      "selection_rationale": "Changing controller and pads together would confound the intended causal comparison. Frontier contact policies require a different sensor/actuator stack and training evidence.",
+      "implementation_status": "proposed",
+      "implementation_paths": [
+        "experiments/ricci_brain02/DECISIONS.md",
+        "docs/engineering/PHYSICAL_INTERFACES.md",
+        "experiments/ricci_phase03/materialize.py",
+        "experiments/ricci_phase03/run_frozen.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No new physical motion or controller enabled.",
+        "Compliance parameters, friction limits and contact-mode transitions unqualified for Braude.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Identify and freeze the lab's existing program and resets; evaluate any control-policy upgrade in a separately authorized and preregistered comparison."
+    },
+    {
+      "id": "S09",
+      "subsystem": "Slip detection and estimation",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Independent gripper-relative displacement over a declared interval",
+        "Tactile flow/shear or vibration thresholds",
+        "Temporal tactile transformer classification",
+        "Robotiq gOBJ/current proxy"
+      ],
+      "verified_supporting_literature": [
+        "slip-transformer",
+        "robotiq",
+        "nist-metrology"
+      ],
+      "comparative_evidence": [
+        "Custom-sensor paper reports 95.5% three-class state and 91.5% direction accuracy; those are author results on that sensor, not Braude sensitivity.",
+        "Bound-crossing and occlusion tests preserve unresolved instead of zero/success."
+      ],
+      "selected_technique": "Report calibrated relative displacement separately from incipient-slip detection; threshold only bounded observations with valid units/frames.",
+      "selection_rationale": "A binary controller contact flag cannot measure slip magnitude or establish retained grasp. Learned classification needs sensor-specific timing and unseen-object evaluation.",
+      "implementation_status": "software_verified",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py"
+      ],
+      "verification_results": [
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-standard-2026-12-03/verification.json",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Displacement is not automatically slip: rigid motion, compliance and camera drift must be separated.",
+        "No incipient-slip sensor, onset labels, real-time latency or transferable classifier."
+      ],
+      "next_qualification": "Create independently labelled gross-slip and no-slip captures; freeze detection delay/false-alarm requirements and test a tactile model only if the matching sensor is available."
+    },
+    {
+      "id": "S10",
+      "subsystem": "Visual-tactile perception",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Geometric visual measurement plus independently calibrated force/tactile channels",
+        "LingBot-Touch heterogeneous representation",
+        "CGP and temporal tactile diffusion/contact models"
+      ],
+      "verified_supporting_literature": [
+        "lingbot",
+        "lingbot-code",
+        "cgp",
+        "slip-transformer"
+      ],
+      "comparative_evidence": [
+        "Pinned LingBot instructions require sensor geometry and fixed signal ranges; weights are separate; CPU inference is described.",
+        "No tactile device is confirmed in the reviewed Braude correspondence."
+      ],
+      "selected_technique": "Prepare a modality/calibration/time-aware observation interface; defer tactile inference until hardware and measurements exist.",
+      "selection_rationale": "Adding tactile hardware changes the pad intervention itself. The model must improve an observable measurement under that changed setup.",
+      "implementation_status": "interface_prepared",
+      "implementation_paths": [
+        "docs/engineering/PHYSICAL_INTERFACES.md"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No tactile input, checkpoint admission or sensor cross-validation.",
+        "Latent tokens are not calibrated force, pressure or independent evidence."
+      ],
+      "next_qualification": "If supplied, qualify sensor geometry, ranges, timestamps and weights, then compare geometric/tactile baselines on untouched objects and pad materials."
+    },
+    {
+      "id": "S11",
+      "subsystem": "Robotic proprioception and exteroception",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Joint/pose/controller status telemetry plus independent camera/reference sensors",
+        "Momentum observers or constrained state/parameter estimation",
+        "Learned multi-sensor residual models"
+      ],
+      "verified_supporting_literature": [
+        "ur-rtde",
+        "robotiq",
+        "sysid",
+        "gtsam"
+      ],
+      "comparative_evidence": [
+        "UR defines controller timestamps and field semantics; Robotiq force command limits motor current.",
+        "Modern constrained identification needs excitation, dynamics and external observations absent from a casual grasp trace."
+      ],
+      "selected_technique": "Keep controller-derived states, commanded force and independently measured outcome as separately identified channels.",
+      "selection_rationale": "Internal estimates share model biases. A fused number must not erase what was directly sensed, estimated, commanded or unavailable.",
+      "implementation_status": "interface_prepared",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/rtde.py",
+        "docs/engineering/PHYSICAL_INTERFACES.md"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Motor current is not calibrated fingertip force.",
+        "Force sensor frame, bias, payload compensation and bandwidth unverified."
+      ],
+      "next_qualification": "Inventory each field's units/frame/origin, bias and calibration; add independent force measurement only when required by the scientific claim."
+    },
+    {
+      "id": "S12",
+      "subsystem": "Physical system identification",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Constrained least-squares/inverse-dynamics estimation with identified excitation",
+        "Bayesian joint state/parameter estimation with physical constraints",
+        "Differentiable simulator parameter fitting and learned priors"
+      ],
+      "verified_supporting_literature": [
+        "sysid",
+        "nist-gripper",
+        "gum",
+        "edpi-action-perturbation",
+        "edpi-epsilon-wm"
+      ],
+      "comparative_evidence": [
+        "2026 constrained SysID combines energy/state observations and physical priors with B1/Z1 hardware evidence.",
+        "No Braude excitation or calibrated force/displacement data is available for fitting friction.",
+        "Action-sensitivity and adaptive-dynamics studies are contemporary comparators; no learned system identifier is installed from abstract-level evidence."
+      ],
+      "selected_technique": "Measure pad effect and repeatability first; use constrained identification only for a separately observable parameter claim.",
+      "selection_rationale": "Friction, normal force and compliance cannot generally be separated from binary grasp outcomes. A flexible optimizer cannot resolve missing observability.",
+      "implementation_status": "proposed",
+      "implementation_paths": [
+        "docs/engineering/PHYSICAL_INTERFACES.md",
+        "src/nisayon/engine/identifiability.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No parameter estimates, identified rank or held-out prediction error.",
+        "Contact discontinuities and model discrepancy can dominate nominal posterior uncertainty.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Before fitting, specify parameterization, identifiable combinations, sensor uncertainties and withheld excitation trajectories."
+    },
+    {
+      "id": "S13",
+      "subsystem": "Causal inference under hardware interventions",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Blocked randomized A/B pad interventions with sham reinstall/restoration controls",
+        "GO-CBED goal-oriented interventions",
+        "Cost-aware front-door partial-measurement designs"
+      ],
+      "verified_supporting_literature": [
+        "go-cbed",
+        "frontdoor",
+        "ownership",
+        "edpi-whatif",
+        "edpi-worldoracle",
+        "edpi-cqm"
+      ],
+      "comparative_evidence": [
+        "GO-CBED evaluations concern supplied causal models; front-door efficiency requires its identification model.",
+        "Prior EDPI symmetry proves that sophisticated selection can add cost without distinguishing decisions.",
+        "Joint future coupling, action support and hidden policy inputs are distinct identification premises. All new native interventions recompute downstream physics from reset."
+      ],
+      "selected_technique": "Use physical intervention labels and controlled resets; separate pilot observability from the later selective-test decision claim.",
+      "selection_rationale": "Randomization and a reversible control directly address the available pad intervention. Front-door or learned causal designs require structural assumptions not yet supported.",
+      "implementation_status": "proposed",
+      "implementation_paths": [
+        "experiments/edpi_finite/SYMMETRY.md",
+        "docs/engineering/BRAUDE_PILOT.md",
+        "experiments/ricci_phase03/audit.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No accepted object list, intervention schedule, causal graph, carryover test or physical run.",
+        "Potential pad wear, mounting, order, cleaning and temperature effects remain.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Freeze blocks/reset protocol and sham/restoration controls before observing effects; preserve every failed/invalid attempt and full setup/reset cost."
+    },
+    {
+      "id": "S14",
+      "subsystem": "Sequential experimental design",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Fixed-budget randomized pilot",
+        "Time-uniform confidence sequences/e-processes under valid sampling",
+        "Coverage-constrained sequential model selection",
+        "ARFE surrogate-based active evaluation"
+      ],
+      "verified_supporting_literature": [
+        "cs",
+        "cc-smcs",
+        "arfe"
+      ],
+      "comparative_evidence": [
+        "Modern confidence sequences support optional stopping under explicit premises; newer constrained selection adds simultaneous feasibility concerns.",
+        "No current Braude sampling process is qualified for an anytime guarantee."
+      ],
+      "selected_technique": "Fixed exploratory budget for the initial two-hour pilot; adaptive stopping only after the sampling/estimand contract is justified.",
+      "selection_rationale": "Stopping when an effect looks promising invalidates ordinary fixed-sample uncertainty. The small pilot first estimates measurement feasibility.",
+      "implementation_status": "proposed",
+      "implementation_paths": [
+        "docs/engineering/BRAUDE_PILOT.md",
+        "src/nisayon/engine/confirmation_service.py"
+      ],
+      "verification_results": [
+        {
+          "status": "not_executed_on_Braude",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No sample-size power calculation without meaningful effect and variance.",
+        "Pilot results remain exploratory and cannot be reused as untouched confirmation."
+      ],
+      "next_qualification": "Estimate variance and invalid-attempt rate; preregister fixed or anytime-valid confirmation with explicit multiplicity and dependence assumptions."
+    },
+    {
+      "id": "S15",
+      "subsystem": "Bayesian decision theory",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Expected value of sample information against decision loss and acquisition cost",
+        "Robust finite hypothesis/interval decision analysis",
+        "Learned non-myopic Bayesian experimental design policies"
+      ],
+      "verified_supporting_literature": [
+        "go-cbed",
+        "frontdoor",
+        "arfe",
+        "ownership",
+        "edpi-value-equivalence",
+        "edpi-value-sampling",
+        "edpi-rocp",
+        "edpi-conformal-regret"
+      ],
+      "comparative_evidence": [
+        "EDPI's retained equal-weight model forces a tie with cheap/coverage/uncertainty selectors.",
+        "Published decision-targeted EIG is a relevant alternative, with prior/model and training-cost requirements.",
+        "Exact finite joint-scenario regret is implemented with separate admissibility and absolute loss. No prior, calibration population or probability guarantee is invented."
+      ],
+      "selected_technique": "Retain finite explicit losses/unknowns; introduce posterior-based selection only after likelihood/prior sensitivity and comparator discrimination.",
+      "selection_rationale": "Uncalibrated posteriors add false precision. A useful next experiment must change the pad/regression decision, not just reduce arbitrary entropy.",
+      "implementation_status": "retained_implementation",
+      "implementation_paths": [
+        "experiments/edpi_finite/finite.py",
+        "experiments/edpi_finite/SYMMETRY.md",
+        "src/nisayon/engine/identifiability.py",
+        "src/nisayon/engine/predictive.py"
+      ],
+      "verification_results": [
+        {
+          "status": "historical_evidence_requires_scope_match",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No evidence of a novel or economically superior selector.",
+        "Loss values and cross-condition predictions need owner/physical justification.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Use a physically justified asymmetry witness and charge modelling/calibration/verification cost before prospective comparison."
+    },
+    {
+      "id": "S16",
+      "subsystem": "Active experimental selection",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "ARFE probabilistic surrogate with acquisition functions",
+        "Cheapest affected check / stratified coverage / random / full-suite comparators",
+        "Decision-targeted EIG or finite completion selector"
+      ],
+      "verified_supporting_literature": [
+        "arfe",
+        "go-cbed",
+        "namerts"
+      ],
+      "comparative_evidence": [
+        "ARFE reports 2331 physical evaluations and 20\u201340% trial reductions in its setting, with transfer and factor-space limits.",
+        "Retained Nisayon comparisons do not show a general cost advantage."
+      ],
+      "selected_technique": "Benchmark any learned selector against competent simple selectors and a separately evaluated full-suite decision; defer adaptive physical selection during the observability pilot.",
+      "selection_rationale": "ARFE is a direct contemporary comparator, but trial-count savings against random evaluation are not equivalent to safe regression selection after hardware change.",
+      "implementation_status": "retained_implementation",
+      "implementation_paths": [
+        "experiments/edpi_finite/finite.py",
+        "docs/engineering/BRAUDE_PILOT.md"
+      ],
+      "verification_results": [
+        {
+          "status": "historical_evidence_requires_scope_match",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Full cost, missed regressions and out-of-support configurations remain unmeasured.",
+        "Do not let a selector see withheld full-suite answers during selection."
+      ],
+      "next_qualification": "After pilot qualification, freeze selection inputs/budget, hold out full-suite outcomes, evaluate decision disagreement and false acceptance with complete costs."
+    },
+    {
+      "id": "S17",
+      "subsystem": "Uncertainty quantification",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "GUM covariance propagation / Monte Carlo for nonlinear measurements",
+        "Bounded interval/set-membership inference",
+        "Conformal calibration and time-uniform statistical intervals"
+      ],
+      "verified_supporting_literature": [
+        "gum",
+        "cs",
+        "adaptnc",
+        "cc-smcs",
+        "edpi-conformal-regret",
+        "edpi-action-conformal",
+        "edpi-world-models-lie",
+        "nist-measurement-control",
+        "gum-introduction",
+        "gum-amendment-2026"
+      ],
+      "comparative_evidence": [
+        "New clock fit retains feasible rate/offset sets; measured-limit checks use exact represented endpoint comparisons.",
+        "GUM nonlinear propagation and modern conformal alternatives require distributions/calibration data not supplied here.",
+        "Conformal assumptions and source/theorem gaps were inspected. Conditional finite bounds explicitly retain unestablished coverage; no hardware confidence bound is inferred.",
+        "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs."
+      ],
+      "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate.",
+      "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them.",
+      "implementation_status": "software_verified",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/clocks.py",
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/qualification/measurements.py",
+        "src/nisayon/engine/predictive.py",
+        "src/nisayon/instrumentation/repeatability.py"
+      ],
+      "verification_results": [
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-standard-2026-12-03/verification.json",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
+          "scope": "Constructed interval and missingness controls only; no physical calibration or population guarantee."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Supplied bounds are not proven physical bounds or automatically 95% intervals.",
+        "Unmodelled correlations or misspecified calibration invalidate their interpretation.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
+        "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open."
+      ],
+      "next_qualification": "Build a measured uncertainty budget; validate coverage on withheld references and document distributional assumptions separately."
+    },
+    {
+      "id": "S18",
+      "subsystem": "Selective regression testing",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Full rerun and competent dependency-based selection",
+        "NameRTS/BabelRTS for Python code",
+        "Physical dependency model with fresh confirmation and conservative unknown propagation"
+      ],
+      "verified_supporting_literature": [
+        "namerts",
+        "ownership",
+        "arfe",
+        "edpi-curewm",
+        "edpi-worldoracle"
+      ],
+      "comparative_evidence": [
+        "NameRTS reports rare misses despite strong benchmark safety; do not translate its percentage into hardware assurance.",
+        "Current qualification engine already preserves mandatory confirmation and partial-input unresolved states.",
+        "All 34 declared cases rerun under both sources. Improved aggregate completion did not erase three regressions; no selective execution cost advantage claimed."
+      ],
+      "selected_technique": "Extend the existing reviewed applicability graph with pad, object, scene, calibration, reset, controller and environment dependencies.",
+      "selection_rationale": "Code reachability alone cannot prove that changing friction leaves a physical outcome unchanged. Unknown physical dependency edges trigger fresh tests.",
+      "implementation_status": "retained_implementation",
+      "implementation_paths": [
+        "src/nisayon/qualification/applicability.py",
+        "src/nisayon/qualification/checks.py",
+        "docs/EVIDENCE_APPLICABILITY.md",
+        "experiments/ricci_phase03/audit.py"
+      ],
+      "verification_results": [
+        {
+          "status": "historical_evidence_requires_scope_match",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Dependency completeness remains a reviewed premise.",
+        "No Braude selective/full-suite matched outcome comparison.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Demonstrate pad-specific invalidation using real measurement dependencies; retain selective false negatives and total cost against full rerun."
+    },
+    {
+      "id": "S19",
+      "subsystem": "Distribution-shift detection",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Explicit configuration/sensor-calibration invalidation",
+        "Residual/two-sample monitoring with calibrated reference data",
+        "AdaptNC score/threshold adaptation",
+        "Learned latent OOD detectors"
+      ],
+      "verified_supporting_literature": [
+        "senseshift",
+        "adaptnc",
+        "lingbot",
+        "edpi-epsilon-wm",
+        "edpi-world-models-lie",
+        "edpi-online-conformal"
+      ],
+      "comparative_evidence": [
+        "SenseShift shows large sensitivity to sensor settings and limited gains from a practical consistency proxy.",
+        "AdaptNC's long-run/adaptive guarantees do not imply per-condition unchanged risk.",
+        "Latest adaptation/online calibration leads retained with inspection depth. Observed prediction error, ensemble agreement and action-conditional validity remain distinct."
+      ],
+      "selected_technique": "Invalidate declared physical configuration/calibration changes immediately; treat statistical drift alarms as additional evidence, not permission to reuse.",
+      "selection_rationale": "A known pad or camera change is already a shift. Waiting for a detector to fire would hide the intervention.",
+      "implementation_status": "retained_implementation",
+      "implementation_paths": [
+        "src/nisayon/qualification/monitoring.py",
+        "src/nisayon/qualification/applicability.py"
+      ],
+      "verification_results": [
+        {
+          "status": "historical_evidence_requires_scope_match",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No drift-detector false-alarm/delay calibration for this hardware.",
+        "Absence of an alarm cannot establish distribution identity.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Retain frozen in-distribution references and controlled unseen sensor/object changes; evaluate false alarms and missed shifts separately."
+    },
+    {
+      "id": "S20",
+      "subsystem": "Evidence transfer across system configurations",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Reviewed dependency/premise transfer with fresh acquisition",
+        "Recompute all evidence after every change",
+        "Statistical-event ownership / transport assumptions",
+        "Learned transfer features"
+      ],
+      "verified_supporting_literature": [
+        "ownership",
+        "namerts",
+        "senseshift",
+        "edpi-cqm",
+        "edpi-lerobot-queue",
+        "edpi-groot-source"
+      ],
+      "comparative_evidence": [
+        "Existing portable import/reassessment reconstructs captured bytes and dependencies.",
+        "2026 event-ownership work makes selection and assumption costs explicit; no novelty is claimed for generic evidence reuse.",
+        "Changing continuation policy, action representation, clock semantics or controller can invalidate predictive contrasts even with unchanged weights. Provider interface remains proposed."
+      ],
+      "selected_technique": "Reuse only source-, condition-, calibration- and claim-bound evidence whose reviewed dependencies remain valid.",
+      "selection_rationale": "Matching hashes demonstrate identity, not causal transport. New pad/camera/controller domains require an explicit applicability argument.",
+      "implementation_status": "retained_implementation",
+      "implementation_paths": [
+        "src/nisayon/qualification/applicability.py",
+        "src/nisayon/qualification/check_bundle.py",
+        "src/nisayon/qualification/check_measurements.py"
+      ],
+      "verification_results": [
+        {
+          "status": "historical_evidence_requires_scope_match",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Trusted-producer and dependency-review premises remain.",
+        "No transfer certification from simulation or the other gripper to the actual Braude setup.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Bind physical configuration changes to named dependencies and test adversarial omission controls before selectively reusing outcomes."
+    },
+    {
+      "id": "S21",
+      "subsystem": "Scientific reproducibility",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Versioned raw data/protocol/runtime and independent readers",
+        "Containers/locked environments",
+        "MCAP/RO-Crate-style interoperable provenance and data packaging"
+      ],
+      "verified_supporting_literature": [
+        "prov",
+        "mcap",
+        "slsa",
+        "nist-gripper",
+        "edpi-worldoracle",
+        "edpi-curewm",
+        "edpi-rocp",
+        "pypa-dependencies",
+        "packaging-26-4",
+        "slsa-verification"
+      ],
+      "comparative_evidence": [
+        "Existing strict JSON, pinned archives and source-bound handlers are implemented.",
+        "New parser records original-byte SHA-256; failed inputs and software controls are retained.",
+        "Pinned source inspections expose measurement heuristics and approximation boundaries. All 34 retained historical native state arrays reproduce exactly.",
+        "Four adverse controls failed on the prior checker. Nested Python declarations, requirements files and current source-bound reviews are now checked. packaging 26.4 refuses two malformed forms admitted by 26.3; the latter was rejected for this parser task after direct comparison."
+      ],
+      "selected_technique": "Keep the existing append-only qualification evidence and exact-source reproducers; add physical acquisition/calibration metadata and failure prefixes.",
+      "selection_rationale": "Replacing a proven archive format would add migration risk without fixing measurement validity. Environment identity and raw provenance stay separate.",
+      "implementation_status": "retained_implementation",
+      "implementation_paths": [
+        "src/nisayon/engine/io.py",
+        "src/nisayon/qualification/check_bundle.py",
+        "src/nisayon/instrumentation/rtde.py",
+        "experiments/ricci_phase03/audit.py"
+      ],
+      "verification_results": [
+        {
+          "status": "historical_evidence_requires_scope_match",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
+          "scope": "Review and dependency binding; not independent scientific judgment or trusted provenance."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "No independent physical reproduction, actual calibration chain or measurement artifact yet.",
+        "A container does not freeze optics, contact mechanics or temperature.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
+        "Newly discovered historical dependency declarations remain explicitly pending substantive comparison; dynamic installation code, requirements-file options and full transitive resolution need their own review. Exact digests do not establish scientific truth."
+      ],
+      "next_qualification": "Retain raw frames/telemetry, firmware/program/calibration IDs and all invalid attempts; run a second reader from the same retained packet."
+    },
+    {
+      "id": "S22",
+      "subsystem": "Numerical computing",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Exact rational decisions and centered integer timestamps",
+        "CPU binary64 with residual/conditioning checks",
+        "OSQP/alternative QP solvers with independently verified feasibility",
+        "MPS/MLX reduced precision where task-qualified"
+      ],
+      "verified_supporting_literature": [
+        "decimal",
+        "pytorch-numeric",
+        "mps",
+        "osqp",
+        "edpi-modelica-clock",
+        "edpi-conformal-regret",
+        "nist-measurement-control",
+        "gum-introduction",
+        "gum-amendment-2026"
+      ],
+      "comparative_evidence": [
+        "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
+        "RB-02's nine feasible witnesses show that numerical solver rejection is not proof of infeasibility.",
+        "Exact Fraction arithmetic used for bounded supplied losses; integer task ticks tested independently. This does not fix rejected numerical control QPs.",
+        "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs."
+      ],
+      "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals.",
+      "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code.",
+      "implementation_status": "software_verified",
+      "implementation_paths": [
+        "src/nisayon/instrumentation/rtde.py",
+        "src/nisayon/instrumentation/clocks.py",
+        "src/nisayon/qualification/measurements.py",
+        "experiments/ricci_brain02/contact_audit.py",
+        "src/nisayon/engine/predictive.py",
+        "experiments/ricci_phase03/phase_clock.py",
+        "src/nisayon/instrumentation/repeatability.py"
+      ],
+      "verification_results": [
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-standard-2026-12-03/verification.json",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
+          "scope": "Constructed interval and missingness controls only; no physical calibration or population guarantee."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Exact arithmetic does not fix bad physics or calibration.",
+        "Physical bounds, numerical tolerances and solver changes need independent qualification.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
+        "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open."
+      ],
+      "next_qualification": "Retain conditioning/residual/precision and backend identities; challenge threshold, underflow, rank and infeasibility boundaries before adopting accelerators."
+    },
+    {
+      "id": "S23",
+      "subsystem": "Data integrity and provenance",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Existing captured-byte hashes and externally supplied assignment pins",
+        "MCAP CRC and indexed raw streams",
+        "W3C PROV relationships / SLSA build provenance",
+        "Signed source/producer attestations"
+      ],
+      "verified_supporting_literature": [
+        "mcap",
+        "prov",
+        "slsa",
+        "ownership",
+        "git-attributes",
+        "edpi-lerobot-queue",
+        "edpi-worldoracle",
+        "pypa-dependencies",
+        "packaging-26-4",
+        "slsa-verification"
+      ],
+      "comparative_evidence": [
+        "NV-03 retains a fabricated-measurement counterexample inside its trusted-runner boundary.",
+        "New capture reader hashes exactly the bytes it parses and refuses report overwrite.",
+        "Staging exposed automatic CSV CRLF normalization. Compared byte-preserving attributes with compressed archives; scoped attributes preserve directly inspectable native sources and captures, verified by staged blob hashes.",
+        "Frozen protocol/producer hashes and all 68 native manifest closures verified; raw trajectories retained locally and separately from compact Git records.",
+        "Four adverse controls failed on the prior checker. Nested Python declarations, requirements files and current source-bound reviews are now checked. packaging 26.4 refuses two malformed forms admitted by 26.3; the latter was rejected for this parser task after direct comparison."
+      ],
+      "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance.",
+      "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises.",
+      "implementation_status": "retained_implementation",
+      "implementation_paths": [
+        "src/nisayon/engine/io.py",
+        "src/nisayon/qualification/check_bundle.py",
+        "src/nisayon/qualification/execution_contract.py",
+        "src/nisayon/instrumentation/__main__.py",
+        "experiments/ricci_phase03/audit.py"
+      ],
+      "verification_results": [
+        {
+          "status": "historical_evidence_requires_scope_match",
+          "reference": "docs/engineering/FRONTIER_2026-12-03.md",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "passed_bounded_software_and_index_byte_checks",
+          "reference": "work/research/frontier-standard-2026-12-03/integration-verification.json",
+          "scope": "53 current instrumentation/register/integration tests and 20 exact staged source/capture identities; not physical truth."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
+          "scope": "Review and dependency binding; not independent scientific judgment or trusted provenance."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Host/producer compromise and false calibration declarations are not prevented by hashes.",
+        "Raw lab data publication requires its actual permitted-use contract.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
+        "Newly discovered historical dependency declarations remain explicitly pending substantive comparison; dynamic installation code, requirements-file options and full transitive resolution need their own review. Exact digests do not establish scientific truth."
+      ],
+      "next_qualification": "Bind each acquisition/transform/calibration/result and retain external assignment pins; replay corruption, substitution and incomplete-prefix controls."
+    },
+    {
+      "id": "S24",
+      "subsystem": "Software architecture and verification",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Modular vendor/perception adapters plus current qualification kernel",
+        "ROS/DDS/MCAP ecosystem integration",
+        "Monolithic perception-control agent",
+        "Property/model-based checks, native producer compatibility and independent arithmetic"
+      ],
+      "verified_supporting_literature": [
+        "ros-control",
+        "mcap",
+        "prov",
+        "slsa",
+        "ur-client",
+        "git-attributes",
+        "edpi-embo-cortex",
+        "edpi-pi-rtc",
+        "edpi-nvidia-corl",
+        "edpi-openai-physical",
+        "pypa-dependencies",
+        "packaging-26-4",
+        "slsa-verification"
+      ],
+      "comparative_evidence": [
+        "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
+        "Workspace inventory distinguishes an identified file from a fully reviewed subsystem; pre-existing changes remain unqualified until reviewed.",
+        "Relevant regression: 1200 passed, 8 skipped. Maintained Python lint passes; whole-workspace lint/format remain failed in unchanged historical files, retained in workspace-static-audit.json.",
+        "Predictive analysis extends the existing engine offline; selected/admitted/issued/applied actions remain separate. No new autonomous controller or separate engine.",
+        "Four adverse controls failed on the prior checker. Nested Python declarations, requirements files and current source-bound reviews are now checked. packaging 26.4 refuses two malformed forms admitted by 26.3; the latter was rejected for this parser task after direct comparison."
+      ],
+      "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate.",
+      "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority.",
+      "implementation_status": "software_verified",
+      "implementation_paths": [
+        "src/nisayon/instrumentation",
+        "scripts/check_engineering_standard.py",
+        "docs/engineering/decision-register-2026-12-03.json",
+        "src/nisayon/engine/predictive.py"
+      ],
+      "verification_results": [
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-standard-2026-12-03/verification.json",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "passed_bounded_software_and_index_byte_checks",
+          "reference": "work/research/frontier-standard-2026-12-03/integration-verification.json",
+          "scope": "53 current instrumentation/register/integration tests and 20 exact staged source/capture identities; not physical truth."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
+          "scope": "Review and dependency binding; not independent scientific judgment or trusted provenance."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Decision-register structural checks do not certify scientific claims.",
+        "Whole-workspace body review and all deployment/hardware acceptance remain incomplete.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
+        "Newly discovered historical dependency declarations remain explicitly pending substantive comparison; dynamic installation code, requirements-file options and full transitive resolution need their own review. Exact digests do not establish scientific truth."
+      ],
+      "next_qualification": "Require a sourced decision delta for substantive changes; retain adverse checks, measured backend comparisons and migration limits."
+    },
+    {
+      "id": "S25",
+      "subsystem": "Local execution performance on Apple Silicon",
+      "reviewed_on": "2026-12-03",
+      "contemporary_alternatives": [
+        "Standard-library exact scalar CPU path",
+        "NumPy/Accelerate binary64 batching",
+        "PyTorch MPS / MLX / Core ML for qualified learned inference",
+        "Remote CUDA backend behind the same measurement interface"
+      ],
+      "verified_supporting_literature": [
+        "mlx",
+        "mps",
+        "pytorch-numeric",
+        "decimal",
+        "foundationpose",
+        "edpi-groot-source",
+        "edpi-dreamer4"
+      ],
+      "comparative_evidence": [
+        "10,000-row, seven-column parser median 0.0922730415 s versus 0.2875505 s with equal outcomes.",
+        "64-marker affine fit took 0.003906333 s; no live deadlines, camera decode or neural inference benchmark is implied.",
+        "Native 68-episode command: 413.600816 s on pinned arm64 CPU environment, with 14 host policy deadline misses. Synthetic finite-table timing is measured separately; no real-time/GPU equivalence claim.",
+        "The complete 1,000-reading JSON/interval audit was measured on M1 Pro after three warmups and 20 retained trials; see the scoped local measurement. This does not measure sensing, setup/reset costs, or GPU inference."
+      ],
+      "selected_technique": "Use the measured CPU exact parser and affine estimator on the available M1 Pro/16 GiB; keep learned inference backends optional and isolated.",
+      "selection_rationale": "These scalar validation workloads do not justify GPU transfer/compilation or loss of binary64 support. Choose a learned backend using the real model and capture workload.",
+      "implementation_status": "software_verified",
+      "implementation_paths": [
+        "work/research/frontier-standard-2026-12-03/final-local-benchmark.json",
+        "src/nisayon/instrumentation/rtde.py",
+        "src/nisayon/instrumentation/clocks.py",
+        "src/nisayon/engine/predictive.py"
+      ],
+      "verification_results": [
+        {
+          "status": "passed_bounded_software_controls",
+          "reference": "work/research/frontier-standard-2026-12-03/verification.json",
+          "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "bounded_offline_software_and_native_development_evidence",
+          "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
+          "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "measured_constructed_workload",
+          "reference": "work/research/frontier-qualification-2026-12-03/local-controls-v2/measurement.json",
+          "scope": "Offline CPU path only. Google Cloud access verified read-only; no GPU execution or physical comparison."
+        }
+      ],
+      "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
+      "remaining_limitations": [
+        "Synthetic offline timings exclude I/O, sustained thermal load, memory pressure and acquisition scheduling.",
+        "MPS lacks float64; FoundationPose inspected CUDA requirements are not satisfied locally.",
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+      ],
+      "next_qualification": "Benchmark actual frames/models with synchronized GPU timing, warm/cold runs, p50/p95, peak memory, numerical parity and complete capture/verification cost."
+    }
+  ]
+}

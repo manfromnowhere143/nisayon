@@ -33,11 +33,13 @@ import { installFocusPresentation } from "../ui/focusPresentation";
 import { Qualification } from "../qualification/Qualification";
 import { Develop } from "../qualification/Develop";
 import { Opening } from "./Opening";
+import { Products } from "./Products";
 import { startOfflineSupport } from "../pwa/runtime";
 import type { ReviewBundle } from "../qualification/checkBundle";
 import type { ProjectionSelection } from "../qualification/projectionClient";
 import {
   readResearchRoute,
+  hasLabRoute,
   researchHash,
   type ResearchRoute,
 } from "./navigation";
@@ -86,19 +88,19 @@ export function Experience({
 } = {}) {
   useEffect(() => installFocusPresentation(document), []);
   const [route, setRoute] = useState(() =>
-    readResearchRoute(location.hash, location.search.length > 0),
+    readResearchRoute(location.hash, hasLabRoute(location.search)),
   );
   const [labVisited, setLabVisited] = useState(route.surface === "lab");
-  const [instrumentEntered, setInstrumentEntered] = useState(route.surface !== "home");
+  const [instrumentEntered, setInstrumentEntered] = useState(!["home", "products"].includes(route.surface));
   const [offlineOptedIn, setOfflineOptedIn] = useState(false);
   useEffect(() => {
-    if (route.surface !== "home") setInstrumentEntered(true);
+    if (!["home", "products"].includes(route.surface)) setInstrumentEntered(true);
   }, [route.surface]);
   // Preserve the complete offline instrument, but do not download its deferred
   // scene merely because somebody visits the cinematic opening.
   // Ricci inspection must not initiate the full instrument's cinematic/media
   // precache. Entering an evidence surface retains the existing offline flow.
-  const offlineRequested = instrumentEntered && (route.surface !== "concepts" || offlineOptedIn);
+  const offlineRequested = instrumentEntered && !["home", "products"].includes(route.surface) && (route.surface !== "concepts" || offlineOptedIn);
   useEffect(() => offlineRequested ? startOfflineSupport() : undefined, [offlineRequested]);
   const [labOpening, setLabOpening] = useState<OpeningStatus>({
     waiting: true,
@@ -202,7 +204,7 @@ export function Experience({
   useEffect(() => {
     const read = () => {
       pendingFocus.current = true;
-      setRoute(readResearchRoute(location.hash, location.search.length > 0));
+      setRoute(readResearchRoute(location.hash, hasLabRoute(location.search)));
     };
     const open = (event: Event) => {
       origin.current =
@@ -210,7 +212,7 @@ export function Experience({
           ? document.activeElement
           : null;
       const surface = (event as CustomEvent<string>).detail;
-      navigate({ surface: ["home", "system", "lab", "qualify", "develop", "concepts", "checks"].includes(surface) ? surface as ResearchRoute["surface"] : "research" });
+      navigate({ surface: ["products", "home", "system", "lab", "qualify", "develop", "concepts", "checks"].includes(surface) ? surface as ResearchRoute["surface"] : "research" });
     };
     window.addEventListener("popstate", read);
     window.addEventListener("hashchange", read);
@@ -353,11 +355,14 @@ export function Experience({
         navigate={(surface) => navigate({ surface })}
         inspectExample={() => { setRequestedExample("rejected"); navigate({ surface: "qualify" }); }}
       /> : null}
+      {route.surface === "products" && !route.issue ? <Products navigate={(surface, caseId) => navigate(caseId ? {surface, caseId, variant: "corrected", sample: 0} : {surface})}/> : null}
+      {/* Retain the replay state, not its layout or paint, off the Lab route. */}
       <div
         className="retained-lab"
         ref={labRegion}
         tabIndex={-1}
         aria-label="Recorded robot lab"
+        hidden={showResearch}
         inert={showResearch || labOpening.waiting}
         aria-hidden={showResearch || labOpening.waiting}
         data-ready={!labOpening.waiting}
@@ -410,8 +415,8 @@ export function Experience({
       {(
         <div
           className="research-workspace"
-          hidden={!showResearch || route.surface === "home" && !route.issue}
-          inert={!showResearch || route.surface === "home" && !route.issue}
+          hidden={!showResearch || ["home", "products"].includes(route.surface) && !route.issue}
+          inert={!showResearch || ["home", "products"].includes(route.surface) && !route.issue}
           data-research-open="true"
           data-view={route.surface}
         >
@@ -432,7 +437,6 @@ export function Experience({
               aria-label="Nisayon home"
             >
               <BrandMark />
-              <span>Nisayon</span>
             </button>
             {route.surface !== "qualify" && route.surface !== "checks" ? <span className="research-edition">
               EXPERIMENT ENGINE / PHYSICAL AI
@@ -684,7 +688,7 @@ export function Experience({
           </footer>
         </div>
       )}
-      {route.surface !== "home" || route.issue ? <InstrumentDock
+      {<InstrumentDock
         surface={
           showResearch && route.surface === "lab" ? "research" : route.surface
         }
@@ -693,7 +697,7 @@ export function Experience({
         transportHost={setTransportHost}
         prepareConcepts={prepareConcepts}
         utilities={headerTools}
-      /> : null}
+      />}
       <AppAccess onOpen={() => { instrument.current?.pause(); setOfflineOptedIn(true); }} />
     </div></FixedEvidenceLayout.Provider>
   );

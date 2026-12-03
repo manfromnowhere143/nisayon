@@ -3,8 +3,33 @@
 *.jpg binary
 *.mp4 binary
 *.parquet binary
-# Preserve the supplied third-party license bytes, including its line endings.
-fixtures/ui/visual/ROBOSUITE-LICENSE.txt -text
+# Retain exact diagnostic logs, including upstream traceback whitespace.
+work/continuations/n063-cloud-qualification/*.log -whitespace
+work/continuations/n063-cloud-qualification/results*/**/*.log -whitespace
+work/continuations/n063-cloud-qualification/results*/*.xml -whitespace
 # Retained test output and patch context preserve their source whitespace.
 docs/contributions/revision-rechecks-2026-10-21/**/*.log -whitespace
 docs/contributions/revision-rechecks-2026-10-21/**/*.patch -whitespace
+work/continuations/n070-revision-transfer/*.patch -whitespace
+# Native evidence hashes bind original bytes, including CRLF diagnostics.
+work/continuations/n075-arena-condition-budgets/native-evidence/** -text -whitespace
+work/continuations/n075-arena-condition-budgets/host-checks/*.log -text -whitespace
+work/continuations/n075-arena-condition-budgets/*.log -text -whitespace
+work/continuations/n075-arena-condition-budgets/*.patch -text -whitespace
+work/continuations/n076-longwam-geometry-followup/evidence/** -text -whitespace
+# Review evidence hashes bind original logs, XML and patch bytes.
+work/continuations/n078-arena-review/evidence/** -text -whitespace
+work/continuations/n078-arena-review/*.patch -text -whitespace
+work/continuations/n078-arena-review/*.txt -text -whitespace
+work/continuations/n079-rle-followup/*.log -text -whitespace
+work/continuations/n079-rle-followup/*.xml -text -whitespace
+work/continuations/n080-interaction-continuity/*.log -text -whitespace
+work/continuations/n080-interaction-continuity/*.xml -text -whitespace
+# Preserve the supplied third-party license bytes, including its line endings.
+fixtures/ui/visual/ROBOSUITE-LICENSE.txt -text
+# Preserve the captured publication diff stream, including diagnostic CRLF bytes.
+work/research/repository-sync-2026-11-16/public-evidence-diff-check.log -text
+# Predictive experiment identities bind original manifests, logs and patch context.
+work/research/edpi-predictive-2026-12-03/evidence/** -text -whitespace
+work/research/edpi-predictive-2026-12-03/*.log -text -whitespace
+work/research/edpi-predictive-2026-12-03/*.xml -text -whitespace

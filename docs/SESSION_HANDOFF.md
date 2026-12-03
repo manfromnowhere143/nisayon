@@ -1,3 +1,17 @@
+# Source reconciliation · 3 December 2026
+
+Read the [current workstream map](STATE_OF_NISAYON.md),
+[publication record](experiments/results/progress-2026-12-03/README.md),
+[predictive analysis](EDPI_PREDICTIVE.md) and
+[rejected phase-clock candidate](../experiments/ricci_phase03/README.md).
+The public source includes the completed November interface and December
+instrumentation, exact finite prediction analysis and retained native evidence.
+Numerical diagnosis and nominal regression remain prerequisites to a new control
+candidate. Physical calibration, fresh confirmation and independent owner-value
+comparison remain open. Historical records below retain their dates and scope.
+
+---
+
 # Ricci: inspect decisions before changing control · 27 November 2026
 
 Read [RB-02 results](../experiments/ricci_brain02/RESULTS.md),

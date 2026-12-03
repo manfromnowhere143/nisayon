@@ -1,5 +1,161 @@
 # Engineering progress
 
+## 3 December · reconcile the complete research and implementation record
+
+The [current-state map](STATE_OF_NISAYON.md) connects native qualification,
+measurement tools, predictive sufficiency, model integration, Ricci and the
+laboratory. The source update includes the completed November Home/Products/Film
+interface and the December instrumentation and predictive modules. The
+[publication record](experiments/results/progress-2026-12-03/README.md) separates
+fresh checks of the combined source from historical experiments.
+
+The 68 new phase runs retain the 19/34 versus 14/34 completion result and three
+regressions; the candidate is rejected. The 25-subsystem register contains 91
+primary source records and remains in progress. No physical pilot result,
+independent owner-value advantage or competitive superiority is established.
+
+The [live PR metadata snapshot](contributions/status-2026-12-03.json) refreshes all
+61 records in the prior ledger. LeRobot #4943 closed without merging on 2 December;
+Expo-FT #2 closed without merging on 27 November. Their earlier reproducible
+software findings remain, and no closure motive is inferred.
+
+## 27 November · command identity and the laboratory
+
+NV-03 adds strict native completion receipts, shared command declarations for
+v3 plans, compatibility with older plans and external review pins. The retained
+fabricated-output counterexample makes its trust boundary explicit. Two bounded
+CPU cloud executions verified locally; the failed provisioning attempt is retained.
+This is execution-adapter evidence, not a production cloud service or total-cost
+claim. NL-01 adds local contact protocols and source-bound Ricci inspection.
+The later interface release checks Film start, natural end and replay in desktop
+Chrome and phone emulation; physical-device acceptance remains separate.
+
+## 24–25 October · native real-data LongWAM qualification
+
+[N100's published packet](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb)
+retains 16 updates per requested storage arm and seed on two A100 40 GB GPUs.
+Baseline and both candidates each succeed 5/5 on each of two declared tasks in
+both stages: 60 executions, 20 distinct task/state conditions. Within a seed,
+storage arms share FP32 trainable parameters and Adam state; they are dependent.
+The stochastic validation loss is not a weight-only comparison. The first
+recovered rollout result was rejected for mismatched consumed wrist images;
+corrected single-sample rendering and new paired evaluations support the result.
+Real-data resume continuity, hardware transfer and owner savings remain open.
+
+## Retained detailed milestones from the prior front page
+
+
+**3 December — qualify predictions against what actually executes.** The
+[gated EDPI extension](EDPI_PREDICTIVE.md) adds exact offline regret bounds
+over supplied joint scenarios, with separate admissibility and absolute-loss
+limits. A [68-episode native clock experiment](../experiments/ricci_phase03/RESULTS.md)
+reproduces all 34 legacy trajectories exactly. Its candidate completes 19/34
+cells versus 14/34, but loses three prior completions and is not promoted.
+The [current research review](../work/research/edpi-predictive-2026-12-03/RESEARCH.md)
+records close prior art, current model interfaces and remaining numerical,
+physical-measurement and fresh-confirmation gates. No learned predictive
+controller or competitive advantage is established.
+
+**27 November — trace recovery decisions to actual control.** The
+[Ricci investigation](../experiments/ricci_brain02/README.md) audits all 202 retained
+episodes and executes 34 new native trials. Eight nominal reruns complete;
+eleven historical trajectories reproduce exactly in the pinned environment.
+The action/time study exposes a task-phase arithmetic boundary. An independent
+solver also finds feasible witnesses for all nine terminal QPs in three censored
+contact cases, while the original numerical gate correctly rejects their earlier
+solutions. These findings narrow the next controller investigation; they do not
+establish a recovery gain. A [read-only scientific inspection contract](../experiments/ricci_brain02/OBSERVABILITY.md)
+now binds actual observations, decisions, commands, clocks and model identities
+for laboratory integration. Candidate promotion and fresh confirmation remain open.
+
+**26 November — physical dependencies, serving contracts and a corrected reader.**
+The [Phase II evidence](../experiments/edpi_phase2/README.md) reproduces a
+robosuite inertia/fluid mechanism and retains the failed XML identity check that
+led to a compiled-model-copy correction. A separate LeRobot serving study runs
+324 native software cases: the original validator accepts 20/108 requests,
+a generated-placeholder-only proposal 24/108, and a broader optional-visual
+proposal 36/108. All match their frozen contracts. No learned policy or physical
+task is executed in that serving study.
+
+Challenging those results found a defect in our own reader: it accepted seven
+misleading input/type mutations, including a native-rejected NaN state in a
+record labeled accepted. The supplement checks all 1,170 assigned input arrays,
+refuses those mutations and preserves every original outcome. The original
+reader and failures remain reproducible. **167 selected regression tests pass**;
+portable readback also agrees outside Git under optimized Python. These checks
+support the declared software evidence. Owner acceptance, fresh 32-pair task
+confirmation, comparative selection value and complete-cost savings remain open.
+[Reproduce the observations and counterexamples](../experiments/edpi_phase2/REPRODUCE.md).
+
+**26 November — reproduced evidence and a limit on active selection.** The
+[bounded EDPI study](../experiments/edpi_finite/README.md) reproduces the frozen-policy
+cube result: 0/10 unchanged versus 9/10 corrected, with all twenty retained
+numerical traces matching the exposed historical conditions. Its new four-case
+qualification campaign retains 264 executions across seven methods and three
+budgets. The decision-directed selector ties cost-aware static, coverage and
+uncertainty selection; no comparative advantage is established. A subsequent
+[symmetry proof](../experiments/edpi_finite/SYMMETRY.md) shows why those rules must
+agree under this acquisition model. The source, raw observations, independent
+model-relative auditor, retained audit defects and reproduction commands are
+published together. The [architecture direction](EDPI_RESEARCH.md) keeps
+cumulative learning and embodiment research behind their unmet evidence gates.
+
+**24 November — Ricci's first reproducible physical decision experiment.**
+The local CPU campaign completed 202 episodes after passing an 8/8 nominal gate.
+Baseline and candidate each completed 17/28 held-out cases; the candidate does
+not advance. Privileged information rescued one compound-fault case, exposing a
+specific action/timing question. All 84 pre-decision comparisons matched; eight
+selected success, failure and censored traces passed physics and sensor replay.
+The work remains a reference simulation, with contact-solver sensitivity and
+protective-terminal behavior unresolved. [Ricci architecture and reproduction](../experiments/ricci_brain01/README.md) ·
+[Results and next engineering decision](../work/experiments/ricci-brain-01-2026-11-24/RESULTS.md).
+
+**23 November — preserve valid evidence through reuse and source changes.**
+The check executor now preserves the exact bytes of reused observations through
+inspection, export, import and continued execution. The unchanged independent
+regression went from eight failures and three passes to **11 passes**. A
+three-case comparison against competent dependency-aware native checks reaches
+the same decisions after the correction. The native comparator was faster in
+these exposed scalar cases; no production or complete-cost saving is claimed.
+[Failure, controls and comparison](experiments/results/evidence-reuse-2026-11-23/README.md).
+
+A separate **native FSDP qualification** retested a source-ownership correction
+against Accelerate's newer loader, including ignored parameters and buffers.
+Two real CPU/Gloo ranks passed the candidate's 20 development and eight fresh
+confirmation conditions per rank. The base and a late-clear control fail the
+owned-source lifetime obligation; borrowed inputs and tensor values stay intact.
+The old candidate fails on mixed state, so its earlier evidence cannot simply
+transfer. GPU memory, full model preparation and training remain unqualified.
+[Source-bound result and offline verifier](experiments/results/fsdp-source-transition-2026-11-23/README.md).
+
+**19 November — LeRobot shutdown correction merged.** The final upstream
+Full Tests job executed all four SIGINT/SIGTERM regressions successfully; the
+owner-loop correction and tests remain in the audited upstream source. This is
+a shutdown result, separate from LongWAM model qualification.
+[Contribution audit](contributions/retrospective-2026-11-23.md).
+
+**16 November — review actual evidence and explain recorded reuse.** Read-only
+[summary](CHECK_SUMMARY.md), [measurement reassessment](CHECK_MEASUREMENTS.md)
+and [dependency explanation](CHECK_EXPLANATION.md) interfaces operate on a
+digest-pinned check packet. The reader refuses nonzero JSON numbers that underflow
+to zero. A finite differential study checks 64 four-node graphs and 236 SDK
+executions against an independently written full calculation. These results do
+not establish complete real-world dependencies or a selective-execution advantage.
+[Retained qualification](experiments/results/source-refresh-2026-11-16/README.md).
+
+The **23 November source update** passed **2,841 Python tests with 80 explicit skips** and
+**622 frontend tests**, strict TypeScript and production build. All 18 public
+Mermaid diagrams rendered in light and dark themes. The
+[23 November validation record](experiments/results/source-refresh-2026-11-23/README.md)
+separates these local checks from historical experiments and unrun hosted CI. The
+integrated browser supports the three bounded JSON projections; its older native
+ZIP reader has a narrower contract. Later Ricci UI work has its own reference and visual acceptance records; this
+Phase II publication does not incorporate uncommitted UI work. Earlier progress remains in the
+[dated journal](PROGRESS.md).
+
+
+
+
 ## 26 November · Phase II mechanisms and assigned-input verification
 
 The [Phase II packet](../experiments/edpi_phase2/README.md) publishes the physical

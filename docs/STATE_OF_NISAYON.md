@@ -1,0 +1,66 @@
+# Nisayon: implementation, evidence and open gates
+
+**3 December 2026.** Nisayon investigates changes to physical-AI systems. Its
+qualification software binds an engineering decision to the source, inputs,
+execution and measurements that support it. Its research asks which experiments
+are worth running and which predicted consequences are sufficient for a decision.
+The laboratory makes those distinctions inspectable.
+
+This map reconciles the retained work across the engine, model-integration,
+laboratory, Ricci and measurement workstreams. The dated
+[progress journal](PROGRESS.md) preserves their history; the
+[publication record](experiments/results/progress-2026-12-03/README.md) identifies
+the source included in this update. An open scientific gate is not a pending
+software merge, and a completed software campaign is not a physical acceptance.
+
+| Workstream | Implemented or observed | Evidence | Next gate |
+| --- | --- | --- | --- |
+| Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md) | Independently owned consequential decision, matched competent workflow and complete costs |
+| Execution receipts | New v3 plans bind completion to the declared command; optional external plan/archive pins; historical v1/v2 review retained | [Command boundary](NATIVE_QUALIFICATION.md), [November verification](experiments/results/progress-2026-12-03/README.md#execution-and-laboratory-reconciliation) | A consistent artifact cannot establish an honest producer or independently measured physical truth |
+| Learned-policy transfer | B2 correction: 9/10 fresh paired simulator tasks versus 0/10 unchanged; N100: native LongWAM updates and 60 executions over 20 distinct task/state conditions | [B2](experiments/results/b2-semantic-transfer-001/README.md), [N100](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb) | Task-specific evidence does not establish a general robot adapter, hardware transfer or economic advantage |
+| EDPI experiment selection | 264 executions; seven methods; no acquisition advantage. Exact symmetry audit explains the tie | [Finite study](../experiments/edpi_finite/README.md), [symmetry](../experiments/edpi_finite/SYMMETRY.md) | An owner-defined decision where observations discriminate between valid corrections |
+| Physical and serving mechanisms | Inertia/fluid proxy; 324 native serving cases; corrected reader checks 1,170 assigned arrays and refuses seven old-reader counterexamples | [Phase II](../experiments/edpi_phase2/README.md) | Fresh task confirmation and a measured decision-value comparison |
+| Ricci reference dynamics | 202 original episodes; 17/28 completion tie. RB-02 adds 34 runs, timing diagnosis and nine feasible witnesses for rejected terminal QPs | [Brain 01](../experiments/ricci_brain01/README.md), [RB-02](../experiments/ricci_brain02/README.md) | Numerical validity and nominal regression before a new controller candidate |
+| Explicit phase semantics | 68 new runs; original 14/34, candidate 19/34, with three lost completions and five candidate censored cases | [Phase 03](../experiments/ricci_phase03/README.md) | Candidate rejected; explain losses, then freeze fresh confirmation |
+| Predictive sufficiency | Exact finite joint-scenario regret and absolute-loss bounds, explicit admissibility, retained ties and witnesses | [Mathematics and API](EDPI_PREDICTIVE.md) | Justified scenario coverage, counterfactual coupling and measured execution fidelity |
+| Physical instrumentation | Offline UR capture audit, bounded clock mapping, scalar measurement and repeatability checks | [Interfaces](engineering/PHYSICAL_INTERFACES.md), [repeatability](engineering/MEASUREMENT_REPEATABILITY.md) | Actual hardware inventory, calibration, independent references and a physical experiment |
+| Laboratory and interface | Retained replay, bounded local contact protocols, Ricci inspection, Home, Products and Film | [Application](../apps/instrument/README.md), [interface status](ui/README.md) | Physical-device acceptance and browser support for newer verification contracts remain separate |
+| Remote execution | Two bounded CPU pilot executions with local verification and retained failed setup | [Scope](experiments/results/progress-2026-12-03/README.md#execution-and-laboratory-reconciliation) | No production cloud service, trusted-host guarantee or complete-cost advantage established |
+| External engineering | Reproduced defects, scoped corrections, upstream review and some retained adoption | [Contribution audit](contributions/retrospective-2026-11-23.md), [3 December status](contributions/status-2026-12-03.json) | Merge status, patch retention, scientific validity and owner value require different evidence |
+
+## How the work fits together
+
+```mermaid
+flowchart TB
+    accTitle: Nisayon workstreams and their common evidence boundary
+    accDescr: Physical and software observations support source-bound qualification. Current finite predictive analysis supplies conditional bounds, while learned-provider integration remains proposed. The laboratory displays bounded evidence. A separate owner comparison is required before a value claim.
+    M["Physical measurements<br/>calibration · clocks · missingness"] --> Q
+    X["Native execution<br/>source · inputs · actual commands"] --> Q
+    H["Supplied joint scenarios"] --> P["Finite predictive analysis<br/>regret · loss · admissibility"]
+    P -. "proposed predictor integration" .-> Q["Qualification engine<br/>applicability · checks · confirmation"]
+    Q --> E["Retained evidence<br/>results · failures · costs"]
+    E --> L["Laboratory and portable review<br/>inspect the declared scope"]
+    E --> O["Independent owner comparison<br/>decision quality + complete work"]
+    O --> V["Value supported, rejected or unresolved<br/>for the declared case"]
+```
+
+The arrows describe explicit inputs and review paths. They do not introduce an
+autonomous dispatcher or a hardware-control channel. Simulator truth, native
+software output, independently calibrated measurements and authored imagery
+retain their different meanings throughout the system.
+
+## Product names and present availability
+
+The interface presents five product directions. **Nisayon Engine** is a developer
+preview; current-source protocols exceed the unchanged 0.2.0 wheel's scope.
+**Nisayon Cloud** and **Nisayon Skills** are planned. **Ricci Intelligence** is a
+research direction. **Ricci** is an unvalidated hardware concept using a Unitree
+G1 reference model for the retained dynamics experiments. The **Laboratory** is
+an implemented inspection and bounded-experiment surface, not an autonomous robot.
+
+The [25-subsystem engineering register](engineering/FRONTIER_2026-12-03.md) remains
+in progress. Its 91 source records supply dates, versions, inspected portions,
+comparators and limits. Registration, software tests and publication do not
+establish frontier superiority. The next physical study must first demonstrate
+that its measurement process can distinguish an intervention from ordinary
+variation. Numerical and owner-value obligations remain open in parallel.

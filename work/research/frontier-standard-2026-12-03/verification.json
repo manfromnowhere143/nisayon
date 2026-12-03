@@ -1,0 +1,93 @@
+{
+  "schema": "nisayon.engineering.verification.v1",
+  "reviewed_on": "2026-12-03",
+  "status": "bounded_software_verified_physical_and_workspace_qualification_incomplete",
+  "base_commit": "661a6870b5aa46d0c91cb9e7da7deee6a3b21c4c",
+  "python": "3.12.13",
+  "host": "Apple M1 Pro",
+  "verified_components": {
+    "examples/qualification/instrumentation_checks.py": "c9f58ee316550ca6d63899c3822eb57161ea4bd14bcd1023f518a11f08573270",
+    "scripts/check_engineering_standard.py": "c3a85042e20ac43dc01c790e54a5fc4a42595eb602b3fcd726fd3d7929c1a0ad",
+    "src/nisayon/instrumentation/__init__.py": "62941dfdf027d14d996075390c3da6d58349c5c6774fe248c5e018012c7ddeee",
+    "src/nisayon/instrumentation/__main__.py": "b77a7ba1a3880f474abe014f8f61200fa9cae734789477f9159110ffba720531",
+    "src/nisayon/instrumentation/clocks.py": "97120e67a4eb5e09acfef28f4609a7f5d893217209cd6a3f967cf983e6bb2d2f",
+    "src/nisayon/instrumentation/measurement.py": "a7b70ef6e9559d00ec798cedd06f432f2db62d7a60c3f1523a65d9f664a3e1cb",
+    "src/nisayon/instrumentation/rtde.py": "30124e0a9df30ce7457a18b9d62bff0fc556ae0ae7f0b9040f532c96af93c7c9",
+    "tests/instrumentation/test_engineering_register.py": "ec316374c51e4e62a67e8bd5bc2775b78a6b3b398bd9de27e09f0c0f7e21db7f",
+    "tests/instrumentation/test_physical_instrumentation.py": "89e210699c1e19c3d48c21aff0cfc90974f929c7066d342d6f8de5b70d8dbd12",
+    "tests/instrumentation/test_qualification_integration.py": "09c0c69363991084e553052f78d17f654a006eabb3e1295d02727669305bd720"
+  },
+  "checks": [
+    {
+      "name": "relevant_regression",
+      "command": "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-standard-2026-12-03/src /Users/danielwahnich/workspace/nisayon/.venv/bin/python -m pytest -o addopts= -q tests/qualification tests/instrumentation tests/engine/test_temporal_audit.py tests/engine/test_temporal_input.py tests/engine/test_temporal_source.py tests/evaluation/test_evaluation_temporal_clocks.py",
+      "result": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "8",
+        "tests": "1208",
+        "time": "303.403",
+        "timestamp": "2026-12-03T09:53:56.151232+02:00",
+        "hostname": "daniels-MacBook-Pro-2.local"
+      },
+      "new_instrumentation_cases": 53,
+      "exit_code": 0,
+      "artifact": "final-regression-tests.xml"
+    },
+    {
+      "name": "native_UR_writer",
+      "exit_code": 0,
+      "passed": 4,
+      "artifact": "final-native-writer/native-writer-verification.json"
+    },
+    {
+      "name": "final_local_comparison",
+      "exit_code": 0,
+      "artifact": "final-local-benchmark.json",
+      "result_equality": true,
+      "paired_repetitions": 20,
+      "adverse_tokens": 11
+    },
+    {
+      "name": "maintained_python_lint",
+      "command": "ruff check src tests scripts examples tools --output-format json",
+      "exit_code": 0,
+      "artifact": "maintained-source-lint.json"
+    },
+    {
+      "name": "whole_workspace_static_checks",
+      "exit_code": 1,
+      "artifact": "workspace-static-audit.json",
+      "scope": "All reported failures lie in unchanged tracked base files. No full make check pass is claimed."
+    }
+  ],
+  "prior_failed_checks": [
+    {
+      "artifact": "regression-tests.xml",
+      "passed": 1197,
+      "failed": 1,
+      "skipped": 8,
+      "cause": "Relative PYTHONPATH let a subprocess enter a different installed source identity. The runner refused: Plan no longer matches the explicit context, source or tool identity.",
+      "diagnostic": "regression-invocation-diagnostic.json",
+      "corrective_action": "Rerun with the absolute owned source path; interruption control passed, then the entire selected suite passed."
+    },
+    {
+      "scope": "Initial development integration tests",
+      "failed": 5,
+      "cause": "The example omitted the scoring dependency kind; the existing engine refused execution.",
+      "corrective_action": "Declare and consume an explicit software scoring contract. Final tests cover it."
+    }
+  ],
+  "preliminary_benchmark": "local-benchmark.json is retained as an earlier five-repeat exploratory run without exact source hashes. Use final-local-benchmark.json for the source-bound result.",
+  "additional_workspace_checks": "workspace-checks.json",
+  "physical_results": "No Braude robot, camera, tactile sensor or calibrated physical measurement executed. No selector superiority, task success or deployment readiness established.",
+  "remaining": "Physical inventory/measurement, full scientific body review, transitive-dependency review, historical lint/format issues, and current hardware acceptance remain open.",
+  "artifact_sha256": {
+    "final-regression-tests.xml": "a8f92a51fbf3c2c6fe827085963a702e192ebe2e3b923ccb36b66a13bcdf2e88",
+    "regression-tests.xml": "d7a4d9300098dc6ced5c14114341b10a42a02a66630aa92984085926f86c5161",
+    "final-native-writer/native-writer-verification.json": "2494005722c8ac5209b7cd29350a86fc5628ca9c3ae494b5e410a2fb374e8774",
+    "final-local-benchmark.json": "a1740ed052a47b8bc3e20b6d60d411720cb232c48ebc79bf6728b8e4392fd02f",
+    "workspace-static-audit.json": "ecbf7cc12a6d7483bbf9e889038e5af215577597dbc28b3246dae303596740a8"
+  }
+}

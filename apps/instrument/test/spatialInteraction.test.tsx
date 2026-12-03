@@ -62,7 +62,7 @@ async function workspace(label: string) {
     await click(container.querySelector('[aria-label="Tools"]')!);
   }
   await click(opener(label));
-  if (label === "Scene") await click([...container.querySelectorAll(".scene-framing-secondary button")].find(b => b.textContent === "Adjust view")!);
+  if (label === "Scene") await click([...container.querySelectorAll(".scene-framing-secondary button")].find(b => b.getAttribute("aria-label") === "Adjust view")!);
   if (label === "Evidence" && container.querySelector('.case-brief')) {
     await click(container.querySelector('.case-brief-sources button')!);
     await click([...container.querySelectorAll('.case-brief button')].find(button => button.textContent === 'Inspect readings')!);
@@ -214,7 +214,7 @@ it("changes architecture and camera by keyboard without changing the recorded so
   }
   expect(scene.setSetting).toHaveBeenLastCalledWith("architecture", "lab");
   expect(scene.setBounds.mock.calls.at(-1)?.[1]).toBe(false);
-  await click([...container.querySelectorAll(".scene-framing-secondary button")].find(button => button.textContent?.startsWith("Source room"))!);
+  await click([...container.querySelectorAll(".scene-framing-secondary button")].find(button => button.getAttribute("aria-label") === "Source room")!);
   expect(scene.setSetting).toHaveBeenLastCalledWith("source", "lab");
   const stage = container.querySelector<HTMLElement>(".scene-box")!;
   expect(stage.tabIndex).toBe(0);
@@ -491,7 +491,7 @@ it.each(["screen", "keyboard", "control"])("opens the console and selected signa
   } else {
     origin = opener("Scene");
     await click(origin);
-    await click([...container.querySelectorAll(".scene-framing-secondary button")].find(button => button.textContent === "Experiment console")!);
+    await click([...container.querySelectorAll(".scene-framing-secondary button")].find(button => button.getAttribute("aria-label") === "Experiment console")!);
   }
   expect(container.querySelector(".lab-console.scene-detail-floating")).not.toBeNull();
   expect(container.querySelector(".moment-inspection")).toBeNull();

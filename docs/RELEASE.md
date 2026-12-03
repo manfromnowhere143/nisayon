@@ -1,5 +1,21 @@
 # Research source and releases
 
+## Integrated source and research record · 3 December 2026
+
+This source update combines the completed November laboratory/Home/Products/Film
+interface with December offline instrumentation, measurement repeatability and
+finite predictive analysis. The [current-state map](STATE_OF_NISAYON.md), updated
+READMEs and architecture diagrams expose their distinct evidence and authority.
+The [publication record](experiments/results/progress-2026-12-03/README.md) binds
+source selection, validation, diagrams and remaining limits.
+
+The 68-run phase candidate remains rejected despite its aggregate completion gain.
+The source update also makes the previously published N100 real-data model
+qualification visible and refreshes all 61 contribution-ledger PR metadata records.
+It changes no scientific acceptance rule, historical result, package tag or website
+deployment. Public commits continue existing public ancestry; private session,
+operator, correspondence and account records remain outside that history.
+
 ## Phase II source and evidence · 26 November 2026
 
 This source update publishes the [physical and serving research proxies](../experiments/edpi_phase2/README.md),

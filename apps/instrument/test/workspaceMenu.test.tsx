@@ -6,7 +6,7 @@ import { WorkspaceNavigation } from "../src/ui/WorkspaceNavigation";
 import { workspaceUtilities } from "../src/ui/WorkspaceActions";
 import { InstrumentSymbol } from "../src/ui/InstrumentSymbol";
 
-it("reserves the adjacent slot for appearance and replaces navigation with tools on the same rail", async () => {
+it("reserves the separate appearance slot and replaces navigation with tools on the same rail", async () => {
   const host = document.createElement("div"); document.body.append(host);
   const root = createRoot(host), select = vi.fn(), navigate = vi.fn();
   const names = ["Study", "Sources", "Copy link", "Device"];
@@ -18,7 +18,7 @@ it("reserves the adjacent slot for appearance and replaces navigation with tools
     ]} />));
     const adjacent = host.querySelector(".workspace-tool-rail")!;
     expect([...adjacent.children].map(node => node.getAttribute("aria-label"))).toEqual(["Appearance"]);
-    expect(host.querySelectorAll(".workspace-destinations button")).toHaveLength(4);
+    expect(host.querySelectorAll(".workspace-destinations button")).toHaveLength(5);
     const main = host.querySelector<HTMLElement>(".workspace-popover-rail")!;
     const primary = host.querySelector<HTMLElement>(".workspace-rail-list")!;
     const tools = host.querySelector<HTMLElement>(".workspace-tools-list")!;
@@ -65,6 +65,8 @@ it("keeps the appearance action reversible and separate from contextual tools", 
       await act(async () => root.render(<WorkspaceMenu navigation={<WorkspaceNavigation current="system" navigate={() => {}} />} actions={workspaceUtilities({ ground, toggleGround, copyLink: () => {}, copyLabel: "Copy link" })} />));
       const appearance = host.querySelector<HTMLButtonElement>(".workspace-tool-rail > button")!;
       expect(appearance.getAttribute("aria-label")).toBe(`Switch to ${ground === "black" ? "paper" : "black"} ground`);
+      expect(appearance.hasAttribute("title")).toBe(false);
+      expect(host.querySelector("[data-workspace-navigation]")?.hasAttribute("title")).toBe(false);
       expect(host.querySelectorAll(".workspace-appearance")).toHaveLength(1);
       expect(host.querySelector(".workspace-tools-list .workspace-appearance")).toBeNull();
       await act(async () => appearance.click());

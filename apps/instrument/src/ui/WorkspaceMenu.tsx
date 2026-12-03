@@ -8,7 +8,7 @@ import {
 import "../styles/workspace-menu.css";
 import { InstrumentSymbol, type InstrumentSymbolName } from "./InstrumentSymbol";
 import { Icon } from "./Icon";
-import { workspacePlacement } from "./workspacePlacement";
+import { workspacePlacement, workspaceRailLayout } from "./workspacePlacement";
 
 export interface WorkspaceAction {
   id: string;
@@ -20,8 +20,8 @@ export interface WorkspaceAction {
   content?: ReactNode;
 }
 
-/** Native top-layer disclosure. Navigation and tools share one vertical rail;
- * only appearance sits beside the invoker. */
+/** Native top-layer disclosure. Navigation and tools unfold left from the invoker;
+ * appearance sits directly below it. */
 export function WorkspaceMenu({
   children,
   active = true,
@@ -77,13 +77,31 @@ export function WorkspaceMenu({
     const box = button.getBoundingClientRect();
     const viewport = { left, top, width: view?.width ?? innerWidth, height: view?.height ?? innerHeight };
     const insets = { left: inset("left"), right: inset("right"), top: inset("top"), bottom: inset("bottom") };
-    const requestedWidth = navigation ? (appearance ? 96 : 48) : actions ? 48 : placement === "above-center" ? 288 : 312;
-    const side = navigation ? "rail" : placement;
-    // Measure at the new width without the previous viewport's height cap.
-    // This runs on disclosure/resize, never in the scene's render loop.
-    node.style.width = `${workspacePlacement(box, viewport, insets, requestedWidth, 0, side).width}px`;
+    const rail = navigation ? node.querySelector(".workspace-rail-list:not([hidden])") : null;
+    const slots = Math.max(1, rail?.querySelectorAll(":scope > button, :scope > nav > button").length ?? 1);
+    const requestedWidth = actions ? 48 : placement === "above-center" ? 288 : 312;
+    // Measure panels at their new width; navigation has a fixed target size.
     node.style.maxHeight = "none";
-    const bounds = workspacePlacement(box, viewport, insets, requestedWidth, node.scrollHeight, side);
+    let bounds;
+    if (navigation) {
+      // The developer caption remains readable at intermediate widths. Only
+      // reserve space for header elements that actually share this top line.
+      const headerEnd = Array.from(document.querySelectorAll(".research-header :is(.research-brand, .research-edition), .identity > .identity-brand, .product-home-mark"))
+        .reduce((end, item) => {
+          const rect = item.getBoundingClientRect();
+          return rect.width > 0 && rect.bottom > box.top && rect.top < box.bottom ? Math.max(end, rect.right) : end;
+        }, 0);
+      const layout = workspaceRailLayout(box, viewport, insets, slots, headerEnd);
+      node.style.setProperty("--workspace-nav-width", `${layout.railWidth}px`);
+      node.style.setProperty("--workspace-nav-offset", `${layout.railOffset}px`);
+      node.style.setProperty("--workspace-theme-offset", `${layout.themeOffset}px`);
+      node.style.setProperty("--workspace-nav-gap", `${layout.gap}px`);
+      bounds = layout;
+    } else {
+      const fit = workspacePlacement(box, viewport, insets, requestedWidth, 0, placement);
+      node.style.width = `${fit.width}px`;
+      bounds = workspacePlacement(box, viewport, insets, requestedWidth, node.scrollHeight, placement);
+    }
     Object.assign(node.style, {
       width: `${bounds.width}px`,
       left: `${bounds.left}px`,
@@ -109,12 +127,20 @@ export function WorkspaceMenu({
     window.visualViewport?.addEventListener("resize", place);
     window.visualViewport?.addEventListener("scroll", place);
     window.addEventListener("popstate", close);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !panel.current?.matches(":popover-open")) return;
+      event.preventDefault();
+      close();
+      trigger.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener("keydown", escape);
     return () => {
       resize.disconnect();
       window.removeEventListener("resize", place);
       window.visualViewport?.removeEventListener("resize", place);
       window.visualViewport?.removeEventListener("scroll", place);
       window.removeEventListener("popstate", close);
+      window.removeEventListener("keydown", escape);
     };
   }, [open, toolsOpen, !!appearance, placement]);
   const action = (item: WorkspaceAction) => item.content ? (
@@ -122,13 +148,13 @@ export function WorkspaceMenu({
       {item.content}
     </WorkspaceMenu>
   ) : (
-    <button type="button" key={item.id} className={`workspace-tool${item.id === "appearance" ? " workspace-appearance" : ""}`} aria-label={item.label} title={item.title ?? item.label} aria-pressed={item.pressed} onClick={item.onSelect}>
+    <button type="button" key={item.id} className={`workspace-tool${item.id === "appearance" ? " workspace-appearance" : ""}`} aria-label={item.label} title={item.id === "appearance" ? undefined : item.title ?? item.label} aria-pressed={item.pressed} onClick={item.onSelect}>
       {item.icon}
       <span className="sr-only">{item.title ?? item.label}</span>
     </button>
   );
   return <>
-    <button ref={trigger} className={`workspace-menu ${className}`} data-workspace-navigation={navigation ? "true" : undefined} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} aria-label={label ?? "Workspace controls"} title={label ?? "Workspace controls"} onClick={place}>
+    <button ref={trigger} className={`workspace-menu ${className}`} data-workspace-navigation={navigation ? "true" : undefined} popoverTarget={id} aria-haspopup="dialog" aria-expanded={open} aria-controls={id} aria-label={label ?? "Workspace controls"} title={navigation ? undefined : label ?? "Workspace controls"} onClick={place}>
       {icon ?? <InstrumentSymbol name={symbol} />}
       <span className="sr-only">{label ?? "Workspace controls"}</span>
     </button>
@@ -145,9 +171,6 @@ export function WorkspaceMenu({
         if (closeOnSelect && button && !button.hasAttribute("popovertarget") && !button.hasAttribute("data-workspace-disclosure") && (navigation || target.closest("[popover]") === panel.current)) close();
       }}>
         {navigation ? <>
-          {appearance ? <div className="workspace-tool-rail" role="group" aria-label="Appearance">
-            {action(appearance)}
-          </div> : null}
           <div className="workspace-rail-list" hidden={toolsOpen} inert={toolsOpen}>
             {navigation}
             {utilities.length ? <button ref={toolsTrigger} type="button" className="workspace-tool workspace-tools-trigger" aria-label="Tools" title="Tools" aria-controls={`${id}-tools`} aria-expanded={toolsOpen} data-workspace-disclosure onClick={() => { railFocus.current = "tools"; setToolsOpen(true); }}>
@@ -157,6 +180,9 @@ export function WorkspaceMenu({
           {utilities.length ? <div id={`${id}-tools`} className="workspace-rail-list workspace-tools-list" hidden={!toolsOpen} inert={!toolsOpen} role="group" aria-label="Contextual tools">
             <button ref={backTrigger} type="button" className="workspace-tool" aria-label="Back to navigation" title="Back to navigation" data-workspace-disclosure onClick={() => { railFocus.current = "navigation"; setToolsOpen(false); }}><Icon name="back" /></button>
             {utilities.map(action)}
+          </div> : null}
+          {appearance ? <div className="workspace-tool-rail" role="group" aria-label="Appearance">
+            {action(appearance)}
           </div> : null}
         </> : actions ? actions.map(action) : children}
       </div>

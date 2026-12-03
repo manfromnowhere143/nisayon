@@ -1,6 +1,6 @@
 // Shared presentation state. Importing this module never starts the robot lab.
 export type Ground = "black" | "paper";
-const GROUND_KEY = "nisayon.ground";
+const GROUND_KEY = "nisayon.ground.v2";
 
 export function readGround(): Ground {
   try {
@@ -9,10 +9,7 @@ export function readGround(): Ground {
   } catch {
     /* Presentation remains usable without storage. */
   }
-  return typeof matchMedia === "function" &&
-    matchMedia("(prefers-color-scheme: light)").matches
-    ? "paper"
-    : "black";
+  return "paper";
 }
 
 export function applyGround(ground: Ground): void {

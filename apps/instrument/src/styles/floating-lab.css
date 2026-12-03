@@ -11,29 +11,47 @@
   -webkit-backdrop-filter: none;
   overflow: visible;
 }
-.workspace-popover.workspace-popover-rail { pointer-events: none; }
+.workspace-popover.workspace-popover-rail {
+  pointer-events: none;
+}
 .workspace-popover-rail > .workspace-popover-content {
   position: relative;
   display: block;
   overflow: visible;
-  padding-top: 54px;
+  min-height: 48px;
 }
 .workspace-popover-rail .workspace-rail-list {
-  display: grid;
-  width: 48px;
-  margin-left: auto;
-  gap: 4px;
-  max-height: max(0px,calc(var(--workspace-available-height, 100dvh) - 54px));
-  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: flex-end;
+  padding-top: 2px;
+  width: var(--workspace-nav-width, 44px);
+  margin-left: var(--workspace-nav-offset, 0px);
+  gap: 2px var(--workspace-nav-gap, 5px);
+  max-height: var(--workspace-available-height, 100dvh);
+  overflow: auto;
   scrollbar-width: none;
-  pointer-events: auto;
   overscroll-behavior: contain;
+  pointer-events: none;
 }
+.workspace-popover-rail .workspace-rail-list button { pointer-events: auto; }
 .workspace-popover-rail .workspace-rail-list[hidden] { display: none; }
-.workspace-popover-rail .workspace-destinations { width: 48px; gap: 4px; }
-/* Adjacent 48px targets: the small appearance mark sits close to the cube
-   without an empty utility row or overlapping touch areas. */
-.workspace-tool-rail { position: absolute; top: 0; right: 48px; display: flex; pointer-events: auto; }
+.workspace-popover-rail .workspace-destinations { display: contents; }
+.workspace-tool-rail {
+  position: absolute;
+  top: 56px;
+  left: var(--workspace-theme-offset, 0px);
+  display: flex;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-popover-rail:popover-open .workspace-rail-list:not([hidden]) { animation: workspace-float-in 190ms ease-out both; }
+  @keyframes workspace-float-in { from { opacity: 0; transform: translateX(5px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-popover.workspace-popover-rail:popover-open { opacity: 1; transform: none; transition: none; }
+}
 .workspace-popover-actions > .workspace-popover-content { display: grid; gap: 4px; padding: 0; overflow-y: auto; scrollbar-width: none; }
 .workspace-popover.workspace-popover-rail .workspace-destinations button,
 .workspace-popover .workspace-tool,
@@ -51,6 +69,15 @@
   box-shadow: none;
   color: #edf2f5;
 }
+.workspace-popover-rail .workspace-rail-list :is(.workspace-tool, .workspace-destinations button) {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+}
 .workspace-popover-rail .workspace-destinations button > span,
 .workspace-popover-rail .workspace-destinations button > i { display: none; }
 .workspace-popover-rail .workspace-destinations button > svg,
@@ -61,7 +88,7 @@
   filter: drop-shadow(0 1px 1px #000d) drop-shadow(0 0 3px #0007);
 }
 .workspace-popover.workspace-popover-rail .workspace-destinations button { color: #fff; padding: 8px; }
-.workspace-popover-rail .workspace-destinations button > svg { width: 32px; height: 32px; stroke-width: 1.65; }
+.workspace-popover-rail .workspace-destinations button > svg { width: 27px; height: 27px; stroke-width: 1.65; }
 .workspace-popover .workspace-tools-trigger > svg { width: 24px; height: 24px; }
 .workspace-popover .workspace-appearance > svg { width: 22px; height: 22px; stroke-width: 1.5; }
 .workspace-popover.workspace-popover-rail .workspace-destinations button[aria-current="page"] {
@@ -70,6 +97,16 @@
   text-decoration: none;
 }
 .workspace-popover-rail .workspace-destinations button[aria-current="page"] svg { stroke-width: 1.9; }
+.workspace-popover-rail .workspace-destinations button[aria-current="page"] > i {
+  display: block;
+  position: absolute;
+  bottom: 2px;
+  inset-inline-start: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  box-shadow: none;
+}
 .workspace-popover-rail button:focus-visible { color: #fff; background: transparent; }
 /* The Lab keeps white scene ink; reading workspaces follow their chosen ground. */
 :root[data-ground="paper"] .instrument-navigation:not([data-surface="concepts"]) .workspace-popover {
@@ -85,7 +122,18 @@
 .instrument-navigation[data-surface="concepts"] { --ink: #edf1f3; color: var(--ink); }
 .instrument-navigation[data-surface="concepts"] .workspace-popover { --menu-ink: #edf1f3; --menu-muted: #c5d0d8; }
 @media (hover:hover) and (pointer:fine) {
-  :where(:root:not([data-pointer-type="touch"])) .workspace-popover-rail button:hover { color: #fff; background: transparent; }
+  /* The icon responds to the pointer; the rail and hit area do not repaint. */
+  :where(:root:not([data-pointer-type="touch"])) :is(.workspace-popover-rail .workspace-rail-list, .workspace-tool-rail, .scene-framing) button:hover > svg {
+    filter: drop-shadow(0 0 3px currentColor);
+  }
+}
+@media (hover:hover) and (pointer:fine) {
+  :root:not([data-pointer-type="touch"])[data-ground="paper"] .instrument-navigation:not([data-surface="concepts"]) .workspace-popover-rail button:hover > svg {
+    filter: drop-shadow(0 0 2px #26354265);
+  }
+}
+@media (forced-colors: active) {
+  .workspace-popover-rail :is(.workspace-rail-list, .workspace-tool-rail) { background: Canvas; }
 }
 .workspace-popover-rail .workspace-popover {
   --ground: transparent;
@@ -122,9 +170,9 @@ button.workspace-menu[data-workspace-navigation="true"] > svg { width: 36px; hei
   right: auto;
 }
 .scene-framing .scene-framing-current {
-  width: 48px;
-  min-width: 48px;
-  height: 48px;
+  width: var(--scene-invoker-size);
+  min-width: var(--scene-invoker-size);
+  height: var(--scene-invoker-size);
   padding: 0;
 }
 .scene-framing .scene-framing-current svg { width: 42px; height: 32px; }
@@ -132,10 +180,8 @@ button.workspace-menu[data-workspace-navigation="true"] > svg { width: 36px; hei
    surface, animated lighting, or full-screen compositing layer. */
 .scene-framing button { color: #fff; }
 .scene-framing button svg { stroke-width: 1.8; filter: drop-shadow(0 1px 1px #000d) drop-shadow(0 0 3px #0007); }
-.scene-framing .scene-framing-options button svg { width: 34px; height: 28px; }
+.scene-framing .scene-framing-options button svg { width: var(--scene-icon-width); height: var(--scene-icon-height); }
 .scene-framing .scene-framing-options { left: calc(100% + 14px); right: auto; }
-.scene-framing .scene-framing-secondary { left: 0; right: auto; }
-.scene-framing .scene-framing-secondary button { justify-content: flex-start; }
 .retained-lab .scene-selection {
   top: calc(96px + var(--safe-top));
   left: 50%;
@@ -329,7 +375,7 @@ button.workspace-menu[data-workspace-navigation="true"] > svg { width: 36px; hei
   .retained-lab .scene-detail-reading:has(.case-brief[data-expanded="false"]) { top: auto; bottom: calc(72px + var(--safe-bottom)); max-width: 440px; max-height: calc(100dvh - 160px - var(--safe-top) - var(--safe-bottom)); }
 }
 @media (forced-colors:active) {
-  .retained-lab .scene-detail,.workspace-popover.workspace-popover-rail,.workspace-popover-rail .workspace-popover { background: Canvas; color: CanvasText; text-shadow: none; border: 1px solid CanvasText; }
+  .retained-lab .scene-detail,.workspace-popover-rail .workspace-popover { background: Canvas; color: CanvasText; text-shadow: none; border: 1px solid CanvasText; }
   .workspace-popover-rail .workspace-destinations button,.workspace-popover .workspace-tool { color: ButtonText; }
 }
 

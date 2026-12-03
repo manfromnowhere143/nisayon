@@ -100,3 +100,14 @@ export function formatLocator(moment: Moment, depth: Depth, evidence: string | n
 function truncate(s: string): string {
   return s.length > 24 ? `${s.slice(0, 24)}…` : s;
 }
+
+export function hasLabSelection(search: string): boolean {
+  const p = new URLSearchParams(search);
+  return ["evidence", "g", "c", "b", "r", "i", "p", "d", "k", "part", "pm", "study"].some(key => p.has(key));
+}
+
+/** Legacy instrument-only display links retain their destination without selecting a bay. */
+export function hasLabRoute(search: string): boolean {
+  const params = new URLSearchParams(search);
+  return hasLabSelection(search) || params.has("diag") || params.has("text");
+}

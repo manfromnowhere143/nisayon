@@ -1,5 +1,15 @@
 # Experiments
 
+## Current review route · 3 December 2026
+
+Start with the [workstream map](../STATE_OF_NISAYON.md). The newest
+[native phase comparison](../../experiments/ricci_phase03/README.md) retains
+68 executions and a rejected candidate. The [predictive calculation](../EDPI_PREDICTIVE.md)
+is an offline finite model, and the [physical measurement tools](../engineering/README.md)
+still require calibrated hardware evidence. The [N100 public packet](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb)
+retains completed real-data model integration; it is not a pending training run.
+Historical protocols below preserve their original scopes and acceptance rules.
+
 
 Latest: [26 November finite qualification and semantic-transfer reproduction](../../experiments/edpi_finite/README.md).
 The four-case campaign ties the strongest conventional selectors; its

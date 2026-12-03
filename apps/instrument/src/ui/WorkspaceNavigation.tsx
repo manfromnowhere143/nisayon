@@ -1,9 +1,9 @@
 import type { ResearchRoute } from "../research/navigation";
 import { InstrumentSymbol } from "./InstrumentSymbol";
-import { BrandMark } from "./BrandMark";
 
 type Surface = ResearchRoute["surface"];
 const destinations = [
+  ["products", "Products"],
   ["lab", "Laboratory"],
   ["system", "Library"],
   ["concepts", "Ricci"],
@@ -15,15 +15,13 @@ export function WorkspaceNavigation({
   current,
   navigate,
   prepareRicci,
-  home = false,
 }: {
   current: Surface;
   navigate: (surface: Surface) => void;
   prepareRicci?: (() => void) | undefined;
-  home?: boolean;
 }) {
   return (
-    <nav className="workspace-destinations" aria-label="Instrument navigation">
+    <nav className="workspace-destinations" role="navigation" aria-label="Instrument navigation">
       {destinations.map(([id, label]) => (
         <button
           type="button"
@@ -36,7 +34,7 @@ export function WorkspaceNavigation({
           onFocus={id === "concepts" ? prepareRicci : undefined}
           onClick={() => navigate(id)}
         >
-          {id === "lab" ? (
+          {id === "products" ? <InstrumentSymbol name="products" /> : id === "lab" ? (
             <InstrumentSymbol name="lab" />
           ) : (
             <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -65,19 +63,6 @@ export function WorkspaceNavigation({
           <i aria-hidden="true" />
         </button>
       ))}
-      {home ? (
-        <button
-          type="button"
-          aria-label="Home"
-          title="Home"
-          onClick={() => navigate("home")}
-          aria-current={current === "home" ? "page" : undefined}
-        >
-          <BrandMark size={28} />
-          <span>Home</span>
-          <i aria-hidden="true" />
-        </button>
-      ) : null}
     </nav>
   );
 }

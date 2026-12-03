@@ -1,0 +1,75 @@
+--- legacy/policy.py
++++ candidate/policy.py
+@@ -13,6 +13,7 @@
+ from .control import WholeBodyController
+ from .estimator import ContactESKF
+ from .interfaces import Command, TaskIntent, valid_packet
++from .phase_clock import LandingClock
+ 
+ 
+ class ProtectiveSupervisor:
+@@ -94,6 +95,7 @@
+         self.task_time = 0.0
+         self.landing_confirmations = 0
+         self.landing_confirmed = False
++        self.phase_clock = LandingClock()
+ 
+     def step(self, observation, tick, now, privileged_mode=None, *, modeled_elapsed_s=None):
+         if privileged_mode is not None and self.arm not in ["privileged", "fixed"]:
+@@ -125,19 +127,22 @@
+                 }
+                 self.task_time = now - self.phase_delay
+                 landing_search = 0.0
+-                if (
+-                    self.intent.kind == "lift_step_place"
+-                    and self.task_time >= 5.98
+-                    and not self.landing_confirmed
+-                ):
+-                    supported = self.filter.reliable[0] and observation.foot_wrench[0][2] > 20
+-                    self.landing_confirmations = self.landing_confirmations + 1 if supported else 0
+-                    if self.landing_confirmations >= 3:
+-                        self.landing_confirmed = True
++                phase_sample = None
++                if self.intent.kind == "lift_step_place":
++                    if now != tick * 0.02:
++                        raise ValueError("candidate requires pinned 50 Hz native clock")
++                    phase_sample = self.phase_clock.update(
++                        tick,
++                        bool(self.filter.reliable[0] and observation.foot_wrench[0][2] > 20),
++                        0 if modeled_elapsed_s is None else 1,
++                    )
++                    self.task_time = phase_sample.phase_s
++                    self.phase_delay = phase_sample.wait_s
++                    self.landing_confirmations = phase_sample.confirmations
++                    self.landing_confirmed = phase_sample.confirmed
++                    if phase_sample.latch_contact:
+                         self.controller.latch_left_contact(q)
+-                    else:
+-                        self.phase_delay = max(self.phase_delay, now - 5.98)
+-                        self.task_time = now - self.phase_delay
++                    elif not phase_sample.confirmed:
+                         landing_search = min(0.04, 0.02 * self.phase_delay)
+                 belief = self.bank.update(observation, estimate)
+                 selected = None
+@@ -177,10 +182,20 @@
+                 estimate["command_prediction_time_s"] = command_time
+                 estimate["task_phase_s"] = self.task_time
+                 estimate["landing_wait_s"] = self.phase_delay
++                if phase_sample is not None:
++                    estimate["phase_clock"] = {
++                        "phase_tick": phase_sample.phase_tick,
++                        "target_tick": phase_sample.target_tick,
++                        "wait_ticks": phase_sample.wait_ticks,
++                        "confirmations": phase_sample.confirmations,
++                        "confirmed": phase_sample.confirmed,
++                        "latch_contact": phase_sample.latch_contact,
++                    }
+                 torque, meta = self.controller.solve(
+                     predicted_q,
+                     v,
+-                    self.task_time + command_time - now,
++                    self.task_time + command_time - now
++                    if phase_sample is None else phase_sample.target_s,
+                     self.intent,
+                     unreliable_support=rejected,
+                     action=self.action,

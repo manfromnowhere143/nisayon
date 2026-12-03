@@ -63,7 +63,7 @@ async function mount(
   await waitFor(
     () =>
       !!host.querySelector(
-        ".system-workspace,.investigation-workspace,.research-error,.qualification-workspace,.develop-workspace",
+        ".system-workspace,.investigation-workspace,.research-error,.qualification-workspace,.develop-workspace,.products-page",
       ),
   );
 }
@@ -100,9 +100,9 @@ it("opens the verified system without starting a hidden robot scene", async () =
   expect(host.querySelector(".retained-lab")?.hasAttribute("inert")).toBe(true);
   expect(host.querySelector(".app")).toBeNull();
   expect(labLoader.fetch).not.toHaveBeenCalled();
-  await click(host.querySelector('[aria-label="Switch to paper ground"]')!);
-  expect(document.documentElement.dataset.ground).toBe("paper");
-  expect(localStorage.getItem("nisayon.ground")).toBe("paper");
+  await click(host.querySelector('[aria-label="Switch to black ground"]')!);
+  expect(document.documentElement.dataset.ground).toBe("black");
+  expect(localStorage.getItem("nisayon.ground.v2")).toBe("black");
 });
 
 it("keeps reviews under Develop and engine records under Library in the floating navigation", async () => {
@@ -271,6 +271,20 @@ it("leaves an invalid view explicit instead of showing a different investigation
   expect(document.documentElement.dataset.surface).toBe("research");
 });
 
+it("uses an accessible mark-only header on Library and Ricci", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  await mount("#view=system");
+  for (const surface of ["system", "concepts"]) {
+    if (surface === "concepts") await act(async () => window.dispatchEvent(new CustomEvent("nisayon:navigate", { detail: "concepts" })));
+    const brand = host.querySelector<HTMLButtonElement>(".research-brand")!;
+    expect(brand.textContent).toBe("");
+    expect(brand.getAttribute("aria-label")).toBe("Nisayon home");
+    expect(brand.querySelector("svg")).not.toBeNull();
+  }
+  await click(host.querySelector(".research-brand")!);
+  expect(host.querySelector(".home-page h1")?.textContent).toBe("Nisayon");
+});
+
 it("returns from the lab logo to the opening and preserves the recorded moment through history", async () => {
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   await mount();
@@ -279,24 +293,33 @@ it("returns from the lab logo to the opening and preserves the recorded moment t
   await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })));
   const moment = location.search;
   const app = host.querySelector(".app");
-  await act(async () => host.querySelector<HTMLAnchorElement>(".identity-brand")!.click());
-  expect(host.querySelector(".opening")).not.toBeNull();
+  const brand = host.querySelector<HTMLAnchorElement>(".identity-brand")!;
+  expect(brand.textContent).toBe("");
+  expect(brand.getAttribute("aria-label")).toBe("Nisayon home");
+  expect(brand.querySelector("svg")).not.toBeNull();
+  await act(async () => brand.click());
+  expect(host.querySelector(".home-page")).not.toBeNull();
   expect(new URLSearchParams(location.hash.slice(1)).get("view")).toBe("home");
   expect(location.search).toBe(moment);
   expect(host.querySelector(".retained-lab")?.hasAttribute("inert")).toBe(true);
   expect(host.querySelector(".app")).toBe(app);
-  expect(document.activeElement).toBe(host.querySelector(".opening h1"));
+  expect(host.querySelector(".retained-lab")?.hasAttribute("hidden")).toBe(true);
+  expect(document.activeElement).toBe(host.querySelector(".home-page h1"));
   await act(async () => history.back());
-  await waitFor(() => !host.querySelector(".opening"));
+  await waitFor(() => !host.querySelector(".home-page"));
   expect(location.search).toBe(moment);
   expect(host.querySelector(".retained-lab")?.hasAttribute("inert")).toBe(false);
   await act(async () => history.forward());
-  await waitFor(() => !!host.querySelector(".opening"));
-  await click(button("Open Nisayon"));
-  expect(host.querySelector(".opening")).toBeNull();
+  await waitFor(() => !!host.querySelector(".home-page"));
+  await act(async () => host.querySelector<HTMLAnchorElement>('.home-links a[href="#view=lab"]')!.click());
+  expect(host.querySelector(".home-page")).toBeNull();
   expect(host.querySelector(".app")).toBe(app);
   expect(location.search).toBe(moment);
   expect(host.querySelector(".scene-moment-control")?.getAttribute("aria-label")).toContain("1");
+  await act(async () => window.dispatchEvent(new CustomEvent("nisayon:navigate", { detail: "products" })));
+  expect(host.querySelector(".products-page")).not.toBeNull();
+  expect(host.querySelector(".retained-lab")?.hasAttribute("hidden")).toBe(true);
+  expect(host.querySelector(".app")).toBe(app);
 });
 
 it("hides a previous catalog immediately and ignores a superseded load", async () => {
@@ -581,8 +604,8 @@ it("keeps device access and theme in the compact native controls menu, without a
   device.focus(); await click(device);
   expect(host.querySelectorAll("dialog")).toHaveLength(1);
   await click(host.querySelector('[aria-label="Close Nisayon on this device"]')!);
-  await click(menu.querySelector('[aria-label="Switch to paper ground"]')!);
-  expect(document.documentElement.dataset.ground).toBe("paper");
+  await click(menu.querySelector('[aria-label="Switch to black ground"]')!);
+  expect(document.documentElement.dataset.ground).toBe("black");
   await act(async () => {
     history.replaceState(null, "", "/#view=system");
     window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -590,8 +613,20 @@ it("keeps device access and theme in the compact native controls menu, without a
   expect(host.querySelectorAll(".instrument-navigation > .workspace-popover-rail")).toHaveLength(1);
   expect(host.querySelectorAll('.instrument-navigation [aria-label="Contextual tools"]')).toHaveLength(1);
   expect(host.querySelectorAll('.instrument-navigation .workspace-tool-rail > button')).toHaveLength(1);
-  expect(host.querySelectorAll('.instrument-navigation .workspace-destinations > button')).toHaveLength(4);
+  expect(host.querySelectorAll('.instrument-navigation .workspace-destinations > button')).toHaveLength(5);
+  expect(host.querySelector('.instrument-navigation [aria-label="Home"]')).toBeNull();
 });
+
+it("returns home directly from the Products corner mark, not from Tools", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  await mount("#view=products");
+  const mark = host.querySelector<HTMLAnchorElement>(".product-home-mark")!;
+  expect(mark.getAttribute("aria-label")).toBe("Nisayon home");
+  expect(mark.textContent).toBe("");
+  await click(mark);
+  expect(host.querySelector(".home-page h1")?.textContent).toBe("Nisayon");
+});
+
 it("retains the verified catalog across Library, Develop and evidence navigation",async()=>{
  const loader=vi.fn(async()=>catalog);await mount('#view=system',loader);
  for(const view of ['develop','system','research','system']){

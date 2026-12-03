@@ -1,17 +1,15 @@
 # Nisayon instrument
 
-The [application](../../apps/instrument/README.md) includes the cinematic opening,
-recorded lab, research library and local portable review. The
-[mobile release](MOBILE_PWA_RELEASE_2026-11-09.txt) records the verified deployed
-runtime, responsive controls and offline recovery. The later
-[opening-theme change](OPENING_THEME_2026-11-09.txt) is integrated in source and
-has its own explicit deployment status. Public source publication does not
-promote a website or admit a new experiment result.
+The [application](../../apps/instrument/README.md) now includes permanent Home,
+Products, Film, a laboratory workcell, local contact protocols, retained replay,
+Ricci inspection and local portable review. The [current source record](../experiments/results/progress-2026-12-03/README.md)
+reconciles the completed November interface with the current engine. Product
+availability, recorded evidence and concept imagery remain explicitly distinct.
 
-The [current engine and interface source review](../experiments/results/main-refresh-2026-11-09/README.md)
-connects these components to their tests and scientific boundaries. Recorded
-motion, reconstructed geometry and future-vision imagery remain distinct.
-Physical-device and field-performance checks remain unmeasured.
+The November 27 Film release was checked in desktop Chrome and phone emulation.
+Physical phones and installed-PWA acceptance remain separate. Browser transport
+checks do not provide Python reassessment or complete v3 assignment verification.
+Website deployment and source publication retain separate records.
 
 The following design and lane assignments describe the original September build.
 

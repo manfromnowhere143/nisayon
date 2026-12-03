@@ -1,0 +1,204 @@
+unformatted: File would be reformatted
+   --> apps/instrument/scripts/prepare-projection-examples.py:6:1
+    |
+5   | """
+6   +
+7   | import hashlib
+--------------------------------------------------------------------------------
+29  |         files = {row["path"]: row for row in files}
+    -     return {"folder": folder, "index": json.loads(raw), "files": files,
+    -             "source": source, "index_sha256": index_sha, "manifest_sha256": manifest_sha}
+30  +     return {
+31  +         "folder": folder,
+32  +         "index": json.loads(raw),
+33  +         "files": files,
+34  +         "source": source,
+35  +         "index_sha256": index_sha,
+36  +         "manifest_sha256": manifest_sha,
+37  +     }
+38  |
+39  |
+    - measurement = packet("work/research/ui-engine-integration-2026-11-16", "fixtures-index.json",
+40  + measurement = packet(
+41  +     "work/research/ui-engine-integration-2026-11-16",
+42  +     "fixtures-index.json",
+43  |     "ed02f04c260426fb132224588e38cf4d739c00778923cc27b5a4f69e4db67f2f",
+44  |     "938ded3e54b3a183f8f053dadd91266c8fbaeb5fa54b9a567bb35738ff524635",
+    -     "6e7db24bfdfcbb4bf1b6ffc7f88c5e1a49df1816")
+    - explanation = packet("work/experiments/check-explanation-2026-11-16", "examples/index.json",
+45  +     "6e7db24bfdfcbb4bf1b6ffc7f88c5e1a49df1816",
+46  + )
+47  + explanation = packet(
+48  +     "work/experiments/check-explanation-2026-11-16",
+49  +     "examples/index.json",
+50  |     "81a714e603dfc245149af4f682fbf0cb261fe0a1c6f65e7a6f7208495cf4168c",
+51  |     "ad902514057e9da189c7ebbae759d9a7f16068cd5a807ab67255efc1cabffebc",
+    -     "12afda5f7e388744a0f6d64ac585663ea7f48112")
+    - underflow = packet("work/experiments/json-underflow-2026-11-16", "examples/index.json",
+52  +     "12afda5f7e388744a0f6d64ac585663ea7f48112",
+53  + )
+54  + underflow = packet(
+55  +     "work/experiments/json-underflow-2026-11-16",
+56  +     "examples/index.json",
+57  |     "0e693999052c1748ec19d764649f9e17143252e6538767d0456c6069c6d3bf57",
+58  |     "1c4d392f193f24b78c26d95eb12631bb7b97d4074c1a280e13bd40359f19b061",
+    -     "298a0a1b271afbaa8edd960800d5193583ae11be")
+59  +     "298a0a1b271afbaa8edd960800d5193583ae11be",
+60  + )
+61  | rows = []
+62  |
+63  |
+64  | def add(source, key, title, description, group, projections):
+    -     row = {"id": key, "title": title, "description": description, "group": group,
+    -            "sourceCommit": source["source"], "summary": None, "measurement": None, "explanation": None}
+65  +     row = {
+66  +         "id": key,
+67  +         "title": title,
+68  +         "description": description,
+69  +         "group": group,
+70  +         "sourceCommit": source["source"],
+71  +         "summary": None,
+72  +         "measurement": None,
+73  +         "explanation": None,
+74  +     }
+75  |     for role, (path, expected) in projections.items():
+--------------------------------------------------------------------------------
+92  | for fixture_id, key, title, description in [
+    -     ("scoring_change", "scoring-change", "A scoring change reuses an observation", "Authored software continuation. The scoring input changed; observation evidence was reused while analysis and confirmation ran. No robot trial."),
+    -     ("unattempted_reuse", "unattempted-reuse", "Reuse planned, never attempted", "Authored software control. An unknown population input blocked execution. Planned reusable checks remain unattempted."),
+    -     ("missing_history", "missing-history", "A previous receipt needs a new check", "Authored software control with a removed historical observation artifact. The public explanation deliberately withholds diagnostic text; receipt presence alone does not establish reusable evidence."),
+93  +     (
+94  +         "scoring_change",
+95  +         "scoring-change",
+96  +         "A scoring change reuses an observation",
+97  +         "Authored software continuation. The scoring input changed; observation evidence was reused while analysis and confirmation ran. No robot trial.",
+98  +     ),
+99  +     (
+100 +         "unattempted_reuse",
+101 +         "unattempted-reuse",
+102 +         "Reuse planned, never attempted",
+103 +         "Authored software control. An unknown population input blocked execution. Planned reusable checks remain unattempted.",
+104 +     ),
+105 +     (
+106 +         "missing_history",
+107 +         "missing-history",
+108 +         "A previous receipt needs a new check",
+109 +         "Authored software control with a removed historical observation artifact. The public explanation deliberately withholds diagnostic text; receipt presence alone does not establish reusable evidence.",
+110 +     ),
+111 | ]:
+112 |     fixture = fixtures[fixture_id]
+    -     add(explanation, key, title, description, "Dependency decisions", {role: ("examples/" + fixture[role], fixture[role + "_sha256"]) for role in ["summary", "explanation"]})
+113 +     add(
+114 +         explanation,
+115 +         key,
+116 +         title,
+117 +         description,
+118 +         "Dependency decisions",
+119 +         {
+120 +             role: ("examples/" + fixture[role], fixture[role + "_sha256"])
+121 +             for role in ["summary", "explanation"]
+122 +         },
+123 +     )
+124 |
+125 | for fixture in underflow["index"]["examples"]:
+126 |     nonzero = fixture["id"] == "nonzero_refused"
+    -     add(underflow, "nonzero-refused" if nonzero else "literal-zero",
+127 +     add(
+128 +         underflow,
+129 +         "nonzero-refused" if nonzero else "literal-zero",
+130 |         "A tiny nonzero value is refused" if nonzero else "Literal zero retains its meaning",
+    -         "Authored numeric-transport control using 1e-400. Its observation read failed before assessment; this example context is not a diagnosis of arbitrary failed imports." if nonzero else "Authored numeric-transport control using 0e-400. The declared equality is supported and agrees with the saved assessment. This is a software control, not a task or hardware result.",
+    -         "Numeric transport controls", {role: ("examples/" + record["path"], record["sha256"]) for role, record in fixture["projection_files"].items()})
+131 +         "Authored numeric-transport control using 1e-400. Its observation read failed before assessment; this example context is not a diagnosis of arbitrary failed imports."
+132 +         if nonzero
+133 +         else "Authored numeric-transport control using 0e-400. The declared equality is supported and agrees with the saved assessment. This is a software control, not a task or hardware result.",
+134 +         "Numeric transport controls",
+135 +         {
+136 +             role: ("examples/" + record["path"], record["sha256"])
+137 +             for role, record in fixture["projection_files"].items()
+138 +         },
+139 +     )
+140 |
+141 | fixtures = {row["id"]: row for row in measurement["index"]["rows"]}
+142 | for fixture_id, key, title, description in [
+    -     ("newton_reconstruct", "recorded-relation", "A recorded relation holds", "Analysis of retained Newton records. Lower tracked allocation and equal sampled payloads; the solver remains unconverged. No new simulator run."),
+    -     ("newton_rescore_equal_memory", "rejected-relation", "A recorded relation fails", "An exposed scoring control over historical Newton data. A matching rejection is a legitimate result."),
+    -     ("software_claim_mismatch", "claim-disagreement", "A saved claim disagrees", "Authored adversarial software control. The handler deliberately saved a supported verdict over a rejected relation."),
+    -     ("newton_substitute_factor_metric", "unresolved-semantics", "Measurement meaning is unresolved", "An exposed metric-substitution control. The recorded measurement does not meet the declared contract's semantics."),
+    -     ("newton_incomplete", "incomplete-execution", "An execution is incomplete", "An exposed incomplete-data control over retained Newton records. No complete measurement assessment is released."),
+    -     ("software_acquisition_failed", "acquisition-failed", "Input acquisition failed", "Authored software execution control. Input acquisition failed before any check was attempted."),
+143 +     (
+144 +         "newton_reconstruct",
+145 +         "recorded-relation",
+146 +         "A recorded relation holds",
+147 +         "Analysis of retained Newton records. Lower tracked allocation and equal sampled payloads; the solver remains unconverged. No new simulator run.",
+148 +     ),
+149 +     (
+150 +         "newton_rescore_equal_memory",
+151 +         "rejected-relation",
+152 +         "A recorded relation fails",
+153 +         "An exposed scoring control over historical Newton data. A matching rejection is a legitimate result.",
+154 +     ),
+155 +     (
+156 +         "software_claim_mismatch",
+157 +         "claim-disagreement",
+158 +         "A saved claim disagrees",
+159 +         "Authored adversarial software control. The handler deliberately saved a supported verdict over a rejected relation.",
+160 +     ),
+161 +     (
+162 +         "newton_substitute_factor_metric",
+163 +         "unresolved-semantics",
+164 +         "Measurement meaning is unresolved",
+165 +         "An exposed metric-substitution control. The recorded measurement does not meet the declared contract's semantics.",
+166 +     ),
+167 +     (
+168 +         "newton_incomplete",
+169 +         "incomplete-execution",
+170 +         "An execution is incomplete",
+171 +         "An exposed incomplete-data control over retained Newton records. No complete measurement assessment is released.",
+172 +     ),
+173 +     (
+174 +         "software_acquisition_failed",
+175 +         "acquisition-failed",
+176 +         "Input acquisition failed",
+177 +         "Authored software execution control. Input acquisition failed before any check was attempted.",
+178 +     ),
+179 | ]:
+180 |     fixture = fixtures[fixture_id]
+181 |     projections = {"summary": (fixture["summary"], fixture["summary_sha256"])}
+182 |     if fixture.get("measurement_review"):
+    -         projections["measurement"] = (fixture["measurement_review"], fixture["measurement_review_sha256"])
+183 +         projections["measurement"] = (
+184 +             fixture["measurement_review"],
+185 +             fixture["measurement_review_sha256"],
+186 +         )
+187 |     add(measurement, key, title, description, "Measurement records", projections)
+188 |
+    - (APP / "src/qualification/projectionExamples.ts").write_text("// Curated author labels, distinct from engine-bound experimental context.\nexport const PROJECTION_EXAMPLES = " + json.dumps(rows, indent=2) + " as const;\n")
+    - (TARGET / "sources.json").write_text(json.dumps({"status": "Recorded authored controls and historical analyses; no new robot or simulator execution", "sources": [{k: value[k] for k in ["source", "index_sha256", "manifest_sha256"]} for value in [measurement, explanation, underflow]], "examples": rows}, indent=2) + "\n")
+    - print(f"Curated {len(rows)} examples with independent source freezes; original sample bytes unchanged.")
+189 + (APP / "src/qualification/projectionExamples.ts").write_text(
+190 +     "// Curated author labels, distinct from engine-bound experimental context.\nexport const PROJECTION_EXAMPLES = "
+191 +     + json.dumps(rows, indent=2)
+192 +     + " as const;\n"
+193 + )
+194 + (TARGET / "sources.json").write_text(
+195 +     json.dumps(
+196 +         {
+197 +             "status": "Recorded authored controls and historical analyses; no new robot or simulator execution",
+198 +             "sources": [
+199 +                 {k: value[k] for k in ["source", "index_sha256", "manifest_sha256"]}
+200 +                 for value in [measurement, explanation, underflow]
+201 +             ],
+202 +             "examples": rows,
+203 +         },
+204 +         indent=2,
+205 +     )
+206 +     + "\n"
+207 + )
+208 + print(
+209 +     f"Curated {len(rows)} examples with independent source freezes; original sample bytes unchanged."
+210 + )
+    |
+
+1 file would be reformatted, 20 files already formatted

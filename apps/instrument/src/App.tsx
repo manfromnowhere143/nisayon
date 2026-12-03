@@ -172,6 +172,16 @@ function Instrument({ onSceneReady, onSceneProgress, onSceneTransfer, transportH
     sceneRef.current = handle;
     setScene(handle);
   }, []);
+  useLayoutEffect(() => {
+    if (!active) return;
+    // Re-enter from the same Hall composition, even if a previous visit
+    // ended in Bay, Grasp, Source room or a free camera.
+    setLabSetting("architecture");
+    setContactOpen(false);
+    store.setSceneFocus("lab");
+    store.setView("three-quarter");
+    sceneRef.current?.resetView();
+  }, [active, store]);
   const contactView = useCallback((enabled: boolean, view: ContactView | null) => { scene?.setContact(enabled, view); }, [scene]);
   const onFirstFrame = useCallback(() => { setSceneUnavailable(false); store.metrics.markFirstUsefulView(); onSceneReady(); }, [store, onSceneReady]);
 
@@ -355,7 +365,7 @@ function Instrument({ onSceneReady, onSceneProgress, onSceneTransfer, transportH
     <EvidenceIdentity.Provider value={`${generation.sha256}:${run.record.run.bundle_sha256}:${run.record.run.run_id}`}><div className="app" data-context-open={consoleOpen || contactOpen || mobilePane === "evidence" || inspecting || engineOpen || toolsOpen || state.inspector} data-setting={labSetting} data-destination={state.sceneFocus} data-depth={depth} data-mobile-pane={mobilePane} data-inspecting={inspecting} data-inspector={state.inspector ? "open" : "closed"}>
       <Identity generation={generation} caseRecord={caseRecord} active={active} />
       <nav className="scene-access" aria-label="Scene controls">
-        <SceneFraming onContact={openContact} onWorkstation={openWorkstation} value={state.sceneFocus} onChange={focus => { setContactOpen(false); store.setSceneFocus(focus); }} source={labSetting === "source"} onSource={() => { setContactOpen(false); setLabSetting(value => value === "source" ? "architecture" : "source"); }} onTools={origin => { setContactOpen(false); sceneToolsOrigin.current = origin; store.pause(); store.toggleInspector(false); setMobilePane("scene"); setInspection(null); setEngineOpen(false); setToolsOpen(true); }} />
+        <SceneFraming onContact={openContact} onWorkstation={openWorkstation} value={state.sceneFocus} onChange={focus => { setContactOpen(false); if (focus === state.sceneFocus) scene?.resetView(); else store.setSceneFocus(focus); }} source={labSetting === "source"} onSource={() => { setContactOpen(false); setLabSetting(value => value === "source" ? "architecture" : "source"); }} onTools={origin => { setContactOpen(false); sceneToolsOrigin.current = origin; store.pause(); store.toggleInspector(false); setMobilePane("scene"); setInspection(null); setEngineOpen(false); setToolsOpen(true); }} />
       </nav>
       <main className="stage">
         <ContactWorkbench open={active && contactOpen} onClose={() => setContactOpen(false)} origin={contactOrigin.current} onView={contactView} />

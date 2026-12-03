@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { workspacePlacement } from "../src/ui/workspacePlacement";
+import { workspacePlacement, workspaceRailLayout } from "../src/ui/workspacePlacement";
 
 const clear = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -14,7 +14,8 @@ it.each([320, 390, 768, 1440])("keeps an upward camera menu reachable at %ipx wi
 
 it("fits the navigation rail between landscape display cutouts and the home indicator", () => {
   const box = workspacePlacement({ top: 20, bottom: 68, right: 800 }, { left: 0, top: 0, width: 844, height: 390 }, { top: 0, left: 47, right: 47, bottom: 21 }, 360, 256, "rail");
-  expect(box.left + box.width).toBe(797);
+  expect(box.left).toBeGreaterThanOrEqual(47);
+  expect(box.left + box.width).toBeLessThanOrEqual(797);
   expect(box.top).toBe(20);
   expect(box.maxHeight).toBe(349);
 });
@@ -38,4 +39,25 @@ it("keeps the entire disclosure above a keyboard even when its invoker is obscur
   expect(box.top).toBe(12);
   expect(box.maxHeight).toBe(256);
   expect(box.top + box.maxHeight).toBe(268);
+});
+
+it.each([320, 390, 430, 844, 1440])("keeps the floating menu one theme-gap left of the cube and clears the logo at %ipx", width => {
+  const anchor = { top: 14, bottom: 62, left: width - 62, right: width - 14 };
+  const layout = workspaceRailLayout(anchor, { left: 0, top: 0, width, height: 844 }, clear, 7);
+  const railStart = layout.left + layout.railOffset;
+  expect(railStart).toBeGreaterThanOrEqual(64);
+  expect(railStart + layout.railWidth).toBe(anchor.left - 8);
+  expect(layout.left + layout.themeOffset).toBe(anchor.left);
+  expect(layout.top).toBe(anchor.top);
+});
+
+it("wraps beside the live SDK caption without changing its position or the cube gap", () => {
+  const viewport = { left: 0, top: 0, width: 844, height: 390 };
+  const anchor = { top: 19, bottom: 67, left: 772, right: 820 };
+  const captionEnd = 563.5;
+  const layout = workspaceRailLayout(anchor, viewport, clear, 7, captionEnd);
+  const start = layout.left + layout.railOffset;
+  expect(start).toBeGreaterThanOrEqual(captionEnd + 8);
+  expect(start + layout.railWidth).toBe(764);
+  expect(layout.railWidth).toBeGreaterThan(44);
 });

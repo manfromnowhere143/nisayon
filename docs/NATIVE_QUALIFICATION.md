@@ -130,7 +130,7 @@ evidence rather than trusting a caller-supplied success flag.
 flowchart TB
     accTitle: Native qualification, read witnesses and scoped reuse
     accDescr: Freeze the case, owner files, environment, tool and read policy. Record intent before native execution and retain calls, read attempts and failures. Read-only assessment requires valid complete evidence. Portable review executes no owner code. Reuse separately checks procedure, observations and verdict applicability; changed inputs require new evidence. Deployment acceptance remains unresolved.
-    C["Case + explicit owner context"] --> P["Freeze plan v2<br/>files · environment · tool · read policy"]
+    C["Case + explicit owner context"] --> P["Freeze plan v3<br/>files · environment · command · read policy"]
     P --> R["Record intent, then execute<br/>reference · control · candidate"]
     R --> W["Observe native calls and owner reads<br/>check identities before and after"]
     W --> E["Retain outcomes and failures<br/>manifest · seal · measured costs"]
@@ -251,12 +251,16 @@ source identities before and after execution. It redirects bytecode lookup to a 
 old `.pyc` cannot replace the pinned source. Source or environment changes,
 unexpected imports and unexecuted required calls prevent acceptance.
 
-New plans use `nisayon.qualification.plan.v2` and bind the read policy into every
-request; their observations use `nisayon.qualification.observation.v2`. The case
+New plans use `nisayon.qualification.plan.v3`, binding the package location and
+worker command as well as the read policy. Their observations retain
+`nisayon.qualification.observation.v2`. Completion requires an integer zero exit
+code, no recorded error and the exact command declared for that assignment.
+Internal consistency does not prove that the producer executed the command. The case
 schema and SDK call signatures remain unchanged. Historical v1 evidence remains
 readable and is explicitly labeled `legacy_declared_files_and_imports_only`.
-It cannot supply the read witness for a v2 plan. Replan before new execution;
-older readers cannot assess v2 evidence. This migration does not retroactively
+It cannot supply the read witness for a v2/v3 plan. Historical v2 plans retain
+their read scope without retroactive command binding. Replan before new execution;
+older readers cannot assess a newer plan version. This migration does not retroactively
 promote the coverage of a historical verdict.
 
 An older review bundle can report `assessment_mismatch` because its recorded

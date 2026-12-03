@@ -55,7 +55,7 @@ function selectedRow(): string {
 }
 async function sceneCaption() {
   await act(async () => container!.querySelector<HTMLButtonElement>('.scene-access button')!.click());
-  await act(async () => [...container!.querySelectorAll<HTMLButtonElement>('.scene-framing-secondary button')].find(b => b.textContent === 'Adjust view')!.click());
+  await act(async () => [...container!.querySelectorAll<HTMLButtonElement>('.scene-framing-secondary button')].find(b => b.getAttribute('aria-label') === 'Adjust view')!.click());
   return text('.scene-caption .num');
 }
 function text(selector: string): string {
@@ -400,14 +400,14 @@ describe("interrupted transitions", () => {
   it("keeps the selected moment through a ground change and a resize", async () => {
     await mount("?i=7&p=before");
     await press("t");
-    expect(document.documentElement.getAttribute("data-ground")).toBe("paper");
+    expect(document.documentElement.getAttribute("data-ground")).toBe("black");
     await act(async () => {
       window.dispatchEvent(new Event("resize"));
     });
     expect(selectedRow()).toBe("row 7");
     expect(new URLSearchParams(window.location.search).get("p")).toBe("before");
     await press("t");
-    expect(document.documentElement.getAttribute("data-ground")).toBe("black");
+    expect(document.documentElement.getAttribute("data-ground")).toBe("paper");
   });
 });
 

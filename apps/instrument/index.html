@@ -10,21 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="Nisayon" />
     <title>Nisayon — An experiment engine for physical AI</title>
     <meta name="description" content="Nisayon is an experiment engine for physical AI. Inspect robot experiments, qualify software changes with native checks, and review portable evidence." />
-    <script>
-      // Start the first-paint image before the application module. Deep links
-      // into the instrument do not pay for cinematic media.
-      (() => {
-        const view = new URLSearchParams(location.hash.slice(1)).get('view');
-        if (view === 'home' || (!view && !location.search)) {
-          const image = document.createElement('link');
-          image.rel = 'preload'; image.as = 'image'; image.fetchPriority = 'high';
-          image.href = '/media/cinematic/hall-1600.webp';
-          image.imageSrcset = '/media/cinematic/hall-960.webp 960w, /media/cinematic/hall-1600.webp 1600w';
-          image.imageSizes = '(max-width: 700px) 120vw, 100vw';
-          document.head.append(image);
-        }
-      })();
-    </script>
+
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#08090b" />
     <link rel="canonical" href="https://nisayon.danielwahnich.dev/" />
@@ -129,17 +115,15 @@
           document.documentElement.style.fontSize = text + "%";
         }
         try {
-          var stored = window.localStorage.getItem("nisayon.ground");
+          var stored = window.localStorage.getItem("nisayon.ground.v2");
           var ground =
             stored === "paper" || stored === "black"
               ? stored
-              : window.matchMedia("(prefers-color-scheme: light)").matches
-                ? "paper"
-                : "black";
+              : "paper";
           document.documentElement.setAttribute("data-ground", ground);
           document.querySelector('meta[name="theme-color"]').content = ground === "paper" ? "#f8f9fb" : "#050506";
         } catch (error) {
-          document.documentElement.setAttribute("data-ground", "black");
+          document.documentElement.setAttribute("data-ground", "paper");
         }
       })();
     </script>

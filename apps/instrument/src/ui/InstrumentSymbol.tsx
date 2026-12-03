@@ -1,6 +1,7 @@
 import type { SVGProps } from "react";
 
 export type InstrumentSymbolName =
+  | "products"
   | "lab"
   | "motion"
   | "brain"
@@ -32,6 +33,7 @@ export function InstrumentSymbol({
       focusable="false"
       {...props}
     >
+      {name === "products" ? <><rect x="5" y="5" width="10" height="10" rx="1"/><rect x="21" y="5" width="10" height="10" rx="1"/><rect x="5" y="21" width="10" height="10" rx="1"/><path d="M21 21h10v10H21ZM15 10h6M10 15v6M26 15v6M15 26h6" opacity=".55"/></> : null}
       {name === "lab" ? (
         <>
           <path d="M6 29V9l14-5 10 6v19M6 9l14 5 10-4M20 14v15M4 30h28M11 26l5-2 8 2M13 24v-6l5-3" />

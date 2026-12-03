@@ -1,0 +1,182 @@
+{
+  "schema": "nisayon.engineering.verification.v1",
+  "reviewed_on": "2026-12-03",
+  "status": "bounded_software_verified_physical_and_workspace_qualification_incomplete",
+  "base_commit": "ef06feffde36b0e963abfe8174e1778101cf139a",
+  "python": "3.12.13",
+  "host": "Apple M1 Pro",
+  "verified_components": {
+    "examples/qualification/instrumentation_checks.py": "c9f58ee316550ca6d63899c3822eb57161ea4bd14bcd1023f518a11f08573270",
+    "scripts/check_engineering_standard.py": "4e162cfc1613d0f24f8e028c360a7325d4b85ac4b6aa6b70b23e5b1d5ac56558",
+    "src/nisayon/instrumentation/__init__.py": "62941dfdf027d14d996075390c3da6d58349c5c6774fe248c5e018012c7ddeee",
+    "src/nisayon/instrumentation/__main__.py": "782d48262fa353e395c08e06a3c97ce0814d7dce41ffe951d01310d44f5bc94c",
+    "src/nisayon/instrumentation/clocks.py": "97120e67a4eb5e09acfef28f4609a7f5d893217209cd6a3f967cf983e6bb2d2f",
+    "src/nisayon/instrumentation/measurement.py": "e98bc4e5ae4c0ef1f1a0f6b1d0451bb922ace3cf9580010f25265947900bf6d9",
+    "src/nisayon/instrumentation/repeatability.py": "c7a16b4665e15a6fa9364e2c352bb0be706cfbf37072f361e419408557f2b74b",
+    "src/nisayon/instrumentation/rtde.py": "30124e0a9df30ce7457a18b9d62bff0fc556ae0ae7f0b9040f532c96af93c7c9",
+    "tests/instrumentation/test_engineering_register.py": "7cf01ff35db252c3b46443c9a8d1fe9edb12ac8cdae7706af9afde56510cb13d",
+    "tests/instrumentation/test_physical_instrumentation.py": "89e210699c1e19c3d48c21aff0cfc90974f929c7066d342d6f8de5b70d8dbd12",
+    "tests/instrumentation/test_qualification_integration.py": "09c0c69363991084e553052f78d17f654a006eabb3e1295d02727669305bd720",
+    "tests/instrumentation/test_repeatability.py": "c5a44b70eae6b4318c888afbf1fb63c61c540f7fbeba12baf92e0caa328db711",
+    "work/research/frontier-qualification-2026-12-03/measure_local.py": "155cfc38eca0a9c7234eb8f93e0e322c6f62a83d4767fe4391055188c2710dc0"
+  },
+  "checks": [
+    {
+      "name": "base_full_suite",
+      "command": "PYTHONPATH=<owned-root>/src uv run --frozen pytest --junitxml=<packet>/full-suite.xml",
+      "exit_code": 1,
+      "result": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "15",
+        "skipped": "88",
+        "tests": "2931",
+        "time": "623.705",
+        "timestamp": "2026-12-03T17:21:46.311004+02:00",
+        "hostname": "daniels-MacBook-Pro-2.local"
+      },
+      "diagnosis": "All 15 failures are tests/test_lab_contact.py requiring the missing locked MuJoCo profile. Other 2828 tests pass; 88 skips remain explicit. The failed invocation is retained."
+    },
+    {
+      "name": "native_profile_regression",
+      "command": "uv sync --frozen --group native; PYTHONPATH=<owned-root>/src uv run --frozen --group native pytest tests/test_lab_contact.py tests/qualification/test_native*.py",
+      "exit_code": 0,
+      "result": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "224",
+        "time": "40.894",
+        "timestamp": "2026-12-03T17:32:50.210642+02:00",
+        "hostname": "daniels-MacBook-Pro-2.local"
+      },
+      "scope": "All base-run failures plus every collection-skipped MuJoCo module. No historical environment synchronized."
+    },
+    {
+      "name": "instrumentation_and_register_native_profile",
+      "command": "PYTHONPATH=src .venv/bin/python -m pytest tests/instrumentation",
+      "exit_code": 0,
+      "result": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "98",
+        "time": "2.269",
+        "timestamp": "2026-12-03T17:33:26.779360+02:00",
+        "hostname": "daniels-MacBook-Pro-2.local"
+      }
+    },
+    {
+      "name": "maintained_python_lint",
+      "exit_code": 0,
+      "reference": "maintained-lint.json"
+    },
+    {
+      "name": "maintained_python_format",
+      "exit_code": 1,
+      "reference": "maintained-format.log",
+      "scope": "One unchanged base source: src/nisayon/lab/service.py"
+    },
+    {
+      "name": "whole_workspace_lint",
+      "exit_code": 1,
+      "diagnostics": 1046,
+      "files": 333,
+      "reference": "workspace-lint.json",
+      "scope": "Unchanged historical files; preserved original source bytes"
+    },
+    {
+      "name": "whole_workspace_format",
+      "exit_code": 1,
+      "files": 385,
+      "reference": "workspace-format.log"
+    },
+    {
+      "name": "documentation",
+      "exit_code": 1,
+      "errors": 6,
+      "reference": "docs-check.json",
+      "scope": "All six broken links are unchanged base paths; new measurement documentation has no reported errors."
+    },
+    {
+      "name": "locked_environment",
+      "command": "uv lock --check --offline",
+      "exit_code": 0,
+      "scope": "Only packaging changes version, from 26.3 to 26.4; three etils optional edge markers normalized by resolver."
+    },
+    {
+      "name": "make_check",
+      "exit_code": 2,
+      "reference": "make-check.log",
+      "scope": "Register passes; execution stops at 1046 preexisting lint diagnostics. No green make check claim."
+    },
+    {
+      "name": "final_documentation",
+      "exit_code": 1,
+      "reference": "docs-check-final.json",
+      "scope": "Same six existing links after final documentation edits."
+    }
+  ],
+  "cross_profile_coverage": {
+    "unique_passed_cases": 2973,
+    "overlap": 79,
+    "base_failures_cleared_by_native_rerun": 15,
+    "uncleared_base_failures": [],
+    "scope": "Union of actual cases across two named environments, not a single all-green full-suite invocation."
+  },
+  "comparisons": {
+    "packaging": "packaging-comparison.json",
+    "local_cpu": "local-controls-v2/measurement.json",
+    "initial_failures": "before.xml",
+    "source_inspection": "source-inspection.json"
+  },
+  "limits": [
+    "No physical Braude dataset or calibration was evaluated.",
+    "No GPU or other cloud resource was started.",
+    "No statistical coverage, causal pad effect, deployment acceptance or workspace-wide frontier qualification.",
+    "Source review bindings are authored evidence, without an external trusted signer or independent scientific adjudication.",
+    "Local timing ran with the full Python suite concurrently; acquisition/reset/verification costs and GPU inference are excluded."
+  ],
+  "artifact_sha256": {
+    "work/research/frontier-qualification-2026-12-03/before.xml": "aa47170d0e10b5c3bef7450903665193d5c942d8732e898e054d4d5afcd57c91",
+    "work/research/frontier-qualification-2026-12-03/development-attempts.json": "84a96fd1061cbc379bb85ceadde07a8638eb94442123dd3e0edbb0d881e86923",
+    "work/research/frontier-qualification-2026-12-03/docs-check-final.json": "ea51e11a341032d0c435fe24b0e10005d132721523b8752fba641fd3ec7b867a",
+    "work/research/frontier-qualification-2026-12-03/docs-check.json": "4b6ae8e75e466de645fbaba428c574ab1680532986d113fa241edc78fdbe1251",
+    "work/research/frontier-qualification-2026-12-03/first-instrumentation.xml": "f4106f54be94c036732f657b0e4761b93cea141da5f0b208ba3ab176522fbe7b",
+    "work/research/frontier-qualification-2026-12-03/full-suite.log": "06a71ea6c9f08473049d00828cb4a580685d03c2652017f9e3cb8162b8b73af8",
+    "work/research/frontier-qualification-2026-12-03/full-suite.xml": "a63a8ccdfd7a6efdc0383d71101cfa5079b6cfe08daf3b9ab0211a0f142ccf30",
+    "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml": "dd3cbfecf2660f1c0345d7b9fa8bde6d0b51afab79ef1a67838d4df876276a80",
+    "work/research/frontier-qualification-2026-12-03/instrumentation.xml": "a79d12e43c6e358ab08ff0b729f94c51a214acf535261332af3e7e4a57e7095d",
+    "work/research/frontier-qualification-2026-12-03/inventory-expansion.json": "9f3a7ff04b097e88ff0460fb68be76406390b07aae79cfeffbc15be49ea86b68",
+    "work/research/frontier-qualification-2026-12-03/local-controls/measurement.json": "7c50d1d7038b1f1e04d6ca12b1b3eac614363014da1a5cbde492b517d02bc5a9",
+    "work/research/frontier-qualification-2026-12-03/local-controls/missing.input.json": "88b32a21d9d3baeb687a0a779bf38c21c4eec1056e9a263a0ed4c1aea37e54c7",
+    "work/research/frontier-qualification-2026-12-03/local-controls/missing.output.json": "8ae6e0eb9a3eea0121315429cf37bb039c83d0a6bdc0687d2cfc273443672bd9",
+    "work/research/frontier-qualification-2026-12-03/local-controls/reference_uncertain.input.json": "8d350d32b2db22ab489243335c252d0bd71baefa8500694f647d8234c726f631",
+    "work/research/frontier-qualification-2026-12-03/local-controls/reference_uncertain.output.json": "16be2bf76a21ac94a92cf47001b68349b977cd74fa73d96b64b8a9b3fd056db8",
+    "work/research/frontier-qualification-2026-12-03/local-controls/repeatable_bias.input.json": "d151fae844e06ab2ef9588f79e2ba3267984c1a5c8f49cdc32771160185e4177",
+    "work/research/frontier-qualification-2026-12-03/local-controls/repeatable_bias.output.json": "6024d8d1fe6ba6b9c91378785e197162d679f356729d4eadad9d4a1371fbd259",
+    "work/research/frontier-qualification-2026-12-03/local-controls/within_bounds.input.json": "1127c31848b8c21de8f74e8a38f3b9c5a3b527887f2a5d89135ad402a123381c",
+    "work/research/frontier-qualification-2026-12-03/local-controls/within_bounds.output.json": "fadefc377799e1f409f46129d51e687d2b372d282dcb81faf9cefa23e510bc98",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/measurement.json": "1e9b54d1d2fac9c65abbc27ff5fbd60b544d62d6eea19247e2499e6a4a08337b",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/missing.input.json": "88b32a21d9d3baeb687a0a779bf38c21c4eec1056e9a263a0ed4c1aea37e54c7",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/missing.output.json": "8ae6e0eb9a3eea0121315429cf37bb039c83d0a6bdc0687d2cfc273443672bd9",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/reference_uncertain.input.json": "8d350d32b2db22ab489243335c252d0bd71baefa8500694f647d8234c726f631",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/reference_uncertain.output.json": "16be2bf76a21ac94a92cf47001b68349b977cd74fa73d96b64b8a9b3fd056db8",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/repeatable_bias.input.json": "d151fae844e06ab2ef9588f79e2ba3267984c1a5c8f49cdc32771160185e4177",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/repeatable_bias.output.json": "6024d8d1fe6ba6b9c91378785e197162d679f356729d4eadad9d4a1371fbd259",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/within_bounds.input.json": "1127c31848b8c21de8f74e8a38f3b9c5a3b527887f2a5d89135ad402a123381c",
+    "work/research/frontier-qualification-2026-12-03/local-controls-v2/within_bounds.output.json": "fadefc377799e1f409f46129d51e687d2b372d282dcb81faf9cefa23e510bc98",
+    "work/research/frontier-qualification-2026-12-03/maintained-format.log": "0d371127829a39b55d94e8000bcf698c1caccb9203d4e5b21c57f16c7fa0f111",
+    "work/research/frontier-qualification-2026-12-03/maintained-lint.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "work/research/frontier-qualification-2026-12-03/make-check.log": "c468c5440943a3451005f32788a1b28d60a8e6529a6e79b85fbe3c9ffee32706",
+    "work/research/frontier-qualification-2026-12-03/native-instrumentation.xml": "93be24817028e590a0978b5389523fe83da35de0bdb19dd545241f684132b67a",
+    "work/research/frontier-qualification-2026-12-03/native-regression.log": "6784dbfc53a643b3ba4fa4e2a682ca7d844f82aa13cbb6236529ee2548cb4fb8",
+    "work/research/frontier-qualification-2026-12-03/native-regression.xml": "53da0ec56e05304b0f2b65e3016e0bb2f8e8edb7327746f2755db514d21ccf5c",
+    "work/research/frontier-qualification-2026-12-03/packaging-comparison.json": "183aed5c5fe387b179b429df7c7ca6b5a2dafa270bb38708f176bf2441203dc1",
+    "work/research/frontier-qualification-2026-12-03/source-inspection.json": "ecc9a130464658f4f870ee9287dc00f159a693dcb14dd51a39fc664fc87fed10",
+    "work/research/frontier-qualification-2026-12-03/workspace-format.log": "f7c9239362931ee140db5c567ace02d37a2f5e08e03a82549c135a766a249d4f",
+    "work/research/frontier-qualification-2026-12-03/workspace-lint.json": "41681633eaf8962494c168a8196829fd1e46970ea468f656c7335e1b28733a16"
+  }
+}

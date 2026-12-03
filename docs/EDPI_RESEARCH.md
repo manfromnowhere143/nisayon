@@ -1,5 +1,11 @@
 # From change qualification to retained physical competence
 
+**Implementation update · 3 December 2026.** The [gated predictive extension](EDPI_PREDICTIVE.md)
+adds exact finite joint-scenario analysis to the existing engine. The
+[phase-clock candidate](../experiments/ricci_phase03/README.md) is rejected after
+three regressions. The program below retains its earlier research scope; the
+[current-state map](STATE_OF_NISAYON.md) connects subsequent implementations.
+
 **Research direction · 26 November 2026.** Evidence-Directed Physical
 Intelligence (EDPI) is an internal research program. Its long-term question is
 whether a physical learning system can discover consequential gaps in its
@@ -38,6 +44,14 @@ abstention; the [prior-art matrix](../experiments/edpi_phase2/PRIOR_ART.md) iden
 established alternatives and the limits of the literature review.
 
 ## The architecture follows the authority boundary
+
+The [3 December predictive extension](EDPI_PREDICTIVE.md) adds exact offline
+regret bounds over supplied joint scenarios, with separate admissibility and
+absolute-loss limits. A 68-episode native landing-clock comparison reproduced
+all 34 legacy trajectories exactly, but the candidate lost three completions
+and is not promoted. Current world-model and decision-focused prior art is
+recorded with implementation maturity; predictive control, calibration coverage,
+fresh task confirmation and owner value remain open.
 
 Candidate generation may change a controller. Experimental reasoning may propose
 what to observe. Neither may redefine measurement semantics, acceptance criteria,

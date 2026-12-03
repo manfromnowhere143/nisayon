@@ -41,6 +41,10 @@ export function offlinePlugin(root: string): Plugin {
           "apple-touch-icon.png",
           "media/cinematic/hall-960.webp",
           "media/cinematic/hall-1600.webp",
+          "media/film/home-cover-ricci-portrait-v1.webp",
+          ...["engine", "cloud", "intelligence", "ricci", "skills"].flatMap(name =>
+            [640, 1200].map(width => `media/products/${name === "ricci" ? "editorial-v2" : "editorial-v1"}/${name}-${width}.webp`),
+          ),
           FLOOR_OCCLUSION.slice(1),
           `research/${CATALOG_SHA}/catalog.json`,
         ]) {

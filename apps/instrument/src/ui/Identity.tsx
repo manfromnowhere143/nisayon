@@ -64,7 +64,7 @@ export function Identity({ generation, caseRecord, active = true }: Props) {
   ];
   return (
     <header ref={header} className="identity">
-      <a className="identity-brand" href="/" aria-label="Nisayon home" onClick={(event) => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); openResearch("home"); } }}><BrandMark /><span>Nisayon</span></a>
+      <a className="identity-brand" href="/" aria-label="Nisayon home" onClick={(event) => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); openResearch("home"); } }}><BrandMark /></a>
       <div className="identity-main">
         <span className="identity-case">
           {caseRecord.case_id}

@@ -1,26 +1,25 @@
 # Nisayon instrument
 
-The interface deployed at <https://nisayon.danielwahnich.dev/> opens with a short
-silent robot sequence, then gives direct access to retained evidence and the
-existing instrument in the same application. The full intro opens deliberately
-in a viewport-sized dialog. The imagery communicates a future vision; it is not
-current robot telemetry. Portable review reads files locally in the browser.
+Home remains available while Film, Products, Laboratory, Developers and the Ricci
+exhibit open through explicit navigation. Film uses the existing transport to
+start and replay; at natural end, its cover and timeline reset. Products names
+five directions and displays their availability: Engine is a developer preview,
+Cloud and Skills are planned, Ricci Intelligence is research, and Ricci is an
+unvalidated hardware concept.
 
-The [9 November mobile release record](../../docs/ui/qualification/mobile-controls-2026-11-09/deployment.json)
-binds the deployed runtime and public readback. Source integration into main is
-separate from deployment; a new main commit does not automatically publish a site
-or admit new engine evidence.
+The laboratory combines retained replay, bounded local contact protocols and
+read-only Ricci inspection. Recorded observations, newly computed local protocol
+results and authored Motion Study imagery have different meanings. A visual
+robot body is not a calibrated physical measurement or a hardware connection.
 
-The mobile pass adds safe-area spacing, compact workspace controls and offline
-setup recovery after reconnecting. The [qualification record](../../docs/ui/qualification/mobile-pwa-2026-11-09/review.json)
-and [final correction](../../docs/ui/qualification/mobile-controls-2026-11-09/review.json)
-separate responsive browser checks from physical-device testing that remains
-unperformed.
-
-A browser instrument for one persistent moment of a retained robot experiment.
-The robot is a schematic reconstruction from stored configuration; the readings
-keep their original observation semantics; the evaluator's decision is shown
-verbatim. Contract: `docs/ui/DATA_CONTRACT.md`. Design: `docs/ui/FINAL_DESIGN.md`.
+The [current source record](../../docs/experiments/results/progress-2026-12-03/README.md)
+reconciles the November 27 interface with December engine work. The retained
+interface release passed 761 frontend tests, strict TypeScript and build, plus
+desktop Chrome and phone-emulation Film checks. Physical-device acceptance
+remains unperformed. Fresh checks of this source projection are recorded separately.
+Source publication does not automatically deploy the website or admit a new
+scientific result. The [workstream map](../../docs/STATE_OF_NISAYON.md) gives the
+research and product boundaries.
 
 ## Run
 

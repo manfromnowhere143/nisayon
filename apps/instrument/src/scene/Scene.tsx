@@ -229,6 +229,9 @@ export function Scene({ frame, ghostFrame, model, modelSha, generation, ghostMod
     return bindOrbitGestures(box, {
       orbit: (dx, dy) => handleRef.current?.orbit(dx * .006, dy * .006),
       zoom: factor => handleRef.current?.zoom(factor),
+      zoomAt: (factor, x, y) => handleRef.current?.zoom(factor, { x, y }),
+      pan: (dx, dy) => handleRef.current?.pan(dx, dy),
+      wheelZoom: true,
       tap: event => {
         const rect = box.getBoundingClientRect();
         const hit = handleRef.current && rect.width && rect.height ? handleRef.current.pick((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2) : null;
@@ -241,16 +244,16 @@ export function Scene({ frame, ghostFrame, model, modelSha, generation, ghostMod
 
   return (
     <div ref={boxRef} className="scene-box" data-mode={mode} data-focus={focus} data-setting={setting} data-presentation={sceneIssue ? "unavailable" : asset && painted ? "ready" : "preparing"}
-      data-focus-control tabIndex={0} role="group" aria-label="Interactive laboratory. Arrow keys orbit, plus and minus zoom, Home resets the camera. Enter opens the experiment console. Select a body from Scene controls."
+      data-focus-control tabIndex={0} role="group" aria-label="Interactive laboratory. Arrow keys orbit, Shift and arrow keys pan, plus and minus zoom, Home resets the camera. Enter opens the experiment console. Select a body from Scene controls."
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
         const handle = handleRef.current;
         if (event.key === "Enter") { event.preventDefault(); workstationRef.current(event.currentTarget); return; }
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "Home", "Escape"].includes(event.key)) event.preventDefault();
-        if (event.key === "ArrowLeft") handle?.orbit(-.12, 0);
-        if (event.key === "ArrowRight") handle?.orbit(.12, 0);
-        if (event.key === "ArrowUp") handle?.orbit(0, -.08);
-        if (event.key === "ArrowDown") handle?.orbit(0, .08);
+        if (event.key === "ArrowLeft") event.shiftKey ? handle?.pan(-28, 0) : handle?.orbit(-.12, 0);
+        if (event.key === "ArrowRight") event.shiftKey ? handle?.pan(28, 0) : handle?.orbit(.12, 0);
+        if (event.key === "ArrowUp") event.shiftKey ? handle?.pan(0, -28) : handle?.orbit(0, -.08);
+        if (event.key === "ArrowDown") event.shiftKey ? handle?.pan(0, 28) : handle?.orbit(0, .08);
         if (event.key === "+" || event.key === "=") handle?.zoom(.88);
         if (event.key === "-") handle?.zoom(1.12);
         if (event.key === "Home" || event.key === "Escape") handle?.resetView();

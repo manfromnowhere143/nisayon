@@ -3,9 +3,8 @@
 **Qualification under change for physical AI.**
 
 A robot policy can fail after a calibration update, a delayed observation or a
-reset, even when its learned weights are unchanged. Recovering the task requires
-more than a successful rerun: the correction must address the failure, preserve
-task progress and survive fresh confirmation.
+reset, even when its learned weights are unchanged. A correction must address
+the failure, preserve task progress and survive fresh confirmation.
 
 Nisayon is an experiment engine for that work. Given a working deployment, a
 changed deployment and a failed task, it binds the relevant source and inputs,
@@ -41,8 +40,9 @@ observations that distinguish declared causes or correction choices. These tools
 have separate entry points and acceptance rules; the implementation map below
 shows their boundaries.
 
-The browser instrument makes retained evidence inspectable through recorded
-scenes and bounded JSON projections. **Ricci has separate exhibit and physical
+The browser instrument combines retained replay, bounded local contact protocols
+and read-only scientific inspection. Recorded observations, newly computed local
+results and authored imagery remain distinguishable. **Ricci has separate exhibit and physical
 research paths within Nisayon.** Its authored Motion Study remains a design
 artifact. The [Ricci Brain 01 experiment](experiments/ricci_brain01/README.md)
 now tests contact/load decisions in a pinned G1 reference simulation, with a
@@ -58,9 +58,11 @@ untouched case using the frozen procedure.
 
 [Try the SDK](docs/QUICKSTART.md) · [Available capabilities](docs/CAPABILITIES.md) ·
 [Research direction](docs/EDPI_RESEARCH.md) ·
-[Latest qualification experiment](experiments/edpi_finite/README.md) ·
+[Predictive evidence](docs/EDPI_PREDICTIVE.md) ·
+[Latest native experiment](experiments/ricci_phase03/README.md) ·
 [Open the instrument](https://nisayon.danielwahnich.dev/)
 
+[Current state across the workstreams](docs/STATE_OF_NISAYON.md) ·
 [System map](#the-system-and-the-next-proof) · [Results](#what-the-experiments-found) ·
 [Code and review](#inspect-the-work) ·
 [Latest progress](#latest-progress) ·
@@ -87,7 +89,7 @@ complete-cost headroom are still missing.
 ```mermaid
 flowchart TB
     accTitle: Nisayon implementation, ownership and evidence boundaries
-    accDescr: An engineer owns the deployment, dependency declarations and acceptance rule. Explicit commands enter one of three implemented execution paths. Each retains its own records. Scoped readers inspect those records without executing owner code; the Phase II supplement checks its full frozen input assignment as well as outputs. The browser displays bounded projections. These paths do not form a general autonomous dispatcher, and none grants deployment acceptance by itself.
+    accDescr: An engineer owns the deployment, dependency declarations and acceptance rule. Explicit commands enter one of three implemented execution paths. Each retains its own records. Scoped readers inspect those records without executing owner code; the Phase II supplement checks its full frozen input assignment as well as outputs. The browser displays bounded projections. Captured measurement checks can supply declared check inputs. Finite predictive analysis returns conditional bounds; its predictor integration remains proposed. These paths do not form a general autonomous dispatcher, and none grants deployment acceptance by itself.
     O["ENGINEER / OWNER<br/>deployment · change · acceptance rule"]:::contract
     L["Closed-loop task pairs<br/>policy + simulator"]:::execution
     N["Native comparisons<br/>reference · control · candidate"]:::execution
@@ -95,6 +97,9 @@ flowchart TB
     O --> L
     O --> N
     O --> Q
+    M["Captured measurements<br/>clock · calibration · validity"]:::record --> Q
+    H["Supplied joint scenarios"]:::record --> F["Finite predictive bounds<br/>regret · loss · admissibility"]:::execution
+    F -. "future predictor adapter" .-> Q
     L --> E[("RETAIN<br/>source · observations · failures<br/>receipts · measured costs")]:::record
     N --> E
     Q --> E
@@ -204,107 +209,48 @@ have distinct scopes.
 | What makes a correction acceptable? | [Fresh-confirmation obligation](docs/evaluation/CONFIRMATION_OBLIGATION.md), [assessment code](src/nisayon/evaluation/confirmation.py) and [failure paths](tests/evaluation/). |
 | What did the comparisons actually show? | [Results below](#what-the-experiments-found), [complete experiment index](docs/experiments/README.md), and each result's protocol, retained failures and reproduction commands. |
 | Can this checkout reproduce the software checks? | [Development setup](docs/DEVELOPMENT.md), [locked dependencies](uv.lock) and [Linux/macOS checks](.github/workflows/ci.yml). Optional-stack and private-store skips remain explicit. |
-| What did the current repository review verify? | [23 November source and diagram reconciliation](docs/experiments/results/source-refresh-2026-11-23/README.md), [native SDK comparison](docs/experiments/results/native-sdk-2026-10-23/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
-| What remains unproved? | [Current research decision](docs/FRONTIER_REVIEW_2026-11-16.md) and [next value test](#what-would-justify-the-next-experiment). |
+| What did the current repository review verify? | [3 December source and diagram reconciliation](docs/experiments/results/progress-2026-12-03/README.md), [native SDK comparison](docs/experiments/results/native-sdk-2026-10-23/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
+| What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
 
-**27 November — trace recovery decisions to actual control.** The
-[Ricci investigation](experiments/ricci_brain02/README.md) audits all 202 retained
-episodes and executes 34 new native trials. Eight nominal reruns complete;
-eleven historical trajectories reproduce exactly in the pinned environment.
-The action/time study exposes a task-phase arithmetic boundary. An independent
-solver also finds feasible witnesses for all nine terminal QPs in three censored
-contact cases, while the original numerical gate correctly rejects their earlier
-solutions. These findings narrow the next controller investigation; they do not
-establish a recovery gain. A [read-only scientific inspection contract](experiments/ricci_brain02/OBSERVABILITY.md)
-now binds actual observations, decisions, commands, clocks and model identities
-for laboratory integration. Candidate promotion and fresh confirmation remain open.
+**3 December — predictions, measurements and execution.** The
+[finite predictive module](docs/EDPI_PREDICTIVE.md) bounds regret and absolute
+loss across supplied joint scenarios, with explicit admissibility and retained
+ties. The [measurement tools](docs/engineering/README.md) audit captured UR data,
+clock correspondence, bounded observations and repeatability. Both preserve
+missing evidence. Model coverage and physical calibration remain separate gates.
 
-**26 November — physical dependencies, serving contracts and a corrected reader.**
-The [Phase II evidence](experiments/edpi_phase2/README.md) reproduces a
-robosuite inertia/fluid mechanism and retains the failed XML identity check that
-led to a compiled-model-copy correction. A separate LeRobot serving study runs
-324 native software cases: the original validator accepts 20/108 requests,
-a generated-placeholder-only proposal 24/108, and a broader optional-visual
-proposal 36/108. All match their frozen contracts. No learned policy or physical
-task is executed in that serving study.
+The [68-run phase experiment](experiments/ricci_phase03/README.md) reproduces all
+34 original trajectories. The candidate completes 19/34 versus 14/34, but loses
+three prior completions and has five censored cases. **It is rejected for
+promotion.** Numerical validity and nominal regression come before predictive
+control or fresh confirmation. The [source review](work/research/edpi-predictive-2026-12-03/RESEARCH.md)
+identifies close prior art and the limits of the current choice.
 
-Challenging those results found a defect in our own reader: it accepted seven
-misleading input/type mutations, including a native-rejected NaN state in a
-record labeled accepted. The supplement checks all 1,170 assigned input arrays,
-refuses those mutations and preserves every original outcome. The original
-reader and failures remain reproducible. **167 selected regression tests pass**;
-portable readback also agrees outside Git under optimized Python. These checks
-support the declared software evidence. Owner acceptance, fresh 32-pair task
-confirmation, comparative selection value and complete-cost savings remain open.
-[Reproduce the observations and counterexamples](experiments/edpi_phase2/REPRODUCE.md).
+**27 November — execution receipts and the laboratory.** New v3 plans bind
+completion to the declared native command and support externally supplied plan
+and archive pins. These checks distinguish assignment consistency from trusted
+execution and physical truth. The laboratory adds bounded local contact protocols
+and [Ricci scientific inspection](experiments/ricci_brain02/OBSERVABILITY.md).
+The completed Home, Products and Film source is now included, with five product
+directions explicitly marked by availability. [Current interface](apps/instrument/README.md).
 
-**26 November — reproduced evidence and a limit on active selection.** The
-[bounded EDPI study](experiments/edpi_finite/README.md) reproduces the frozen-policy
-cube result: 0/10 unchanged versus 9/10 corrected, with all twenty retained
-numerical traces matching the exposed historical conditions. Its new four-case
-qualification campaign retains 264 executions across seven methods and three
-budgets. The decision-directed selector ties cost-aware static, coverage and
-uncertainty selection; no comparative advantage is established. A subsequent
-[symmetry proof](experiments/edpi_finite/SYMMETRY.md) shows why those rules must
-agree under this acquisition model. The source, raw observations, independent
-model-relative auditor, retained audit defects and reproduction commands are
-published together. The [architecture direction](docs/EDPI_RESEARCH.md) keeps
-cumulative learning and embodiment research behind their unmet evidence gates.
+**24–25 October — full-weight real-data qualification, now visible in the system map.**
+N100 completed native LongWAM updates on two A100 GPUs and 60 simulator executions
+over 20 distinct task/state conditions. The released baseline and both candidates
+succeeded in every declared condition; this is bounded integration evidence,
+not an improvement result. FP32/BF16 describe storage arms, not different optimizer
+precision. The [published packet](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb)
+retains original failures, corrected rendering conditions and all eight assessments.
 
-**24 November — Ricci's first reproducible physical decision experiment.**
-The local CPU campaign completed 202 episodes after passing an 8/8 nominal gate.
-Baseline and candidate each completed 17/28 held-out cases; the candidate does
-not advance. Privileged information rescued one compound-fault case, exposing a
-specific action/timing question. All 84 pre-decision comparisons matched; eight
-selected success, failure and censored traces passed physics and sensor replay.
-The work remains a reference simulation, with contact-solver sensitivity and
-protective-terminal behavior unresolved. [Ricci architecture and reproduction](experiments/ricci_brain01/README.md) ·
-[Results and next engineering decision](work/experiments/ricci-brain-01-2026-11-24/RESULTS.md).
-
-**23 November — preserve valid evidence through reuse and source changes.**
-The check executor now preserves the exact bytes of reused observations through
-inspection, export, import and continued execution. The unchanged independent
-regression went from eight failures and three passes to **11 passes**. A
-three-case comparison against competent dependency-aware native checks reaches
-the same decisions after the correction. The native comparator was faster in
-these exposed scalar cases; no production or complete-cost saving is claimed.
-[Failure, controls and comparison](docs/experiments/results/evidence-reuse-2026-11-23/README.md).
-
-A separate **native FSDP qualification** retested a source-ownership correction
-against Accelerate's newer loader, including ignored parameters and buffers.
-Two real CPU/Gloo ranks passed the candidate's 20 development and eight fresh
-confirmation conditions per rank. The base and a late-clear control fail the
-owned-source lifetime obligation; borrowed inputs and tensor values stay intact.
-The old candidate fails on mixed state, so its earlier evidence cannot simply
-transfer. GPU memory, full model preparation and training remain unqualified.
-[Source-bound result and offline verifier](docs/experiments/results/fsdp-source-transition-2026-11-23/README.md).
-
-**19 November — LeRobot shutdown correction merged.** The final upstream
-Full Tests job executed all four SIGINT/SIGTERM regressions successfully; the
-owner-loop correction and tests remain in the audited upstream source. This is
-a shutdown result, separate from LongWAM model qualification.
-[Contribution audit](docs/contributions/retrospective-2026-11-23.md).
-
-**16 November — review actual evidence and explain recorded reuse.** Read-only
-[summary](docs/CHECK_SUMMARY.md), [measurement reassessment](docs/CHECK_MEASUREMENTS.md)
-and [dependency explanation](docs/CHECK_EXPLANATION.md) interfaces operate on a
-digest-pinned check packet. The reader refuses nonzero JSON numbers that underflow
-to zero. A finite differential study checks 64 four-node graphs and 236 SDK
-executions against an independently written full calculation. These results do
-not establish complete real-world dependencies or a selective-execution advantage.
-[Retained qualification](docs/experiments/results/source-refresh-2026-11-16/README.md).
-
-The **23 November source update** passed **2,841 Python tests with 80 explicit skips** and
-**622 frontend tests**, strict TypeScript and production build. All 18 public
-Mermaid diagrams rendered in light and dark themes. The
-[23 November validation record](docs/experiments/results/source-refresh-2026-11-23/README.md)
-separates these local checks from historical experiments and unrun hosted CI. The
-integrated browser supports the three bounded JSON projections; its older native
-ZIP reader has a narrower contract. Later Ricci UI work has its own reference and visual acceptance records; this
-Phase II publication does not incorporate uncommitted UI work. Earlier progress remains in the
-[dated journal](docs/PROGRESS.md).
+The [current-state map](docs/STATE_OF_NISAYON.md) connects these results to the
+original Ricci comparison, EDPI's negative selection result, Phase II's corrected
+assigned-input reader, native policy transfer and upstream engineering. The
+[dated journal](docs/PROGRESS.md) retains the full earlier milestones. Source
+publication, website deployment, task acceptance and owner-value evidence remain
+distinct outcomes. See the [publication checks](docs/experiments/results/progress-2026-12-03/README.md)
+for this combined source rather than treating historical test totals as current CI.
 
 ## External corrections and open decisions
 
@@ -316,6 +262,12 @@ The ledger keeps author identity, exact revisions, tests, maintainer decisions
 and lasting upstream use separate. Private, deleted, inaccessible and unknown-account
 work remain coverage limits.
 
+The [3 December status snapshot](docs/contributions/status-2026-12-03.json)
+refreshes all 61 ledger records, including three reference-only entries. It checks
+PR metadata, not whether every reviewed patch remains in the latest code.
+LeRobot #4943 and Expo-FT #2 are now closed without merging; the closure reasons
+are not established by that metadata.
+
 The strongest outcomes are retained fixes with executable failure evidence:
 LeRobot's shutdown path, N-SCORE's binary sequential test, and the integrated
 LongWAM corrections. GR00T's constant-statistics correction was incorporated
@@ -323,7 +275,7 @@ outside its original PR. Conversely, a merged PR can leave a reviewed defect
 unchanged; the vla.cpp framing recommendation remains unadopted. Merge count
 alone does not measure contribution value.
 
-| Contribution | Verified disposition at the audit | Evidence boundary |
+| Contribution | Retained disposition, with metadata refreshed 3 December | Evidence boundary |
 | --- | --- | --- |
 | [LeRobot #5295](https://github.com/huggingface/lerobot/pull/5295) · signal shutdown | Merged 19 November; owner-loop fix and four regressions retained | All four cases executed in final Full Tests. No model-validation claim. |
 | [N-SCORE #5](https://github.com/dasnyder5/nscore/pull/5) · binary sequential evidence | Merged; corrected discordance calculation retained | 284/4096 to 4/4096 exact null rejections in the constructed six-pair case; 95 native tests. The paper's continuous test is separate. |
@@ -361,8 +313,8 @@ evidence, with task outcomes and comparative value unproved.
 
 | Boundary | Retained result | External status and limit |
 |---|---|---|
-| Terminal observations | [LeRobot](docs/experiments/results/terminal-observation-followthrough-001/README.md): same native CPU suite changes from 40 passes/eight failures to 48 passes. | [PR #4943](https://github.com/huggingface/lerobot/pull/4943) open. A contributor's Windows fixture correction was incorporated; another contributor reports the same contrast on Thor, CPU only, without raw logs. No robot-task result. |
-| Terminal action dispatch | [EXPO-FT](docs/experiments/results/terminal-dispatch-001/README.md): 8/24 to 24/24 selected native/source controls, continuing outputs preserved. | [PR #2](https://github.com/pd-perry/expo-ft/pull/2) open. Real sampler threads with explicit policy/environment doubles; no full training qualification. |
+| Terminal observations | [LeRobot](docs/experiments/results/terminal-observation-followthrough-001/README.md): same native CPU suite changes from 40 passes/eight failures to 48 passes. | [PR #4943](https://github.com/huggingface/lerobot/pull/4943) closed without merging on 2 December. A contributor's Windows fixture correction was incorporated; another contributor reports the same contrast on Thor, CPU only, without raw logs. No robot-task result. |
+| Terminal action dispatch | [EXPO-FT](docs/experiments/results/terminal-dispatch-001/README.md): 8/24 to 24/24 selected native/source controls, continuing outputs preserved. | [PR #2](https://github.com/pd-perry/expo-ft/pull/2) closed without merging on 27 November. Real sampler threads with explicit policy/environment doubles; no full training qualification. |
 | Replay identity and clock | [Retriever](docs/experiments/results/replay-identity-001/README.md): five to eight of eight session round-trips; restored clock reproduces a timing-sensitive decision. | [PR #3](https://github.com/openretriever/retriever/pull/3) open. Broader testing retains three shared optional-dependency failures; no clean full-suite or physical qualification. |
 | Sequential binary evidence | [N-SCORE](docs/experiments/results/sequential-confirmation-001/README.md): reverse test rejects 284/4096 exact null paths at alpha .05; corrected test rejects 4/4096 and passes 95 native tests. | [PR #5](https://github.com/dasnyder5/nscore/pull/5) merged; the correction remains upstream at the 23 November audit. Constructed six-pair IID Bernoulli(1/2) paths, not robot trials or a new statistical method. No runtime integration or measured savings. |
 | Async client identity | [vla.cpp](docs/experiments/results/native-routing-001/README.md): distinct binary envelopes collide and replace another client's pending request. Length framing passes all five transport controls and preserves same-client replacement. | [Report on PR #34](https://github.com/VinRobotics/vla.cpp/pull/34#issuecomment-6210116834) retained. The PR merged, but the framing correction remains unadopted at the 23 November audit. Extracted native transport and unchanged queue; full server, inference and robot tasks unqualified. |

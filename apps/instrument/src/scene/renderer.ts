@@ -11,7 +11,8 @@ import { createEvidenceLayer, type SpatialLayerState } from "./evidenceLayer";
 import { pickScene, type ScenePick } from "./picking";
 import { createWorkstationDisplay, contactWorkstationReading } from "./workstationDisplay";
 import type { WorkstationReading } from "../model/workstation";
-import { confineLabCamera } from "./labCamera";
+import { createLabSection } from "./labSection";
+import { confineLabCamera, hallInteriorFov, hallInteriorView, labZoomDistance, outsideLabAisle } from "./labCamera";
 import { projectBodyAnnotation, sameBodyAnnotation, type BodyAnnotation } from "./bodyAnnotation";
 import type { VisualAsset } from "./visualAssets";
 import { wallVisible } from "./room";
@@ -127,7 +128,8 @@ export interface SceneHandle {
   setView(view: SceneView, animate: boolean): void;
   setGround(ground: Ground): void;
   orbit(deltaAzimuth: number, deltaElevation: number): void;
-  zoom(factor: number): void;
+  zoom(factor: number, anchor?: { x: number; y: number }): void;
+  pan(deltaX: number, deltaY: number): void;
   resetView(): void;
   resize(): void;
   simulateContextLoss(): boolean;
@@ -169,6 +171,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
   let recordingDisplay: WorkstationReading | null = null, contactDisplayActive = false;
   architecture.workstations.bindDisplay(workstation?.material ?? null);
   scene.add(architecture.root);
+  const sectionLab = createLabSection(architecture.root);
   let setting: LabSetting = "architecture";
   let destination: LabDestination = "lab";
   // Studio illumination is a display treatment, never a recorded sensor value.
@@ -246,7 +249,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
   let disposed = false;
   let lost = false;
 
-  // Camera state in spherical coordinates around a fixed target.
+  // Orbit uses spherical coordinates around a movable inspection target.
   const spherical = new THREE.Spherical();
   const offset = new THREE.Vector3();
   let animation: { from: THREE.Spherical; to: THREE.Spherical; start: number; duration: number; raf: number } | null = null;
@@ -264,10 +267,21 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
     else camera.clearViewOffset();
   }
 
+  const hallFog = new THREE.Fog(0x969e9f, 18, 43);
+  const freeRoom = () => setting === "architecture" && !contactCamera;
+  const panRight = new THREE.Vector3(), panUp = new THREE.Vector3();
+  const shiftedTarget = new THREE.Vector3();
+
   function placeCameraFromSpherical(): void {
     offset.setFromSpherical(spherical);
     camera.position.copy(TARGET).add(offset);
-    if (setting === "architecture") confineLabCamera(camera.position, TARGET, spherical.phi < .5);
+    if (setting === "architecture") {
+      if (automaticFraming || contactCamera) {
+        confineLabCamera(camera.position, TARGET, spherical.phi < .5);
+      } else {
+        camera.position.y = Math.max(.3, camera.position.y);
+      }
+    }
     camera.lookAt(TARGET);
   }
 
@@ -277,15 +291,12 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
 
   function fittedView(view: SceneView): THREE.Spherical {
     const hall = setting === "architecture" && destination === "lab";
-    camera.fov = hall ? 48 : CAMERA_FOV;
+    camera.fov = hall ? hallInteriorFov(camera.aspect) : CAMERA_FOV;
+    camera.far = setting === "architecture" ? 180 : 80;
     camera.updateProjectionMatrix();
     if (hall) {
-      TARGET.set(-.2, 1.5, -.4);
-      const eye = view === "top" ? new THREE.Vector3(.4, 8.5, 3.5)
-        : view === "side" ? new THREE.Vector3(5, 2.2, 1.2)
-        : new THREE.Vector3(3.1, 2.5, 7.2);
-      // A portrait window enters nearer to the bay; its content stays useful.
-      if (camera.aspect < .85) { TARGET.set(-.15, 1.25, 0); eye.set(3.8, 2.5, 5.8); }
+      const { target, eye } = hallInteriorView(view);
+      TARGET.copy(target);
       fittedDistance = eye.distanceTo(TARGET);
       return sphericalOf(eye);
     }
@@ -304,7 +315,8 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
   const timing = frameTiming(renderer.getContext() as WebGL2RenderingContext);
   function renderFrame(): void {
     if (disposed || lost || !canvas.parentElement?.clientWidth || !canvas.parentElement.clientHeight) return;
-    architecture.cutaway(setting === "architecture" && spherical.phi < .5);
+    const exterior = freeRoom() && !automaticFraming && outsideLabAisle(camera.position);
+    sectionLab(setting === "architecture" && (spherical.phi < .5 || exterior), exterior ? camera.position : undefined);
     if (primary && model) for (const primitive of primary.primitives) {
       const geom = model.geoms[primitive.geom]!;
       // Only the display treatment is replaced. Its recorded geometry remains
@@ -314,6 +326,8 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
       const p = primitive.mesh.position, q = primitive.mesh.quaternion;
       primitive.mesh.visible = setting === "source" && wallVisible([camera.position.x, -camera.position.z, camera.position.y], [TARGET.x, -TARGET.z, TARGET.y], [p.x, p.y, p.z], [q.w, q.x, q.y, q.z], geom.size[2]);
     }
+    // Distance fog belongs to the walk-through; an exterior overview must show the hall.
+    scene.fog = setting === "architecture" && !exterior ? hallFog : null;
     const started = timing.begin(animation !== null);
     try {
       if (architecture.root.visible) workstation?.flush();
@@ -357,7 +371,7 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
     const hall = setting === "architecture";
     renderer.toneMappingExposure = hall ? 1.1 : .95;
     scene.background = hall ? new THREE.Color(0x969e9f) : null;
-    scene.fog = hall ? new THREE.Fog(0x969e9f, 18, 43) : null;
+    scene.fog = hall ? hallFog : null;
     hemi.color.set(p.hemiSky);
     hemi.groundColor.set(p.hemiGround);
     hemi.intensity = hall ? 1.15 : p.hemiIntensity;
@@ -581,7 +595,9 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
       spherical.copy(fittedView(selectedView));
       placeCameraFromSpherical();
     }
-    requestRender();
+    // Resizing clears the drawing buffer. Repaint in the same resize callback,
+    // before the browser can display a blank canvas.
+    renderFrame();
   }
 
   function stopAnimation(): void {
@@ -589,6 +605,30 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
       cancelAnimationFrame(animation.raf);
       animation = null;
     }
+  }
+
+  function beginCameraGesture() {
+    stopAnimation();
+    // Rebase from the rendered eye, not the requested radius behind a wall,
+    // so a gesture taking over a preset or an in-flight transition cannot jump.
+    spherical.copy(sphericalOf(camera.position));
+    automaticFraming = false;
+  }
+
+  function shiftTarget(horizontal: number, vertical: number) {
+    camera.updateMatrixWorld();
+    panRight.setFromMatrixColumn(camera.matrixWorld, 0);
+    panUp.setFromMatrixColumn(camera.matrixWorld, 1);
+    shiftedTarget.copy(TARGET).addScaledVector(panRight, horizontal).addScaledVector(panUp, vertical);
+    TARGET.set(
+      THREE.MathUtils.clamp(shiftedTarget.x, -9, 9),
+      THREE.MathUtils.clamp(shiftedTarget.y, .3, 8),
+      THREE.MathUtils.clamp(shiftedTarget.z, -13, 13),
+    );
+  }
+
+  function unitsPerPixel(radius: number) {
+    return 2 * radius * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.max(1, canvas.clientHeight);
   }
 
   function moveToView(view: SceneView, animate: boolean) {
@@ -659,13 +699,14 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
       if (next === setting && nextDestination === destination) return;
       const changed = setting !== next;
       setting = next; destination = nextDestination;
+      automaticFraming = true;
       if (changed) lightEnvironment();
       applyPalette();
     },
     setBounds(bounds, animate = false) {
       subjectBounds = bounds;
-      automaticFraming = true;
-      moveToView(selectedView, animate);
+      // Replay and evidence layer changes are not camera commands.
+      if (automaticFraming) moveToView(selectedView, animate);
     },
     setModel(record, asset) {
       if (model === record && visualAsset === asset) return;
@@ -757,17 +798,29 @@ export function createSceneRenderer(canvas: HTMLCanvasElement, initialGround: Gr
       applyPalette();
     },
     orbit(deltaAzimuth, deltaElevation) {
-      stopAnimation();
-      automaticFraming = false;
+      beginCameraGesture();
       spherical.theta -= deltaAzimuth;
       spherical.phi = Math.min(Math.PI * 0.49, Math.max(0.12, spherical.phi - deltaElevation));
       placeCameraFromSpherical();
       requestRender();
     },
-    zoom(factor) {
-      stopAnimation();
-      automaticFraming = false;
-      spherical.radius = Math.min(fittedDistance * 1.45, Math.max(Math.max(0.22, fittedDistance * 0.38), spherical.radius * factor));
+    zoom(factor, anchor) {
+      if (!Number.isFinite(factor) || factor <= 0 || factor === 1) return;
+      beginCameraGesture();
+      const before = spherical.radius;
+      spherical.radius = labZoomDistance(before, factor, fittedDistance, freeRoom());
+      if (anchor && freeRoom() && before !== spherical.radius) {
+        const delta = unitsPerPixel(before - spherical.radius);
+        shiftTarget(anchor.x * delta, -anchor.y * delta);
+      }
+      placeCameraFromSpherical();
+      requestRender();
+    },
+    pan(dx, dy) {
+      if (!freeRoom() || !Number.isFinite(dx) || !Number.isFinite(dy) || (!dx && !dy)) return;
+      beginCameraGesture();
+      const scale = unitsPerPixel(spherical.radius);
+      shiftTarget(-dx * scale, dy * scale);
       placeCameraFromSpherical();
       requestRender();
     },

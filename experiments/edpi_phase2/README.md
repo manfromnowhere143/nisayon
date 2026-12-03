@@ -1,5 +1,11 @@
 # Decision validity under physical change
 
+**Continuation · 3 December 2026.** [Predictive sufficiency](../../docs/EDPI_PREDICTIVE.md)
+and [measurement repeatability](../../docs/engineering/MEASUREMENT_REPEATABILITY.md)
+now extend the qualification tools. The original Phase II mechanisms, failed
+reader and corrected assigned-input audit remain below; no owner-value gate
+was closed by the later work.
+
 **26 November 2026 · bounded research proxies.** Phase II reproduced a physical
 dependency, distinguished two serving-input contracts, and found a defect in its
 own evidence reader. It has not established an owner-approved correction,

@@ -1,5 +1,28 @@
 # What you can use
 
+**Current source, 3 December 2026.** The [workstream map](STATE_OF_NISAYON.md)
+separates implemented APIs, completed experiments and proposed products. The
+0.2.0 wheel retains its tagged scope; use current source for the later contracts.
+
+## Measurement and predictive research interfaces
+
+| Interface | Input and result | Boundary |
+| --- | --- | --- |
+| `nisayon.instrumentation` | Existing numeric UR capture bytes, bounded clock markers and scalar observations | Offline audit; no socket, robot command or inferred calibration |
+| `audit_repeatability` | Planned trial IDs, bounded readings, shared stable reference and declared limits | Finite observed spread/error bounds; missing attempts remain unresolved; no population coverage |
+| `assess_predictive_sufficiency` | Joint scenario losses and explicit action admissibility | Exact finite regret/absolute-loss bounds, all tied candidates and witnesses; model coverage remains a premise |
+
+Read the [measurement contract](engineering/PHYSICAL_INTERFACES.md),
+[repeatability mathematics](engineering/MEASUREMENT_REPEATABILITY.md) and
+[predictive boundary](EDPI_PREDICTIVE.md) before interpreting their outputs.
+The physical pilot and a deployable predictive controller remain unqualified.
+
+Current native v3 plans also share the command declaration between execution and
+assessment. `inspect_run(..., expected_plan_sha256=...)` checks an external
+assignment pin; archive verification can additionally bind the expected archive.
+Historical v1/v2 records retain their own obligations. A consistent receipt cannot
+prove that an untrusted producer actually performed the recorded operation.
+
 The supported product entry point is `nisayon.qualification`, with the thin
 `nisayon-qualify` CLI. The rest of the repository contains bounded experiment
 engines, assessment functions and development tools. An importable function is

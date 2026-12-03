@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { FloatingFilm } from "../src/research/FloatingFilm";
 import { Opening } from "../src/research/Opening";
 import { Experience } from "../src/research/Experience";
 import evidence from "../src/research/opening-evidence.json";
@@ -31,53 +32,70 @@ afterEach(async () => {
 async function mount() {
   await act(async () => root.render(<StrictMode><Opening navigate={navigate} inspectExample={inspectExample} /></StrictMode>));
 }
-function button(text: string) { return [...host.querySelectorAll("button")].find(node => node.textContent?.includes(text))!; }
 
-it("opens a cold visit without requesting a catalog, film or hidden lab", async () => {
+it("opens a permanent home without requesting a catalog, film or hidden lab", async () => {
   await act(async () => root.render(<StrictMode><Experience catalogLoader={catalogLoader} /></StrictMode>));
-  expect(host.querySelector(".opening h1")?.textContent).toBe("Nisayon");
+  expect(host.querySelector(".home-page h1")?.textContent).toBe("Nisayon");
   expect(catalogLoader).not.toHaveBeenCalled();
   expect(host.querySelector(".app,video[src],source")).toBeNull();
   expect(host.querySelector(".research-workspace")?.hasAttribute("inert")).toBe(true);
-  expect(host.querySelector(".opening-image img")?.getAttribute("fetchpriority")).toBe("high");
+  expect(host.querySelector(".floating-poster")?.getAttribute("fetchpriority")).toBe("high");
+  expect(host.querySelector(".instrument-navigation")).not.toBeNull();
   expect(fetch).not.toHaveBeenCalled();
 });
 
-it("keeps a usable still and direct instrument entry when the poster fails", async () => {
+it("keeps navigation and deliberate playback accessible when the cover fails", async () => {
   await mount();
   await act(async () => host.querySelector("img")!.dispatchEvent(new Event("error")));
-  expect(host.textContent).toContain("Scene unavailable");
-  expect(host.querySelector(".opening-image img")).toBeNull();
-  await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Open Nisayon"]')!.click());
+  const links = [...host.querySelectorAll<HTMLAnchorElement>(".home-links a")];
+  expect(links.map(a=>a.textContent)).toEqual(["Products","Laboratory","Ricci"]);
+  await act(async () => links[1]!.click());
   expect(navigate).toHaveBeenCalledWith("lab");
+  expect(host.querySelectorAll('[aria-label="Play film"]')).toHaveLength(1);
+  expect(host.querySelector(".floating-picture button")).toBeNull();
 });
 
-it("opens one deliberate film dialog on repeated clicks and restores focus on Escape", async () => {
+it("uses a single inline media element without adding a modal or a history entry", async () => {
   await mount();
-  const play = host.querySelector<HTMLButtonElement>('[aria-label="Watch Nisayon intro"]')!, push = vi.spyOn(history, "pushState"), back = vi.spyOn(history, "back").mockImplementation(() => {});
-  play.focus();
-  await act(async () => { play.click(); play.click(); });
-  expect(push).toHaveBeenCalledOnce();
-  const video = host.querySelector(".film-picture video") as HTMLVideoElement;
-  expect(video.autoplay).toBe(false); expect(video.loop).toBe(false); expect(video.controls).toBe(true);
-  expect(video.preload).toBe("none");
-  await act(async () => host.querySelector("dialog")!.dispatchEvent(new Event("cancel", { cancelable: true })));
-  expect(host.querySelector("dialog")).toBeNull(); expect(document.activeElement).toBe(play);
-  expect(back).toHaveBeenCalledOnce();
+  const push=vi.spyOn(history,"pushState");
+  await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Play film"]')!.click());
+  expect(host.querySelectorAll("video")).toHaveLength(1);
+  const video=host.querySelector("video")!;
+  expect(video.autoplay).toBe(false); expect(video.loop).toBe(false); expect(video.playsInline).toBe(true);
+  expect(video.preload).toBe("none"); expect(host.querySelector("dialog")).toBeNull();
+  expect(push).not.toHaveBeenCalled();
 });
 
-it("handles film failure, retry and browser Back without hiding the next action", async () => {
-  await mount();
-  await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Watch Nisayon intro"]')!.click());
-  await act(async () => host.querySelector(".film-picture video")!.dispatchEvent(new Event("error")));
-  expect(host.querySelector('[role="alert"]')?.textContent).toContain("film could not load");
-  await act(async () => button("Try again").click());
-  expect(host.querySelector('[role="alert"]')).toBeNull();
-  await act(async () => { history.replaceState(null, "", "/#view=home"); window.dispatchEvent(new PopStateEvent("popstate")); });
-  expect(host.querySelector("dialog")).toBeNull();
-  await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Open Nisayon"]')!.click());
-  expect(navigate).toHaveBeenCalledWith("lab");
-  expect(host.querySelector(".opening-evidence")).toBeNull();
+it("returns to the poster at natural end and replays from zero with the lower control", async () => {
+  const source = vi.fn(async () => ({ mp4: "/film.mp4" }));
+  await act(async () => root.render(<FloatingFilm source={source} />));
+  const video = host.querySelector("video")!;
+  const picture = host.querySelector(".floating-picture")!;
+  const play = () => host.querySelector<HTMLButtonElement>('.film-transport [aria-label="Play film"]')!;
+  const requestFrame = vi.fn((_callback: VideoFrameRequestCallback) => 1);
+  Object.defineProperty(video, "requestVideoFrameCallback", { value: requestFrame });
+  const present = () => requestFrame.mock.calls.at(-1)![0](0, {} as VideoFrameCallbackMetadata);
+  expect(picture.getAttribute("data-frame-ready")).toBe("false");
+  expect(picture.querySelector("button")).toBeNull();
+  await act(async () => play().click());
+  await act(async () => present());
+  expect(picture.getAttribute("data-frame-ready")).toBe("true");
+  await act(async () => {
+    Object.defineProperty(video, "duration", { value: 84.5 });
+    video.dispatchEvent(new Event("durationchange"));
+    video.currentTime = 84.5;
+    video.dispatchEvent(new Event("ended"));
+    video.dispatchEvent(new Event("timeupdate"));
+  });
+  expect(picture.getAttribute("data-frame-ready")).toBe("false");
+  expect(host.querySelector<HTMLInputElement>('[aria-label="Film position"]')!.value).toBe("0");
+  expect(picture.querySelector('[role="status"]')?.textContent).toBe("");
+  await act(async () => play().click());
+  expect(video.currentTime).toBe(0);
+  expect(source).toHaveBeenCalledTimes(1);
+  expect(picture.getAttribute("data-frame-ready")).toBe("false");
+  await act(async () => present());
+  expect(picture.getAttribute("data-frame-ready")).toBe("true");
 });
 
 it("binds the opening example to the exact retained public package", async () => {
