@@ -3,6 +3,9 @@
 ## Current review route · 4 December 2026
 
 Start with the [workstream map](../STATE_OF_NISAYON.md). The
+[camera study](../../experiments/camera_calibration01/README.md) compares 27 fits
+on 13 assigned public images, retaining the failed detection and all metric
+results as unresolved. The
 [numerical/control comparison](../../experiments/ricci_numerics04/README.md) publishes
 1,692 captured QP instances and rejects two solver substitutions after 68 new
 native runs. The earlier

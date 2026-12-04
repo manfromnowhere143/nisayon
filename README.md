@@ -59,6 +59,7 @@ untouched case using the frozen procedure.
 [Try the SDK](docs/QUICKSTART.md) · [Available capabilities](docs/CAPABILITIES.md) ·
 [Research direction](docs/EDPI_RESEARCH.md) ·
 [Predictive evidence](docs/EDPI_PREDICTIVE.md) ·
+[Camera calibration](docs/engineering/CAMERA_CALIBRATION.md) ·
 [Latest native experiment](experiments/ricci_numerics04/README.md) ·
 [Open the instrument](https://nisayon.danielwahnich.dev/)
 
@@ -213,6 +214,14 @@ have distinct scopes.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**4 December — camera fit and physical measurement.** The
+[camera comparison](experiments/camera_calibration01/README.md) retains 13 public
+images, 27 fits and 216 checked pose hypotheses. A flexible model improves
+training fit but worsens held-out error; all successful fits remain ambiguous
+under a common scale change. The [assessment](docs/engineering/CAMERA_CALIBRATION.md)
+supports task-specific calibration qualification, with metric acceptance unresolved
+until independently measured references and the actual camera are available.
 
 **4 December — numerical accuracy and physical behavior.** The
 [solver comparison](experiments/ricci_numerics04/README.md) reconstructs 34,916

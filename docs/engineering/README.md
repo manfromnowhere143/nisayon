@@ -5,6 +5,12 @@ instrumentation to local numerical execution. Each record separates alternatives
 supporting sources, implementation, verification and remaining limits. The
 assessment remains in progress.
 
+The [camera assessment](CAMERA_CALIBRATION.md) compares current geometric,
+learned and calibration-verification approaches against the measurement task.
+[CameraCalibration01](../../experiments/camera_calibration01/README.md) supplies
+a reproducible offline comparison; all physical calibration verdicts remain
+unresolved without independently measured references.
+
 The implemented [physical interfaces](PHYSICAL_INTERFACES.md) accept existing
 captures, clock markers and bounded measurements. They do not open a robot
 connection. The [repeatability audit](MEASUREMENT_REPEATABILITY.md) distinguishes

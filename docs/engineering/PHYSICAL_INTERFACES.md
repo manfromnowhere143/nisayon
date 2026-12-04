@@ -11,7 +11,7 @@ No interface establishes that its producer measured physical truth.
 | Scalar physical observation | Measurand, unit, coordinate frame, lower/upper bounds, method, raw and calibration identities, validity state | `BoundedObservation`, `compare_upper_bound` |
 | Planned measurement repetitions | Frozen trial IDs and configuration; bounded readings; stable reference; separately chosen error/spread limits | `audit_repeatability`; [contract and arithmetic](MEASUREMENT_REPEATABILITY.md); incomplete attempts remain unresolved |
 | Qualified check execution | Named source/code/runtime/data/calibration/protocol dependencies; captured input bytes; mandatory fresh confirmation | Existing `CheckContext`, dependency model and portable check archive; integration example |
-| Camera / pose backend | See the proposed contract below | Interface contract only; no image-to-pose backend is claimed |
+| Camera / pose backend | See the proposed physical contract below | [Offline calibration research comparison](../../experiments/camera_calibration01/README.md) implemented; no qualified physical object-pose backend |
 | Tactile / force backend | Raw taxel/wrench units, layout/frame, acquisition intervals, calibration, saturation/contact validity and model identity | Interface contract only; hardware/model unavailable in the reviewed mission record |
 
 The CSV timestamp bounds enclose the exact decimal text after conversion from
@@ -47,6 +47,12 @@ needs a new identity and comparison with this baseline and an independent clock
 reference. Hardware-trigger/PTP uncertainty must be measured on the actual rig.
 
 ## Proposed camera and pose contract
+
+The [camera assessment](CAMERA_CALIBRATION.md) and retained development comparison
+now implement target-image fitting, withheld pose checks, independent scalar
+projection and finite reference-box arithmetic. Their target-square coordinates
+are deliberately unqualified. They do not yet satisfy this metre-valued physical
+contract, identify a Braude camera or supply an independently measured reference.
 
 Every future backend must retain the original image/frame identity, sensor and
 camera-setting identity, acquisition interval/clock, intrinsics/distortion and

@@ -1,5 +1,23 @@
 # Engineering progress
 
+## 4 December · camera fit, scale and the measurement decision
+
+The [camera assessment](engineering/CAMERA_CALIBRATION.md) identifies direct prior
+art in calibration acceptance, learned intrinsics, flexible geometric models,
+independent comparisons, target fabrication and joint spatial/temporal fitting.
+The selected extension is task-specific qualification through the existing engine.
+Originality, commercial value and scientific superiority remain unestablished.
+
+[CameraCalibration01](../experiments/camera_calibration01/README.md) retains 13
+public images, 12 successful detections, nine configurations, 27 fits and 216
+checked validation pose hypotheses. The spline configuration fits training data
+best but performs worst on held-out images. Equivalent rational models agree.
+All successful models preserve projection under a common 2% scale change;
+independent metric references are absent, so every metric verdict is unresolved.
+The evidence includes 34 software controls, explicit incompatible/unavailable
+environment paths and preflight corrections. No Braude camera or live hardware
+is calibrated by this work. Ricci's numerical/controller regression gate remains.
+
 ## 4 December · separate optimizer quality from controller qualification
 
 The [numerical comparison](../experiments/ricci_numerics04/RESULTS.md) reconstructs

@@ -1,3 +1,22 @@
+# Camera calibration qualification · 4 December 2026
+
+Read the [camera assessment](engineering/CAMERA_CALIBRATION.md) and
+[CameraCalibration01](../experiments/camera_calibration01/README.md). The offline
+study retains 13 assigned public images, 12 detections, 27 fits and 216 checked
+validation pose hypotheses. The spline configuration overfits this small corpus;
+equivalent rational models agree. All metric decisions remain unresolved because
+target dimensions and independent physical references are not established.
+
+The selected direction is task-specific calibration qualification using existing
+evidence interfaces. Next: define the actual camera, gripper-relative measurand,
+optics/clock settings and independent reference; compare on fresh workspace
+measurements before testing selective recalibration. Do not infer physical
+acceptance, originality or industry leadership from the software study. The
+34 camera controls and 100 instrumentation regressions pass. Ricci's controller
+regression and independent owner-value gates remain open.
+
+---
+
 # Numerical comparison and rejected control substitutions · 4 December 2026
 
 Read [Numerics04 results](../experiments/ricci_numerics04/RESULTS.md),
