@@ -17,7 +17,7 @@ retains completed real-data model integration; it is not a pending training run.
 Historical protocols below preserve their original scopes and acceptance rules.
 
 
-Latest: [26 November finite qualification and semantic-transfer reproduction](../../experiments/edpi_finite/README.md).
+Earlier: [26 November finite qualification and semantic-transfer reproduction](../../experiments/edpi_finite/README.md).
 The four-case campaign ties the strongest conventional selectors; its
 [post-hoc symmetry analysis](../../experiments/edpi_finite/SYMMETRY.md) explains why.
 Raw observations, frozen source, adversarial controls and commands are published.

@@ -7,12 +7,23 @@ measurement pilot. The [complete workstream map](STATE_OF_NISAYON.md) reconciles
 prior native model integration, negative selection comparisons and current
 implementation; it prevents a recent checkpoint from erasing completed research.
 
+The immediate camera-calibration priority is to qualify a gripper-relative
+measurement using the actual camera, optics/clock settings and independently
+measured references. [CameraCalibration01](../experiments/camera_calibration01/README.md)
+is complete: 27 fits on 13 assigned public images, with every metric verdict
+unresolved. Its [assessment](engineering/CAMERA_CALIBRATION.md) selects
+task-specific qualification through existing evidence interfaces. The next
+physical comparison requires a defined measurand, tolerance and fresh workspace
+checks; the sample study does not establish camera accuracy or industry leadership.
+
 The [numerical comparison](../experiments/ricci_numerics04/RESULTS.md) is complete.
 PIQP passes the captured QP screen, but both full controller substitutions fail
 native non-regression. The earlier phase-clock candidate also remains rejected.
-Investigate selective numerical escalation after the original controller refuses
-an output, preserving the entire earlier command/observation prefix and executing
-new downstream physics. Keep that intervention separate from clock semantics.
+The separate Ricci continuation would investigate selective numerical escalation
+after the original controller refuses an output, preserving the entire earlier
+command/observation prefix and executing
+new downstream physics. Camera measurement is the immediate priority; keep
+that later intervention separate from clock semantics.
 Only a source candidate that clears numerical, nominal and regression obligations
 can enter fresh confirmation or a matched predictive-control comparison.
 

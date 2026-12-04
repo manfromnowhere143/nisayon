@@ -60,7 +60,7 @@ untouched case using the frozen procedure.
 [Research direction](docs/EDPI_RESEARCH.md) ·
 [Predictive evidence](docs/EDPI_PREDICTIVE.md) ·
 [Camera calibration](docs/engineering/CAMERA_CALIBRATION.md) ·
-[Latest native experiment](experiments/ricci_numerics04/README.md) ·
+[Controller numerics](experiments/ricci_numerics04/README.md) ·
 [Open the instrument](https://nisayon.danielwahnich.dev/)
 
 [Current state across the workstreams](docs/STATE_OF_NISAYON.md) ·
@@ -90,7 +90,7 @@ complete-cost headroom are still missing.
 ```mermaid
 flowchart TB
     accTitle: Nisayon implementation, ownership and evidence boundaries
-    accDescr: An engineer owns the deployment, dependency declarations and acceptance rule. Explicit commands enter one of three implemented execution paths. Each retains its own records. Scoped readers inspect those records without executing owner code; the Phase II supplement checks its full frozen input assignment as well as outputs. The browser displays bounded projections. Captured measurement checks can supply declared check inputs. Finite predictive analysis returns conditional bounds; its predictor integration remains proposed. These paths do not form a general autonomous dispatcher, and none grants deployment acceptance by itself.
+    accDescr: An engineer owns the deployment, dependency declarations and acceptance rule. Explicit commands enter one of three implemented qualification paths. Each retains its own records. The separate camera study retains image fits, pose hypotheses and numerical checks, with metric qualification unresolved. Scoped readers inspect protocol-specific records. Captured measurement checks can supply declared check inputs. Finite predictive analysis returns conditional bounds; its predictor integration remains proposed. These paths do not form a general autonomous dispatcher or grant deployment acceptance by themselves.
     O["ENGINEER / OWNER<br/>deployment · change · acceptance rule"]:::contract
     L["Closed-loop task pairs<br/>policy + simulator"]:::execution
     N["Native comparisons<br/>reference · control · candidate"]:::execution
@@ -103,6 +103,7 @@ flowchart TB
     F -. "future predictor adapter" .-> Q
     L --> E[("RETAIN<br/>source · observations · failures<br/>receipts · measured costs")]:::record
     N --> E
+    C["Camera study records<br/>fits · pose hypotheses · metric limits"]:::record --> E
     Q --> E
     E --> R["REVIEW<br/>integrity + assigned inputs + scoped outputs<br/>supported · rejected · unresolved"]:::contract
     R --> P["Portable continuation<br/>bind current inputs<br/>run required fresh confirmation"]:::execution
@@ -124,6 +125,10 @@ without learned inference. Prediction-audit research remains separate from
 runtime acceptance. The [implementation map](docs/ARCHITECTURE.md#implemented-code-and-data-flow)
 and [native qualification flow](docs/NATIVE_QUALIFICATION.md#python-interface)
 link these boundaries to code and controls.
+
+The [camera comparison](experiments/camera_calibration01/README.md) has its own
+research environment and audit. It retains image-fitting evidence alongside the
+other studies; it does not supply a qualified physical-camera backend to the SDK.
 
 The next milestone is one engineer's live choice between a runtime correction,
 more training or data, and a different policy. Start with that engineer's
@@ -210,7 +215,7 @@ have distinct scopes.
 | What makes a correction acceptable? | [Fresh-confirmation obligation](docs/evaluation/CONFIRMATION_OBLIGATION.md), [assessment code](src/nisayon/evaluation/confirmation.py) and [failure paths](tests/evaluation/). |
 | What did the comparisons actually show? | [Results below](#what-the-experiments-found), [complete experiment index](docs/experiments/README.md), and each result's protocol, retained failures and reproduction commands. |
 | Can this checkout reproduce the software checks? | [Development setup](docs/DEVELOPMENT.md), [locked dependencies](uv.lock) and [Linux/macOS checks](.github/workflows/ci.yml). Optional-stack and private-store skips remain explicit. |
-| What did the current repository review verify? | [3 December source and diagram reconciliation](docs/experiments/results/progress-2026-12-03/README.md), [native SDK comparison](docs/experiments/results/native-sdk-2026-10-23/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
+| What checks support the published source? | [Camera study checks](experiments/camera_calibration01/README.md#verification-and-limits), [numerical/control results](experiments/ricci_numerics04/RESULTS.md), [3 December source and diagram reconciliation](docs/experiments/results/progress-2026-12-03/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
@@ -376,6 +381,11 @@ fixed confirmation schedules. A broader three-arm screen remains a proposal in
 the [research plan](docs/RESEARCH_PLAN.md).
 
 ## Current evidence boundary
+
+The [camera calibration study](experiments/camera_calibration01/README.md)
+establishes numerical agreement, held-out image-fit differences and scale
+ambiguity on its public sample corpus. It does not establish physical measurement
+accuracy; every metric verdict remains unresolved without independent references.
 
 The [Phase II physical and serving probes](experiments/edpi_phase2/README.md)
 add mechanism and input-contract evidence, with their own retained failures.

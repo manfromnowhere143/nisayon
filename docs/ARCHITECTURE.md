@@ -3,6 +3,13 @@
 **Design v0.1 · 17 September 2026; implementation status updated 4 December
 2026.** The general product architecture remains proposed.
 
+The [camera comparison](../experiments/camera_calibration01/README.md) adds an
+isolated research path for geometric fitting, withheld pose checks, conditional
+uncertainty and source-bound review. It preserves failed detections and keeps
+metric qualification unresolved. The [physical-camera contract](engineering/PHYSICAL_INTERFACES.md#proposed-camera-and-pose-contract)
+remains the future integration boundary; no live camera or physical-pose backend
+is added to the qualification SDK.
+
 The [predictive-evidence extension](EDPI_PREDICTIVE.md) implements finite
 joint-scenario regret analysis within the existing engine. It proposes no action
 execution and leaves coverage, physical admission and fresh confirmation to
@@ -260,11 +267,13 @@ adds a separate native research path: unchanged Brain 01 execution, sealed
 episodes, independent numerical checks and a [read-only inspection projection](../experiments/ricci_brain02/OBSERVABILITY.md).
 The projection exposes actual quantities and missing clocks without supplying
 policy inputs, motor authority or qualification decisions. NL-01 owns the
-laboratory view; RB-02 owns these physical semantics. Numerical phase and contact
-solution-quality gates remain open. No production kernel or evidence format is
-replaced.
+laboratory view; RB-02 owns these physical semantics. The later
+[Numerics04 comparison](../experiments/ricci_numerics04/RESULTS.md) passes its
+captured-QP screen but rejects both native controller substitutions. Physical
+control and fresh-confirmation gates remain open. No production kernel or
+evidence format is replaced.
 
-These components exist in the current Python package. The workspace CLI starts
+These components exist in current source. The workspace CLI starts
 commands and retains engineering records; MCP provides context and navigation.
 Both are separate from the experiment and assessment interfaces. Entry points bind
 their own case, assets and execution budget. There is no general dispatch layer
@@ -273,7 +282,7 @@ connecting the offline probe planner to a robot.
 ```mermaid
 flowchart TB
     accTitle: Current implementation and its execution boundaries
-    accDescr: Workspace CLI commands and MCP navigation share development context and records. Bounded experiment entry points use configuration and condition identities, an execution store and the Lift adapter. The confirmation service prepares fresh paired assignments. Evaluation reads retained records and produces scoped decisions and costs. Separate native research probes retain physical and serving observations for protocol-specific input/output readback. They do not connect an autonomous planner to a robot or authorize deployment.
+    accDescr: Workspace CLI commands and MCP navigation share development context and records. Bounded experiment entry points use configuration identities, an execution store and the Lift adapter. Confirmation prepares fresh paired assignments. Evaluation produces scoped decisions and costs. Separate physical, serving and camera studies retain protocol-specific observations. Camera metric qualification and Ricci controller promotion remain unresolved or rejected as recorded. No research path connects an autonomous planner to a robot or authorizes deployment.
     W["CLI commands · MCP navigation<br/>workspace context and records"]
     W -. "explicit experiment command" .-> B["Bounded experiment entry points"]
     B --> I["configuration.py · conditions.py<br/>deployment and condition identities"]
@@ -283,8 +292,10 @@ flowchart TB
     R --> E["evaluation/confirmation.py<br/>identity · freshness · task obligations"]
     N["Separate native research probes<br/>physical dependencies · serving inputs"] --> P["Frozen source + raw arrays<br/>failed attempts retained"]
     P --> A["Protocol-specific readback<br/>assigned inputs + scoped outputs"]
+    CA["Camera calibration research<br/>shared corners · fixed development folds"] --> CE["Images · fitted models · pose hypotheses<br/>numerical checks · metric unresolved"]
+    CE --> A
     A --> U["Software / mechanism finding<br/>deployment gate still separate"]
-    RB["Ricci native research execution<br/>unchanged Brain 01"] --> RE["Sealed episodes<br/>causal and numerical checks"]
+    RB["Ricci reference simulations<br/>Brain 01 · phase · numerics"] --> RE["Retained episodes<br/>causal · numerical · regression checks"]
     RE --> RV["Read-only scientific inspection<br/>observations · clocks · commands · model"]
     RV --> LV["Laboratory view boundary<br/>no motor or qualification authority"]
     R --> K["evaluation/costs.py<br/>nested measurements · explicit unknowns"]
@@ -303,6 +314,7 @@ flowchart TB
 | Cost accounting | [Reconciliation](../src/nisayon/evaluation/costs.py), [regressions](../tests/evaluation/test_evaluation_costs.py) | Nested measurements count once; invalid or unmeasured cost remains explicit. |
 | Bounded integration cases | [Temporal runtime](../src/nisayon/engine/temporal_runtime.py), [processor cases](../src/nisayon/engine/processor_case.py) | [Temporal interface](experiments/TEMPORAL_INTERFACE.md); constructed software execution and retained readback, with no robot-performance inference. |
 | Phase II research proxies | [Source and observations](../experiments/edpi_phase2/README.md), [assigned-input reader](../experiments/edpi_phase2/audit/verify_v2.py) | Native physical/serving distinctions and retained reader failures; no owner enrollment, task confirmation or acquisition advantage. |
+| Camera calibration research | [Fitting backends](../experiments/camera_calibration01/backends.py), [numerical review](../experiments/camera_calibration01/verify.py) | [27-fit study](../experiments/camera_calibration01/README.md); 34 software controls, failed detection retained, independent physical references still required. |
 | Ricci scientific inspection | [Research execution](../experiments/ricci_brain02/README.md), [contract and examples](../experiments/ricci_brain02/OBSERVABILITY.md) | Source-bound offline reconstruction; phase and QP findings remain development evidence. No live telemetry, exact controller checkpoint or deployment acceptance. |
 | Physical measurement checks | [Offline module](../src/nisayon/instrumentation/), [contract](engineering/PHYSICAL_INTERFACES.md) | Captured bytes and justified bounds; hardware calibration and physical truth remain external. |
 | Predictive sufficiency | [Finite module](../src/nisayon/engine/predictive.py), [mathematics](EDPI_PREDICTIVE.md) | Exact supplied-scenario bounds; unknown coverage and physical authorization remain explicit. |

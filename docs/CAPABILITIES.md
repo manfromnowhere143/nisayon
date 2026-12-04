@@ -1,6 +1,6 @@
 # What you can use
 
-**Current source, 3 December 2026.** The [workstream map](STATE_OF_NISAYON.md)
+**Current source, 4 December 2026.** The [workstream map](STATE_OF_NISAYON.md)
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope; use current source for the later contracts.
 
@@ -92,6 +92,8 @@ records controls, failures, costs and remaining assumptions. The
 | Closed-loop robot experiments | `nisayon.engine` bounded runtime/adapter modules | Pinned protocols and assets; no general SDK simulator dispatch |
 | Fresh paired confirmation | `nisayon.engine.confirmation_service` | Existing finite obligation; no automatic sequential stopping |
 | Phase II physical and serving probes | [Frozen sources and raw observations](../experiments/edpi_phase2/README.md) | Scoped dependency/contract measurements and assigned-input readback; no general adapter, owner acceptance or new acquisition advantage |
+| Camera calibration comparison | [CameraCalibration01](../experiments/camera_calibration01/README.md), [assessment](engineering/CAMERA_CALIBRATION.md) | 27 fits and 216 checked pose hypotheses on public images; isolated research code, with all metric qualification unresolved |
+| Ricci numerical/control comparison | [Numerics04](../experiments/ricci_numerics04/README.md) | Captured-QP reproduction and 68 new native runs; numerical screening passes, both controller substitutions regress, no controller promotion |
 | Probe and correction-choice calculations | `nisayon.engine.identifiability` | Supplied finite hypotheses/predictions/costs; does not discover causes or run a robot |
 | Temporal and lifecycle checks | `nisayon.engine` temporal modules | Scripted clocks and source-bound native checks; not a universal timing backend |
 | Evidence and task assessments | `nisayon.evaluation` | Each assessor's declared protocol and data; not interchangeable success oracles |

@@ -1,5 +1,24 @@
 # Research source and releases
 
+## Camera calibration and controller numerics · 4 December 2026
+
+The [camera study](../experiments/camera_calibration01/README.md), published in
+[`9d4b66dc`](https://github.com/manfromnowhere143/nisayon/commit/9d4b66dc3c66cb3e40583bad5fdec756b2330b64),
+retains public images, 27 model fits, 216 checked pose hypotheses and 34 software
+controls. The [assessment](engineering/CAMERA_CALIBRATION.md) and decision register
+separate executed comparisons from unreplicated literature. All metric
+qualification remains unresolved without independently measured references.
+
+The preceding [numerical/control study](../experiments/ricci_numerics04/README.md),
+published in [`557a14e4`](https://github.com/manfromnowhere143/nisayon/commit/557a14e4c4ce799674b6839eeb8c885b86fec766),
+retains 1,692 captured QP instances and 68 new native runs. Numerical screening
+passes; both controller substitutions regress and remain unpromoted.
+
+These are source and evidence publications. The tagged 0.2.0 package, website
+deployment and physical-hardware acceptance retain their separate scopes.
+Current navigation, capabilities, research priorities and system diagrams now
+include both studies; historical protocols preserve their original dates.
+
 ## Integrated source and research record · 3 December 2026
 
 This source update combines the completed November laboratory/Home/Products/Film

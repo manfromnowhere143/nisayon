@@ -35,12 +35,13 @@ software merge, and a completed software campaign is not a physical acceptance.
 ```mermaid
 flowchart TB
     accTitle: Nisayon workstreams and their common evidence boundary
-    accDescr: Physical and software observations support source-bound qualification. Current finite predictive analysis supplies conditional bounds, while learned-provider integration remains proposed. The laboratory displays bounded evidence. A separate owner comparison is required before a value claim.
+    accDescr: Physical and software observations support source-bound qualification. The separate camera comparison retains software findings with metric qualification unresolved. Current finite predictive analysis supplies conditional bounds, while learned-provider integration remains proposed. The laboratory displays bounded evidence. A separate owner comparison is required before a value claim.
     M["Physical measurements<br/>calibration · clocks · missingness"] --> Q
     X["Native execution<br/>source · inputs · actual commands"] --> Q
     H["Supplied joint scenarios"] --> P["Finite predictive analysis<br/>regret · loss · admissibility"]
     P -. "proposed predictor integration" .-> Q["Qualification engine<br/>applicability · checks · confirmation"]
     Q --> E["Retained evidence<br/>results · failures · costs"]
+    C["Camera model comparison<br/>software checks · metric unresolved"] --> E
     E --> L["Laboratory and portable review<br/>inspect the declared scope"]
     E --> O["Independent owner comparison<br/>decision quality + complete work"]
     O --> V["Value supported, rejected or unresolved<br/>for the declared case"]

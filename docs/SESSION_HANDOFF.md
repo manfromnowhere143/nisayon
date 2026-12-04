@@ -1,3 +1,13 @@
+# Documentation reconciliation · 4 December 2026
+
+The README, capabilities, release record, research plan and three main system
+diagrams now include CameraCalibration01 alongside Numerics04. Camera measurement
+is the immediate research priority; the separate Ricci continuation retains its
+regression gates. The experiment index no longer labels the November study as
+the latest result. Historical protocols and source evidence are unchanged.
+
+---
+
 # Camera calibration qualification · 4 December 2026
 
 Read the [camera assessment](engineering/CAMERA_CALIBRATION.md) and
