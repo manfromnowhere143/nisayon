@@ -1,3 +1,23 @@
+# Numerical comparison and rejected control substitutions · 4 December 2026
+
+Read [Numerics04 results](../experiments/ricci_numerics04/RESULTS.md),
+[reproduction](../experiments/ricci_numerics04/REPRODUCE.md) and the
+[retained evidence packet](experiments/results/ricci-numerics04-2026-12-04/README.md).
+Eight configurations produce 40,608 audited trials on 1,692 captured problems.
+PIQP passes the numerical screen but both full controller substitutions fail
+native non-regression across 68 new simulation episodes. The original controller
+remains unchanged. All 136 old/new episode manifests and outcomes are audited.
+
+Next proposed investigation: selective solver escalation after an original
+admission refusal, requiring exact preceding command/observation prefixes and
+freshly simulated downstream physics. Numerical, nominal and regression gates
+remain prerequisites for fresh confirmation and predictive control. Physical
+calibration and independent owner value remain open. Final selected software
+checks pass 62 tests. The complete native stores remain local; the public corpus
+supports numerical reproduction. No physical robot experiment is claimed.
+
+---
+
 # Source reconciliation · 3 December 2026
 
 Read the [current workstream map](STATE_OF_NISAYON.md),

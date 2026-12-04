@@ -1,0 +1,578 @@
+{
+  "schema": "ricci.rb02.factorial.v1",
+  "created_utc": "2026-12-03T15:19:04.029071+00:00",
+  "status": "prospectively_frozen_development_protocol",
+  "question": "QP solver intervention at fixed clock semantics; exposed development only.",
+  "baseline": "Legacy Brain 01 versus candidate discrete landing semantics; no promotion.",
+  "source_revision": "df1a258540a0b55e2f2f53b2d844d4e58081828f",
+  "exposure": "All source cases exposed. This campaign is causal diagnosis and reproduction, not fresh confirmation or controller qualification.",
+  "hypotheses": [
+    "H_action: early plant_foot alone is insufficient whereas another permitted action may preserve the task.",
+    "H_time: changing scheduled decision time for a fixed action changes observed outcome under identical initial conditions. No monotonicity assumed.",
+    "H_contact: nominal nonqualification depends on contact time constant and/or iteration cap and/or payload; no inference of physical infeasibility from optimizer rejection."
+  ],
+  "fixed_authority": [
+    "Same estimator, policy observation boundary, QP, actuator limits, 20 ms delivery, 350 ms blend and evaluation semantics.",
+    "Fixed arms use a privileged scheduled event solely for intervention control; they are not online diagnosis or causal information acquisition policies.",
+    "Every action changes a fully recomputed downstream native trajectory.",
+    "No control, sensor, evaluator, threshold or contact-admission edits during campaign."
+  ],
+  "primary_endpoints": [
+    "Existing completed / fall / drop / constraint violation / censoring outcomes separately.",
+    "Earliest decision, command admission and >=0.1 Nm effective applied-command difference; task phase at decision.",
+    "Complete matched predecision observations and issued/applied commands.",
+    "Observed action-time map only; no continuous recovery boundary or fitted sigmoid."
+  ],
+  "contact_design": "Two 2x2 faces: iterations {40,80} x contact constant {.01,.02} at mass .15, and mass {.15,.4} x contact constant {.02,.03} at iterations 80. Shared center reused from new nominal-00. Contact constant changes model compliance, not just numerical accuracy.",
+  "analysis": "Report every cell, including no intervention before termination. Deterministic controlled contrasts; no population confidence from repeated grid cells. No controller promotion. Independent replay selected before outcomes: nominal-00, compound-none, compound-candidate, compound-shared-000ms, compound-shared-660ms and contact-m150-tc10-i40.",
+  "limits": {
+    "max_artifact_bytes": 2500000000,
+    "episode_reservation_bytes": 120000000,
+    "minimum_free_bytes": 2684354560,
+    "maximum_wall_s": 1200,
+    "max_episodes": 34
+  },
+  "stopping": "Stop on operational error, source drift or resource limit; retain partials. Scientific failure/censoring does not stop subsequent cells. A prefix failure invalidates its comparison and must be investigated, never silently dropped.",
+  "independent_confirmation": "Not performed. Exposed diagnostic cases cannot satisfy the fresh 32-pair obligation or promote a changed controller.",
+  "costs": "Measure execution, simulation interactions, artifacts and analyzer overhead. Human review, integration and maintenance remain separately unmeasured. No complete-work savings claim.",
+  "episodes": [
+    {
+      "id": "nominal-00",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 11,
+        "payload_mass": 0.15,
+        "friction": 0.6,
+        "latency_s": 0.004,
+        "noise_scale": 1.0,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "nominal-01",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 23,
+        "payload_mass": 0.25,
+        "friction": 0.6,
+        "latency_s": 0.004,
+        "noise_scale": 1.0,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "nominal-02",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 37,
+        "payload_mass": 0.4,
+        "friction": 0.5,
+        "latency_s": 0.004,
+        "noise_scale": 1.0,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "nominal-03",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 41,
+        "payload_mass": 0.15,
+        "friction": 0.8,
+        "latency_s": 0.008,
+        "noise_scale": 1.0,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "nominal-04",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 53,
+        "payload_mass": 0.3,
+        "friction": 0.55,
+        "latency_s": 0.008,
+        "noise_scale": 1.5,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "nominal-05",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 67,
+        "payload_mass": 0.15,
+        "friction": 0.5,
+        "latency_s": 0.004,
+        "noise_scale": 1.5,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "nominal-06",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 79,
+        "payload_mass": 0.4,
+        "friction": 0.8,
+        "latency_s": 0.004,
+        "noise_scale": 1.0,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "nominal-07",
+      "group": "nominal_reproduction",
+      "config": {
+        "sensor_seed": 83,
+        "payload_mass": 0.25,
+        "friction": 0.65,
+        "latency_s": 0.008,
+        "noise_scale": 1.0,
+        "arm": "baseline",
+        "shared_action": "track"
+      }
+    },
+    {
+      "id": "compound-none",
+      "group": "exposed_control",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "track",
+        "arm": "none"
+      }
+    },
+    {
+      "id": "compound-candidate",
+      "group": "exposed_control",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "track",
+        "arm": "candidate"
+      }
+    },
+    {
+      "id": "compound-lower_load-000ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "lower_load",
+        "arm": "fixed",
+        "privileged_delay": 0.0
+      }
+    },
+    {
+      "id": "compound-plant_foot-000ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "plant_foot",
+        "arm": "fixed",
+        "privileged_delay": 0.0
+      }
+    },
+    {
+      "id": "compound-shared-000ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "shared",
+        "arm": "fixed",
+        "privileged_delay": 0.0
+      }
+    },
+    {
+      "id": "compound-lower_load-100ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "lower_load",
+        "arm": "fixed",
+        "privileged_delay": 0.1
+      }
+    },
+    {
+      "id": "compound-plant_foot-100ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "plant_foot",
+        "arm": "fixed",
+        "privileged_delay": 0.1
+      }
+    },
+    {
+      "id": "compound-shared-100ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "shared",
+        "arm": "fixed",
+        "privileged_delay": 0.1
+      }
+    },
+    {
+      "id": "compound-lower_load-300ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "lower_load",
+        "arm": "fixed",
+        "privileged_delay": 0.3
+      }
+    },
+    {
+      "id": "compound-plant_foot-300ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "plant_foot",
+        "arm": "fixed",
+        "privileged_delay": 0.3
+      }
+    },
+    {
+      "id": "compound-shared-300ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "shared",
+        "arm": "fixed",
+        "privileged_delay": 0.3
+      }
+    },
+    {
+      "id": "compound-lower_load-600ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "lower_load",
+        "arm": "fixed",
+        "privileged_delay": 0.6
+      }
+    },
+    {
+      "id": "compound-plant_foot-600ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "plant_foot",
+        "arm": "fixed",
+        "privileged_delay": 0.6
+      }
+    },
+    {
+      "id": "compound-shared-600ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "shared",
+        "arm": "fixed",
+        "privileged_delay": 0.6
+      }
+    },
+    {
+      "id": "compound-lower_load-660ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "lower_load",
+        "arm": "fixed",
+        "privileged_delay": 0.66
+      }
+    },
+    {
+      "id": "compound-plant_foot-660ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "plant_foot",
+        "arm": "fixed",
+        "privileged_delay": 0.66
+      }
+    },
+    {
+      "id": "compound-shared-660ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "shared",
+        "arm": "fixed",
+        "privileged_delay": 0.66
+      }
+    },
+    {
+      "id": "compound-lower_load-900ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "lower_load",
+        "arm": "fixed",
+        "privileged_delay": 0.9
+      }
+    },
+    {
+      "id": "compound-plant_foot-900ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "plant_foot",
+        "arm": "fixed",
+        "privileged_delay": 0.9
+      }
+    },
+    {
+      "id": "compound-shared-900ms",
+      "group": "action_time_factorial",
+      "config": {
+        "sensor_seed": 2039,
+        "payload_mass": 0.38,
+        "friction": 0.54,
+        "latency_s": 0.008,
+        "noise_scale": 1.35,
+        "scenario": "compound",
+        "onset": 6.6,
+        "slip_friction": 0.105,
+        "shared_action": "shared",
+        "arm": "fixed",
+        "privileged_delay": 0.9
+      }
+    },
+    {
+      "id": "contact-m150-tc10-i40",
+      "group": "contact_factorial",
+      "config": {
+        "arm": "baseline",
+        "shared_action": "track",
+        "sensor_seed": 11,
+        "payload_mass": 0.15,
+        "contact_time_constant": 0.01,
+        "iterations": 40
+      }
+    },
+    {
+      "id": "contact-m150-tc10-i80",
+      "group": "contact_factorial",
+      "config": {
+        "arm": "baseline",
+        "shared_action": "track",
+        "sensor_seed": 11,
+        "payload_mass": 0.15,
+        "contact_time_constant": 0.01,
+        "iterations": 80
+      }
+    },
+    {
+      "id": "contact-m150-tc20-i40",
+      "group": "contact_factorial",
+      "config": {
+        "arm": "baseline",
+        "shared_action": "track",
+        "sensor_seed": 11,
+        "payload_mass": 0.15,
+        "contact_time_constant": 0.02,
+        "iterations": 40
+      }
+    },
+    {
+      "id": "contact-m150-tc30-i80",
+      "group": "contact_factorial",
+      "config": {
+        "arm": "baseline",
+        "shared_action": "track",
+        "sensor_seed": 11,
+        "payload_mass": 0.15,
+        "contact_time_constant": 0.03,
+        "iterations": 80
+      }
+    },
+    {
+      "id": "contact-m400-tc20-i80",
+      "group": "contact_factorial",
+      "config": {
+        "arm": "baseline",
+        "shared_action": "track",
+        "sensor_seed": 11,
+        "payload_mass": 0.4,
+        "contact_time_constant": 0.02,
+        "iterations": 80
+      }
+    },
+    {
+      "id": "contact-m400-tc30-i80",
+      "group": "contact_factorial",
+      "config": {
+        "arm": "baseline",
+        "shared_action": "track",
+        "sensor_seed": 11,
+        "payload_mass": 0.4,
+        "contact_time_constant": 0.03,
+        "iterations": 80
+      }
+    }
+  ],
+  "treatment": "legacy-clock-piqp-0.8.1",
+  "producer_files": {
+    "campaign.json": "44fed3e541667b360fe4b811c8ecaffcb7f737d8e5a24a9fc72ec8c52f1bfff8",
+    "protocol.json": "3d193a1fbc41389cc0b4efc5d4b73e5ec77bd6c8cd5fb11f08b7cde4f3ff194f",
+    "pyproject.toml": "a299e6ba05fa2b18e395a458dab58c9ef9ae59f112ac19d9b2a1aefa171e54a1",
+    "reference.json": "b5bc79792c936818f8c576f3540ea6d1bd4d1c79814bed1eb71cc0ca3e127975",
+    "ricci_brain/__init__.py": "537a63c9d906502b7498f78efbaeb6a689ba7e7eb5d26ff37748f1c722c343af",
+    "ricci_brain/__main__.py": "412df244334bacd77e72bcfb046c331e9a52f5ebc8bc40d824713cb07bfdc2af",
+    "ricci_brain/analysis.py": "ba21e3c48fa1cb4aee62891457422a1cce15fa1daa280e4147291fa3ccc61069",
+    "ricci_brain/belief.py": "ebc0741265befd40ba9188375520dd0ff7ca19d75a2dd9ad2fc2ca2a8ae1a095",
+    "ricci_brain/campaign.py": "995c03e779afe3d5763a3a39a96ab86fec4333b42372dafa0a9bf07a05e9c764",
+    "ricci_brain/control.py": "625703cb5bc2e6ec4538b128142aa5eec0fabbc4929d260ceb20b1031e2fae2a",
+    "ricci_brain/episode.py": "a4ad0088d33170a16b31c9b5c736880efdb300c776c0a1ffa83ffc989d54a752",
+    "ricci_brain/estimator.py": "6791c1626d422e0089b19559d75e8559a445abf40980712b43412b080d3455e0",
+    "ricci_brain/evaluation.py": "927340ea8178d668ba58b1125db9f22d2a63f25e5cb4ebd15f2bbedfb684c16a",
+    "ricci_brain/interfaces.py": "01e56c6d133ff486ad80ee5df87d8eb1bb165570e84c18d7d19b2e690e74bab0",
+    "ricci_brain/model.py": "7cf5e2d11c0e3cd7c07d03b3be13a82adac1799081672de0b2461ff477db011d",
+    "ricci_brain/numerical_solver.py": "68479be8d288ff878187eb8be02fd16366a97706f449dc328de67cfdf74d9249",
+    "ricci_brain/policy.py": "ef9b1741e62891413e25549c78f932bb595f8164ed2743a19e24fcb6074abafa",
+    "ricci_brain/replay.py": "36c84ab139b83f5056b4d263748c515bd264f4a7b19b9146ceda72051b0f4d7d",
+    "ricci_brain/sensing.py": "065d3df299e53d33db9ec9eb756ecd8146e278a153058fc51b5aa938904809d4",
+    "uv.lock": "93e5b758f8e3b45d2240699ac65f4429f0d21f0e2aa48cbc1861264cf455b38d"
+  },
+  "contract_sha256": "af0112ceb36680a6b394613a47a14fd8a1d68bb94ecf83f624d56d94c4254cbf"
+}

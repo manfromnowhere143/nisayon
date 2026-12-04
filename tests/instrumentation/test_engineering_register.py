@@ -68,6 +68,25 @@ def test_valid_structure_cannot_promote_pending_qualification(packet):
     assert report["component_body_reviews_pending"] > 0
 
 
+def test_later_assessment_preserves_the_publication_cutoff(packet):
+    root, register, sources, inventory = packet
+    register["assessed_on"] = "2026-12-04"
+    register["decisions"][0]["reviewed_on"] = "2026-12-04"
+    assert check.validate(*packet)["structural_status"] == "valid"
+    sources["sources"][0]["date"] = "2026-12-04"
+    assert any(
+        error.startswith("source_after_cutoff:")
+        for error in check.validate(root, register, sources, inventory)["errors"]
+    )
+
+
+def test_review_cannot_postdate_the_declared_assessment(packet):
+    _, register, _, _ = packet
+    register["assessed_on"] = "2026-12-04"
+    register["decisions"][0]["reviewed_on"] = "2026-12-05"
+    assert "review_after_assessment:S01" in check.validate(*packet)["errors"]
+
+
 @pytest.mark.parametrize(
     "mutation, expected",
     [

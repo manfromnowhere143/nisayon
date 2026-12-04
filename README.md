@@ -59,7 +59,7 @@ untouched case using the frozen procedure.
 [Try the SDK](docs/QUICKSTART.md) · [Available capabilities](docs/CAPABILITIES.md) ·
 [Research direction](docs/EDPI_RESEARCH.md) ·
 [Predictive evidence](docs/EDPI_PREDICTIVE.md) ·
-[Latest native experiment](experiments/ricci_phase03/README.md) ·
+[Latest native experiment](experiments/ricci_numerics04/README.md) ·
 [Open the instrument](https://nisayon.danielwahnich.dev/)
 
 [Current state across the workstreams](docs/STATE_OF_NISAYON.md) ·
@@ -213,6 +213,14 @@ have distinct scopes.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**4 December — numerical accuracy and physical behavior.** The
+[solver comparison](experiments/ricci_numerics04/README.md) reconstructs 34,916
+commands, publishes 1,692 captured QP instances and audits 40,608 solver trials.
+PIQP passes every captured numerical instance, but 68 new native runs lose
+previously completed tasks under both clocks. Both substitutions are rejected.
+The result makes the next gate concrete: preserve successful behavior while
+investigating numerical escalation, then require fresh confirmation.
 
 **3 December — predictions, measurements and execution.** The
 [finite predictive module](docs/EDPI_PREDICTIVE.md) bounds regret and absolute

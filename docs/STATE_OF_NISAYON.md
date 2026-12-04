@@ -1,6 +1,6 @@
 # Nisayon: implementation, evidence and open gates
 
-**3 December 2026.** Nisayon investigates changes to physical-AI systems. Its
+**4 December 2026.** Nisayon investigates changes to physical-AI systems. Its
 qualification software binds an engineering decision to the source, inputs,
 execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
@@ -22,6 +22,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Physical and serving mechanisms | Inertia/fluid proxy; 324 native serving cases; corrected reader checks 1,170 assigned arrays and refuses seven old-reader counterexamples | [Phase II](../experiments/edpi_phase2/README.md) | Fresh task confirmation and a measured decision-value comparison |
 | Ricci reference dynamics | 202 original episodes; 17/28 completion tie. RB-02 adds 34 runs, timing diagnosis and nine feasible witnesses for rejected terminal QPs | [Brain 01](../experiments/ricci_brain01/README.md), [RB-02](../experiments/ricci_brain02/README.md) | Numerical validity and nominal regression before a new controller candidate |
 | Explicit phase semantics | 68 new runs; original 14/34, candidate 19/34, with three lost completions and five candidate censored cases | [Phase 03](../experiments/ricci_phase03/README.md) | Candidate rejected; explain losses, then freeze fresh confirmation |
+| Numerical/control qualification | 1,692 captured QP instances; eight solver configurations; 68 new native runs | [Numerics04](../experiments/ricci_numerics04/README.md) | PIQP passes the captured numerical screen but both native substitutions regress; neither is promoted |
 | Predictive sufficiency | Exact finite joint-scenario regret and absolute-loss bounds, explicit admissibility, retained ties and witnesses | [Mathematics and API](EDPI_PREDICTIVE.md) | Justified scenario coverage, counterfactual coupling and measured execution fidelity |
 | Physical instrumentation | Offline UR capture audit, bounded clock mapping, scalar measurement and repeatability checks | [Interfaces](engineering/PHYSICAL_INTERFACES.md), [repeatability](engineering/MEASUREMENT_REPEATABILITY.md) | Actual hardware inventory, calibration, independent references and a physical experiment |
 | Laboratory and interface | Retained replay, bounded local contact protocols, Ricci inspection, Home, Products and Film | [Application](../apps/instrument/README.md), [interface status](ui/README.md) | Physical-device acceptance and browser support for newer verification contracts remain separate |
@@ -59,7 +60,7 @@ G1 reference model for the retained dynamics experiments. The **Laboratory** is
 an implemented inspection and bounded-experiment surface, not an autonomous robot.
 
 The [25-subsystem engineering register](engineering/FRONTIER_2026-12-03.md) remains
-in progress. Its 91 source records supply dates, versions, inspected portions,
+in progress. Its 100 source records supply dates, versions, inspected portions,
 comparators and limits. Registration, software tests and publication do not
 establish frontier superiority. The next physical study must first demonstrate
 that its measurement process can distinguish an intervention from ordinary

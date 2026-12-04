@@ -1,16 +1,19 @@
 # Research direction and experiments
 
-## Current decision · 3 December 2026
+## Current decision · 4 December 2026
 
 Continue the [gated EDPI extension](EDPI_PREDICTIVE.md) alongside the physical
 measurement pilot. The [complete workstream map](STATE_OF_NISAYON.md) reconciles
 prior native model integration, negative selection comparisons and current
 implementation; it prevents a recent checkpoint from erasing completed research.
 
-The phase-clock candidate is rejected: 19/34 completions versus 14/34, but three
-lost completions and five censored cases. Reconstruct the rejected terminal QPs,
-compare credible numerical alternatives under original units and tolerances,
-and preserve nominal regression. Only a source candidate that clears these gates
+The [numerical comparison](../experiments/ricci_numerics04/RESULTS.md) is complete.
+PIQP passes the captured QP screen, but both full controller substitutions fail
+native non-regression. The earlier phase-clock candidate also remains rejected.
+Investigate selective numerical escalation after the original controller refuses
+an output, preserving the entire earlier command/observation prefix and executing
+new downstream physics. Keep that intervention separate from clock semantics.
+Only a source candidate that clears numerical, nominal and regression obligations
 can enter fresh confirmation or a matched predictive-control comparison.
 
 The implemented finite predictive module preserves joint action uncertainty and

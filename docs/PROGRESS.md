@@ -1,5 +1,18 @@
 # Engineering progress
 
+## 4 December · separate optimizer quality from controller qualification
+
+The [numerical comparison](../experiments/ricci_numerics04/RESULTS.md) reconstructs
+all 34,916 commands from the 68 retained phase runs. Eight configurations produce
+40,608 audited trials on 1,692 captured instances. PIQP 0.8.1 alone passes every
+instance. Its native adapter reproduces all audited solutions exactly.
+
+The 68 new native runs reject full substitution: legacy-clock completion is
+15/34 versus 14/34, with seven losses and nominal completion falling to 5/8;
+sampled-clock completion is 13/34 versus 19/34, with nine losses. Both candidates
+remain unpromoted. The public corpus, source comparisons, complete trial streams,
+metadata corrections and local raw-store boundaries are retained.
+
 ## 3 December · reconcile the complete research and implementation record
 
 The [current-state map](STATE_OF_NISAYON.md) connects native qualification,

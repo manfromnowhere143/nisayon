@@ -109,11 +109,12 @@ does not establish a general advantage for changing embodiment or control.
 
 ## Next executable work
 
-First reconstruct the terminal numerical problems for the three lost completions
-and five candidate censored cases. Compare the original solver against pinned
-credible alternatives with original constraint units/tolerances, primal and dual
-residuals, objective quality and measured costs. Keep this numerical intervention
-separate from clock semantics; feasible LP witnesses are not deployable torques.
+The [numerical follow-up](../experiments/ricci_numerics04/RESULTS.md) reconstructs
+1,692 QP instances and compares eight configurations. PIQP passes every captured
+instance, but 68 new native runs reject both full controller substitutions after
+nominal and task regressions. Investigate selective escalation after the original
+controller refuses an output, requiring exact earlier-prefix agreement and new
+downstream physics. A better optimizer cannot qualify its controller objective.
 Any subsequent clock candidate must explicitly account for the observed tiny
 pre-landing interpolation differences, beginning at tick 100 in nominal cases.
 

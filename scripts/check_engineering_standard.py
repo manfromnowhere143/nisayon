@@ -217,6 +217,9 @@ def _date(value: str) -> str:
 def validate(root: Path, register: dict, sources: dict, inventory: dict) -> dict:
     errors = []
     cutoff = _date(register["cutoff"])
+    # The literature cutoff constrains publications, not when engineers can
+    # evaluate them. A later assessment must name its own date explicitly.
+    assessed_on = _date(register.get("assessed_on", register["cutoff"]))
     if register["schema"] != "nisayon.engineering.decision_register.v1":
         errors.append("unsupported_register_schema")
     if (
@@ -264,8 +267,8 @@ def validate(root: Path, register: dict, sources: dict, inventory: dict) -> dict
             errors.append(f"unknown_literature:{row['id']}")
         if row["implementation_status"] not in allowed_status:
             errors.append(f"unsupported_implementation_status:{row['id']}")
-        if _date(row["reviewed_on"]) > cutoff:
-            errors.append(f"review_after_cutoff:{row['id']}")
+        if _date(row["reviewed_on"]) > assessed_on:
+            errors.append(f"review_after_assessment:{row['id']}")
         for path in row["implementation_paths"] + [
             v["reference"] for v in row["verification_results"]
         ]:
@@ -339,6 +342,7 @@ def validate(root: Path, register: dict, sources: dict, inventory: dict) -> dict
         "structural_status": "invalid" if errors else "valid",
         "engineering_qualification": "incomplete",
         "cutoff": cutoff,
+        "assessed_on": assessed_on,
         "subsystems": len(rows),
         "sources": len(source_ids),
         "components": len(entries),

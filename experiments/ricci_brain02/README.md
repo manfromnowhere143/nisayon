@@ -1,5 +1,9 @@
 # Ricci: separate decisions from physical interventions
 
+**4 December continuation.** The [numerical follow-up](../ricci_numerics04/README.md)
+qualifies PIQP on the captured QPs, then rejects both full controller substitutions
+after native regressions. The historical results below retain their original scope.
+
 **Continuation · 3 December 2026.** The [phase-clock study](../ricci_phase03/README.md)
 implements explicit sampled landing semantics and retains 68 native runs. It
 reproduces the original trajectories but rejects the new candidate after three

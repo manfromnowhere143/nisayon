@@ -1,8 +1,11 @@
 # Experiments
 
-## Current review route · 3 December 2026
+## Current review route · 4 December 2026
 
-Start with the [workstream map](../STATE_OF_NISAYON.md). The newest
+Start with the [workstream map](../STATE_OF_NISAYON.md). The
+[numerical/control comparison](../../experiments/ricci_numerics04/README.md) publishes
+1,692 captured QP instances and rejects two solver substitutions after 68 new
+native runs. The earlier
 [native phase comparison](../../experiments/ricci_phase03/README.md) retains
 68 executions and a rejected candidate. The [predictive calculation](../EDPI_PREDICTIVE.md)
 is an offline finite model, and the [physical measurement tools](../engineering/README.md)

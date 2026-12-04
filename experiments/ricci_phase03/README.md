@@ -1,5 +1,9 @@
 # Explicit phase semantics under native execution
 
+**4 December continuation.** The [numerical follow-up](../ricci_numerics04/README.md)
+qualifies PIQP on the captured QPs, then rejects both full controller substitutions
+after native regressions. The historical results below retain their original scope.
+
 The original Ricci recovery study exposed a floating-point phase boundary and
 rejected approximate QP solutions with independently feasible witnesses. This
 experiment isolates a declared sampled-clock intervention while retaining the

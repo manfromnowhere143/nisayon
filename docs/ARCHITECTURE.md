@@ -1,6 +1,6 @@
 # Architecture
 
-**Design v0.1 · 17 September 2026; implementation status updated 3 December
+**Design v0.1 · 17 September 2026; implementation status updated 4 December
 2026.** The general product architecture remains proposed.
 
 The [predictive-evidence extension](EDPI_PREDICTIVE.md) implements finite
@@ -168,6 +168,12 @@ published prediction-audit formula and its acquisition costs in constructed
 probability models. It leaves the implemented finite confirmation obligation
 unchanged. An owner's pre-execution signal, sampling process and complete costs
 would need their own qualification before this research option could be used.
+
+The [numerical research adapter](../experiments/ricci_numerics04/README.md) compares
+solvers under shared diagnostics, then subjects a selected method to unchanged
+native task and regression rules. PIQP passes the captured numerical screen but
+fails controller promotion. This remains a research interface; the original
+controller and product execution path are unchanged.
 
 ## Native qualification and review · 24 October 2026
 

@@ -1,0 +1,29 @@
+--- original/control.py
++++ piqp/control.py
+@@ -9,7 +9,7 @@
+ 
+ import mujoco
+ import numpy as np
+-import osqp
++from .numerical_solver import NumericalSetupError, NumericalSolver
+ from scipy import sparse
+ from scipy.spatial.transform import Rotation
+ 
+@@ -258,7 +258,7 @@
+             P[nv + i, nv + i] += 0.00001
+         all_constraints = np.vstack(rows)
+         lower, upper = np.array(los), np.array(his)
+-        solver = osqp.OSQP()
++        solver = NumericalSolver()
+         try:
+             solver.setup(
+                 P=sparse.csc_matrix(P),
+@@ -272,7 +272,7 @@
+                 max_iter=2000,
+                 polishing=True,
+             )
+-        except osqp.OSQPException as error:
++        except NumericalSetupError as error:
+             return np.zeros(29), {
+                 "ok": False,
+                 "status": f"solver_setup_error:{error}",
