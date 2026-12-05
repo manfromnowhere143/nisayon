@@ -1,6 +1,18 @@
 # Research direction and experiments
 
-## Current decision · 4 December 2026
+## Current decision · 5 December 2026
+
+The [roadmap review](engineering/ROADMAP_2026-12-05.md) recommends one recorded
+camera-change qualification case through the existing SDK. First admit the exact
+change, decision, measurand, tolerance and suitable data. SenseShift6D is a candidate
+sensor-change robustness proxy, not an independent metric reference for the lab.
+Preserve all assigned attempts and compare complete work against competent native
+tools and simpler selection rules. Actual-camera qualification, independent owner
+value and Ricci's numerical/control gates remain separate requirements. The review
+adds no experiment or implementation capability; its source ledger records the
+scope of the 19 primary-source inspections.
+
+## Previous decision · 4 December 2026
 
 Continue the [gated EDPI extension](EDPI_PREDICTIVE.md) alongside the physical
 measurement pilot. The [complete workstream map](STATE_OF_NISAYON.md) reconciles

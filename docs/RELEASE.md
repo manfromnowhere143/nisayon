@@ -1,5 +1,15 @@
 # Research source and releases
 
+## Camera-change research direction · 5 December 2026
+
+The [roadmap review](engineering/ROADMAP_2026-12-05.md) and
+[source ledger](engineering/roadmap-sources-2026-12-05.json) reconcile retained
+experiments with 19 primary-source records. Camera and evidence-transfer decisions
+now include MEMS-HEC and ActRosetta as comparators. The next proposed deliverable
+is one recorded camera-change case using the existing SDK, after data admission.
+No estimator, controller, runtime, dependency, package or scientific result changes.
+Physical measurement and independent complete-cost value remain unqualified.
+
 ## Camera calibration and controller numerics · 4 December 2026
 
 The [camera study](../experiments/camera_calibration01/README.md), published in

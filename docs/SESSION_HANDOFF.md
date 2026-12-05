@@ -1,3 +1,18 @@
+# Camera-change roadmap and continuation · 5 December 2026
+
+Read the [next mission](engineering/ROADMAP_2026-12-05.md) and its
+[source ledger](engineering/roadmap-sources-2026-12-05.json). The next proposed
+implementation is a recorded camera-change case through the existing qualification
+SDK, following decision and dataset admission. Keep independent metric references,
+complete owner-cost comparison and Ricci's controller gates explicit. No new
+experiment or implementation capability is established by this documentation update.
+
+The README, research plan, release record and affected engineering decisions now
+expose this recommendation. Historical results and existing diagrams retain their
+original scope. Hosted Actions remain manual-only; missing hosted runs are not passes.
+
+---
+
 # Documentation reconciliation · 4 December 2026
 
 The README, capabilities, release record, research plan and three main system

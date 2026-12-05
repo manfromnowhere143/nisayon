@@ -236,7 +236,7 @@
     {
       "id": "S06",
       "subsystem": "Camera calibration and physical metrology",
-      "reviewed_on": "2026-12-04",
+      "reviewed_on": "2026-12-05",
       "contemporary_alternatives": [
         "Traceable calibration target and distortion-aware geometric calibration",
         "GeoCalib learned/geometric single-image inference",
@@ -247,7 +247,8 @@
         "AnyCalib camera-agnostic learned rays",
         "VeriCalib structured precision/detectability for LiDAR-camera acceptance",
         "SyncHeC joint hand-eye and temporal fitting; noncommercial source license",
-        "Calibration Wizard guided acquisition and conventional full recalibration"
+        "Calibration Wizard guided acquisition and conventional full recalibration",
+        "MEMS-HEC pooled multi-scale hand-eye estimation with observability and conditional optimality checks"
       ],
       "verified_supporting_literature": [
         "gum",
@@ -273,7 +274,8 @@
         "handeye-evaluation",
         "calibration-3d-targets",
         "wideangle-evaluation",
-        "teso-pending"
+        "teso-pending",
+        "mems-hec-2026"
       ],
       "comparative_evidence": [
         "GeoCalib provides CPU inference; LiteCalib v1 is dated 26 November 2026.",
@@ -281,7 +283,8 @@
         "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs.",
         "CameraCalibration01: 13 assigned public images, 12 detections, 27 fits, 216 audited planar validation hypotheses. OpenCV 4.14/5.0 and mrcal rational projections agree; spline fits better in training but worse on held-out images in this configuration.",
         "All successful central fits preserve projection under a common 1.02 scale change. Missing independent metric references leave all 27 metric verdicts unresolved.",
-        "Direct prior art includes calibration acceptance, active capture and task/ray-space metrics. No originality or global superiority claim."
+        "Direct prior art includes calibration acceptance, active capture and task/ray-space metrics. No originality or global superiority claim.",
+        "5 December bounded refresh: MEMS-HEC Table III separates pooled-model gains from solver certification; an appropriately initialized local solver matches its reported errors. Exact-data observability and numerical optimality do not establish physical measurement validity. No backend promoted."
       ],
       "selected_technique": "Task-specific calibration qualification through existing evidence interfaces. Compare Brown/rational geometric fits and mrcal uncertainty/flexible models; use independently measured scale/workspace/timing references. Learned models remain replaceable candidates.",
       "selection_rationale": "Local development comparison supports an executable modest baseline and reveals overfitting/scale ambiguity; it does not select Braude optics or qualify a physical camera. Preserve modern learned/generic alternatives for the actual lens and task distribution.",
@@ -322,7 +325,8 @@
         "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open.",
         "Braude camera/lens/settings and independent metric references remain unverified; public sample images are not Braude evidence.",
         "OpenCV 5.1 wheel incompatible with host; mrcal 2.5.3 not built. Tested mrcal wheel uses explicit headless GUI exclusion. Learned, generic noncentral and hand-eye methods not executed.",
-        "Fixed common detections with no outlier rejection do not benchmark the strongest complete acquisition/filtering pipelines. No statistical significance or population ranking from 12 images."
+        "Fixed common detections with no outlier rejection do not benchmark the strongest complete acquisition/filtering pipelines. No statistical significance or population ranking from 12 images.",
+        "MEMS-HEC author implementation, uncertain kinematics, acquisition cost and task-specific physical comparison remain unverified. Roadmap review retains actual-camera and independent-reference gates."
       ],
       "next_qualification": "Specify actual gripper-relative measurand, camera/optics/clock and target uncertainty; compare competent methods on fresh independently measured workspace checks, then test selective requalification against full requalification for one declared change."
     },
@@ -964,12 +968,13 @@
     {
       "id": "S20",
       "subsystem": "Evidence transfer across system configurations",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-05",
       "contemporary_alternatives": [
         "Reviewed dependency/premise transfer with fresh acquisition",
         "Recompute all evidence after every change",
         "Statistical-event ownership / transport assumptions",
-        "Learned transfer features"
+        "Learned transfer features",
+        "ActRosetta action-interface recovery and conditional repair within an explicit family"
       ],
       "verified_supporting_literature": [
         "ownership",
@@ -977,12 +982,14 @@
         "senseshift",
         "edpi-cqm",
         "edpi-lerobot-queue",
-        "edpi-groot-source"
+        "edpi-groot-source",
+        "actrosetta-2026"
       ],
       "comparative_evidence": [
         "Existing portable import/reassessment reconstructs captured bytes and dependencies.",
         "2026 event-ownership work makes selection and assumption costs explicit; no novelty is claimed for generic evidence reuse.",
-        "Changing continuation policy, action representation, clock semantics or controller can invalidate predictive contrasts even with unchanged weights. Provider interface remains proposed."
+        "Changing continuation policy, action representation, clock semantics or controller can invalidate predictive contrasts even with unchanged weights. Provider interface remains proposed.",
+        "5 December prior-art refresh: ActRosetta already investigates semantic mismatch, abstention and repair. Its final recovery/naming targets are not all met, and improved control is unproven. This prevents treating an interface contract alone as unique or sufficient value."
       ],
       "selected_technique": "Reuse only source-, condition-, calibration- and claim-bound evidence whose reviewed dependencies remain valid.",
       "selection_rationale": "Matching hashes demonstrate identity, not causal transport. New pad/camera/controller domains require an explicit applicability argument.",
@@ -1445,5 +1452,5 @@
       "next_qualification": "Investigate selective solver escalation after original admission refusal with exact unchanged-prefix checks and new downstream physics; retain all nominal/regression obligations before fresh confirmation."
     }
   ],
-  "assessed_on": "2026-12-04"
+  "assessed_on": "2026-12-05"
 }

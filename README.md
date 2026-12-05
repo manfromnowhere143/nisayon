@@ -220,6 +220,13 @@ have distinct scopes.
 
 ## Latest progress
 
+**5 December — the next camera-change case.** The
+[roadmap review](docs/engineering/ROADMAP_2026-12-05.md) compares current research
+with retained experiments and recommends one recorded camera-change case through
+the existing qualification SDK, after data and decision admission. Independent
+physical references, complete owner cost and Ricci's controller regression gates
+remain open. This is a research decision; no new experiment or advantage is claimed.
+
 **4 December — camera fit and physical measurement.** The
 [camera comparison](experiments/camera_calibration01/README.md) retains 13 public
 images, 27 fits and 216 checked pose hypotheses. A flexible model improves
