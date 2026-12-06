@@ -5,7 +5,42 @@ by farfriend, at `24d05d906ef99005508ccd389c481b7dcddd4bda`.
 The original contribution and converter remain the author's work. The tested
 amendment and reproduction were [delivered on the existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031)
 on 6 December; the [delivery receipt](delivery.json) records the readback.
-Author adoption and maintainer acceptance remain pending.
+The author adopted all four corrections and the regressions in `f8bb64e` and
+requested a rerun. That rerun passes; maintainer acceptance and merge remain pending.
+
+## Author-requested recheck
+
+At `f8bb64e5b689abe84fadbbd3149724f8dc318d7a`, the unchanged upstream suite
+passes **7 tests with zero skips** on macOS arm64, Python 3.12.13. The converter
+and test file match the previously tested amendment byte for byte. Each process
+verified its imports against the clean author checkout; the existing locked
+environment was reused without dependency changes.
+
+New conversions of the four existing fixtures preserve all **1,385 numeric rows
+and 58 two-camera video rows**, including forced file rotation. PyAV and
+TorchCodec each pass the 116 camera-frame identity checks. Source and copied
+fixture hashes match before and after execution. These are new executions on
+reused fixtures, not fresh independent confirmation. The original sequential
+comparisons and negative controls retain their earlier scope.
+
+The [recheck record](author-recheck.json) retains the author's request, source
+identities, results and seven command receipts. They total 23.435 seconds of
+measured command time, excluding preparation and review. The
+[JUnit record](author-recheck-tests.xml) records the seven cases; pytest also
+reported one assertion-rewrite warning for an already imported `anyio` module.
+The [confirmation](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7460486389)
+was posted once and read back; see the [receipt](author-recheck-delivery.json).
+Multiprocessing, Hub transport and policy training remain untested.
+
+To rerun the author suite in a clean checkout of that exact commit with the
+locked `dataset`, `test` and `dev` extras installed:
+
+```sh
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 uv run --no-sync pytest \
+  tests/scripts/test_convert_dataset_v21_to_v30_sharded.py -q
+```
+
+The original investigation below remains bound to `24d05d9` and its local amendment.
 
 A conversion can preserve every stored row while changing the action window or
 camera frame returned to training. LeRobot v3 resolves episodes through
@@ -152,8 +187,8 @@ cost. Setup, reasoning, writing and review are outside that sum. Initial Git LFS
 Python-version and encoder-name setup failures are retained in the private
 execution record, rather than counted as converter failures.
 
-The upstream author has not requested this investigation. Keep the contribution
-small, preserve their ownership and refresh the PR before any authorized delivery.
+The author's subsequent rerun request is completed above. Keep any further
+contribution small, preserve their ownership and refresh the PR before delivery.
 LeRobot requires disclosure of significant AI assistance; any submission must
 retain that provenance without inventing human review or co-authorship.
 Camera-change qualification remains Nisayon's core roadmap. Independently

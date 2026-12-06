@@ -1,0 +1,341 @@
+{
+  "as_of": "2026-12-06T16:09:52Z",
+  "repository": "huggingface/lerobot",
+  "pr": 5627,
+  "request": {
+    "url": "https://github.com/huggingface/lerobot/pull/5627#issuecomment-7458084513",
+    "author": "farfriend",
+    "id": 7458084513,
+    "created_at": "2026-12-06T13:20:43Z",
+    "updated_at": "2026-12-06T13:20:43Z",
+    "body": "Thanks for the thorough check \u2014 all four findings were real, and I've fixed them in `f8bb64e`:\n\n1. **Shard-local metadata indices for video workers**: `convert_videos` now sanity-checks `start + ep_idx` and both `past_ep_idx` computations use `ep_idx - start - len(paths_to_cat) + i`, so non-first workers index their local metadata list correctly.\n2. **v3.0 layout in the shard manifest / pooling**: the manifest now globs `videos/<camera>/chunk-*/file-*.mp4`, and pooling reads the chunk from `local_path.parent.name` (the chunk directory), not `parent.parent`.\n3. **Per-file video timelines**: pooling no longer applies cumulative duration offsets to `from_timestamp`/`to_timestamp`; copied MP4s keep their own timelines.\n4. **One frame offset per shard**: `dataset_from_index`/`dataset_to_index` are shifted by a single per-shard frame offset instead of per data file.\n\nI also added your two regression tests (forced data file rotation; two-camera video identity with `video_limit` 1 and 100) to `tests/scripts/test_convert_dataset_v21_to_v30_sharded.py` \u2014 **7/7 tests pass** locally with the PyAV H.264 encoder, ruff clean.\n\nSince you have the macOS fixtures already, would you mind re-running your seven-case suite against `f8bb64e` to confirm? Thanks again for catching these \u2014 the video path was completely untested in my synthetic fixture.\n",
+    "requested_head": "f8bb64e5b689abe84fadbbd3149724f8dc318d7a"
+  },
+  "source": {
+    "author_head": "f8bb64e5b689abe84fadbbd3149724f8dc318d7a",
+    "original_head": "24d05d906ef99005508ccd389c481b7dcddd4bda",
+    "files": {
+      "src/lerobot/scripts/convert_dataset_v21_to_v30.py": {
+        "sha256": "03897b4f9a9386188e497a70f4d7d0608ea64fcb984d5bbe7fa4f1d8f38a48be",
+        "git_blob": "3e4491711707ae71e2811b904104492173906eb6",
+        "matches_previous_local_candidate": true
+      },
+      "tests/scripts/test_convert_dataset_v21_to_v30_sharded.py": {
+        "sha256": "11027f6c5115effcdb774dd91b38f887ca5161b53bd68933320892b2f4b453e3",
+        "git_blob": "8b3ba1060974bb0e4976c160f727d563d7b4021c",
+        "matches_previous_local_candidate": true
+      },
+      "uv.lock": {
+        "sha256": "376974e3e4ae8010d635c1683cd3ed49d3b8c8e3e5eda8cdfd6e2698a4b9782c",
+        "git_blob": "eb514b302be5dc880b4318dfb10d741ac7595a52",
+        "matches_previous_local_candidate": true
+      },
+      "src/lerobot/datasets/lerobot_dataset.py": {
+        "sha256": "f008cc178db6f15b3b266ad99dd76e3d8e59650ca588dd1c16b10c1422b0ce3a",
+        "git_blob": "ed5fd5726d9fd8cbded43f03367f0e9da85a5908",
+        "matches_previous_local_candidate": true
+      },
+      "src/lerobot/datasets/dataset_reader.py": {
+        "sha256": "0cb7190b9f6eccfa174bf3e89ad7b4868c32b85aa3db1ebf0dfd740682561b8f",
+        "git_blob": "164b5f0497fc31fea7f8b217b9054b581612303b",
+        "matches_previous_local_candidate": true
+      }
+    },
+    "status": "committed_source_verified",
+    "git_lfs": "Pointer artifacts retained and unused; filters disabled only for Git inspection/checkout."
+  },
+  "environment": {
+    "platform": "macOS-14.4-arm64-arm-64bit",
+    "python": "3.12.13 (main, Jun 23 2026, 15:44:24) [Clang 22.1.3 ]",
+    "packages": {
+      "torch": "2.15.0",
+      "torchcodec": "0.17.0",
+      "av": "15.1.0",
+      "datasets": "5.2.0",
+      "pyarrow": "26.0.1",
+      "pytest": "9.2.0"
+    },
+    "dependency_environment": "Reused upstream locked environment with no sync; imported modules verified inside clean author checkout in every execution.",
+    "pytest_device_setting": "Upstream conftest selects mps; this suite exercises CPU data/video paths. Native consumer commands explicitly set DEVICE=cpu."
+  },
+  "pytest": {
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.601",
+    "timestamp": "2026-12-06T18:06:34.108062+02:00"
+  },
+  "pytest_warning": "PytestAssertRewriteWarning for already-imported anyio; no skips or failures.",
+  "native": {
+    "dev-data": {
+      "mode": "sharded",
+      "shards": 2,
+      "data_limit_mb": 1,
+      "video_limit_mb": 100,
+      "harness_sha256": "093bdebc9db7ba373953c3b0ec120231fc2e79e83cc27203f52346c5b59d7098",
+      "converter_sha256": "03897b4f9a9386188e497a70f4d7d0608ea64fcb984d5bbe7fa4f1d8f38a48be",
+      "source_manifest_sha256": "d71242b074dc279bbfbd78a0a76c6a62a4587ae7af0e8b2115eabf5b38be8008",
+      "conversion": "completed",
+      "consumer": {
+        "rows_assigned": 620,
+        "rows_read": 620,
+        "issues": [],
+        "data_files": 4,
+        "video_files": 0
+      },
+      "status": "supported",
+      "fixture_reused": true
+    },
+    "confirm-data": {
+      "mode": "sharded",
+      "shards": 3,
+      "data_limit_mb": 1,
+      "video_limit_mb": 1,
+      "harness_sha256": "093bdebc9db7ba373953c3b0ec120231fc2e79e83cc27203f52346c5b59d7098",
+      "converter_sha256": "03897b4f9a9386188e497a70f4d7d0608ea64fcb984d5bbe7fa4f1d8f38a48be",
+      "source_manifest_sha256": "9f6c7632219edf9a45be2912fc68834ba0b31acf8e7924aa8f69689d89fe5b1a",
+      "conversion": "completed",
+      "consumer": {
+        "rows_assigned": 765,
+        "rows_read": 765,
+        "issues": [],
+        "data_files": 5,
+        "video_files": 0
+      },
+      "status": "supported",
+      "fixture_reused": true
+    },
+    "dev-video-v2": {
+      "mode": "sharded",
+      "shards": 2,
+      "data_limit_mb": 100,
+      "video_limit_mb": 100,
+      "harness_sha256": "093bdebc9db7ba373953c3b0ec120231fc2e79e83cc27203f52346c5b59d7098",
+      "converter_sha256": "03897b4f9a9386188e497a70f4d7d0608ea64fcb984d5bbe7fa4f1d8f38a48be",
+      "source_manifest_sha256": "fee86030d44e4b258e6f2bca1bd6959209cc5c498dd896c0be48f408df69d8e4",
+      "conversion": "completed",
+      "consumer": {
+        "rows_assigned": 22,
+        "rows_read": 22,
+        "issues": [],
+        "data_files": 2,
+        "video_files": 4
+      },
+      "status": "supported",
+      "fixture_reused": true
+    },
+    "confirm-video": {
+      "mode": "sharded",
+      "shards": 3,
+      "data_limit_mb": 100,
+      "video_limit_mb": 1,
+      "harness_sha256": "093bdebc9db7ba373953c3b0ec120231fc2e79e83cc27203f52346c5b59d7098",
+      "converter_sha256": "03897b4f9a9386188e497a70f4d7d0608ea64fcb984d5bbe7fa4f1d8f38a48be",
+      "source_manifest_sha256": "def03ea5ebdbbe3028ad5ab78cfbe06f4d8206c3b521995bb83747ffc9327ea3",
+      "conversion": "completed",
+      "consumer": {
+        "rows_assigned": 36,
+        "rows_read": 36,
+        "issues": [],
+        "data_files": 3,
+        "video_files": 8
+      },
+      "status": "supported",
+      "fixture_reused": true
+    },
+    "dev-video-v2-torchcodec": {
+      "mode": "read_existing",
+      "video_backend": "torchcodec",
+      "consumer": {
+        "rows_assigned": 22,
+        "rows_read": 22,
+        "issues": [],
+        "data_files": 2,
+        "video_files": 4
+      },
+      "source_manifest_sha256": "fee86030d44e4b258e6f2bca1bd6959209cc5c498dd896c0be48f408df69d8e4",
+      "harness_sha256": "093bdebc9db7ba373953c3b0ec120231fc2e79e83cc27203f52346c5b59d7098",
+      "status": "supported",
+      "fixture_reused": true
+    },
+    "confirm-video-torchcodec": {
+      "mode": "read_existing",
+      "video_backend": "torchcodec",
+      "consumer": {
+        "rows_assigned": 36,
+        "rows_read": 36,
+        "issues": [],
+        "data_files": 3,
+        "video_files": 8
+      },
+      "source_manifest_sha256": "def03ea5ebdbbe3028ad5ab78cfbe06f4d8206c3b521995bb83747ffc9327ea3",
+      "harness_sha256": "093bdebc9db7ba373953c3b0ec120231fc2e79e83cc27203f52346c5b59d7098",
+      "status": "supported",
+      "fixture_reused": true
+    }
+  },
+  "totals": {
+    "numeric_rows": 1385,
+    "video_rows": 58,
+    "camera_frame_identities_per_backend": 116,
+    "video_backends": [
+      "pyav",
+      "torchcodec"
+    ]
+  },
+  "runs": [
+    {
+      "id": "184b632fe81a4bda923946b5a3a910ad",
+      "label": "lerobot-5627-author-f8bb64e-seven-cases",
+      "returncode": 0,
+      "process_status": "completed",
+      "started_at": "2026-12-06T16:06:29.624319+00:00",
+      "ended_at": "2026-12-06T16:06:35.474741+00:00",
+      "wall_seconds": 5.621909,
+      "logs": {
+        "stdout.log": {
+          "bytes": 2100,
+          "sha256": "fa2f828d1d33ba49441bca7982ec928da2fe753c50ae33884881b2d576c20661"
+        },
+        "stderr.log": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "ff8ade48c28747c68355ab77cab70d8e",
+      "label": "lerobot-f8bb64e-dev-data",
+      "returncode": 0,
+      "process_status": "completed",
+      "started_at": "2026-12-06T16:07:34.230712+00:00",
+      "ended_at": "2026-12-06T16:07:38.378354+00:00",
+      "wall_seconds": 3.910443,
+      "logs": {
+        "stdout.log": {
+          "bytes": 1718,
+          "sha256": "4652349e09117c21d071d3e5751bc72de869a75d03c52588724bf04c55759d03"
+        },
+        "stderr.log": {
+          "bytes": 1657,
+          "sha256": "c5b6d7999b976d890a4401902debd7200d58fc0a21e34c500314813c6b65da86"
+        }
+      }
+    },
+    {
+      "id": "921ceebaa19545ffa1eef8389b3d9b23",
+      "label": "lerobot-f8bb64e-confirm-data",
+      "returncode": 0,
+      "process_status": "completed",
+      "started_at": "2026-12-06T16:07:38.379441+00:00",
+      "ended_at": "2026-12-06T16:07:41.477019+00:00",
+      "wall_seconds": 2.89386,
+      "logs": {
+        "stdout.log": {
+          "bytes": 1724,
+          "sha256": "2e4e0747693f51bdf0b709ec9278892bb08d8153479b7ee968aaafa09dc697d6"
+        },
+        "stderr.log": {
+          "bytes": 2340,
+          "sha256": "4a2c46a2ce77b94a98f858bf81646ec4a79eaf78cbd10f30298d47985ffd7e61"
+        }
+      }
+    },
+    {
+      "id": "5fdc6f4a3a3844a08826e2ec94e290e1",
+      "label": "lerobot-f8bb64e-dev-video-v2",
+      "returncode": 0,
+      "process_status": "completed",
+      "started_at": "2026-12-06T16:07:41.478324+00:00",
+      "ended_at": "2026-12-06T16:07:44.306499+00:00",
+      "wall_seconds": 2.623246,
+      "logs": {
+        "stdout.log": {
+          "bytes": 1728,
+          "sha256": "702cfcb7a4d2950176a3f664de189a670749bb2f5e1e82f35e9d5e0df73ae059"
+        },
+        "stderr.log": {
+          "bytes": 2724,
+          "sha256": "fc579ab66684d93c9f4efc0317c5e076bbb6b7948c8df90ad186733303db7043"
+        }
+      }
+    },
+    {
+      "id": "a89cf59b27c04e81a5d23aaf386630f2",
+      "label": "lerobot-f8bb64e-dev-video-v2-torchcodec",
+      "returncode": 0,
+      "process_status": "completed",
+      "started_at": "2026-12-06T16:07:44.307742+00:00",
+      "ended_at": "2026-12-06T16:07:47.576991+00:00",
+      "wall_seconds": 3.064425,
+      "logs": {
+        "stdout.log": {
+          "bytes": 1592,
+          "sha256": "206fd7a068c35c4977c0b19238dc0d8d31f85558b7d69636bfec3dd7d64255ef"
+        },
+        "stderr.log": {
+          "bytes": 750,
+          "sha256": "4b04f91c5dbaf9304409f279920b9ac0afbd324aaac90c59ecdec6e742f30f75"
+        }
+      }
+    },
+    {
+      "id": "c20d3387c3a0426e88ef40b5128affe5",
+      "label": "lerobot-f8bb64e-confirm-video",
+      "returncode": 0,
+      "process_status": "completed",
+      "started_at": "2026-12-06T16:07:47.578352+00:00",
+      "ended_at": "2026-12-06T16:07:50.466023+00:00",
+      "wall_seconds": 2.692381,
+      "logs": {
+        "stdout.log": {
+          "bytes": 1728,
+          "sha256": "266b2714d6647b75f8fd2c27bff4a34da1c0e96ae099b5a3db95e71d2e042971"
+        },
+        "stderr.log": {
+          "bytes": 3934,
+          "sha256": "9ffd361d92b9f8537c3ab6421cf0e6e962d8c7b5af30d8b0cb4a91a81887cbac"
+        }
+      }
+    },
+    {
+      "id": "94d9e0c4d4204442a9ee88838fd1b138",
+      "label": "lerobot-f8bb64e-confirm-video-torchcodec",
+      "returncode": 0,
+      "process_status": "completed",
+      "started_at": "2026-12-06T16:07:50.467226+00:00",
+      "ended_at": "2026-12-06T16:07:53.300997+00:00",
+      "wall_seconds": 2.629012,
+      "logs": {
+        "stdout.log": {
+          "bytes": 1594,
+          "sha256": "397a1da6673eccbdbba649e5d2d36926ef38f8e7a8272727050e1bf539a19d53"
+        },
+        "stderr.log": {
+          "bytes": 750,
+          "sha256": "b4c96fa499fab1822212c2b01c10044fa271dc40f19da3b5a2a0e4f783a83e7e"
+        }
+      }
+    }
+  ],
+  "measured_command_seconds": 23.435276,
+  "cost_boundary": "Seven native process records; excludes preparation, review, writing and total engineering time.",
+  "verification": {
+    "author_checkout_clean_before_and_after": true,
+    "imports_from_author_checkout_every_run": true,
+    "original_and_copied_fixture_hashes_verified_before_and_after": true,
+    "converter_and_tests_match_previous_candidate": true
+  },
+  "limits": [
+    "New executions on reused constructed development and former confirmation fixtures; not fresh independent confirmation.",
+    "Single-process worker calls; multiprocessing, distributed execution, Hub transport and policy training untested.",
+    "Original negative controls and sequential comparisons were not repeated; they retain their earlier source-bound scope.",
+    "Author branch adoption is verified; upstream maintainer acceptance and merge are pending."
+  ],
+  "delivery": {
+    "url": "https://github.com/huggingface/lerobot/pull/5627#issuecomment-7460486389",
+    "id": 7460486389,
+    "verified": true
+  }
+}

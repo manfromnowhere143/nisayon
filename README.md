@@ -227,8 +227,11 @@ reproduces worker, path and temporal-index failures. A local amendment passes
 PyAV and TorchCodec preserve the tested identities. Three equal-count video
 substitutions are detected. The result is local software qualification, with
 fresh constructed confirmation. The amendment and reproduction were
-[submitted on the author's existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031);
-upstream acceptance and owner value remain open.
+[submitted on the author's existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031).
+The author adopted the corrections and requested a rerun: his `f8bb64e` passes
+all seven tests with zero skips and the same native-reader fixtures. The
+[confirmation](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7460486389)
+is delivered; maintainer acceptance and owner value remain open.
 The [contribution review](docs/contributions/review-2026-12-06.md) also records
 merged Retriever #3 and #23. Linfeng merged the follow-through after confirming
 the fix; its four files match the tested candidate and merged-main CI passes.
@@ -327,9 +330,9 @@ alone does not measure contribution value.
 
 The [6 December review](docs/contributions/review-2026-12-06.md) supersedes that
 earlier contribution ranking. Its [refreshed ledger](docs/contributions/status-2026-12-06.json)
-contains 59 attributable records, including newly opened Retriever #23.
-Retriever #3 is merged; #23 awaits review. LeRobot #5627 has a locally tested
-qualification packet, with no new upstream submission. The Accelerate
+contains 60 attributable records. Retriever #3 and #23 are merged. LeRobot
+#5627's author adopted the correction and regressions; the requested rerun
+passes and its confirmation is delivered. The Accelerate
 integration gate remains open. Upstream adoption and correspondence do not enroll
 an owner in Nisayon's prospective value comparison.
 
