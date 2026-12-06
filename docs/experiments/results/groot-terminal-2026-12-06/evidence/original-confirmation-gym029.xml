@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="7.629" timestamp="2026-12-06T18:29:53.333317+02:00" hostname="daniels-MBP-2.lan"><testcase classname="docs.experiments.results.groot-terminal-2026-12-06.test_terminal_info" name="test_confirmation_preserves_complete_terminal_record[2-1]" time="0.011"><failure message="assert [(True, 4, 2.0, -1.0, -100.0)] == [(False, 7, 8.0, 0.37, 17.5)]&#10;  &#10;  At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 8.0, 0.37, 17.5)&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x102d1c0b0&gt;
+n_envs = 1, action_steps = 2
+
+    @pytest.mark.parametrize("n_envs", [1, 2])
+    @pytest.mark.parametrize("action_steps", [2, 3])
+    def test_confirmation_preserves_complete_terminal_record(monkeypatch, n_envs, action_steps):
+        """Changed lengths, terminal values and chunk boundaries after the source fix."""
+        scripts = [[(4, True, False, 0.91, 99.0), (7, False, True, 0.37, 17.5)]]
+        expected = [(False, 7, 2.0 * ((7 + action_steps - 1) // action_steps), 0.37, 17.5)]
+        if n_envs == 2:
+            scripts.append([(9, True, True, 0.83, 31.25)])
+            expected.append((True, 9, float((9 + action_steps - 1) // action_steps), 0.83, 31.25))
+        successes, infos = collect(
+            monkeypatch, scripts, n_envs, reset_success=True, action_steps=action_steps
+        )
+        actual = list(
+            zip(
+                successes,
+                infos["episode_lengths"],
+                infos["episode_rewards"],
+                infos["task_progress"],
+                infos["q_score"],
+                strict=True,
+            )
+        )
+&gt;       assert sorted(actual) == sorted(expected)
+E       assert [(True, 4, 2.0, -1.0, -100.0)] == [(False, 7, 8.0, 0.37, 17.5)]
+E         
+E         At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 8.0, 0.37, 17.5)
+E         Use -v to get more diff
+
+docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py:177: AssertionError</failure></testcase><testcase classname="docs.experiments.results.groot-terminal-2026-12-06.test_terminal_info" name="test_confirmation_preserves_complete_terminal_record[2-2]" time="2.783"><failure message="assert [(True, 4, 2....-1.0, -100.0)] == [(False, 7, 8... 0.83, 31.25)]&#10;  &#10;  At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 8.0, 0.37, 17.5)&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x141efd4c0&gt;
+n_envs = 2, action_steps = 2
+
+    @pytest.mark.parametrize("n_envs", [1, 2])
+    @pytest.mark.parametrize("action_steps", [2, 3])
+    def test_confirmation_preserves_complete_terminal_record(monkeypatch, n_envs, action_steps):
+        """Changed lengths, terminal values and chunk boundaries after the source fix."""
+        scripts = [[(4, True, False, 0.91, 99.0), (7, False, True, 0.37, 17.5)]]
+        expected = [(False, 7, 2.0 * ((7 + action_steps - 1) // action_steps), 0.37, 17.5)]
+        if n_envs == 2:
+            scripts.append([(9, True, True, 0.83, 31.25)])
+            expected.append((True, 9, float((9 + action_steps - 1) // action_steps), 0.83, 31.25))
+        successes, infos = collect(
+            monkeypatch, scripts, n_envs, reset_success=True, action_steps=action_steps
+        )
+        actual = list(
+            zip(
+                successes,
+                infos["episode_lengths"],
+                infos["episode_rewards"],
+                infos["task_progress"],
+                infos["q_score"],
+                strict=True,
+            )
+        )
+&gt;       assert sorted(actual) == sorted(expected)
+E       assert [(True, 4, 2....-1.0, -100.0)] == [(False, 7, 8... 0.83, 31.25)]
+E         
+E         At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 8.0, 0.37, 17.5)
+E         Use -v to get more diff
+
+docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py:177: AssertionError</failure></testcase><testcase classname="docs.experiments.results.groot-terminal-2026-12-06.test_terminal_info" name="test_confirmation_preserves_complete_terminal_record[3-1]" time="0.002"><failure message="assert [(True, 4, 2.0, -1.0, -100.0)] == [(False, 7, 6.0, 0.37, 17.5)]&#10;  &#10;  At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 6.0, 0.37, 17.5)&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x144d5c560&gt;
+n_envs = 1, action_steps = 3
+
+    @pytest.mark.parametrize("n_envs", [1, 2])
+    @pytest.mark.parametrize("action_steps", [2, 3])
+    def test_confirmation_preserves_complete_terminal_record(monkeypatch, n_envs, action_steps):
+        """Changed lengths, terminal values and chunk boundaries after the source fix."""
+        scripts = [[(4, True, False, 0.91, 99.0), (7, False, True, 0.37, 17.5)]]
+        expected = [(False, 7, 2.0 * ((7 + action_steps - 1) // action_steps), 0.37, 17.5)]
+        if n_envs == 2:
+            scripts.append([(9, True, True, 0.83, 31.25)])
+            expected.append((True, 9, float((9 + action_steps - 1) // action_steps), 0.83, 31.25))
+        successes, infos = collect(
+            monkeypatch, scripts, n_envs, reset_success=True, action_steps=action_steps
+        )
+        actual = list(
+            zip(
+                successes,
+                infos["episode_lengths"],
+                infos["episode_rewards"],
+                infos["task_progress"],
+                infos["q_score"],
+                strict=True,
+            )
+        )
+&gt;       assert sorted(actual) == sorted(expected)
+E       assert [(True, 4, 2.0, -1.0, -100.0)] == [(False, 7, 6.0, 0.37, 17.5)]
+E         
+E         At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 6.0, 0.37, 17.5)
+E         Use -v to get more diff
+
+docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py:177: AssertionError</failure></testcase><testcase classname="docs.experiments.results.groot-terminal-2026-12-06.test_terminal_info" name="test_confirmation_preserves_complete_terminal_record[3-2]" time="2.781"><failure message="assert [(True, 4, 2....-1.0, -100.0)] == [(False, 7, 6... 0.83, 31.25)]&#10;  &#10;  At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 6.0, 0.37, 17.5)&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x144d5e630&gt;
+n_envs = 2, action_steps = 3
+
+    @pytest.mark.parametrize("n_envs", [1, 2])
+    @pytest.mark.parametrize("action_steps", [2, 3])
+    def test_confirmation_preserves_complete_terminal_record(monkeypatch, n_envs, action_steps):
+        """Changed lengths, terminal values and chunk boundaries after the source fix."""
+        scripts = [[(4, True, False, 0.91, 99.0), (7, False, True, 0.37, 17.5)]]
+        expected = [(False, 7, 2.0 * ((7 + action_steps - 1) // action_steps), 0.37, 17.5)]
+        if n_envs == 2:
+            scripts.append([(9, True, True, 0.83, 31.25)])
+            expected.append((True, 9, float((9 + action_steps - 1) // action_steps), 0.83, 31.25))
+        successes, infos = collect(
+            monkeypatch, scripts, n_envs, reset_success=True, action_steps=action_steps
+        )
+        actual = list(
+            zip(
+                successes,
+                infos["episode_lengths"],
+                infos["episode_rewards"],
+                infos["task_progress"],
+                infos["q_score"],
+                strict=True,
+            )
+        )
+&gt;       assert sorted(actual) == sorted(expected)
+E       assert [(True, 4, 2....-1.0, -100.0)] == [(False, 7, 6... 0.83, 31.25)]
+E         
+E         At index 0 diff: (True, 4, 2.0, -1.0, -100.0) != (False, 7, 6.0, 0.37, 17.5)
+E         Use -v to get more diff
+
+docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py:177: AssertionError</failure></testcase></testsuite></testsuites>

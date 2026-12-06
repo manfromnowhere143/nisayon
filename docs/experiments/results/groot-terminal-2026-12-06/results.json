@@ -1,0 +1,928 @@
+{
+  "schema": "nisayon.native-investigation.v1",
+  "date": "2026-12-06",
+  "upstream": {
+    "repository": "https://github.com/NVIDIA/Isaac-GR00T",
+    "pr": 819,
+    "head": "f44f5a2422d730a2dea59bda9dda081b847d9e2f",
+    "credit": "AUTHENSOR authored the quota correction and identified the inline-reset validity limitation."
+  },
+  "scope": "Constructed task, real Gymnasium vector envs and GR00T wrapper/collector/filter. Not LIBERO, learned-policy, robot, owner-cost or independent scientific evidence.",
+  "development": {
+    "gymnasium_0.29.1": {
+      "original_pass": 0,
+      "original_fail": 7,
+      "amended_pass": 7
+    },
+    "gymnasium_1.2.2": {
+      "original_pass": 4,
+      "original_fail": 3,
+      "amended_pass": 7
+    }
+  },
+  "confirmation": {
+    "new_cases_per_version": 4,
+    "candidate_pass_per_version": 4,
+    "original_fail_per_version": 4,
+    "versions": [
+      "0.29.1",
+      "1.2.2"
+    ],
+    "independence": "Same investigator; constructed changed conditions after implementation freeze."
+  },
+  "final_relevant_suite": {
+    "tests_per_version": 40,
+    "passed_per_version": 39,
+    "skipped_per_version": 1,
+    "skip": "ci.metrics.utils._sim_eval_defaults absent from public checkout"
+  },
+  "source_bindings": {
+    "recorded_at": "2026-12-06T16:31:41.244852+00:00",
+    "source_sha256": "fe6572c4c1975ad6011008dc8fb7c5d64b2e6013a10fb04b90a535c2abc2f6bb",
+    "tests_sha256": "d4a97f9adf1211631669faf34ee696b49069cb1799250c2f459b04ec6de2c065",
+    "preceding_freeze": "freeze.json",
+    "note": "Full upstream pre-commit changed one lint item after the initial confirmation freeze. Earlier combined checks overlapped that hook and are not final source-bound receipts. Final verification below runs after all mutations with source hashes checked before and after; these reuse exposed confirmation cases.",
+    "post_freeze_change": "Exact upstream import-order difference retained; original frozen bytes reconstructed to their pre-execution SHA256 and archived. Collector body unchanged."
+  },
+  "patch_sha256": "991e02cda7036bfb85d26893350f8edd0de0eac611675bf5ac659cce4d7b29ec",
+  "upstream_test_sha256": "f09179ffb0fde2a25f11ebafb5ca3235523fe74e25b2311abb7ec7e58b1c0b1d",
+  "measured_command_seconds": 216.833553,
+  "cost_limits": "Only retained command wall times; excludes search, setup outside runner, review and human work. No complete-cost claim.",
+  "runs": [
+    {
+      "id": "e48336b4fe2040d58ebcc9c2b60408ea",
+      "label": "frontier-gr00t-native-import-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-c",
+        "import json,sys,gymnasium,numpy,torch; from gr00t.eval import rollout_policy; print(json.dumps({\"python\":sys.version,\"gym\":gymnasium.__version__,\"gym_source\":gymnasium.__file__,\"numpy\":numpy.__version__,\"torch\":torch.__version__,\"collector\":rollout_policy.__file__}))"
+      ],
+      "started_at": "2026-12-06T16:22:55.269387+00:00",
+      "ended_at": "2026-12-06T16:23:05.177872+00:00",
+      "returncode": 0,
+      "wall_seconds": 9.671906,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 120,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "86bb1ab8e696c6143596df00288900a2901f9d56b97c52753eb30642d5b5b6c1",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/e48336b4fe2040d58ebcc9c2b60408ea/stdout.log.gz",
+          "sha256": "3a5e083e0c657f1671e32a2e5e213b6f9adabcd1a2d534a9eb403726051f8fda"
+        },
+        "stderr.log": {
+          "path": "evidence/e48336b4fe2040d58ebcc9c2b60408ea/stderr.log.gz",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "4317222671884eec9b2828fdfb41eb30",
+      "label": "frontier-gr00t-posted-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/posted-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:24:17.038996+00:00",
+      "ended_at": "2026-12-06T16:24:21.243054+00:00",
+      "returncode": 0,
+      "wall_seconds": 3.696401,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "0afa5cbc4a69b079ca208070b835c3782bab56714654965616e5312dacfc72e6",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/4317222671884eec9b2828fdfb41eb30/stdout.log.gz",
+          "sha256": "4dde7ca2717905539b41408b8e6130c1992f4024a8085482e4ebc86ae9173428"
+        },
+        "stderr.log": {
+          "path": "evidence/4317222671884eec9b2828fdfb41eb30/stderr.log.gz",
+          "sha256": "2b85eac602385d16c45359957da02fc481a326794c62fdc738a12e83fd03a0e2"
+        }
+      },
+      "junit": {
+        "path": "evidence/posted-gym029.xml",
+        "tests": "14",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "2.927"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "4077394fcf69486baf5bd868629a16e2",
+      "label": "frontier-gr00t-native-terminal-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/test_terminal_info.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/native-terminal-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:24:21.244506+00:00",
+      "ended_at": "2026-12-06T16:24:34.892801+00:00",
+      "returncode": 1,
+      "wall_seconds": 13.422226,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "635a964ba7508f424cce52113f68eed43bc9679c1fe6952aa7ab0f9f4d0529db",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/4077394fcf69486baf5bd868629a16e2/stdout.log.gz",
+          "sha256": "051dd892dd3c7c8640c8835a6bdd548db1212afc0a181dec704fecc1cf4b2638"
+        },
+        "stderr.log": {
+          "path": "evidence/4077394fcf69486baf5bd868629a16e2/stderr.log.gz",
+          "sha256": "9e9d23921919d0138ed9e1184c0a41ba14302265deffd6e0aaa2eb9a1126f8a0"
+        }
+      },
+      "junit": {
+        "path": "evidence/native-terminal-gym029.xml",
+        "tests": "7",
+        "failures": "7",
+        "errors": "0",
+        "skipped": "0",
+        "time": "12.925"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "6e241565a2d047159cb996450d708189",
+      "label": "frontier-gr00t-native-terminal-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/test_terminal_info.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/native-terminal-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:27:06.411523+00:00",
+      "ended_at": "2026-12-06T16:27:21.471424+00:00",
+      "returncode": 1,
+      "wall_seconds": 14.583316,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "9cb3ac0e7d20ae729f38c4199cf9d76a013d26bbd1fa814ccefdca87091cc32c",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/6e241565a2d047159cb996450d708189/stdout.log.gz",
+          "sha256": "c916302c5d2f249bc8e4f9c47f408f5780fcebc51c9cf015fb18cdcca8b3f7a0"
+        },
+        "stderr.log": {
+          "path": "evidence/6e241565a2d047159cb996450d708189/stderr.log.gz",
+          "sha256": "abae480bc241586c9807f3a2415fe45de5fda3532ed811a9a3d9510a42c911a3"
+        }
+      },
+      "junit": {
+        "path": "evidence/native-terminal-gym122.xml",
+        "tests": "7",
+        "failures": "3",
+        "errors": "0",
+        "skipped": "0",
+        "time": "14.054"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "7ae2a70e012047acb4ac9711a21ca22e",
+      "label": "frontier-gr00t-amended-initial-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/amended-initial-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:28:05.113280+00:00",
+      "ended_at": "2026-12-06T16:28:05.723129+00:00",
+      "returncode": 3,
+      "wall_seconds": 0.140352,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "262cd45544fde10d7455fed435e6d7be40a15b0c17df5ab0e97a24dc6b585409",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/7ae2a70e012047acb4ac9711a21ca22e/stdout.log.gz",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr.log": {
+          "path": "evidence/7ae2a70e012047acb4ac9711a21ca22e/stderr.log.gz",
+          "sha256": "b1d21a9ab24cb771b7b6af63619ff017b87c9461b56b5d10ac896ca6eeb75203"
+        }
+      },
+      "classification": "setup_invalid"
+    },
+    {
+      "id": "d7a99f1cecfb40aa9c3195a6c0bf1f3b",
+      "label": "frontier-gr00t-amended-initial-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/amended-initial-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:28:05.724670+00:00",
+      "ended_at": "2026-12-06T16:28:06.087246+00:00",
+      "returncode": 3,
+      "wall_seconds": 0.145336,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "02ed91a33be264122a26a99f2ae646c5e1087d09199bc64e6920bd40b6120c1b",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/d7a99f1cecfb40aa9c3195a6c0bf1f3b/stdout.log.gz",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr.log": {
+          "path": "evidence/d7a99f1cecfb40aa9c3195a6c0bf1f3b/stderr.log.gz",
+          "sha256": "b1d21a9ab24cb771b7b6af63619ff017b87c9461b56b5d10ac896ca6eeb75203"
+        }
+      },
+      "classification": "setup_invalid"
+    },
+    {
+      "id": "1413f3518c5146c69f0d7e99816743a6",
+      "label": "frontier-gr00t-amended-native-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/amended-native-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:28:21.017671+00:00",
+      "ended_at": "2026-12-06T16:28:35.335756+00:00",
+      "returncode": 0,
+      "wall_seconds": 14.095718,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "006c27d91e699fb35ed1ecd5499612a2536cd645a79316d6f83ec3829bd23e75",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/1413f3518c5146c69f0d7e99816743a6/stdout.log.gz",
+          "sha256": "9081fbd32257fc37a44194aac434dc984aa7dbfa62dc15a98c5cfecda7d652bc"
+        },
+        "stderr.log": {
+          "path": "evidence/1413f3518c5146c69f0d7e99816743a6/stderr.log.gz",
+          "sha256": "f554f459bc564a6d7d5565f3bbcb5a83a69ec62cb63ba166c7d098f2fa739eb6"
+        }
+      },
+      "junit": {
+        "path": "evidence/amended-native-gym029.xml",
+        "tests": "21",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "13.606"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "056ee7804e5b4825ab9119de300c9f85",
+      "label": "frontier-gr00t-amended-native-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/amended-native-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:28:35.337763+00:00",
+      "ended_at": "2026-12-06T16:28:49.140963+00:00",
+      "returncode": 0,
+      "wall_seconds": 13.55242,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "77d299def5b0b911eb0de4c163bdee3c5fa990f9369420f7bc295d313f73e804",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/056ee7804e5b4825ab9119de300c9f85/stdout.log.gz",
+          "sha256": "c023bde039fffb4bf8c1d4ecd43fee6793e6c8c1b1b471304edd5f13918fa6ce"
+        },
+        "stderr.log": {
+          "path": "evidence/056ee7804e5b4825ab9119de300c9f85/stderr.log.gz",
+          "sha256": "fdac4eee56322571a932b9a175823018bfc5c5c659c2cbfb496146135d872084"
+        }
+      },
+      "junit": {
+        "path": "evidence/amended-native-gym122.xml",
+        "tests": "21",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "13.053"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "03acee9575d5401a950bc1d6a9b3b750",
+      "label": "frontier-gr00t-candidate-confirmation-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "-q",
+        "-s",
+        "-k",
+        "confirmation",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/candidate-confirmation-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:29:35.618004+00:00",
+      "ended_at": "2026-12-06T16:29:44.848168+00:00",
+      "returncode": 0,
+      "wall_seconds": 8.749291,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "0dabfb948fad30696fb84c2d37523935eb60df7eccb6215240baf583241311b5",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/03acee9575d5401a950bc1d6a9b3b750/stdout.log.gz",
+          "sha256": "65c8954261ad8a14795a294f832d6817530bd9d83088f612f585c3e4337ff3f8"
+        },
+        "stderr.log": {
+          "path": "evidence/03acee9575d5401a950bc1d6a9b3b750/stderr.log.gz",
+          "sha256": "a4346a6fdf2fea035559c6b73597472da741b5ec245f210d1214c3bea9ca17c7"
+        }
+      },
+      "junit": {
+        "path": "evidence/candidate-confirmation-gym029.xml",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "8.242"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "6d13b23889834b0b872e183a4b537f0b",
+      "label": "frontier-gr00t-candidate-confirmation-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "-q",
+        "-s",
+        "-k",
+        "confirmation",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/candidate-confirmation-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:29:44.850131+00:00",
+      "ended_at": "2026-12-06T16:29:52.990582+00:00",
+      "returncode": 0,
+      "wall_seconds": 7.915835,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "4bb08136f3e7a2cc94dcaf44af915b1a33b6489746d5da78e8a73608351bb52f",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/6d13b23889834b0b872e183a4b537f0b/stdout.log.gz",
+          "sha256": "3507725b7ca3461d4f30a2e00a1f4b43a7b4eddf4780f8b48f874de79b82e0c6"
+        },
+        "stderr.log": {
+          "path": "evidence/6d13b23889834b0b872e183a4b537f0b/stderr.log.gz",
+          "sha256": "2bf235c347d44e3cf3e784afca92558bf81c4809be644cfb64481cc762e8d6b6"
+        }
+      },
+      "junit": {
+        "path": "evidence/candidate-confirmation-gym122.xml",
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "7.443"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "a20bab94affb48aaa53f1893f42b5bd7",
+      "label": "frontier-gr00t-original-confirmation-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "-q",
+        "-s",
+        "-k",
+        "confirmation",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/original-confirmation-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:29:52.992325+00:00",
+      "ended_at": "2026-12-06T16:30:01.346148+00:00",
+      "returncode": 1,
+      "wall_seconds": 8.122688,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "70b72d7961f7833404f21505acc3b63c67a7d878c8e553d1cb82ee6a1e5c7449",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/a20bab94affb48aaa53f1893f42b5bd7/stdout.log.gz",
+          "sha256": "d0b7940cfacd85b5d37b8f8b479cd5db66e2486f5897b19bece87d1bc17b86bc"
+        },
+        "stderr.log": {
+          "path": "evidence/a20bab94affb48aaa53f1893f42b5bd7/stderr.log.gz",
+          "sha256": "7dd4398c23e2f53bc632d5d70a7556fd9c1f83688072f4414679b1e51b1f2c86"
+        }
+      },
+      "junit": {
+        "path": "evidence/original-confirmation-gym029.xml",
+        "tests": "4",
+        "failures": "4",
+        "errors": "0",
+        "skipped": "0",
+        "time": "7.629"
+      },
+      "classification": "adverse_control_detected"
+    },
+    {
+      "id": "6a004a78c72147f9aafee5842facf765",
+      "label": "frontier-gr00t-original-confirmation-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "-q",
+        "-s",
+        "-k",
+        "confirmation",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/original-confirmation-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:30:01.347441+00:00",
+      "ended_at": "2026-12-06T16:30:09.644497+00:00",
+      "returncode": 1,
+      "wall_seconds": 8.067878,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "0633a803ca2e2bd85dbbc366e765ca605da74c805d3f25ce409d847be0651d99",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/6a004a78c72147f9aafee5842facf765/stdout.log.gz",
+          "sha256": "52c9f78e6f8a2291c5ff83d27d0c3bce27707ed0435470b7fa5744a485268eca"
+        },
+        "stderr.log": {
+          "path": "evidence/6a004a78c72147f9aafee5842facf765/stderr.log.gz",
+          "sha256": "14fad7fbe864534a39882f6889d10f2f2c5a3f4cd727eb7494b4f0ceb5aa7a85"
+        }
+      },
+      "junit": {
+        "path": "evidence/original-confirmation-gym122.xml",
+        "tests": "4",
+        "failures": "4",
+        "errors": "0",
+        "skipped": "0",
+        "time": "7.525"
+      },
+      "classification": "adverse_control_detected"
+    },
+    {
+      "id": "76ea585500fb43579c28cb44afadc31f",
+      "label": "frontier-gr00t-final-relevant-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_max_episode_steps.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/sim/wrapper/test_multistep_aggregate.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/final-relevant-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:30:33.477962+00:00",
+      "ended_at": "2026-12-06T16:30:53.372934+00:00",
+      "returncode": 0,
+      "wall_seconds": 19.422445,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "9840e4ac2e8499e07c0249d4d451abfdedc841386e267afe1f02e600e3c19b2b",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/76ea585500fb43579c28cb44afadc31f/stdout.log.gz",
+          "sha256": "30ff4fe1f5e9a48322c219fa62cc79b0906bfcdcd45afcb4a4f3d0eca54e2867"
+        },
+        "stderr.log": {
+          "path": "evidence/76ea585500fb43579c28cb44afadc31f/stderr.log.gz",
+          "sha256": "2ca078387545c805c1fc2c614cd89117f6c91f7b4e9b566962b98a701ebe4e59"
+        }
+      },
+      "junit": {
+        "path": "evidence/final-relevant-gym029.xml",
+        "tests": "40",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "1",
+        "time": "18.881"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "5295df3cc7a7477ba7c382a49e74cb83",
+      "label": "frontier-gr00t-final-relevant-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_max_episode_steps.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/sim/wrapper/test_multistep_aggregate.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/final-relevant-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:30:53.374344+00:00",
+      "ended_at": "2026-12-06T16:31:12.319833+00:00",
+      "returncode": 0,
+      "wall_seconds": 18.704433,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "65b8ef2d531cffdb7199083f3ed8764514a9fd17766cda1ba329f50e5c3d9ca7",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/5295df3cc7a7477ba7c382a49e74cb83/stdout.log.gz",
+          "sha256": "e11dee858c10a2ee7b182ae9e1879f9783286ab52a2c53b4e0a6c68855866059"
+        },
+        "stderr.log": {
+          "path": "evidence/5295df3cc7a7477ba7c382a49e74cb83/stderr.log.gz",
+          "sha256": "11e47611147b985e58c05f4452bf1794624bb6b67190f3ee0d5eea04d6acb787"
+        }
+      },
+      "junit": {
+        "path": "evidence/final-relevant-gym122.xml",
+        "tests": "40",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "1",
+        "time": "18.201"
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "bf6aada8821144c5857cd86a612a5b37",
+      "label": "frontier-gr00t-precommit-final",
+      "command": [
+        "python3",
+        "-c",
+        "import os,sys; os.chdir(sys.argv[1]); os.execvp(sys.argv[2],sys.argv[2:])",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot",
+        "uvx",
+        "--from",
+        "pre-commit",
+        "pre-commit",
+        "run",
+        "--all-files"
+      ],
+      "started_at": "2026-12-06T16:31:40.330061+00:00",
+      "ended_at": "2026-12-06T16:31:41.241438+00:00",
+      "returncode": 0,
+      "wall_seconds": 0.436207,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "34a99496f6595bdafe96f76b66b2fcf00184b43c2128ad0a40e0c494136e9905",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/bf6aada8821144c5857cd86a612a5b37/stdout.log.gz",
+          "sha256": "1f0772e561b025acd42dddd0e142438971e81f9cc702eff7ac00c6e8784d156f"
+        },
+        "stderr.log": {
+          "path": "evidence/bf6aada8821144c5857cd86a612a5b37/stderr.log.gz",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "4da5b4d080f8464b806e405c87ba4185",
+      "label": "frontier-gr00t-verified-final-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_max_episode_steps.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/sim/wrapper/test_multistep_aggregate.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/verified-final-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:31:41.245354+00:00",
+      "ended_at": "2026-12-06T16:32:00.475590+00:00",
+      "returncode": 0,
+      "wall_seconds": 19.008696,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "82b85eb6e81d2d2409464fa8d0d7cb7e01e03bda19bb4317e69b2b22601d98d0",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/4da5b4d080f8464b806e405c87ba4185/stdout.log.gz",
+          "sha256": "7aa80048fb69466204018afe4481af3cbe7f662aab41ffe436679ac26768f8fb"
+        },
+        "stderr.log": {
+          "path": "evidence/4da5b4d080f8464b806e405c87ba4185/stderr.log.gz",
+          "sha256": "59939e978efc28d864fb4f9ce2946a714576bfc06a5c00538b62b9dd7fbd2268"
+        }
+      },
+      "junit": {
+        "path": "evidence/verified-final-gym029.xml",
+        "tests": "40",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "1",
+        "time": "18.499"
+      },
+      "classification": "final_source_recheck_on_exposed_cases"
+    },
+    {
+      "id": "3ee9aeadbc15476e8a0aaea16f2fb12a",
+      "label": "frontier-gr00t-verified-final-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_max_episode_steps.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/sim/wrapper/test_multistep_aggregate.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/verified-final-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:32:00.477637+00:00",
+      "ended_at": "2026-12-06T16:32:19.661768+00:00",
+      "returncode": 0,
+      "wall_seconds": 18.935451,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "e15c47b92c348748c0693523b35d4c6cd97122383a29f0508db7d7bc4daa5ed8",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/3ee9aeadbc15476e8a0aaea16f2fb12a/stdout.log.gz",
+          "sha256": "fcd959c1b53e9aec760fbb118b2adba7114361338468c316ec0b376021f422f8"
+        },
+        "stderr.log": {
+          "path": "evidence/3ee9aeadbc15476e8a0aaea16f2fb12a/stderr.log.gz",
+          "sha256": "a05bd24aa717966c1477a0a97817e5d6e5fd86fc24bae42ad85131d93bfffe0b"
+        }
+      },
+      "junit": {
+        "path": "evidence/verified-final-gym122.xml",
+        "tests": "40",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "1",
+        "time": "18.401"
+      },
+      "classification": "final_source_recheck_on_exposed_cases"
+    },
+    {
+      "id": "878e8761175440fa9c506b006719b405",
+      "label": "frontier-gr00t-upstream-patch-precommit",
+      "command": [
+        "python3",
+        "-c",
+        "import os,sys; os.chdir(sys.argv[1]); os.execvp(sys.argv[2],sys.argv[2:])",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot",
+        "uvx",
+        "--from",
+        "pre-commit",
+        "pre-commit",
+        "run",
+        "--all-files"
+      ],
+      "started_at": "2026-12-06T16:33:23.052331+00:00",
+      "ended_at": "2026-12-06T16:33:23.965832+00:00",
+      "returncode": 0,
+      "wall_seconds": 0.430138,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 120,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "524abec9f1ae57e0399cdfd03aa1b72f4bd6daa4d483dcc6c9edcabb8fa39cc0",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/878e8761175440fa9c506b006719b405/stdout.log.gz",
+          "sha256": "1f0772e561b025acd42dddd0e142438971e81f9cc702eff7ac00c6e8784d156f"
+        },
+        "stderr.log": {
+          "path": "evidence/878e8761175440fa9c506b006719b405/stderr.log.gz",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "classification": "retained_execution_requires_scoped_interpretation"
+    },
+    {
+      "id": "5212cfb1ff114dd8ba66f23f5ae4705b",
+      "label": "frontier-gr00t-upstream-test-file-gym029",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym029:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_max_episode_steps.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/sim/wrapper/test_multistep_aggregate.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/upstream-test-file-gym029.xml"
+      ],
+      "started_at": "2026-12-06T16:33:23.975109+00:00",
+      "ended_at": "2026-12-06T16:33:43.150320+00:00",
+      "returncode": 0,
+      "wall_seconds": 18.942407,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "a1e26954ed31b9e3daddb3021360a07f0555a2ac833b5dc6027c34c326a3b743",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/5212cfb1ff114dd8ba66f23f5ae4705b/stdout.log.gz",
+          "sha256": "795d0845625ab3b963de4eb758ae8c171625bf95cf5387e1be9d208e4cad1982"
+        },
+        "stderr.log": {
+          "path": "evidence/5212cfb1ff114dd8ba66f23f5ae4705b/stderr.log.gz",
+          "sha256": "60ede940cd6bb099593248019f1ac923241fccabf637a4a28c87846e851c2366"
+        }
+      },
+      "junit": {
+        "path": "evidence/upstream-test-file-gym029.xml",
+        "tests": "40",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "1",
+        "time": "18.387"
+      },
+      "classification": "final_source_recheck_on_exposed_cases"
+    },
+    {
+      "id": "1a033b1f2f724596bdafdc3c4858ea3b",
+      "label": "frontier-gr00t-upstream-test-file-gym122",
+      "command": [
+        "env",
+        "PYTHONPATH=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/gym122:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/docs/experiments/results/groot-terminal-2026-12-06:/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests",
+        "HF_HUB_OFFLINE=1",
+        "TRANSFORMERS_OFFLINE=1",
+        "/Users/danielwahnich/workspace/nisayon-groot-statistics-2026-10-23/artifacts/groot-statistics-2026-10-23/test-venv/bin/python",
+        "-m",
+        "pytest",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_terminal_info.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_quota.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_episode_length.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/test_rollout_max_episode_steps.py",
+        "/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/.nisayon/upstream/groot/tests/gr00t/eval/sim/wrapper/test_multistep_aggregate.py",
+        "-q",
+        "-s",
+        "--junitxml=/Users/danielwahnich/workspace/nisayon-frontier-expansion-2026-12-06/work/research/frontier-expansion-2026-12-06/upstream-test-file-gym122.xml"
+      ],
+      "started_at": "2026-12-06T16:33:43.152545+00:00",
+      "ended_at": "2026-12-06T16:34:02.164702+00:00",
+      "returncode": 0,
+      "wall_seconds": 18.790409,
+      "platform": "macOS-14.4-arm64-arm-64bit",
+      "timeout_seconds": 180,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "original_receipt_sha256": "97154e6788abd8bd88478a9b03fc7199b3587a18b10253092fc436512d1ce1fd",
+      "logs": {
+        "stdout.log": {
+          "path": "evidence/1a033b1f2f724596bdafdc3c4858ea3b/stdout.log.gz",
+          "sha256": "b901737a411171b042c6a819eb3052ca7ce9261896a23bc6ad827db6a13d2ce0"
+        },
+        "stderr.log": {
+          "path": "evidence/1a033b1f2f724596bdafdc3c4858ea3b/stderr.log.gz",
+          "sha256": "dbacd8643a62c28997da7103f2e70d62a9eb423f9ebe1165b2562ff3766dd519"
+        }
+      },
+      "junit": {
+        "path": "evidence/upstream-test-file-gym122.xml",
+        "tests": "40",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "1",
+        "time": "18.300"
+      },
+      "classification": "final_source_recheck_on_exposed_cases"
+    }
+  ]
+}

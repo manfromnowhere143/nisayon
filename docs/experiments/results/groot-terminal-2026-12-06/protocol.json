@@ -1,0 +1,32 @@
+{
+  "decision": "Can a quota-corrected GR00T evaluator preserve terminal episode validity, success and progress across its declared Gymnasium versions?",
+  "credit": "Fixed quotas already proposed in #819 (AUTHENSOR) and #834 (1159741258); #819 explicitly identifies terminal-validity limitation. No claim to discovery of those defects.",
+  "source": "f44f5a2422d730a2dea59bda9dda081b847d9e2f",
+  "comparators": [
+    "Original main 708617f",
+    "Unchanged #819",
+    "Independent #834 if needed for a consequential difference",
+    "Minimal terminal-info amendment only after a reproduced failure"
+  ],
+  "test_boundary": "Native imported collector, actual Gymnasium vector environment and upstream MultiStepWrapper over controlled deterministic gym.Env episodes; no learned policy or robot simulator.",
+  "development_cases": [
+    "invalid success followed by valid failure; disagreeing reset metadata",
+    "terminal task_progress and q_score differ from reset values",
+    "reset-only success cannot promote the just-ended failure",
+    "mixed worker completion times and episode quotas",
+    "ordinary all-valid behavior remains unchanged"
+  ],
+  "configurations": [
+    "Gymnasium 0.29.1 actual inline autoreset",
+    "Gymnasium 1.2.2 actual default next-step reset",
+    "one worker SyncVectorEnv",
+    "two workers upstream RobustAsyncVectorEnv with spawn"
+  ],
+  "acceptance": "Every counted outcome and metadata field must correspond to its terminal source episode; valid quotas filled only by valid episodes. Existing relevant native tests must remain passing. Freeze correction before new lengths, rewards and metadata values for constructed confirmation.",
+  "limits": [
+    "No real-world policy success rate estimate.",
+    "No general unbiasedness guarantee across policy-dependent reset distributions.",
+    "No prospective owner-cost claim; credit comparable native tools and upstream diagnosis."
+  ],
+  "stop": "Native import unavailable within resource/time bound, overlapping completed fix, source changes or no reproduced failure."
+}

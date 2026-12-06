@@ -1,0 +1,38 @@
+--- frozen
++++ final
+@@ -13,19 +13,16 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
+-import sys
+-import time
+-import uuid
+ from collections import defaultdict
+ from contextlib import nullcontext
+ from dataclasses import dataclass, field
+ from functools import partial
+ from pathlib import Path
++import sys
++import time
+ from typing import Any
+-
+-import gymnasium as gym
+-import numpy as np
+-import tyro
++import uuid
++
+ from gr00t.data.embodiment_tags import EmbodimentTag
+ from gr00t.deployment.modes import InferenceMode
+ from gr00t.eval._horizon_contract import PolicyHorizonSpec
+@@ -33,7 +30,11 @@
+ from gr00t.eval.sim.wrapper.multistep_wrapper import MultiStepWrapper
+ from gr00t.policy import BasePolicy
+ from gr00t.utils.determinism import seed_everything
++import gymnasium as gym
++import numpy as np
+ from tqdm import tqdm
++import tyro
++
+ 
+ ROBOCASA_PANDA_RECORD_VIDEO_KEYS = (
+     "video.res256_image_side_0",

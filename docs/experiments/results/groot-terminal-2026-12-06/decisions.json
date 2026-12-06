@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-06",
+  "literature_cutoff": "2026-12-03",
+  "status": "bounded_native_software_verified; upstream_adoption_pending",
+  "subsystems": [
+    "Scientific reproducibility",
+    "Data integrity and provenance",
+    "Software architecture and verification"
+  ],
+  "contemporary_alternatives": [
+    {
+      "technique": "Fixed per-environment quotas (#819, #834; Stable-Baselines3 evaluation)",
+      "evidence": "Established correction for completion-order selection. #819 passes its 14 existing tests, yet fails seven actual-vector cases on 0.29.1. #834 source retains the same reset-metadata reads; it was inspected, not executed.",
+      "decision": "Retain the author quota work and amend the different metadata boundary."
+    },
+    {
+      "technique": "Scripted vector-response fixtures",
+      "evidence": "Fast existing regressions; posted final_info fixture omits validity and cannot reproduce actual version-dependent resets.",
+      "decision": "Retain and supplement with real Sync/AsyncVectorEnv and native MultiStepWrapper."
+    },
+    {
+      "technique": "Explicit no-autoreset evaluator",
+      "evidence": "Farama documents disabled reset mode; Nisayon already retains the separate LeRobot no-autoreset architecture change. It requires redesigning lifecycle and compatibility rather than correcting this source.",
+      "decision": "Credible wider architecture, not selected for this existing owner patch."
+    },
+    {
+      "technique": "Learned reward/progress models (RoboReward)",
+      "evidence": "Released research on outcome estimation; publisher benchmark claims were inspected but not replicated. A better score does not bind it to the correct episode.",
+      "decision": "Future measurement comparator when actual task labels are uncertain; not a replacement for exact metadata identity."
+    },
+    {
+      "technique": "Single-source terminal metadata with per-worker masks and reset-only exclusion",
+      "evidence": "Real native collector/wrapper/vector/filter comparison on both declared Gymnasium versions; changed chunk/length/value confirmation and original-source adverse controls.",
+      "decision": "Selected for the bounded native defect."
+    }
+  ],
+  "verified_supporting_literature": [
+    {
+      "url": "https://farama.org/Vector-Autoreset-Mode",
+      "published": "2025-02-20",
+      "inspection": "Official modes, reset-only steps, wrapper compatibility and examples read."
+    },
+    {
+      "url": "https://stable-baselines3.readthedocs.io/en/master/common/evaluation.html",
+      "version": "2.10.0a0 page heading at retrieval",
+      "retrieved": "2026-12-06",
+      "inspection": "Official static quotas and Monitor caveat; current documentation, not a dated research frontier claim."
+    },
+    {
+      "url": "https://arxiv.org/html/2601.00675v1",
+      "published": "2026-01-02",
+      "inspection": "Introduction, resource and benchmark description; not full-paper/code/model replication."
+    },
+    {
+      "url": "https://github.com/NVIDIA/Isaac-GR00T/pull/819",
+      "revision": "f44f5a2422d730a2dea59bda9dda081b847d9e2f",
+      "inspection": "PR, native source, contributor instructions and relevant tests; normal imports and actual vector execution."
+    },
+    {
+      "url": "https://github.com/NVIDIA/Isaac-GR00T/pull/834",
+      "revision": "4774c7f887b4593468d245f4ce9ddf138b476948",
+      "inspection": "PR diff, no execution."
+    }
+  ],
+  "comparative_evidence": "results.json; 0/7 and 4/7 original development passes versus 7/7 amendment passes; 0/4 original versus 4/4 amended changed-condition cases, per version; 39 final passes and one explicit skip, per version.",
+  "selected_technique": "Source-bound native episode association, reusing Nisayon command receipts. Small amendment to existing collector; no second engine.",
+  "selection_rationale": "The controlled task supplies exact episode facts and normal upstream execution exposes their transformation. Deterministic provenance addresses this error directly without model uncertainty or hardware cost.",
+  "implementation_status": "candidate-with-tests.patch implemented and tested locally; no upstream adoption claimed",
+  "verification_results": [
+    "Actual SyncVectorEnv and spawned native _RobustAsyncVectorEnv on Gymnasium 0.29.1 and 1.2.2.",
+    "Old regressions preserved; new complete-record cases cover action chunks 1, 2 and 3.",
+    "Original-source reversions detect all four confirmation failures on each version.",
+    "Full upstream pre-commit passes; final source hash checked before/after verification."
+  ],
+  "remaining_limitations": [
+    "Same investigator, constructed environments; not independent scientific evidence.",
+    "No LIBERO/RoboCasa policy task, learned-model weights, GPU, Linux or physical robot execution.",
+    "Default modes only; explicit 1.2.2 same-step mode and alternate vector implementations unqualified.",
+    "Native n_env_steps contract required; heterogeneous optional terminal fields, stateful policy reset and separate truncation behavior remain outside scope.",
+    "No corrected benchmark estimate, owner-cost advantage, novelty or frontier-superiority claim."
+  ]
+}

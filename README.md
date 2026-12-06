@@ -220,6 +220,15 @@ have distinct scopes.
 
 ## Latest progress
 
+**6 December — preserve the episode behind an evaluation score.** The
+[GR00T investigation](docs/experiments/results/groot-terminal-2026-12-06/README.md)
+reproduces terminal metadata crossing an automatic reset boundary. A small
+amendment to the existing author's quota correction passes 39 relevant tests
+with one explicit skip on each of two Gymnasium versions. Four changed-condition
+cases pass with the amendment and fail on the original source in each version.
+These are native software checks with constructed tasks; robot performance,
+upstream acceptance and owner value remain unmeasured.
+
 **6 December — qualify what the training reader receives.** The
 [LeRobot sharding investigation](docs/experiments/results/lerobot-sharded-2026-12-06/README.md)
 reproduces worker, path and temporal-index failures. A local amendment passes

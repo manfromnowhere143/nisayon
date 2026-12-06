@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="7" time="14.054" timestamp="2026-12-06T18:27:07.027153+02:00" hostname="daniels-MBP-2.lan"><testcase classname="work.research.frontier-expansion-2026-12-06.test_terminal_info" name="test_invalid_terminal_success_does_not_consume_valid_quota[1]" time="0.015" /><testcase classname="work.research.frontier-expansion-2026-12-06.test_terminal_info" name="test_invalid_terminal_success_does_not_consume_valid_quota[2]" time="2.779" /><testcase classname="work.research.frontier-expansion-2026-12-06.test_terminal_info" name="test_progress_and_score_belong_to_terminal_episode[1]" time="0.002" /><testcase classname="work.research.frontier-expansion-2026-12-06.test_terminal_info" name="test_progress_and_score_belong_to_terminal_episode[2]" time="2.819" /><testcase classname="work.research.frontier-expansion-2026-12-06.test_terminal_info" name="test_reset_success_does_not_promote_a_failed_episode[1]" time="0.002"><failure message="assert [False, True] == [False, False]&#10;  &#10;  At index 1 diff: True != False&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x30ddd4560&gt;
+n_envs = 1
+
+    @pytest.mark.parametrize("n_envs", [1, 2])
+    def test_reset_success_does_not_promote_a_failed_episode(monkeypatch, n_envs):
+        scripts = [[(2, False, True, 0.1, 10.0), (3, False, True, 0.2, 20.0)]] * n_envs
+        successes, _ = collect(monkeypatch, scripts, 2 * n_envs, reset_success=True)
+&gt;       assert successes == [False] * (2 * n_envs)
+E       assert [False, True] == [False, False]
+E         
+E         At index 1 diff: True != False
+E         Use -v to get more diff
+
+work/research/frontier-expansion-2026-12-06/test_terminal_info.py:140: AssertionError</failure></testcase><testcase classname="work.research.frontier-expansion-2026-12-06.test_terminal_info" name="test_reset_success_does_not_promote_a_failed_episode[2]" time="2.682"><failure message="assert [False, False, True, True] == [False, False, False, False]&#10;  &#10;  At index 2 diff: True != False&#10;  Use -v to get more diff">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x30e542390&gt;
+n_envs = 2
+
+    @pytest.mark.parametrize("n_envs", [1, 2])
+    def test_reset_success_does_not_promote_a_failed_episode(monkeypatch, n_envs):
+        scripts = [[(2, False, True, 0.1, 10.0), (3, False, True, 0.2, 20.0)]] * n_envs
+        successes, _ = collect(monkeypatch, scripts, 2 * n_envs, reset_success=True)
+&gt;       assert successes == [False] * (2 * n_envs)
+E       assert [False, False, True, True] == [False, False, False, False]
+E         
+E         At index 2 diff: True != False
+E         Use -v to get more diff
+
+work/research/frontier-expansion-2026-12-06/test_terminal_info.py:140: AssertionError</failure></testcase><testcase classname="work.research.frontier-expansion-2026-12-06.test_terminal_info" name="test_partial_worker_reset_does_not_read_masked_metadata" time="2.707"><failure message="ValueError: Unknown success dtype: &lt;class 'NoneType'&gt;">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x30e5436e0&gt;
+
+    def test_partial_worker_reset_does_not_read_masked_metadata(monkeypatch):
+        scripts = [
+            [(2, True, False, 0.9, 90.0), (3, False, True, 0.3, 30.0)],
+            [(7, True, True, 0.8, 80.0)],
+        ]
+&gt;       successes, infos = collect(monkeypatch, scripts, 2, reset_metadata=False)
+
+work/research/frontier-expansion-2026-12-06/test_terminal_info.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+work/research/frontier-expansion-2026-12-06/test_terminal_info.py:95: in collect
+    result = rollout_policy.run_rollout_gymnasium_policy(
+.nisayon/upstream/groot/gr00t/eval/rollout_policy.py:486: in run_rollout_gymnasium_policy
+    _collect_rollout_episodes(env, policy, n_episodes, n_envs, seed)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+env = _RobustAsyncVectorEnv(num_envs=2)
+policy = &lt;test_terminal_info.ZeroPolicy object at 0x30e540830&gt;, n_episodes = 2
+n_envs = 2, seed = 173
+
+    def _collect_rollout_episodes(
+        env,
+        policy: BasePolicy,
+        n_episodes: int,
+        n_envs: int,
+        seed: int | None,
+    ):
+        """Run the rollout loop and return ``(successes, lengths, rewards, infos)``.
+    
+        Owns the progress bar and the initial / inter-episode env resets; the
+        caller owns env teardown so ``env.close()`` still runs if this raises.
+        """
+        episode_lengths: list[int] = []
+        episode_rewards: list[float] = []
+        current_rewards = [0.0] * n_envs
+        current_lengths = [0] * n_envs
+        completed_episodes = 0
+        current_successes = [False] * n_envs
+        episode_successes = []
+        episode_infos = defaultdict(list)
+        # Fix how many episodes each env contributes before the run starts. Counting
+        # the first ``n_episodes`` to finish across auto-resetting envs over-samples
+        # short episodes (with ``terminate_on_success``, the successes), because the
+        # long ones are still running at the cutoff and are dropped. Env ``i`` counts
+        # its first ``quotas[i]`` valid episodes and ignores any it finishes after that.
+        quotas = [n_episodes // n_envs + (1 if i &lt; n_episodes % n_envs else 0) for i in range(n_envs)]
+        counted_per_env = [0] * n_envs
+        consecutive_invalid = [0] * n_envs
+    
+        # Initial reset; if a seed is provided, give each sub-env a distinct but
+        # deterministic seed so that parallel workers don't all start from the
+        # same initial state while still being run-to-run reproducible.
+        if seed is not None:
+            reset_seeds = [int(seed) + i for i in range(n_envs)]
+            observations, _ = env.reset(seed=reset_seeds)
+        else:
+            observations, _ = env.reset()
+        policy.reset()
+    
+        pbar = tqdm(total=n_episodes, desc="Episodes")
+        try:
+            while completed_episodes &lt; n_episodes:
+                actions, _ = policy.get_action(observations)
+                next_obs, rewards, terminations, truncations, env_infos = env.step(actions)
+                # NOTE (FY): Currently we don't properly handle policy reset. For now, our policy are stateless,
+                # but in the future if we need policy to be stateful, we need to detect env reset and call policy.reset()
+                for env_idx in range(n_envs):
+                    if "success" in env_infos:
+                        env_success = env_infos["success"][env_idx]
+                        if isinstance(env_success, list):
+                            env_success = np.any(env_success)
+                        elif isinstance(env_success, np.ndarray):
+                            env_success = np.any(env_success)
+                        elif isinstance(env_success, bool):
+                            env_success = env_success
+                        elif isinstance(env_success, int):
+                            env_success = bool(env_success)
+                        else:
+&gt;                           raise ValueError(f"Unknown success dtype: {type(env_success)}")
+E                           ValueError: Unknown success dtype: &lt;class 'NoneType'&gt;
+
+.nisayon/upstream/groot/gr00t/eval/rollout_policy.py:343: ValueError</failure></testcase></testsuite></testsuites>
