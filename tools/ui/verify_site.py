@@ -203,8 +203,8 @@ def verify(directory: Path | None, origin: str, retained_study: str | None = Non
         )
         check(
             [item["url"] for item in manifest["shortcuts"]]
-            == ["./#view=system", "./#view=research", "./#view=lab"],
-            "all three instrument surfaces have app shortcuts",
+            == ["./#view=lab", "./#view=concepts", "./#view=develop"],
+            "released Lab, Ricci and Develop surfaces have app shortcuts",
         )
         raw_worker, worker_headers = get("/sw.js")
         match = re.match(rb"const RELEASE = (\{[^\n]+\});", raw_worker)
