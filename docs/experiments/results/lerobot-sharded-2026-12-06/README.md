@@ -2,8 +2,10 @@
 
 6 December 2026. Local qualification of [LeRobot #5627](https://github.com/huggingface/lerobot/pull/5627),
 by farfriend, at `24d05d906ef99005508ccd389c481b7dcddd4bda`.
-The original contribution and converter remain the author's work. The amendment
-here is tested locally; it has not been submitted to or accepted by its maintainer.
+The original contribution and converter remain the author's work. The tested
+amendment and reproduction were [delivered on the existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031)
+on 6 December; the [delivery receipt](delivery.json) records the readback.
+Author adoption and maintainer acceptance remain pending.
 
 A conversion can preserve every stored row while changing the action window or
 camera frame returned to training. LeRobot v3 resolves episodes through

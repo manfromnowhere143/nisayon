@@ -8,9 +8,11 @@ checks, three corruption controls and fresh constructed confirmation. Seven
 regressions pass with the amendment; four added cases fail without it. The
 [contribution review](contributions/review-2026-12-06.md) records Retriever #3's
 merge and open #23 with 581 passing local tests, two skips and two successful
-hosted workflows. The current ledger distinguishes 59 attributable records from
+hosted workflows. The current ledger distinguishes 60 attributable records from
 three references. No package release, website deployment or hardware capability
-is introduced by this source publication. The LeRobot amendment remains local.
+is introduced by this source publication. The LeRobot amendment and reproduction
+were [delivered on the author's existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031);
+adoption and maintainer acceptance remain pending.
 
 ## Camera-change research direction · 5 December 2026
 

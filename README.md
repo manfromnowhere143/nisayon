@@ -226,7 +226,9 @@ reproduces worker, path and temporal-index failures. A local amendment passes
 1,385 numeric rows, 58 video-bearing rows and seven native regressions; both
 PyAV and TorchCodec preserve the tested identities. Three equal-count video
 substitutions are detected. The result is local software qualification, with
-fresh constructed confirmation; upstream acceptance and owner value remain open.
+fresh constructed confirmation. The amendment and reproduction were
+[submitted on the author's existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031);
+upstream acceptance and owner value remain open.
 The [contribution review](docs/contributions/review-2026-12-06.md) also records
 merged Retriever #3 and its tested follow-through in open #23.
 

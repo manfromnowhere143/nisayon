@@ -42,6 +42,19 @@ code automatically. On macOS, `scripts/install_engagement_monitor.py` can instal
 or remove a local LaunchAgent from its canonical checkout after explicit local
 configuration; retained snapshots survive removal.
 
+## Authorized follow-through
+
+For an already authorized write, a connector's `Resource not accessible by
+integration` response is distinct from the user's CLI authentication. Verify
+`gh api user --jq .login` and the destination, then use the authenticated CLI
+when the connector cannot perform the action. Check for an existing delivery
+before posting; pass multiline text through `--body-file`, read back the result,
+and reconcile uncertain delivery before retrying. Keep credentials in the
+operating-system credential store. Git's HTTPS routing can be configured with
+`gh auth setup-git --hostname github.com`; see the
+[official command documentation](https://cli.github.com/manual/gh_auth_setup-git).
+This manual procedure adds no sending capability to the read-only monitor.
+
 ## Optional investigation after detection
 
 The current-source [bounded investigation worker](ENGAGEMENT_INVESTIGATIONS.md)

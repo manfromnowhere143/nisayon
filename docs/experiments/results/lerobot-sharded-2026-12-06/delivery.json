@@ -1,0 +1,29 @@
+{
+  "schema": "nisayon.upstream_delivery.v1",
+  "repository": "huggingface/lerobot",
+  "number": 5627,
+  "upstream_author": "farfriend",
+  "upstream_head": "24d05d906ef99005508ccd389c481b7dcddd4bda",
+  "upstream_base": "56d1c5b1829bb3f06e719f1bd80441bb117de77d",
+  "public_evidence_commit": "dd94f7bed6b9018c692910b5d055f912ca5179ef",
+  "patch_git_blob": "3796c68efd8370fcf0623ab15a093a3462b099b6",
+  "action": "comment_on_existing_author_pr",
+  "author": "manfromnowhere143",
+  "comment_id": 7455365031,
+  "url": "https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031",
+  "created_at": "2026-12-06T09:46:45Z",
+  "body": "I checked `24d05d9` through `LeRobotDataset` with two-camera fixtures and forced file rotation. Four related issues showed up:\n\n- Non-first video workers use global episode IDs to index shard-local metadata.\n- The video manifest searches the old directory layout; pooling also parses the chunk from the wrong path component.\n- Copied MP4 files need file-local timestamps, without cumulative offsets across separate files.\n- Data episode indices already span each shard, so pooling needs one row offset per shard, not another offset per file.\n\nI kept the sharding design and prepared a [small amendment with regressions](https://github.com/manfromnowhere143/nisayon/blob/dd94f7bed6b9018c692910b5d055f912ca5179ef/docs/experiments/results/lerobot-sharded-2026-12-06/candidate-with-tests.patch). The four added cases fail on this head; all seven pass with the amendment. [Reproduction and staged results](https://github.com/manfromnowhere143/nisayon/tree/dd94f7bed6b9018c692910b5d055f912ca5179ef/docs/experiments/results/lerobot-sharded-2026-12-06) include fresh constructed fixtures and matching PyAV/TorchCodec checks.\n\nTested locally on macOS arm64/CPU. Multiprocessing, Hub transfer and policy training remain untested. AI assistance was used for the patch, fixtures and write-up.\n",
+  "verification": {
+    "body_matches_intent_ignoring_terminal_newline": true,
+    "only_added_terminal_newline": true,
+    "author_destination_and_head_checked": true,
+    "duplicate_check_before_post": true,
+    "public_patch_blob_matches_local": true
+  },
+  "status": "delivered_read_back_awaiting_author",
+  "limits": [
+    "Delivery is not maintainer acceptance or adoption.",
+    "No new or competing PR was opened.",
+    "Native validation remains limited to the declared CPU fixtures."
+  ]
+}
