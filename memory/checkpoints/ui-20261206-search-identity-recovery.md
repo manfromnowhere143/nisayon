@@ -28,3 +28,27 @@ publication. Its admission, source fingerprint and future source updates remain
 the publisher owner's separate boundary. No scientific result was recomputed or
 promoted by this identity work. The documentation successor does not change the
 application bytes of the candidate above.
+
+## Authorized publication completed
+
+Daniel authorized the finite release. PR #16 merged as
+`e19426dc22df1bc1bd963a3b9685eaf3e24ec22c`.
+Deployment `dpl_He8AgweYivCxPV2nVth5T5PvG6WB` serves the exact identity package
+above on all three retained aliases. Immutable staging and public readback each
+matched all 242 selected HTML/runtime/evidence files. The full package retains
+1,765 of 1,770 file records exactly; four public HTML files and the service worker
+changed. Native public verification passed 471 checks. Scientific runtime
+`d7fafe2787b2f6f4f9fea260f8b895b97a2b4754` and Study
+`d1bfae63a16406c73fdbf44778d3812e221044bbb1303d9c8ba30c3124e8b0f8` remain exact.
+
+The initial promotion process ended before its final state receipt. Independent
+alias inspection confirmed successful promotion. A locked reconciliation repeated
+all 242 public comparisons and runtime verification, finalized the backed-up
+publisher state and removed the pending marker without a second promotion.
+The existing automatic scientific-admission blocker remains unchanged.
+
+Search Console accepted the sitemap refresh (HTTP 204). All four priority pages
+were already indexed with matching canonicals; their stored crawls predate this
+release. Rollback deployment: `dpl_9PECFEDzwFsdZFXtbuvMeNJvS5Mb`. A rollback must
+restore the matching package/state backup and independently verify served bytes;
+do not change scientific evidence merely to revert identity metadata.
