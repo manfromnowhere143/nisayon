@@ -1,0 +1,370 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: RETRIEVER_ROOT
+configfile: pyproject.toml
+collected 32 items / 17 deselected / 15 selected
+
+tests/core/test_synchronized_timestamp_domain_rt.py FFFFFFFFFFFF..F      [100%]
+
+=================================== FAILURES ===================================
+_ test_nonfinite_candidates_do_not_advance_execution[multiprocessing-nan-single] _
+
+scheduler = <retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x104ee3d40>
+fields = ('left',), invalid = nan
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left'], now=nan).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+_ test_nonfinite_candidates_do_not_advance_execution[multiprocessing-nan-pair] _
+
+scheduler = <retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x104f10920>
+fields = ('left', 'right'), invalid = nan
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left', 'right'], now=nan).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+_ test_nonfinite_candidates_do_not_advance_execution[multiprocessing-inf-single] _
+
+scheduler = <retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x104f12210>
+fields = ('left',), invalid = inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left'], now=inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+_ test_nonfinite_candidates_do_not_advance_execution[multiprocessing-inf-pair] _
+
+scheduler = <retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x104f11e80>
+fields = ('left', 'right'), invalid = inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left', 'right'], now=inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+_ test_nonfinite_candidates_do_not_advance_execution[multiprocessing-minus_inf-single] _
+
+scheduler = <retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x104f11d60>
+fields = ('left',), invalid = -inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left'], now=-inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+_ test_nonfinite_candidates_do_not_advance_execution[multiprocessing-minus_inf-pair] _
+
+scheduler = <retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x104f4a1e0>
+fields = ('left', 'right'), invalid = -inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left', 'right'], now=-inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+_____ test_nonfinite_candidates_do_not_advance_execution[dora-nan-single] ______
+
+scheduler = <retriever.rt.backend.dora.scheduler.DoraScheduler object at 0x104f48b90>
+fields = ('left',), invalid = nan
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left'], now=nan).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+______ test_nonfinite_candidates_do_not_advance_execution[dora-nan-pair] _______
+
+scheduler = <retriever.rt.backend.dora.scheduler.DoraScheduler object at 0x104f13e00>
+fields = ('left', 'right'), invalid = nan
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left', 'right'], now=nan).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+_____ test_nonfinite_candidates_do_not_advance_execution[dora-inf-single] ______
+
+scheduler = <retriever.rt.backend.dora.scheduler.DoraScheduler object at 0x104f13530>
+fields = ('left',), invalid = inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left'], now=inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+______ test_nonfinite_candidates_do_not_advance_execution[dora-inf-pair] _______
+
+scheduler = <retriever.rt.backend.dora.scheduler.DoraScheduler object at 0x104f11820>
+fields = ('left', 'right'), invalid = inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left', 'right'], now=inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+__ test_nonfinite_candidates_do_not_advance_execution[dora-minus_inf-single] ___
+
+scheduler = <retriever.rt.backend.dora.scheduler.DoraScheduler object at 0x104d66090>
+fields = ('left',), invalid = -inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left'], now=-inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+___ test_nonfinite_candidates_do_not_advance_execution[dora-minus_inf-pair] ____
+
+scheduler = <retriever.rt.backend.dora.scheduler.DoraScheduler object at 0x104d66030>
+fields = ('left', 'right'), invalid = -inf
+
+    @pytest.mark.parametrize(
+        "fields", [("left",), ("left", "right")], ids=["single", "pair"]
+    )
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_nonfinite_candidates_do_not_advance_execution(scheduler, fields, invalid):
+        scheduler = type(scheduler)(Synchronized(*fields))
+        invalid_inputs = {field: channel([invalid]) for field in fields}
+        first = scheduler.next(invalid_inputs)
+        valid_inputs = {field: channel([-1.0, 0.0, 1.0]) for field in fields}
+        recovered = scheduler.next(valid_inputs)
+>       assert not first.should_execute
+E       AssertionError: assert not True
+E        +  where True = ScheduleResult(should_execute=True, fields_to_sample=['left', 'right'], now=-inf).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:147: AssertionError
+________ test_native_mp_worker_ignores_nonfinite_candidates[minus_inf] _________
+
+invalid = -inf
+
+    @pytest.mark.parametrize(
+        "invalid",
+        [float("nan"), float("inf"), float("-inf")],
+        ids=["nan", "inf", "minus_inf"],
+    )
+    def test_native_mp_worker_ignores_nonfinite_candidates(invalid):
+        source, output = MP_CTX.Queue(), MP_CTX.Queue()
+        worker = MPExecutor(
+            "finite-domain",
+            Synchronized("left"),
+            inputs={"left": MPChannel(source, buffer_size=16)},
+            outputs={"value": [MPChannel(output, buffer_size=16)]},
+            adapters={"left": Latest()},
+            flow=EchoLeft(),
+        )
+        expected = [(-0.5, 17), (0.0, 23), (1.5, 31)]
+        observed = []
+        try:
+            source.put((invalid, 999))
+            for item in expected:
+                source.put(item)
+            worker.start()
+            while len(observed) < len(expected) + 1:
+                item = output.get(timeout=5)
+                observed.append(item)
+                if item[0] == expected[-1][0]:
+                    break
+        finally:
+            worker.stop()
+            worker.join(timeout=5)
+            if worker.is_alive():
+                worker.terminate()
+                worker.join(timeout=5)
+            for queue in (source, output):
+                queue.close()
+                queue.join_thread()
+        assert worker.exitcode == 0
+>       assert observed == expected
+E       assert [(-inf, 999),...3), (1.5, 31)] == [(-0.5, 17), ...3), (1.5, 31)]
+E         
+E         At index 0 diff: (-inf, 999) != (-0.5, 17)
+E         Left contains one more item: (1.5, 31)
+E         Use -v to get more diff
+
+tests/core/test_synchronized_timestamp_domain_rt.py:204: AssertionError
+=============================== warnings summary ===============================
+tests/core/test_synchronized_timestamp_domain_rt.py::test_native_mp_worker_ignores_nonfinite_candidates[nan]
+tests/core/test_synchronized_timestamp_domain_rt.py::test_native_mp_worker_ignores_nonfinite_candidates[inf]
+tests/core/test_synchronized_timestamp_domain_rt.py::test_native_mp_worker_ignores_nonfinite_candidates[minus_inf]
+  HOME/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3298) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/review-original.xml -
+=========================== short test summary info ============================
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[multiprocessing-nan-single]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[multiprocessing-nan-pair]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[multiprocessing-inf-single]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[multiprocessing-inf-pair]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[multiprocessing-minus_inf-single]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[multiprocessing-minus_inf-pair]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[dora-nan-single]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[dora-nan-pair]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[dora-inf-single]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[dora-inf-pair]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[dora-minus_inf-single]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_nonfinite_candidates_do_not_advance_execution[dora-minus_inf-pair]
+FAILED tests/core/test_synchronized_timestamp_domain_rt.py::test_native_mp_worker_ignores_nonfinite_candidates[minus_inf]
+=========== 13 failed, 2 passed, 17 deselected, 3 warnings in 0.33s ============

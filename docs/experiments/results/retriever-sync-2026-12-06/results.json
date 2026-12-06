@@ -1,0 +1,479 @@
+{
+  "as_of": "2026-12-06T17:09:56.609548+00:00",
+  "scope": "Native CPU software controls on macOS arm64; no physical, distributed-Dora, real-time or owner-cost qualification.",
+  "base": "3c77e23bee0b329a74cb5fd86770b6ba46813402",
+  "candidate": "95f6fdedf07d661ed19a1aa8c5a162355d611664",
+  "reports": {
+    "recording-current-compatible.xml": {
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exceptions": []
+    },
+    "timestamp-original.xml": {
+      "tests": 29,
+      "failures": 7,
+      "errors": 0,
+      "skips": 0,
+      "exceptions": [
+        {
+          "test": "tests.core.test_synchronized_timestamp_domain_rt::test_first_matching_timestamp_has_no_zero_lower_bound[multiprocessing--2.5]",
+          "status": [
+            "failure"
+          ],
+          "reason": "assert False\n +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute"
+        },
+        {
+          "test": "tests.core.test_synchronized_timestamp_domain_rt::test_first_matching_timestamp_has_no_zero_lower_bound[multiprocessing-0.0]",
+          "status": [
+            "failure"
+          ],
+          "reason": "assert False\n +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute"
+        },
+        {
+          "test": "tests.core.test_synchronized_timestamp_domain_rt::test_translation_preserves_order_and_late_record_suppression[multiprocessing--100.25]",
+          "status": [
+            "failure"
+          ],
+          "reason": "assert False\n +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute"
+        },
+        {
+          "test": "tests.core.test_synchronized_timestamp_domain_rt::test_translation_preserves_order_and_late_record_suppression[multiprocessing-0.0]",
+          "status": [
+            "failure"
+          ],
+          "reason": "assert False\n +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute"
+        },
+        {
+          "test": "tests.core.test_synchronized_timestamp_domain_rt::test_nonmatching_data_does_not_initialize_a_timestamp_floor[multiprocessing]",
+          "status": [
+            "failure"
+          ],
+          "reason": "assert False\n +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute"
+        },
+        {
+          "test": "tests.core.test_synchronized_timestamp_domain_rt::test_native_mp_worker_preserves_timestamps_and_sampled_values[-2.5]",
+          "status": [
+            "failure"
+          ],
+          "reason": "assert [(0.5, 12102)] == [(-2.5, 10100... (0.5, 12102)]\n  \n  At index 0 diff: (0.5, 12102) != (-2.5, 10100)\n  Right contains 2 more items, first extra item: (-1.5, 11101)\n  Use -v to get more diff"
+        },
+        {
+          "test": "tests.core.test_synchronized_timestamp_domain_rt::test_native_mp_worker_preserves_timestamps_and_sampled_values[0.0]",
+          "status": [
+            "failure"
+          ],
+          "reason": "assert [(1.0, 11101), (3.0, 12102)] == [(0.0, 10100)... (3.0, 12102)]\n  \n  At index 0 diff: (1.0, 11101) != (0.0, 10100)\n  Right contains one more item: (3.0, 12102)\n  Use -v to get more diff"
+        }
+      ]
+    },
+    "timestamp-candidate.xml": {
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exceptions": []
+    },
+    "full-candidate.xml": {
+      "tests": 629,
+      "failures": 1,
+      "errors": 0,
+      "skips": 2,
+      "exceptions": [
+        {
+          "test": "::tests.test_control_web_rt",
+          "status": [
+            "skipped"
+          ],
+          "reason": "collection skipped"
+        },
+        {
+          "test": "tests.core.test_tutorial_perception_rt::test_record_replay_cli_roundtrip_emits_rrd_and_mcap",
+          "status": [
+            "failure"
+          ],
+          "reason": "AssertionError: Traceback (most recent call last):\n    File \"RETRIEVER_ROOT/src/retriever/recording.py\", line 319, in __init__\n      chunk = import_module(\"rerun.chunk\")\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"HOME/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/importlib/__init__.py\", line 90, in import_module\n[+32 more lines; full report in element text]"
+        },
+        {
+          "test": "tests.test_control_rt.TestPipelineController::test_pause_resume_integration",
+          "status": [
+            "skipped"
+          ],
+          "reason": "Requires full pipeline execution setup"
+        }
+      ]
+    },
+    "full-candidate-isolated.xml": {
+      "tests": 629,
+      "failures": 0,
+      "errors": 0,
+      "skips": 2,
+      "exceptions": [
+        {
+          "test": "::tests.test_control_web_rt",
+          "status": [
+            "skipped"
+          ],
+          "reason": "collection skipped"
+        },
+        {
+          "test": "tests.test_control_rt.TestPipelineController::test_pause_resume_integration",
+          "status": [
+            "skipped"
+          ],
+          "reason": "Requires full pipeline execution setup"
+        }
+      ]
+    },
+    "candidate-confirmation": {
+      "mp_worker": {
+        "expected_records": 14,
+        "received_records": 14,
+        "exact_case_matches": 3,
+        "cases": 3
+      },
+      "dora_dispatch_io": {
+        "expected_records": 14,
+        "received_records": 14,
+        "exact_case_matches": 3,
+        "cases": 3
+      }
+    },
+    "original-confirmation": {
+      "mp_worker": {
+        "expected_records": 14,
+        "received_records": 9,
+        "exact_case_matches": 1,
+        "cases": 3
+      },
+      "dora_dispatch_io": {
+        "expected_records": 14,
+        "received_records": 14,
+        "exact_case_matches": 3,
+        "cases": 3
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "1089b7e4760644f7a10f081a13e62939",
+      "label": "linfeng-current-main-recording-composition",
+      "started_at": "2026-12-06T16:56:32.119216+00:00",
+      "ended_at": "2026-12-06T16:56:34.093691+00:00",
+      "returncode": 1,
+      "wall_seconds": 1.714698,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=RETRIEVER_ROOT/src",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PRIOR_RETRIEVER_ROOT/.venv/bin/python",
+        "-c",
+        "import pathlib,sys,os,retriever,pytest; root=pathlib.Path(sys.argv[1]).resolve(); assert pathlib.Path(retriever.__file__).resolve().is_relative_to(root); os.chdir(root); raise SystemExit(pytest.main(['tests/core/test_mcap_step_identity_rt.py','tests/core/test_mcap_replay_flow_ids_rt.py','tests/core/test_optional_recording_replay_rt.py','-q','--junitxml='+sys.argv[2]]))",
+        "RETRIEVER_ROOT",
+        "CANONICAL_ROOT/.nisayon/linfeng-current-recording.xml"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/linfeng-current-main-recording-composition.stdout.txt",
+          "raw_sha256": "6a38737286788dec4aeeb866d393c73a076d8bde8405816a27f5b8bffa9e7d5e",
+          "public_sha256": "fd11b6cecbb8c6df30edaab1f8a663fecee6d8a704b49063e3f1e6bbb739d376"
+        },
+        "stderr.log": {
+          "public_view": "receipts/linfeng-current-main-recording-composition.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "e545666c68f74b91bcef38127d9b38ef",
+      "label": "linfeng-current-main-compatible-recording",
+      "started_at": "2026-12-06T16:58:46.666291+00:00",
+      "ended_at": "2026-12-06T16:58:50.211262+00:00",
+      "returncode": 0,
+      "wall_seconds": 3.34003,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=CANONICAL_ROOT/.nisayon/retriever-linfeng-overlay-2026-12-06:RETRIEVER_ROOT/src",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PRIOR_RETRIEVER_ROOT/.venv/bin/python",
+        "-c",
+        "import pathlib,sys,os,retriever,pytest; root=pathlib.Path(sys.argv[1]).resolve(); assert pathlib.Path(retriever.__file__).resolve().is_relative_to(root); os.chdir(root); raise SystemExit(pytest.main(['tests/core/test_mcap_step_identity_rt.py','tests/core/test_mcap_replay_flow_ids_rt.py','tests/core/test_optional_recording_replay_rt.py','-q','--junitxml='+sys.argv[2]]))",
+        "RETRIEVER_ROOT",
+        "NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/recording-current-compatible.xml"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/linfeng-current-main-compatible-recording.stdout.txt",
+          "raw_sha256": "6003f99fb8d459d009e5d1b8d4eee5816ceaca615b0fef81f2dc1cb6aee46633",
+          "public_sha256": "a250b2a265042767de2992a5a8618999317bc0efe3f57b1cab05b6ae91da580b"
+        },
+        "stderr.log": {
+          "public_view": "receipts/linfeng-current-main-compatible-recording.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "9804041d41ec4d3f9c29d7576eded5bf",
+      "label": "retriever-sync-original",
+      "started_at": "2026-12-06T16:59:43.229768+00:00",
+      "ended_at": "2026-12-06T16:59:44.124379+00:00",
+      "returncode": 1,
+      "wall_seconds": 0.682919,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=CANONICAL_ROOT/.nisayon/retriever-linfeng-overlay-2026-12-06:RETRIEVER_ROOT/src",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PRIOR_RETRIEVER_ROOT/.venv/bin/python",
+        "-c",
+        "import pathlib,sys,os,retriever,pytest; root=pathlib.Path(sys.argv[1]).resolve(); assert pathlib.Path(retriever.__file__).resolve().is_relative_to(root); os.chdir(root); raise SystemExit(pytest.main(['tests/core/test_synchronized_timestamp_domain_rt.py','tests/core/test_synchronized_clock_rt.py','tests/core/test_mp_reset_rt.py','-q','--junitxml='+sys.argv[2]]))",
+        "RETRIEVER_ROOT",
+        "NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/timestamp-original.xml"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-original.stdout.txt",
+          "raw_sha256": "05e2cb378e27a247dfeb9a96ae7f222c9ef7da97047475d46f96a5d2abec0389",
+          "public_sha256": "3d9e4860d190e2122fef57573794ddeeff76b64f6a4b866f3c64c27056217e69"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-original.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "0c2f365514a045319cbc7411838c2288",
+      "label": "retriever-sync-candidate",
+      "started_at": "2026-12-06T17:00:36.967408+00:00",
+      "ended_at": "2026-12-06T17:00:37.940297+00:00",
+      "returncode": 0,
+      "wall_seconds": 0.722987,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=CANONICAL_ROOT/.nisayon/retriever-linfeng-overlay-2026-12-06:RETRIEVER_ROOT/src",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PRIOR_RETRIEVER_ROOT/.venv/bin/python",
+        "-c",
+        "import pathlib,sys,os,retriever,pytest; root=pathlib.Path(sys.argv[1]).resolve(); assert pathlib.Path(retriever.__file__).resolve().is_relative_to(root); os.chdir(root); raise SystemExit(pytest.main(['tests/core/test_synchronized_timestamp_domain_rt.py','tests/core/test_synchronized_clock_rt.py','tests/core/test_mp_reset_rt.py','-q','--junitxml='+sys.argv[2]]))",
+        "RETRIEVER_ROOT",
+        "NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/timestamp-candidate.xml"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-candidate.stdout.txt",
+          "raw_sha256": "cf539e9273bcc44d29e61576a3500919e5474a36bf5a5127f5fd34d656b5d4a3",
+          "public_sha256": "f98f4b8d3f67a59b119ad8e3fac77ae19de121d72ae206021dbf065611c0065a"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-candidate.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "1542c7d47f04478280d0e5b1e4ed012b",
+      "label": "retriever-sync-candidate-confirmation",
+      "started_at": "2026-12-06T17:02:10.128636+00:00",
+      "ended_at": "2026-12-06T17:02:10.972165+00:00",
+      "returncode": 0,
+      "wall_seconds": 0.617246,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=CANONICAL_ROOT/.nisayon/retriever-linfeng-overlay-2026-12-06:RETRIEVER_ROOT/src:RETRIEVER_ROOT/tests/core",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PRIOR_RETRIEVER_ROOT/.venv/bin/python",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py",
+        "RETRIEVER_ROOT",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/confirmation-inputs.json",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/candidate-confirmation.json"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-candidate-confirmation.stdout.txt",
+          "raw_sha256": "fb3cebfab183813ef1c033ee61a47bb482860ecd84c1a2734a545191089ec7cd",
+          "public_sha256": "fb3cebfab183813ef1c033ee61a47bb482860ecd84c1a2734a545191089ec7cd"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-candidate-confirmation.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "e447b34a0ac14a8f9aa4f2acb1ed7a8b",
+      "label": "retriever-sync-original-confirmation",
+      "started_at": "2026-12-06T17:02:10.974004+00:00",
+      "ended_at": "2026-12-06T17:02:11.734881+00:00",
+      "returncode": 0,
+      "wall_seconds": 0.568038,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=CANONICAL_ROOT/.nisayon/retriever-linfeng-overlay-2026-12-06:RETRIEVER_ROOT/src:RETRIEVER_ROOT/tests/core",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PRIOR_RETRIEVER_ROOT/.venv/bin/python",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py",
+        "RETRIEVER_ROOT",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/confirmation-inputs.json",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/original-confirmation.json"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-original-confirmation.stdout.txt",
+          "raw_sha256": "08e689d0c58de70cc51452793ff7cb9c0d4610f761fb6518382d9d15648ae0ce",
+          "public_sha256": "08e689d0c58de70cc51452793ff7cb9c0d4610f761fb6518382d9d15648ae0ce"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-original-confirmation.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "6cf4c8717f3e4b69a8350a680496dce9",
+      "label": "retriever-sync-full-candidate",
+      "started_at": "2026-12-06T17:02:44.613019+00:00",
+      "ended_at": "2026-12-06T17:03:03.281597+00:00",
+      "returncode": 1,
+      "wall_seconds": 18.413809,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=CANONICAL_ROOT/.nisayon/retriever-linfeng-overlay-2026-12-06:RETRIEVER_ROOT/src",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PRIOR_RETRIEVER_ROOT/.venv/bin/python",
+        "-c",
+        "import pathlib,sys,os,retriever,pytest; root=pathlib.Path(sys.argv[1]).resolve(); assert pathlib.Path(retriever.__file__).resolve().is_relative_to(root); os.chdir(root); raise SystemExit(pytest.main(['tests','-q','-rs','--junitxml='+sys.argv[2]]))",
+        "RETRIEVER_ROOT",
+        "NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/full-candidate.xml"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-full-candidate.stdout.txt",
+          "raw_sha256": "f733968f1f6cc1ea88bc53ccbefc89c1b894a807d1e25d64952d02e20cab8a93",
+          "public_sha256": "24fb6be9e814eeb5d5ef022b8b82bb542bbdda7b34fadf07efa655800f2e90a2"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-full-candidate.stderr.txt",
+          "raw_sha256": "9a3c02c19154e7190096f1523eb185f8b8499c9dc62c637aee4a031ed495ef13",
+          "public_sha256": "9a3c02c19154e7190096f1523eb185f8b8499c9dc62c637aee4a031ed495ef13"
+        }
+      }
+    },
+    {
+      "id": "365a43e71fb2444db4f18eb9bdfa6772",
+      "label": "retriever-sync-full-candidate-isolated",
+      "started_at": "2026-12-06T17:05:46.420713+00:00",
+      "ended_at": "2026-12-06T17:06:05.195516+00:00",
+      "returncode": 0,
+      "wall_seconds": 18.558859,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PYTHONPATH=RETRIEVER_ROOT/src",
+        "CANONICAL_ROOT/.nisayon/retriever-linfeng-venv-2026-12-06/bin/python",
+        "-c",
+        "import os, pathlib, retriever, pytest; os.chdir('RETRIEVER_ROOT'); assert pathlib.Path(retriever.__file__).resolve().is_relative_to('RETRIEVER_ROOT'); raise SystemExit(pytest.main([\"tests\", \"-q\", \"-rs\", \"--junitxml=NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/full-candidate-isolated.xml\"]))"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-full-candidate-isolated.stdout.txt",
+          "raw_sha256": "4a1888e4abf4cb9a969165e6fb993cb0858135937ee7f802e1bde768254f8d83",
+          "public_sha256": "95ba07ef26fd7f7d78f53d6d09a6de173342ca38215533ac9ead56039fd00d66"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-full-candidate-isolated.stderr.txt",
+          "raw_sha256": "b7f9cb4efc04796a620eec67ac5b82021b5572d99ddc6d37ae9cabe0907a9cb7",
+          "public_sha256": "b7f9cb4efc04796a620eec67ac5b82021b5572d99ddc6d37ae9cabe0907a9cb7"
+        }
+      }
+    },
+    {
+      "id": "c42e4934c4e44233a3accbe11ab1d302",
+      "label": "retriever-sync-docs-build",
+      "started_at": "2026-12-06T17:05:47.602223+00:00",
+      "ended_at": "2026-12-06T17:05:52.915570+00:00",
+      "returncode": 0,
+      "wall_seconds": 5.099517,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PATH=HOME/.nvm/versions/node/v22.18.0/bin:HOME/.local/bin:HOME/.nvm/versions/node/v20.18.3/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/Frameworks/Python.framework/Versions/3.12/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/TeX/texbin:HOME/.nvm/versions/node/v20.18.3/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/codex-path:HOME/.codex/tmp/arg0-macos/codex-arg0EG4mNr:HOME/.local/bin:HOME/.nvm/versions/node/v20.18.3/bin:HOME/Library/pnpm:/Applications/Docker.app/Contents/Resources/bin:HOME/.cargo/bin:HOME/Applications/iTerm.app/Contents/Resources/utilities",
+        "npm",
+        "--prefix",
+        "RETRIEVER_ROOT/docs-site",
+        "run",
+        "build"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-docs-build.stdout.txt",
+          "raw_sha256": "a8a366d8e8e1e7b34f57d1f41720baa6c6c0ac5562c5bc8e8d0cd52f8cb14e41",
+          "public_sha256": "33cbcf8bb255f27b585c533cf414bce28a757bea06e7a26b8d7e3e7e9c35e706"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-docs-build.stderr.txt",
+          "raw_sha256": "f836079751664781a5b9e35e1e05b6d7fe935321ee2df8688e6d923498611a8a",
+          "public_sha256": "f836079751664781a5b9e35e1e05b6d7fe935321ee2df8688e6d923498611a8a"
+        }
+      }
+    }
+  ],
+  "setup_failures": [
+    {
+      "run": "1089b7e4760644f7a10f081a13e62939",
+      "finding": "40 recording checks passed, one failed with unsupported Rerun 0.23.4. Resolved with the upstream-pinned 0.45.0 overlay: 41 passed."
+    },
+    {
+      "run": "6cf4c8717f3e4b69a8350a680496dce9",
+      "finding": "626 passed, 1 failed, 2 skipped: tutorial subprocess replaces PYTHONPATH and loaded old Rerun. An isolated validation venv exposes the same 0.45.0 overlay through site-packages. Final suite: 627 passed, 2 skipped."
+    },
+    {
+      "finding": "Default Node 20.18.3 was below Astro requirement. npm ci --offline also rejected pre-existing missing optional lock entries. npm install --offline with Node 22.18.0 completed; generated lock changes were retained privately and restored before commit. Build passed with one missing-404-entry warning."
+    }
+  ],
+  "cost_limit": "Command wall time only. Research, setup, review, publication and owner time are not fully measured; no efficiency advantage is inferred.",
+  "presentation": "Absolute local roots and temporary test paths are normalized in public receipts; originals retained privately. Process return codes and semantic match fields remain separate.",
+  "initial_candidate": "cbe03a7e94dce68612f308ba3682b75d94e18b84",
+  "review_followthrough": "review-results.json",
+  "final_full_suite": {
+    "passed": 642,
+    "skipped": 2,
+    "failed": 0,
+    "report": "receipts/review-full-candidate.xml"
+  },
+  "initial_static_checks": {
+    "ruff_diagnostics_base": 72,
+    "ruff_diagnostics_candidate": 72,
+    "introduced_diagnostic_multiset": [],
+    "changed_tests_ruff": "passed",
+    "new_test_black": "passed",
+    "existing_test_black": "fails on both base and candidate; not reformatted",
+    "public_history_guard": "passed for introduced commit range and exact PR title/body",
+    "git_diff_check": "passed"
+  },
+  "static_checks": {
+    "ruff_base_library_diagnostics": 83,
+    "ruff_candidate_library_diagnostics": 82,
+    "introduced_diagnostics": 0,
+    "removed": "Dora C414 redundant list() inside sorted()",
+    "changed_tests_ruff": "passed",
+    "new_test_black": "passed",
+    "existing_test_black": "unchanged baseline failure",
+    "public_history_guard": "passed for both commits and updated PR title/body"
+  }
+}

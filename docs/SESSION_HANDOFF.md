@@ -1,3 +1,31 @@
+# Retriever synchronization submitted; recording follow-through complete · 6 December 2026
+
+[Retriever #29](https://github.com/openretriever/retriever/pull/29) corrects the
+zero lower bound in multiprocessing synchronized scheduling. The
+[native packet](experiments/results/retriever-sync-2026-12-06/README.md) retains
+original failures, exact source, worker-level regressions and changed-condition
+confirmation: 14/14 assigned records versus 9/14 on original source. The local
+suite passes 642 tests with two skips. Hosted release gates, Rerun 0.38 and docs
+checks pass on `95f6fde`; maintainer acceptance remains pending. Review also exposed NaN starvation;
+both schedulers now filter non-finite candidates, with 15 further regressions
+and a verified technical reply.
+
+The earlier #3/#23 recording work is merged. Linfeng completed his #25/#26 replay
+follow-ups; the current release passes 41 recording checks. No further reply was
+requested on #23. LeRobot's author adopted the separate sharding corrections and
+received our [successful recheck](experiments/results/lerobot-sharded-2026-12-06/author-recheck.json).
+The [GR00T terminal-metadata amendment](experiments/results/groot-terminal-2026-12-06/README.md)
+is also delivered. These states supersede the earlier delivery notes below.
+
+Next: handle concrete review on the submitted work and verify accepted source.
+Camera-change qualification remains the research priority. Independent physical
+measurements, full owner-cost comparison, untouched transfer and Ricci controller
+qualification remain open. Nisayon's own hosted Actions remain manual-only;
+external upstream CI is reported separately. No package release or website
+deployment is implied by this source publication.
+
+---
+
 # Native consumer qualification and continuation · 6 December 2026
 
 The [LeRobot sharding case](experiments/results/lerobot-sharded-2026-12-06/README.md)

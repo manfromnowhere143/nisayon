@@ -1,0 +1,95 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: RETRIEVER_ROOT
+configfile: pyproject.toml
+collected 41 items
+
+tests/core/test_mcap_step_identity_rt.py .......................         [ 56%]
+tests/core/test_mcap_replay_flow_ids_rt.py .......                       [ 73%]
+tests/core/test_optional_recording_replay_rt.py ..........F              [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_rrd_replay_keeps_recorded_none ______________________
+
+self = <retriever.recording.RrdRecordingReader object at 0x103b1aa20>
+path = PosixPath('PYTEST_TMP')
+
+    def __init__(self, path: str | Path):
+        rerun = None
+        try:
+            rerun = import_module("rerun")
+>           chunk = import_module("rerun.chunk")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/retriever/recording.py:319: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'rerun.chunk', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'rerun.chunk'
+
+../../../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/importlib/__init__.py:90: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('PYTEST_TMP')
+
+    def test_rrd_replay_keeps_recorded_none(tmp_path):
+        pytest.importorskip("rerun")
+        path = tmp_path / "session.rrd"
+        sink = build_recording_sink(RecordConfig(path=path), app_id="optional-none")
+        sink.open()
+        try:
+            sink.write_step(StepResult(now=0.1, executed=["Source"], inputs={}, outputs={"Source": None}), 0)
+        finally:
+            sink.close()
+    
+>       reader = open_recording_reader(path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/core/test_optional_recording_replay_rt.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/retriever/recording.py:478: in open_recording_reader
+    return RrdRecordingReader(path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <retriever.recording.RrdRecordingReader object at 0x103b1aa20>
+path = PosixPath('PYTEST_TMP')
+
+    def __init__(self, path: str | Path):
+        rerun = None
+        try:
+            rerun = import_module("rerun")
+            chunk = import_module("rerun.chunk")
+        except ModuleNotFoundError as exc:
+            expected = "rerun" if rerun is None else "rerun.chunk"
+            if exc.name != expected:
+                raise
+>           raise _rrd_sdk_import_error(rerun) from exc
+E           ImportError: RRD replay requires a stable rerun-sdk release in >=0.38,<0.46. Installed rerun-sdk version: 0.23.4. Run `pip install "retriever-core[recording]"` or use the matching Pixi environment.
+
+src/retriever/recording.py:324: ImportError
+- generated xml file: CANONICAL_ROOT/.nisayon/linfeng-current-recording.xml -
+=========================== short test summary info ============================
+FAILED tests/core/test_optional_recording_replay_rt.py::test_rrd_replay_keeps_recorded_none
+========================= 1 failed, 40 passed in 1.17s =========================

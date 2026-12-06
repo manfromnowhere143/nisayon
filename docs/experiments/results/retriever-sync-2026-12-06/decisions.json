@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-06",
+  "literature_cutoff": "2026-12-03",
+  "status": "bounded_native_software_verified; submitted_upstream; acceptance_pending",
+  "subsystems": [
+    "Temporal synchronization and clock estimation",
+    "Scientific reproducibility",
+    "Data integrity and provenance",
+    "Software architecture and verification"
+  ],
+  "contemporary_alternatives": [
+    {
+      "technique": "Keep the multiprocessing zero lower bound and reject nonpositive records in both backends",
+      "evidence": "Owner issue #11 offers domain restriction as an alternative. Existing Dora and logical timelines accept these records. The original MP worker loses five of fourteen confirmation records.",
+      "decision": "Not selected: rejection would discard useful declared event data and change Dora compatibility."
+    },
+    {
+      "technique": "Use a distinct unset state until the first common timestamp, matching existing Dora",
+      "evidence": "Both native scheduler paths inspected at 3c77e23; original-source adverse controls, actual MP workers and source-derived output oracle executed.",
+      "decision": "Selected: repairs the demonstrated discrepancy while preserving exact matching, ordering and duplicate/late suppression."
+    },
+    {
+      "technique": "ROS 2 clock-source initialization, zero sentinel and time-jump callbacks",
+      "evidence": "Official design separates ROS/System/Steady clocks and treats an uninitialized ROS clock differently from an event timestamp. Current page has inconsistent Written/Modified dates. No ROS execution.",
+      "decision": "Retain as a different clock-source contract; do not transplant its zero sentinel into arbitrary recorded event data."
+    },
+    {
+      "technique": "Superdense logical tags (time, microstep), as in Lingua Franca",
+      "evidence": "2023 primary paper distinguishes logical semantics from physical time; current official LF documentation specifies same-time microsteps. No compiler/runtime execution or comparative performance benchmark.",
+      "decision": "Credible richer event model when repeated same-time events are required. It would change timestamp representation and duplicate semantics; not needed for this defect."
+    },
+    {
+      "technique": "Filter non-finite scheduler candidates or reject invalid values at shared buffer ingestion",
+      "evidence": "Automated review prompted native dispatch reproduction: NaN and +infinity poison the last-executed timestamp. Fifteen added controls; 13 fail the initial submission.",
+      "decision": "Filter candidates in both schedulers for a consistent finite domain. Buffer-level rejection would change transport/error behavior for other clocks and is outside this patch."
+    }
+  ],
+  "verified_supporting_literature": [
+    {
+      "url": "https://github.com/openretriever/retriever/issues/11",
+      "published": "2026-11-05",
+      "author": "linfeng-z",
+      "inspection": "Full report and reproduction read; no comments at submission. Independently reported original defect, not independent verification of our patch."
+    },
+    {
+      "url": "https://github.com/openretriever/retriever/tree/3c77e23bee0b329a74cb5fd86770b6ba46813402",
+      "revision": "3c77e23bee0b329a74cb5fd86770b6ba46813402",
+      "source_date": "2026-12-06",
+      "inspection": "Current release source, both schedulers, native channel/executor/I/O, reset paths, clock declarations and tests inspected. Live engineering context after the literature cutoff."
+    },
+    {
+      "url": "https://www.cs.columbia.edu/~sedwards/papers/lohstroh2023logical.pdf",
+      "title": "Logical Time for Reactive Software",
+      "authors": [
+        "Marten Lohstroh",
+        "Edward A. Lee",
+        "Stephen A. Edwards",
+        "David Broman"
+      ],
+      "doi": "10.1145/3576914.3587494",
+      "year": 2023,
+      "conference": "CPS-IoT Week Workshops, 9\u201312 May 2023",
+      "inspection": "Bibliographic block, abstract, introduction and logical/physical time definitions read. Exact online publication day and compiler/runtime experiments not independently verified."
+    },
+    {
+      "url": "https://design.ros2.org/articles/clock_and_time.html",
+      "retrieved": "2026-12-06",
+      "inspection": "Official clock domains, zero initialization, backward jumps and extrapolation premises read; no ROS runtime execution.",
+      "publication_date": "Unresolved: page reports Written 2018-07 and Modified 2015-12."
+    },
+    {
+      "url": "https://www.lf-lang.org/docs/next/writing-reactors/superdense-time/",
+      "version": "Nightly documentation, retrieved 2026-12-06",
+      "inspection": "Tag definition and zero-delay microstep example read. Current documentation context, not a dated 2026 research claim or benchmark replication."
+    }
+  ],
+  "comparative_evidence": "results.json: original 22/29 passes versus 29/29 candidate; actual MP confirmation 9/14 versus 14/14 exact records; Dora dispatch/I/O 14/14 on both. Final full candidate suite 627 pass, 2 skip. Review follow-through: initial submission fails 13/15 added invalid-domain controls; corrected full suite passes 642 with two skips, and all old confirmation outcomes remain true on reused inputs.",
+  "selected_technique": "Distinct unset state until the first matching finite timestamp, with non-finite candidate filtering in both schedulers; existing engine and command receipts retained.",
+  "selection_rationale": "The mismatch comes from a numeric initialization sentinel. Removing that artificial bound directly restores the declared finite event timestamps without a new dependency or clock architecture. The richer alternatives solve different semantics and do not improve this correction.",
+  "implementation_status": "Seven-file correction and 32 new regressions submitted in #29, final head 95f6fdedf07d661ed19a1aa8c5a162355d611664",
+  "verification_results": [
+    "Current recording/replay composition: 41 tests pass on supported Rerun 0.45.0.",
+    "Seven new cases reject original MP code, including actual output losses in two worker cases.",
+    "Changed timestamps, values and sequence lengths after implementation freeze; original-source reversion loses five records.",
+    "Final source passes 627 tests with two explicit skips; docs build and introduced public-history check pass.",
+    "Changed tests pass Ruff; 72 unchanged library lint diagnostics and existing formatting debt remain explicit.",
+    "Review correction: 642 passed, two skipped; finite candidate filtering covers NaN and both infinities with one/two fields and actual MP outputs. Reused confirmation and docs build pass."
+  ],
+  "remaining_limitations": [
+    "Constructed CPU traces from one investigator; no independent scientific evaluation or owner-cost comparison.",
+    "Dora public dispatch and native I/O only; no distributed Dora runtime, robot, GPU, Linux or hard-real-time qualification in the local runs.",
+    "Exact equality and strictly increasing execution only. Tolerance, scheduler/control resets, backward jumps, buffer-level invalid-data handling and general float precision remain outside scope.",
+    "In-process stepping has a different trigger contract and is not repaired by this patch.",
+    "Maintainer acceptance and adoption remain pending; an existing owner report is not independent replication of this candidate."
+  ],
+  "maturity": "A tested upstream maintenance patch, pending maintainer review. Confirmation driver is a research instrument with explicitly assigned traces; it is not a production runtime or universal timestamp validator."
+}

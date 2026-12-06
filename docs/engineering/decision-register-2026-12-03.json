@@ -183,12 +183,13 @@
     {
       "id": "S05",
       "subsystem": "Temporal synchronization and clock estimation",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-06",
       "contemporary_alternatives": [
         "Hardware trigger / PTP with supported timestamp hardware",
         "Kalibr/iKalibr continuous-time spatial/temporal calibration",
         "Bounded affine shared-event clock fit",
-        "Offset-only or least-squares fits to network arrivals"
+        "Offset-only or least-squares fits to network arrivals",
+        "Retriever synchronized event domain: reject nonpositive timestamps, distinct unset state, ROS clock-source initialization, or superdense tags; bounded comparison in retriever-sync-2026-12-06/decisions.json"
       ],
       "verified_supporting_literature": [
         "ptp",
@@ -198,12 +199,14 @@
         "ur-rtde",
         "edpi-modelica-clock",
         "edpi-ros-clock",
-        "edpi-pi-rtc"
+        "edpi-pi-rtc",
+        "frontier-logical-time-2023"
       ],
       "comparative_evidence": [
         "Existing temporal_clocks is explicitly unit-rate; new physical fit leaves its historical semantics unchanged.",
         "Adverse tests independently enumerate feasible affine models and test 1 ns changes at a 10^18 ns epoch.",
-        "Explicit sampled landing transitions compared against floating legacy control; all 18,267 candidate clock updates independently audited. Native promotion rejected."
+        "Explicit sampled landing transitions compared against floating legacy control; all 18,267 candidate clock updates independently audited. Native promotion rejected.",
+        "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee."
       ],
       "selected_technique": "Exact set-membership affine fit from independently bounded shared-event markers; no extrapolation outside calibration span.",
       "selection_rationale": "Retains all feasible offset/rate pairs, refuses contradictions and avoids epoch-scale float rounding. It is an offline fallback, not a substitute for supported hardware synchronization.",
@@ -211,7 +214,9 @@
       "implementation_paths": [
         "src/nisayon/instrumentation/clocks.py",
         "experiments/ricci_phase03/phase_clock.py",
-        "experiments/ricci_phase03/audit.py"
+        "experiments/ricci_phase03/audit.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py"
       ],
       "verification_results": [
         {
@@ -223,13 +228,19 @@
           "status": "bounded_offline_software_and_native_development_evidence",
           "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
           "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "bounded_native_software_verified",
+          "reference": "docs/experiments/results/retriever-sync-2026-12-06/results.json",
+          "scope": "Current 6 December source and upstream #29 at 95f6fdedf07d661ed19a1aa8c5a162355d611664; 642 full-suite passes and two skips after NaN/infinity review correction; actual MP workers, Dora dispatch/I/O only. Acceptance pending."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
       "remaining_limitations": [
         "Affine drift, oscillator bound and marker error bounds are premises, not inferred physical facts.",
         "No one-way-arrival latency identification; temperature drift or clock reset invalidates fit.",
-        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved."
+        "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
+        "Retriever correction: finite event-domain controls only; reset, buffer-level invalid-data validation, tolerance matching, distributed Dora and independent owner value unqualified."
       ],
       "next_qualification": "Measure common events before/after capture; compare against hardware synchronization where supported, including exposure/readout delay."
     },
@@ -1027,7 +1038,8 @@
         "Versioned raw data/protocol/runtime and independent readers",
         "Containers/locked environments",
         "MCAP/RO-Crate-style interoperable provenance and data packaging",
-        "GR00T terminal evidence: scripted vectors, actual vector reset modes, explicit reset control and learned outcome estimation; scoped comparison in groot-terminal-2026-12-06/decisions.json"
+        "GR00T terminal evidence: scripted vectors, actual vector reset modes, explicit reset control and learned outcome estimation; scoped comparison in groot-terminal-2026-12-06/decisions.json",
+        "Retriever synchronized event domain: reject nonpositive timestamps, distinct unset state, ROS clock-source initialization, or superdense tags; bounded comparison in retriever-sync-2026-12-06/decisions.json"
       ],
       "verified_supporting_literature": [
         "prov",
@@ -1041,7 +1053,8 @@
         "packaging-26-4",
         "slsa-verification",
         "frontier-farama-autoreset",
-        "frontier-roboreward-v1"
+        "frontier-roboreward-v1",
+        "frontier-logical-time-2023"
       ],
       "comparative_evidence": [
         "Existing strict JSON, pinned archives and source-bound handlers are implemented.",
@@ -1049,7 +1062,8 @@
         "Pinned source inspections expose measurement heuristics and approximation boundaries. All 34 retained historical native state arrays reproduce exactly.",
         "Four adverse controls failed on the prior checker. Nested Python declarations, requirements files and current source-bound reviews are now checked. packaging 26.4 refuses two malformed forms admitted by 26.3; the latter was rejected for this parser task after direct comparison.",
         "6 December LeRobot continuation: original 3/7 versus candidate 7/7 regressions; all four constructed source fixtures pass corrected native consumption, with matching PyAV/TorchCodec observations and three detected equal-count MP4 substitutions. Not physical or owner-value evidence.",
-        "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version."
+        "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version.",
+        "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee."
       ],
       "selected_technique": "Keep the existing append-only qualification evidence and exact-source reproducers; add physical acquisition/calibration metadata and failure prefixes.",
       "selection_rationale": "Replacing a proven archive format would add migration risk without fixing measurement validity. Environment identity and raw provenance stay separate.",
@@ -1062,7 +1076,9 @@
         "docs/experiments/results/lerobot-sharded-2026-12-06/README.md",
         "docs/experiments/results/lerobot-sharded-2026-12-06/native_case.py",
         "docs/experiments/results/groot-terminal-2026-12-06/README.md",
-        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py"
+        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py"
       ],
       "verification_results": [
         {
@@ -1089,6 +1105,11 @@
           "status": "bounded_native_software_verified",
           "reference": "docs/experiments/results/groot-terminal-2026-12-06/results.json",
           "scope": "Actual vector workers, wrapper and evaluator; constructed task, no learned-policy/physical or owner-value evidence. Original author credited; adoption pending."
+        },
+        {
+          "status": "bounded_native_software_verified",
+          "reference": "docs/experiments/results/retriever-sync-2026-12-06/results.json",
+          "scope": "Current 6 December source and upstream #29 at 95f6fdedf07d661ed19a1aa8c5a162355d611664; 642 full-suite passes and two skips after NaN/infinity review correction; actual MP workers, Dora dispatch/I/O only. Acceptance pending."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1098,7 +1119,8 @@
         "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
         "Newly discovered historical dependency declarations remain explicitly pending substantive comparison; dynamic installation code, requirements-file options and full transitive resolution need their own review. Exact digests do not establish scientific truth.",
         "LeRobot case uses same-session constructed fixtures and CPU native readers; process scheduling, arbitrary schemas, hardware and complete owner cost remain unqualified.",
-        "GR00T continuation: default reset modes and native step-count contract only; explicit alternate modes, physical evaluation and upstream acceptance unqualified."
+        "GR00T continuation: default reset modes and native step-count contract only; explicit alternate modes, physical evaluation and upstream acceptance unqualified.",
+        "Retriever correction: finite event-domain controls only; reset, buffer-level invalid-data validation, tolerance matching, distributed Dora and independent owner value unqualified."
       ],
       "next_qualification": "Retain raw frames/telemetry, firmware/program/calibration IDs and all invalid attempts; run a second reader from the same retained packet."
     },
@@ -1205,7 +1227,8 @@
         "OSQP original/tighter settings at 1.0.4 and 1.1.3",
         "PIQP 0.8.1 dense, ProxQP 0.8.4 dense, DAQP 0.11.2, Clarabel 0.11.1",
         "ODYN v2, cuPIQP v1 and Warm-IP v1 with implementation/hardware gates",
-        "GR00T terminal evidence: scripted vectors, actual vector reset modes, explicit reset control and learned outcome estimation; scoped comparison in groot-terminal-2026-12-06/decisions.json"
+        "GR00T terminal evidence: scripted vectors, actual vector reset modes, explicit reset control and learned outcome estimation; scoped comparison in groot-terminal-2026-12-06/decisions.json",
+        "Retriever synchronized event domain: reject nonpositive timestamps, distinct unset state, ROS clock-source initialization, or superdense tags; bounded comparison in retriever-sync-2026-12-06/decisions.json"
       ],
       "verified_supporting_literature": [
         "mcap",
@@ -1228,7 +1251,8 @@
         "n04-cupiqp",
         "n04-warmip",
         "frontier-farama-autoreset",
-        "frontier-roboreward-v1"
+        "frontier-roboreward-v1",
+        "frontier-logical-time-2023"
       ],
       "comparative_evidence": [
         "NV-03 retains a fabricated-measurement counterexample inside its trusted-runner boundary.",
@@ -1239,7 +1263,8 @@
         "34,916 commands reconstructed exactly; 1,692 captured instances (871 distinct coefficient sets), 40,608 solver trials and complete independent diagnostic readback. PIQP passes every captured instance.",
         "68 new native runs: legacy OSQP/PIQP completion 14/34 versus 15/34 with seven losses; sampled-clock 19/34 versus 13/34 with nine losses. Nominal PIQP completion is 5/8 and 6/8. Both substitutions rejected.",
         "6 December LeRobot continuation: original 3/7 versus candidate 7/7 regressions; all four constructed source fixtures pass corrected native consumption, with matching PyAV/TorchCodec observations and three detected equal-count MP4 substitutions. Not physical or owner-value evidence.",
-        "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version."
+        "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version.",
+        "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee."
       ],
       "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance. Numerics04: Freeze capture source at entry, verify complete assignments and every retained solution, and publish the captured QP corpus with exact byte checks.",
       "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises. The excluded first capture exposed late source hashing. Entry-time copies, exact command reconstruction and independent result readback preserve a checkable record without claiming execution authenticity.",
@@ -1254,7 +1279,9 @@
         "docs/experiments/results/lerobot-sharded-2026-12-06/README.md",
         "docs/experiments/results/lerobot-sharded-2026-12-06/native_case.py",
         "docs/experiments/results/groot-terminal-2026-12-06/README.md",
-        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py"
+        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py"
       ],
       "verification_results": [
         {
@@ -1296,6 +1323,11 @@
           "status": "bounded_native_software_verified",
           "reference": "docs/experiments/results/groot-terminal-2026-12-06/results.json",
           "scope": "Actual vector workers, wrapper and evaluator; constructed task, no learned-policy/physical or owner-value evidence. Original author credited; adoption pending."
+        },
+        {
+          "status": "bounded_native_software_verified",
+          "reference": "docs/experiments/results/retriever-sync-2026-12-06/results.json",
+          "scope": "Current 6 December source and upstream #29 at 95f6fdedf07d661ed19a1aa8c5a162355d611664; 642 full-suite passes and two skips after NaN/infinity review correction; actual MP workers, Dora dispatch/I/O only. Acceptance pending."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1306,7 +1338,8 @@
         "Newly discovered historical dependency declarations remain explicitly pending substantive comparison; dynamic installation code, requirements-file options and full transitive resolution need their own review. Exact digests do not establish scientific truth.",
         "Full solver substitution begins at initialization; it does not isolate a terminal rejected QP. New solver-induced states can invalidate captured-problem applicability. Hardware real time, objective adequacy and independent owner value remain unqualified.",
         "LeRobot case uses same-session constructed fixtures and CPU native readers; process scheduling, arbitrary schemas, hardware and complete owner cost remain unqualified.",
-        "GR00T continuation: default reset modes and native step-count contract only; explicit alternate modes, physical evaluation and upstream acceptance unqualified."
+        "GR00T continuation: default reset modes and native step-count contract only; explicit alternate modes, physical evaluation and upstream acceptance unqualified.",
+        "Retriever correction: finite event-domain controls only; reset, buffer-level invalid-data validation, tolerance matching, distributed Dora and independent owner value unqualified."
       ],
       "next_qualification": "Investigate selective solver escalation after original admission refusal with exact unchanged-prefix checks and new downstream physics; retain all nominal/regression obligations before fresh confirmation."
     },
@@ -1322,7 +1355,8 @@
         "OSQP original/tighter settings at 1.0.4 and 1.1.3",
         "PIQP 0.8.1 dense, ProxQP 0.8.4 dense, DAQP 0.11.2, Clarabel 0.11.1",
         "ODYN v2, cuPIQP v1 and Warm-IP v1 with implementation/hardware gates",
-        "GR00T terminal evidence: scripted vectors, actual vector reset modes, explicit reset control and learned outcome estimation; scoped comparison in groot-terminal-2026-12-06/decisions.json"
+        "GR00T terminal evidence: scripted vectors, actual vector reset modes, explicit reset control and learned outcome estimation; scoped comparison in groot-terminal-2026-12-06/decisions.json",
+        "Retriever synchronized event domain: reject nonpositive timestamps, distinct unset state, ROS clock-source initialization, or superdense tags; bounded comparison in retriever-sync-2026-12-06/decisions.json"
       ],
       "verified_supporting_literature": [
         "ros-control",
@@ -1348,7 +1382,8 @@
         "n04-cupiqp",
         "n04-warmip",
         "frontier-farama-autoreset",
-        "frontier-roboreward-v1"
+        "frontier-roboreward-v1",
+        "frontier-logical-time-2023"
       ],
       "comparative_evidence": [
         "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
@@ -1359,7 +1394,8 @@
         "34,916 commands reconstructed exactly; 1,692 captured instances (871 distinct coefficient sets), 40,608 solver trials and complete independent diagnostic readback. PIQP passes every captured instance.",
         "68 new native runs: legacy OSQP/PIQP completion 14/34 versus 15/34 with seven losses; sampled-clock 19/34 versus 13/34 with nine losses. Nominal PIQP completion is 5/8 and 6/8. Both substitutions rejected.",
         "6 December LeRobot continuation: original 3/7 versus candidate 7/7 regressions; all four constructed source fixtures pass corrected native consumption, with matching PyAV/TorchCodec observations and three detected equal-count MP4 substitutions. Not physical or owner-value evidence.",
-        "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version."
+        "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version.",
+        "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee."
       ],
       "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries.",
       "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged.",
@@ -1373,7 +1409,9 @@
         "docs/experiments/results/lerobot-sharded-2026-12-06/README.md",
         "docs/experiments/results/lerobot-sharded-2026-12-06/native_case.py",
         "docs/experiments/results/groot-terminal-2026-12-06/README.md",
-        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py"
+        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py"
       ],
       "verification_results": [
         {
@@ -1415,6 +1453,11 @@
           "status": "bounded_native_software_verified",
           "reference": "docs/experiments/results/groot-terminal-2026-12-06/results.json",
           "scope": "Actual vector workers, wrapper and evaluator; constructed task, no learned-policy/physical or owner-value evidence. Original author credited; adoption pending."
+        },
+        {
+          "status": "bounded_native_software_verified",
+          "reference": "docs/experiments/results/retriever-sync-2026-12-06/results.json",
+          "scope": "Current 6 December source and upstream #29 at 95f6fdedf07d661ed19a1aa8c5a162355d611664; 642 full-suite passes and two skips after NaN/infinity review correction; actual MP workers, Dora dispatch/I/O only. Acceptance pending."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1425,7 +1468,8 @@
         "Newly discovered historical dependency declarations remain explicitly pending substantive comparison; dynamic installation code, requirements-file options and full transitive resolution need their own review. Exact digests do not establish scientific truth.",
         "Full solver substitution begins at initialization; it does not isolate a terminal rejected QP. New solver-induced states can invalidate captured-problem applicability. Hardware real time, objective adequacy and independent owner value remain unqualified.",
         "LeRobot case uses same-session constructed fixtures and CPU native readers; process scheduling, arbitrary schemas, hardware and complete owner cost remain unqualified.",
-        "GR00T continuation: default reset modes and native step-count contract only; explicit alternate modes, physical evaluation and upstream acceptance unqualified."
+        "GR00T continuation: default reset modes and native step-count contract only; explicit alternate modes, physical evaluation and upstream acceptance unqualified.",
+        "Retriever correction: finite event-domain controls only; reset, buffer-level invalid-data validation, tolerance matching, distributed Dora and independent owner value unqualified."
       ],
       "next_qualification": "Investigate selective solver escalation after original admission refusal with exact unchanged-prefix checks and new downstream physics; retain all nominal/regression obligations before fresh confirmation."
     },

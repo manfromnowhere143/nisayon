@@ -1,0 +1,13 @@
+{
+  "retrieved_at": "2026-12-06T17:08:25.756Z",
+  "url": "https://github.com/openretriever/retriever/pull/29",
+  "number": 29,
+  "author": "manfromnowhere143",
+  "head": "cbe03a7e94dce68612f308ba3682b75d94e18b84",
+  "base": "3c77e23bee0b329a74cb5fd86770b6ba46813402",
+  "title": "fix: accept nonpositive synchronized timestamps in multiprocessing",
+  "body": "## What changed and why\n\n`Synchronized` currently drops the first zero or negative timestamp on multiprocessing while Dora accepts it. Keep `next_tick` unset until the first matching timestamp, then apply the existing strictly increasing, at-most-once rule. This aligns the finite logical timestamp domain without changing positive-time behavior.\n\nThe new tests cover negative, zero and positive origins, translated and out-of-order buffers, duplicates, late records and initially unmatched inputs. Three cases run an actual multiprocessing worker and check both output timestamps and sampled values. On unchanged source, seven new cases fail, including both nonpositive worker cases. The clock docstring and both temporal guides now describe the aligned behavior.\n\nFixes #11.\n\n## Checks\n\n- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -q -rs`: **627 passed, 2 skipped** on Python 3.12.13, macOS arm64, with the pinned Rerun 0.45.0. The skips are the unavailable optional FastAPI module and the existing full-pipeline control test.\n- `npm --prefix docs-site run build`: passed with Node 22.18.0. The package lockfile is unchanged.\n- Ruff passes for the changed tests; the two library files retain the same 72 diagnostics as the base revision. Black passes for the new test file; the existing test file already fails Black on the base revision.\n- [x] Commits signed off.\n- [x] No credentials, private paths or large model/robot assets added.\n- [x] Runtime-generic change.\n\nDora is tested through its public scheduler dispatch, not a distributed runtime. Tolerance matching, reset semantics and non-finite timestamp validation are unchanged.\n",
+  "state": "open",
+  "created_at": "2026-12-06T17:09:16Z",
+  "merged": false
+}

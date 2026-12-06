@@ -1,0 +1,146 @@
+{
+  "checked_at": "2026-12-06T17:20:55.580340+00:00",
+  "initial_candidate": "cbe03a7e94dce68612f308ba3682b75d94e18b84",
+  "candidate": "95f6fdedf07d661ed19a1aa8c5a162355d611664",
+  "finding": "review-finding.json",
+  "admission_before": "review-admission-before.json",
+  "observed": "Both schedulers execute NaN then refuse a later zero-timestamp record. Positive infinity similarly blocks subsequent finite records. The 15 added regressions fail 13 cases on the initial submission (12 dispatch, one native -infinity case); two batched native controls pass on that source and are not claimed to reproduce NaN starvation.",
+  "selected_correction": "Filter non-finite candidates before sorting in both scheduler implementations. No execution state is advanced for those candidates.",
+  "alternative": "Raising at transport/buffer ingestion would change error propagation for every clock and adapter. That broader validation boundary remains unchanged.",
+  "reports": {
+    "review-original.xml": {
+      "tests": 15,
+      "failures": 13,
+      "errors": 0,
+      "skips": 0
+    },
+    "review-full-candidate.xml": {
+      "tests": 644,
+      "failures": 0,
+      "errors": 0,
+      "skips": 2
+    }
+  },
+  "runs": [
+    {
+      "id": "3b057529e96e4b25b8647116f99bb810",
+      "label": "retriever-sync-review-original",
+      "started_at": "2026-12-06T17:17:07.353020+00:00",
+      "ended_at": "2026-12-06T17:17:08.320421+00:00",
+      "returncode": 1,
+      "wall_seconds": 0.68016,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PYTHONPATH=RETRIEVER_ROOT/src",
+        "CANONICAL_ROOT/.nisayon/retriever-linfeng-venv-2026-12-06/bin/python",
+        "-c",
+        "import os,pathlib,retriever,pytest; os.chdir('RETRIEVER_ROOT'); assert pathlib.Path(retriever.__file__).resolve().is_relative_to('RETRIEVER_ROOT'); raise SystemExit(pytest.main([\"tests/core/test_synchronized_timestamp_domain_rt.py\", \"-k\", \"nonfinite\", \"-q\", \"--junitxml=NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/review-original.xml\"]))"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-review-original.stdout.txt",
+          "raw_sha256": "700968ea62cad4915f4d8387faf84eb1061a518aa2ba27a7dc675909bdfa9124",
+          "public_sha256": "d059e3e184567744d90acb892bf700c6041d119d09f0f8ec6f0c2b34ebfe4533"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-review-original.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "5766b0b2a64c490092e2d545d6d09f9c",
+      "label": "retriever-sync-review-full-candidate",
+      "started_at": "2026-12-06T17:18:25.798353+00:00",
+      "ended_at": "2026-12-06T17:18:44.944407+00:00",
+      "returncode": 0,
+      "wall_seconds": 18.880108,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1",
+        "PYTHONPATH=RETRIEVER_ROOT/src",
+        "CANONICAL_ROOT/.nisayon/retriever-linfeng-venv-2026-12-06/bin/python",
+        "-c",
+        "import os,pathlib,retriever,pytest; os.chdir('RETRIEVER_ROOT'); assert pathlib.Path(retriever.__file__).resolve().is_relative_to('RETRIEVER_ROOT'); raise SystemExit(pytest.main([\"tests\", \"-q\", \"-rs\", \"--junitxml=NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/review-full-candidate.xml\"]))"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-review-full-candidate.stdout.txt",
+          "raw_sha256": "0245618dfaab674fce58876ba81fb0dc11e9ff3cc191cb4782f3d4997a7e4d62",
+          "public_sha256": "05aeb91c2191d0a5b0001f2a824f8e5e3dfae4d6ccf1ac8225d4099028d1cf6a"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-review-full-candidate.stderr.txt",
+          "raw_sha256": "10233bbd1684657885d464abf3f9bf37d61ad6550b53a113f19d6d849411bfe3",
+          "public_sha256": "10233bbd1684657885d464abf3f9bf37d61ad6550b53a113f19d6d849411bfe3"
+        }
+      }
+    },
+    {
+      "id": "4e6a090811fc4daeb14993e1ac81afee",
+      "label": "retriever-sync-review-confirmation",
+      "started_at": "2026-12-06T17:18:50.490149+00:00",
+      "ended_at": "2026-12-06T17:18:51.319222+00:00",
+      "returncode": 0,
+      "wall_seconds": 0.571006,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PYTHONPATH=RETRIEVER_ROOT/src:RETRIEVER_ROOT/tests/core",
+        "CANONICAL_ROOT/.nisayon/retriever-linfeng-venv-2026-12-06/bin/python",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py",
+        "RETRIEVER_ROOT",
+        "NISAYON_ROOT/docs/experiments/results/retriever-sync-2026-12-06/confirmation-inputs.json",
+        "NISAYON_ROOT/work/research/retriever-synchronization-2026-12-06/review-confirmation.json"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-review-confirmation.stdout.txt",
+          "raw_sha256": "fb3cebfab183813ef1c033ee61a47bb482860ecd84c1a2734a545191089ec7cd",
+          "public_sha256": "fb3cebfab183813ef1c033ee61a47bb482860ecd84c1a2734a545191089ec7cd"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-review-confirmation.stderr.txt",
+          "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "public_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "id": "b0d8e9dd1d5b41b2b96fc44b027dddcc",
+      "label": "retriever-sync-review-docs",
+      "started_at": "2026-12-06T17:18:51.320326+00:00",
+      "ended_at": "2026-12-06T17:18:54.685362+00:00",
+      "returncode": 0,
+      "wall_seconds": 3.140596,
+      "cost_boundary": "wall time for this command; human time and external costs unmeasured",
+      "command": [
+        "env",
+        "PATH=HOME/.nvm/versions/node/v22.18.0/bin:HOME/.local/bin:HOME/.nvm/versions/node/v20.18.3/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/Frameworks/Python.framework/Versions/3.12/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/TeX/texbin:HOME/.nvm/versions/node/v20.18.3/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/codex-path:HOME/.codex/tmp/arg0-macos/codex-arg0EG4mNr:HOME/.local/bin:HOME/.nvm/versions/node/v20.18.3/bin:HOME/Library/pnpm:/Applications/Docker.app/Contents/Resources/bin:HOME/.cargo/bin:HOME/Applications/iTerm.app/Contents/Resources/utilities",
+        "npm",
+        "--prefix",
+        "RETRIEVER_ROOT/docs-site",
+        "run",
+        "build"
+      ],
+      "logs": {
+        "stdout.log": {
+          "public_view": "receipts/retriever-sync-review-docs.stdout.txt",
+          "raw_sha256": "638f6395f30ebde354b4689aaf597c04b206f223439cb5901252a1abc93367b4",
+          "public_sha256": "3678fa3ea1b098ae8068bc53b0c401bdcad45cc0695c2bbbf57220b960467737"
+        },
+        "stderr.log": {
+          "public_view": "receipts/retriever-sync-review-docs.stderr.txt",
+          "raw_sha256": "f836079751664781a5b9e35e1e05b6d7fe935321ee2df8688e6d923498611a8a",
+          "public_sha256": "f836079751664781a5b9e35e1e05b6d7fe935321ee2df8688e6d923498611a8a"
+        }
+      }
+    }
+  ],
+  "confirmation": "All six path/case matches remain true on reused 14-record inputs after the filter.",
+  "limits": "Candidate admission is checked; arbitrary malformed-buffer ordering, other clocks, resets, tolerance and distributed Dora remain outside scope. The automated review is a useful hypothesis, not independent scientific acceptance."
+}

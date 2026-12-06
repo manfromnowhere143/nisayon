@@ -1,5 +1,10 @@
 # Experiments
 
+The [6 December Retriever continuation](results/retriever-sync-2026-12-06/README.md)
+checks synchronized timestamps through actual worker outputs. It retains the
+original failures, correction, changed-condition confirmation and upstream PR.
+This is native software evidence, with physical and owner-value gates unchanged.
+
 ## Current review route · 4 December 2026
 
 Start with the [workstream map](../STATE_OF_NISAYON.md). The

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="29" time="0.425" timestamp="2026-12-06T18:59:43.646488+02:00" hostname="local-macos-arm64"><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_first_matching_timestamp_has_no_zero_lower_bound[multiprocessing--2.5]" time="0.001"><failure message="assert False&#10; +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute">scheduler = &lt;retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x102b01250&gt;
+first = -2.5
+
+    @pytest.mark.parametrize("first", [-2.5, 0.0, 4.25])
+    def test_first_matching_timestamp_has_no_zero_lower_bound(scheduler, first):
+        inputs = {field: channel([first]) for field in ("left", "right")}
+        result = scheduler.next(inputs)
+&gt;       assert result.should_execute
+E       assert False
+E        +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:38: AssertionError</failure></testcase><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_first_matching_timestamp_has_no_zero_lower_bound[multiprocessing-0.0]" time="0.000"><failure message="assert False&#10; +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute">scheduler = &lt;retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x102c37470&gt;
+first = 0.0
+
+    @pytest.mark.parametrize("first", [-2.5, 0.0, 4.25])
+    def test_first_matching_timestamp_has_no_zero_lower_bound(scheduler, first):
+        inputs = {field: channel([first]) for field in ("left", "right")}
+        result = scheduler.next(inputs)
+&gt;       assert result.should_execute
+E       assert False
+E        +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:38: AssertionError</failure></testcase><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_first_matching_timestamp_has_no_zero_lower_bound[multiprocessing-4.25]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_first_matching_timestamp_has_no_zero_lower_bound[dora--2.5]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_first_matching_timestamp_has_no_zero_lower_bound[dora-0.0]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_first_matching_timestamp_has_no_zero_lower_bound[dora-4.25]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_translation_preserves_order_and_late_record_suppression[multiprocessing--100.25]" time="0.000"><failure message="assert False&#10; +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute">scheduler = &lt;retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x102b3f2f0&gt;
+origin = -100.25
+
+    @pytest.mark.parametrize("origin", [-100.25, 0.0, 100.25])
+    def test_translation_preserves_order_and_late_record_suppression(scheduler, origin):
+        stamps = [origin + value for value in (0.0, 0.5, 2.0)]
+        inputs = {
+            "left": channel([stamps[2], stamps[0], stamps[1], stamps[0]]),
+            "right": channel([stamps[1], stamps[2], stamps[0]]),
+        }
+        observed = []
+        for _ in stamps:
+            result = scheduler.next(inputs)
+&gt;           assert result.should_execute
+E           assert False
+E            +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:54: AssertionError</failure></testcase><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_translation_preserves_order_and_late_record_suppression[multiprocessing-0.0]" time="0.000"><failure message="assert False&#10; +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute">scheduler = &lt;retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x102b3f320&gt;
+origin = 0.0
+
+    @pytest.mark.parametrize("origin", [-100.25, 0.0, 100.25])
+    def test_translation_preserves_order_and_late_record_suppression(scheduler, origin):
+        stamps = [origin + value for value in (0.0, 0.5, 2.0)]
+        inputs = {
+            "left": channel([stamps[2], stamps[0], stamps[1], stamps[0]]),
+            "right": channel([stamps[1], stamps[2], stamps[0]]),
+        }
+        observed = []
+        for _ in stamps:
+            result = scheduler.next(inputs)
+&gt;           assert result.should_execute
+E           assert False
+E            +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:54: AssertionError</failure></testcase><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_translation_preserves_order_and_late_record_suppression[multiprocessing-100.25]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_translation_preserves_order_and_late_record_suppression[dora--100.25]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_translation_preserves_order_and_late_record_suppression[dora-0.0]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_translation_preserves_order_and_late_record_suppression[dora-100.25]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_nonmatching_data_does_not_initialize_a_timestamp_floor[multiprocessing]" time="0.000"><failure message="assert False&#10; +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute">scheduler = &lt;retriever.rt.backend.multiprocessing.scheduler.MPScheduler object at 0x102b3d370&gt;
+
+    def test_nonmatching_data_does_not_initialize_a_timestamp_floor(scheduler):
+        inputs = {"left": channel([-3.0]), "right": channel([-2.0])}
+        assert not scheduler.next(inputs).should_execute
+        inputs["right"] = channel([-3.0])
+        result = scheduler.next(inputs)
+&gt;       assert result.should_execute
+E       assert False
+E        +  where False = ScheduleResult(should_execute=False, fields_to_sample=None, now=None).should_execute
+
+tests/core/test_synchronized_timestamp_domain_rt.py:69: AssertionError</failure></testcase><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_nonmatching_data_does_not_initialize_a_timestamp_floor[dora]" time="0.000" /><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_native_mp_worker_preserves_timestamps_and_sampled_values[-2.5]" time="0.109"><failure message="assert [(0.5, 12102)] == [(-2.5, 10100... (0.5, 12102)]&#10;  &#10;  At index 0 diff: (0.5, 12102) != (-2.5, 10100)&#10;  Right contains 2 more items, first extra item: (-1.5, 11101)&#10;  Use -v to get more diff">origin = -2.5
+
+    @pytest.mark.parametrize("origin", [-2.5, 0.0, 4.25])
+    def test_native_mp_worker_preserves_timestamps_and_sampled_values(origin):
+        stamps = [origin + offset for offset in (0.0, 1.0, 3.0)]
+        queues = {field: MP_CTX.Queue() for field in ("left", "right", "output")}
+        inputs = {field: MPChannel(queues[field], buffer_size=16) for field in ("left", "right")}
+        worker = MPExecutor(
+            "synchronized-domain",
+            Synchronized("left", "right"),
+            inputs=inputs,
+            outputs={"value": [MPChannel(queues["output"], buffer_size=16)]},
+            adapters={field: Latest() for field in inputs},
+            flow=EncodePair(),
+        )
+        observed = []
+        try:
+            worker.start()
+            for index, stamp in enumerate(stamps):
+                queues["left"].put((stamp, 10 + index))
+                queues["right"].put((stamp, 100 + index))
+            # The positive final marker is reached on both original and fixed code.
+            # A timeout is a bounded test failure, never a real-time guarantee.
+            while len(observed) &lt; len(stamps):
+                item = queues["output"].get(timeout=5)
+                observed.append(item)
+                if item[0] == stamps[-1]:
+                    break
+        finally:
+            worker.stop()
+            worker.join(timeout=5)
+            if worker.is_alive():
+                worker.terminate()
+                worker.join(timeout=5)
+            for queue in queues.values():
+                queue.close()
+                queue.join_thread()
+        assert worker.exitcode == 0
+        expected = [(stamp, 1000 * (10 + index) + 100 + index) for index, stamp in enumerate(stamps)]
+&gt;       assert observed == expected
+E       assert [(0.5, 12102)] == [(-2.5, 10100... (0.5, 12102)]
+E         
+E         At index 0 diff: (0.5, 12102) != (-2.5, 10100)
+E         Right contains 2 more items, first extra item: (-1.5, 11101)
+E         Use -v to get more diff
+
+tests/core/test_synchronized_timestamp_domain_rt.py:126: AssertionError</failure></testcase><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_native_mp_worker_preserves_timestamps_and_sampled_values[0.0]" time="0.107"><failure message="assert [(1.0, 11101), (3.0, 12102)] == [(0.0, 10100)... (3.0, 12102)]&#10;  &#10;  At index 0 diff: (1.0, 11101) != (0.0, 10100)&#10;  Right contains one more item: (3.0, 12102)&#10;  Use -v to get more diff">origin = 0.0
+
+    @pytest.mark.parametrize("origin", [-2.5, 0.0, 4.25])
+    def test_native_mp_worker_preserves_timestamps_and_sampled_values(origin):
+        stamps = [origin + offset for offset in (0.0, 1.0, 3.0)]
+        queues = {field: MP_CTX.Queue() for field in ("left", "right", "output")}
+        inputs = {field: MPChannel(queues[field], buffer_size=16) for field in ("left", "right")}
+        worker = MPExecutor(
+            "synchronized-domain",
+            Synchronized("left", "right"),
+            inputs=inputs,
+            outputs={"value": [MPChannel(queues["output"], buffer_size=16)]},
+            adapters={field: Latest() for field in inputs},
+            flow=EncodePair(),
+        )
+        observed = []
+        try:
+            worker.start()
+            for index, stamp in enumerate(stamps):
+                queues["left"].put((stamp, 10 + index))
+                queues["right"].put((stamp, 100 + index))
+            # The positive final marker is reached on both original and fixed code.
+            # A timeout is a bounded test failure, never a real-time guarantee.
+            while len(observed) &lt; len(stamps):
+                item = queues["output"].get(timeout=5)
+                observed.append(item)
+                if item[0] == stamps[-1]:
+                    break
+        finally:
+            worker.stop()
+            worker.join(timeout=5)
+            if worker.is_alive():
+                worker.terminate()
+                worker.join(timeout=5)
+            for queue in queues.values():
+                queue.close()
+                queue.join_thread()
+        assert worker.exitcode == 0
+        expected = [(stamp, 1000 * (10 + index) + 100 + index) for index, stamp in enumerate(stamps)]
+&gt;       assert observed == expected
+E       assert [(1.0, 11101), (3.0, 12102)] == [(0.0, 10100)... (3.0, 12102)]
+E         
+E         At index 0 diff: (1.0, 11101) != (0.0, 10100)
+E         Right contains one more item: (3.0, 12102)
+E         Use -v to get more diff
+
+tests/core/test_synchronized_timestamp_domain_rt.py:126: AssertionError</failure></testcase><testcase classname="tests.core.test_synchronized_timestamp_domain_rt" name="test_native_mp_worker_preserves_timestamps_and_sampled_values[4.25]" time="0.108" /><testcase classname="tests.core.test_synchronized_clock_rt" name="test_synchronized_preserves_positional_fields_and_tolerance" time="0.000" /><testcase classname="tests.core.test_synchronized_clock_rt" name="test_synchronized_requires_at_least_one_field" time="0.000" /><testcase classname="tests.core.test_synchronized_clock_rt" name="test_synchronized_clock_round_trip_preserves_fields_and_tolerance" time="0.000" /><testcase classname="tests.core.test_synchronized_clock_rt" name="test_synchronized_schedulers_currently_require_exact_timestamps[multiprocessing]" time="0.000" /><testcase classname="tests.core.test_synchronized_clock_rt" name="test_synchronized_schedulers_currently_require_exact_timestamps[dora]" time="0.000" /><testcase classname="tests.core.test_synchronized_clock_rt" name="test_synchronized_schedulers_skip_nonincreasing_timestamps[multiprocessing]" time="0.000" /><testcase classname="tests.core.test_synchronized_clock_rt" name="test_synchronized_schedulers_skip_nonincreasing_timestamps[dora]" time="0.000" /><testcase classname="tests.core.test_mp_reset_rt" name="test_purge_drops_queued_only_record" time="0.000" /><testcase classname="tests.core.test_mp_reset_rt" name="test_purge_drops_buffered_only_record" time="0.000" /><testcase classname="tests.core.test_mp_reset_rt" name="test_purge_drops_fan_in_queues" time="0.000" /><testcase classname="tests.core.test_mp_reset_rt" name="test_reset_clears_queued_and_buffered_records" time="0.000" /><testcase classname="tests.core.test_mp_reset_rt" name="test_reset_prevents_stale_trigger" time="0.000" /></testsuite></testsuites>

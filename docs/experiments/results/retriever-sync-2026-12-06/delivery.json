@@ -1,0 +1,12 @@
+{
+  "retrieved_at": "2026-12-06T17:20:56.458387+00:00",
+  "url": "https://github.com/openretriever/retriever/pull/29",
+  "author": "manfromnowhere143",
+  "head": "95f6fdedf07d661ed19a1aa8c5a162355d611664",
+  "base": "3c77e23bee0b329a74cb5fd86770b6ba46813402",
+  "title": "fix: align finite synchronized timestamps across backends",
+  "body": "## What changed and why\n\n`Synchronized` currently drops the first zero or negative timestamp on multiprocessing while Dora accepts it. Keep `next_tick` unset until the first matching finite timestamp, then apply the existing strictly increasing, at-most-once rule. Both schedulers now exclude NaN and infinities before sorting candidates or advancing execution state, so a non-finite candidate cannot block subsequent finite matches.\n\nThe regressions cover negative, zero and positive origins, translated and out-of-order buffers, duplicates, late records, initially unmatched inputs and non-finite candidates with one or two trigger fields. Six cases use actual multiprocessing workers and check output timestamps and sampled values. The clock docstring and both temporal guides describe the finite domain. No dependency or lockfile changes are included.\n\nFixes #11.\n\n## Checks\n\n- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -q -rs`: **642 passed, 2 skipped** on Python 3.12.13, macOS arm64, with the pinned Rerun 0.45.0. The skips are the unavailable optional FastAPI module and the existing full-pipeline control test.\n- `npm --prefix docs-site run build`: passed with Node 22.18.0.\n- Ruff passes for the changed tests. The three library files have 82 existing diagnostics versus 83 on the base revision; none is introduced. Black passes for the new test file; the existing test file already fails Black on the base revision.\n- [x] Commits signed off.\n- [x] Public history guard passed for the introduced commit range and PR text.\n- [x] No credentials, private paths or large model/robot assets added.\n- [x] Runtime-generic change.\n\nDora is tested locally through public scheduler dispatch, not a distributed runtime. Tolerance matching, reset semantics, buffer ingestion and other clocks are unchanged.\n",
+  "state": "open",
+  "merged": false,
+  "initial_delivery": "initial-delivery.json"
+}

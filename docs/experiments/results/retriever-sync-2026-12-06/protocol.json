@@ -1,0 +1,27 @@
+{
+  "created_at": "2026-12-06",
+  "question": "Does an exact synchronized event mean the same execution and sampled output at finite nonpositive and positive logical timestamps in the native multiprocessing and Dora scheduler paths?",
+  "owner_issue": "https://github.com/openretriever/retriever/issues/11",
+  "base": "3c77e23bee0b329a74cb5fd86770b6ba46813402",
+  "proposed_contract": "Preserve exact matching and increasing at-most-once execution; accept a first finite matching timestamp without inventing a zero lower bound, matching the existing Dora scheduler. No new tolerance, wall-clock, time-reversal or control-reset semantics.",
+  "comparison": [
+    "unchanged current release",
+    "minimal MP sentinel correction if a native gap is confirmed",
+    "existing Dora dispatch as comparator",
+    "source-derived expected output sequence, not backend agreement alone"
+  ],
+  "verification": [
+    "Existing recording/regression composition on current release",
+    "New start-domain and sequence regressions using public scheduler dispatch",
+    "Actual MPExecutor process with native MPChannel and real IPC; assert received timestamp and transformed value",
+    "Reordered, partial-input, duplicate and late-record controls",
+    "Separate fresh trace after implementation freeze"
+  ],
+  "limits": [
+    "No robot or GPU execution; no hard-real-time timing bound",
+    "Dora dispatch/IO composition does not establish distributed Dora runtime behavior",
+    "No repair of in-process barrier semantics or arbitrary-clock reset",
+    "ROS zero-as-uninitialized and superdense tags are alternative contracts, not permission to transplant semantics"
+  ],
+  "stop": "If broader ownership or contract ambiguity prevents a narrow defensible patch, retain evidence and offer it on the existing issue without claiming an accepted fix."
+}
