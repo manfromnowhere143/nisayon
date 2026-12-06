@@ -1,0 +1,12 @@
+{
+  "url": "https://github.com/NVIDIA/Isaac-GR00T/pull/819#issuecomment-7460914370",
+  "id": 7460914370,
+  "created_at": "2026-12-06T16:39:17Z",
+  "account": "manfromnowhere143",
+  "head_at_delivery": "f44f5a2422d730a2dea59bda9dda081b847d9e2f",
+  "body_sha256": "4a60c34c51cc56e23b1671410438f60d9d8125b582ced0a68d4e71ce114ba4cd",
+  "body": "Thanks for identifying the inline-autoreset validity caveat. I reproduced it at `f44f5a2` using actual Gymnasium vector environments and GR00T's wrapper, collector and final validity filter.\n\nOn 0.29.1, reset metadata can admit an invalid successful episode and replace terminal progress/score. On 1.2.2's default next-step reset, reset-only success metadata can contaminate the following episode. A worker with absent reset fields can also encounter a masked `None` while another worker continues.\n\nI prepared a [small amendment and 11 regression cases](https://github.com/manfromnowhere143/nisayon/blob/dd8758f4f0906defdc1f8857274b27008fe17869/docs/experiments/results/groot-terminal-2026-12-06/candidate-with-tests.patch), keeping your quotas intact. It reads one worker's terminal source, honors presence masks and excludes reset-only calls using `n_env_steps`.\n\nThe [reproduction and retained results](https://github.com/manfromnowhere143/nisayon/tree/dd8758f4f0906defdc1f8857274b27008fe17869/docs/experiments/results/groot-terminal-2026-12-06) cover real Sync/Async workers and action chunks of 1\u20133. The relevant suite passes **39 tests with one explicit skip on each version**; the skip is the unavailable `ci.metrics.utils._sim_eval_defaults` module. Four changed-condition cases fail on the original source and pass with the amendment on both versions. Upstream pre-commit passes.\n\nThese are CPU checks with controlled tasks, not a LIBERO or learned-policy benchmark. The patch is yours to fold into this PR if useful.\n",
+  "readback": "exact_body_and_author_verified",
+  "artifact_commit": "dd8758f4f0906defdc1f8857274b27008fe17869",
+  "status": "delivered; adoption and maintainer acceptance pending"
+}

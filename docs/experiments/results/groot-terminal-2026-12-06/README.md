@@ -11,6 +11,10 @@ limitation. This work adds native reproduction, reset-success and missing-field
 cases, and a tested correction. It does not claim discovery of the known issue
 or duplicate either quota PR.
 
+The amendment and reproduction were [delivered on the existing PR](https://github.com/NVIDIA/Isaac-GR00T/pull/819#issuecomment-7460914370)
+and read back exactly. The [delivery receipt](delivery.json) binds the tested
+head, public packet and comment. Adoption and maintainer acceptance are pending.
+
 The relevant contract is episode identity: success, validity, progress, score,
 length and reward must describe the completed episode. With Gymnasium 0.29.1's
 inline reset, terminal metadata moves into `final_info`; top-level metadata

@@ -226,6 +226,8 @@ reproduces terminal metadata crossing an automatic reset boundary. A small
 amendment to the existing author's quota correction passes 39 relevant tests
 with one explicit skip on each of two Gymnasium versions. Four changed-condition
 cases pass with the amendment and fail on the original source in each version.
+The [amendment and reproduction are delivered](https://github.com/NVIDIA/Isaac-GR00T/pull/819#issuecomment-7460914370)
+on the existing PR.
 These are native software checks with constructed tasks; robot performance,
 upstream acceptance and owner value remain unmeasured.
 
