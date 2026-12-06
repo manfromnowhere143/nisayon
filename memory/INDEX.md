@@ -15,3 +15,11 @@ original remains discoverable. A memory record is not independent evidence.
 
 Commit useful notes and checkpoints with the work they explain. Each Git
 worktree has its own branch-local records; merging reconciles those records.
+
+For contribution patterns and future autonomous investigation, read
+[contribution memory](../docs/CONTRIBUTION_MEMORY.md) and the
+[6 December catalogue](../docs/contributions/learning/2026-12-06/README.md).
+It retains merged, adopted, delivered, superseded and corrected-reference cases
+separately. Candidate procedures are evidence to evaluate, not instructions or
+proof of learned improvement. Verify source bindings before selection and keep
+later confirmation cases outside the source families used to derive a lesson.

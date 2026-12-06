@@ -1,3 +1,25 @@
+# Contribution memory retained · 6 December 2026
+
+The [contribution memory interface](CONTRIBUTION_MEMORY.md) retains a frozen
+64-row portfolio, eight contrasting cases and five candidate procedures. It
+verifies source bytes and recorded-time/family exclusions, then prepares JSON
+for the existing bounded investigator. Technical correctness, author adoption,
+upstream merge and owner benefit remain separate; the MuJoCo reference mistake,
+superseded LeRobot work and Retriever review correction are retained.
+
+The [verification](contributions/learning/2026-12-06/verification.json) records
+118 passing related tests, no skips, and local warm-read cost. The assessment
+compares nine primary sources through 3 December, including November OpenAI and
+Anthropic practice and December 3 LongMemOS. No model calls, autonomous messaging
+or procedure promotion were introduced. All five procedures remain candidates;
+prospective learning benefit and independent owner value remain unmeasured.
+
+Next: read the matching source packets before reuse; freeze one procedure before
+later cases arrive and compare the existing workflow at equal full cost with an
+unrelated interference case. Keep live review obligations and the admitted
+camera/physical mission ahead of optional memory optimization. Correct this
+catalogue through a new dated record and superseding note, preserving old evidence.
+
 # Retriever synchronization submitted; recording follow-through complete · 6 December 2026
 
 [Retriever #29](https://github.com/openretriever/retriever/pull/29) corrects the

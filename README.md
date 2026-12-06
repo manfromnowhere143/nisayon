@@ -350,11 +350,18 @@ alone does not measure contribution value.
 
 The [6 December review](docs/contributions/review-2026-12-06.md) supersedes that
 earlier contribution ranking. Its [refreshed ledger](docs/contributions/status-2026-12-06.json)
-contains 60 attributable records. Retriever #3 and #23 are merged. LeRobot
+contains 61 attributable records. Retriever #3 and #23 are merged. LeRobot
 #5627's author adopted the correction and regressions; the requested rerun
 passes and its confirmation is delivered. The Accelerate
 integration gate remains open. Upstream adoption and correspondence do not enroll
 an owner in Nisayon's prospective value comparison.
+
+[Contribution memory](docs/CONTRIBUTION_MEMORY.md) preserves the audited portfolio,
+eight contrasting cases and five candidate procedures for later investigation.
+It keeps technical results, adoption and measured benefit separate, retains
+superseded work and corrected assumptions, and checks source bytes before reuse.
+Prospective learning benefit remains unmeasured; merged work is evidence to learn
+from, not a certificate that its procedure generalizes.
 
 A finding from Nisayon's evaluation work was adopted in **arisole-eval 0.1.3**.
 A constructed case had 30 seed-matched episode pairs but only one fully labelled

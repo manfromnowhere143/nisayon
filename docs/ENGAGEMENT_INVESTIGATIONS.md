@@ -6,6 +6,12 @@ worker to propose a response or the next experiment. Its outputs remain
 `review_required`. It cannot post, acknowledge a thread, execute owner code,
 allocate hardware or promote a lesson.
 
+[Contribution memory](CONTRIBUTION_MEMORY.md) can prepare a source-bound JSON
+selection for the existing `--evidence` interface. It retains a procedure's
+applicability, counterexamples and all originating cases. Preparation verifies
+source bytes and recorded-time/family exclusions; it does not promote the lesson
+or invoke this worker. Read the underlying evidence before making a claim.
+
 ```mermaid
 flowchart TB
     accTitle: Bounded engagement investigation

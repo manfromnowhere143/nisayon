@@ -1,5 +1,11 @@
 # Architecture
 
+The [contribution memory interface](CONTRIBUTION_MEMORY.md) now prepares bounded,
+source-bound procedure candidates for the existing engagement investigator.
+Historical technical outcomes, adoption and owner benefit remain separate.
+This extends retained evidence and explicit selection; learned retrieval,
+automatic consolidation and prospective learning benefit remain unqualified.
+
 **Design v0.1 · 17 September 2026; implementation status updated 4 December
 2026.** The general product architecture remains proposed.
 
