@@ -1,0 +1,189 @@
+{
+  "as_of": "2026-12-06",
+  "repository": "openretriever/retriever",
+  "number": 23,
+  "url": "https://github.com/openretriever/retriever/pull/23",
+  "state": "closed",
+  "merged": true,
+  "merged_at": "2026-12-06T11:12:44Z",
+  "merged_by": "linfeng-z",
+  "tested_head": "988935200c09fb017592bd4924e5d108eb34b103",
+  "merge_commit": "1666f340e6022728650a0514bbe130c41527b047",
+  "upstream_main_at_read": "1666f340e6022728650a0514bbe130c41527b047",
+  "maintainer_reply": [
+    {
+      "id": 7456403045,
+      "url": "https://github.com/openretriever/retriever/pull/23#issuecomment-7456403045",
+      "body": "Thanks for following up on this so quickly. Splitting off only the trailing input/output suffix is the right fix, and the round-trip test with  covers the tricky case. The clearer timestamp error is a nice bonus. We'll merge it once the branch is updated.",
+      "created_at": "2026-12-06T11:10:43Z"
+    }
+  ],
+  "changed_file_identity": [
+    {
+      "path": "src/retriever/lib/mcap.py",
+      "merged_blob": "84d732897ab0cb1d138c719673ea22e9b5f7f2a3",
+      "tested_blob": "84d732897ab0cb1d138c719673ea22e9b5f7f2a3",
+      "equal": true
+    },
+    {
+      "path": "tests/core/test_mcap_step_identity_rt.py",
+      "merged_blob": "5117b1b5070702d02261ad2405ae8cf0bcac3e8c",
+      "tested_blob": "5117b1b5070702d02261ad2405ae8cf0bcac3e8c",
+      "equal": true
+    },
+    {
+      "path": "docs-site/src/content/docs/tutorials/debug-and-visualize.md",
+      "merged_blob": "de85777c08b07fd15d53c36243ce88282ed970b9",
+      "tested_blob": "de85777c08b07fd15d53c36243ce88282ed970b9",
+      "equal": true
+    },
+    {
+      "path": "docs/tutorials/walkthrough_stepper_debug_and_replay.md",
+      "merged_blob": "749ce2edac8b84aafe480fa57f7c47db10080fc5",
+      "tested_blob": "749ce2edac8b84aafe480fa57f7c47db10080fc5",
+      "equal": true
+    }
+  ],
+  "merged_commit_workflows": [
+    {
+      "id": 47642589509,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/openretriever/retriever/actions/runs/47642589509"
+    },
+    {
+      "id": 47642589583,
+      "name": "Docs build check",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/openretriever/retriever/actions/runs/47642589583"
+    }
+  ],
+  "job_details": [
+    {
+      "name": "release-gates",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run prefix-dev/setup-pixi@v0.11.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public history guardrail",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Core tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Release readiness smoke",
+          "conclusion": "success"
+        },
+        {
+          "name": "Docs build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run prefix-dev/setup-pixi@v0.11.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "rerun-038",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -m pip install -e '.[dev,recording]' 'rerun-sdk==0.38.0' pyarrow pandas opencv-python-headless dora-rs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run python -c 'import rerun; assert rerun.__version__ == \"0.38.0\"'",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build docs site",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "disposition": "closed; no further technical change or reply required at this read",
+  "scope": "All four contribution files exactly match the previously tested head. Merged-main core tests, readiness smoke, docs and package builds succeeded. Hosted test counts were not extracted; the rerun-038 job verifies installation/import only and the push history guard was skipped. No new local runtime execution."
+}

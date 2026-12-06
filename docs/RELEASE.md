@@ -6,9 +6,10 @@ The [LeRobot qualification](experiments/results/lerobot-sharded-2026-12-06/READM
 retains staged converter failures, a local amendment, source-marked native reader
 checks, three corruption controls and fresh constructed confirmation. Seven
 regressions pass with the amendment; four added cases fail without it. The
-[contribution review](contributions/review-2026-12-06.md) records Retriever #3's
-merge and open #23 with 581 passing local tests, two skips and two successful
-hosted workflows. The current ledger distinguishes 60 attributable records from
+[contribution review](contributions/review-2026-12-06.md) records the merges of
+Retriever #3 and #23. The #23 candidate had 581 passing local tests and two skips;
+its four files match the merged source, and merged-main CI and docs builds pass.
+The current ledger distinguishes 60 attributable records from
 three references. No package release, website deployment or hardware capability
 is introduced by this source publication. The LeRobot amendment and reproduction
 were [delivered on the author's existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031);

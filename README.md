@@ -230,7 +230,8 @@ fresh constructed confirmation. The amendment and reproduction were
 [submitted on the author's existing PR](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7455365031);
 upstream acceptance and owner value remain open.
 The [contribution review](docs/contributions/review-2026-12-06.md) also records
-merged Retriever #3 and its tested follow-through in open #23.
+merged Retriever #3 and #23. Linfeng merged the follow-through after confirming
+the fix; its four files match the tested candidate and merged-main CI passes.
 
 **5 December — the next camera-change case.** The
 [roadmap review](docs/engineering/ROADMAP_2026-12-05.md) compares current research
