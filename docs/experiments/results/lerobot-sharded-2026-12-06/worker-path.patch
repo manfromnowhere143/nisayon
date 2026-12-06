@@ -1,0 +1,49 @@
+diff --git a/src/lerobot/scripts/convert_dataset_v21_to_v30.py b/src/lerobot/scripts/convert_dataset_v21_to_v30.py
+index 1a12586..38c7d3a 100644
+--- a/src/lerobot/scripts/convert_dataset_v21_to_v30.py
++++ b/src/lerobot/scripts/convert_dataset_v21_to_v30.py
+@@ -305,7 +305,7 @@ def convert_videos(
+     for ep_idx in tqdm.tqdm(range(num_episodes), desc="convert videos"):
+         # Sanity check
+         ep_ids = [eps_metadata_per_cam[cam_idx][ep_idx]["episode_index"] for cam_idx in range(num_cameras)]
+-        ep_ids += [ep_idx]
++        ep_ids += [start + ep_idx]
+         if len(set(ep_ids)) != 1:
+             raise ValueError(f"All episode indices need to match ({ep_ids}).")
+ 
+@@ -352,7 +352,7 @@ def convert_videos_of_camera(
+ 
+             # Update episodes metadata for the file we just saved
+             for i, _ in enumerate(paths_to_cat):
+-                past_ep_idx = ep_idx - len(paths_to_cat) + i
++                past_ep_idx = ep_idx - start - len(paths_to_cat) + i
+                 episodes_metadata[past_ep_idx][f"videos/{video_key}/chunk_index"] = chunk_idx
+                 episodes_metadata[past_ep_idx][f"videos/{video_key}/file_index"] = file_idx
+ 
+@@ -388,7 +388,7 @@ def convert_videos_of_camera(
+ 
+         # Update episodes metadata for the final file
+         for i, _ in enumerate(paths_to_cat):
+-            past_ep_idx = ep_idx - len(paths_to_cat) + i
++            past_ep_idx = ep_idx - start - len(paths_to_cat) + i
+             episodes_metadata[past_ep_idx][f"videos/{video_key}/chunk_index"] = chunk_idx
+             episodes_metadata[past_ep_idx][f"videos/{video_key}/file_index"] = file_idx
+ 
+@@ -616,7 +616,7 @@ def convert_dataset_shard(
+         "video_files": {
+             video_key: [
+                 str(p.relative_to(shard_dir))
+-                for p in sorted((shard_dir / "videos").glob(f"*/{video_key}/*.mp4"))
++                for p in sorted((shard_dir / "videos" / video_key).glob("*/*.mp4"))
+             ]
+             for video_key in sorted(video_keys)
+         },
+@@ -681,7 +681,7 @@ def pool_shards(
+             for rel in manifest["video_files"].get(video_key, []):
+                 local_path = shard_dir / rel
+                 local_key = (
+-                    int(local_path.parent.parent.name.split("-")[1]),
++                    int(local_path.parent.name.split("-")[1]),
+                     int(local_path.stem.split("-")[1]),
+                 )
+                 local_to_global[local_key] = (cam_chunk, cam_file)

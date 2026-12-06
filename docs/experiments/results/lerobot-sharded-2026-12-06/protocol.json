@@ -1,0 +1,57 @@
+{
+  "schema": "nisayon.bounded_native_qualification.v1",
+  "status": "admitted for local software investigation",
+  "created_at": "2026-12-06",
+  "intake_started_utc": "2026-12-06T09:03:00Z",
+  "intake_ceiling_hours": 4,
+  "question": "Does sharded v2.1-to-v3.0 conversion preserve source episode, camera/frame, state/action and temporal-query identity when read through LeRobotDataset?",
+  "repository": "huggingface/lerobot",
+  "pull_request": 5627,
+  "owner": "farfriend",
+  "base": "56d1c5b1829bb3f06e719f1bd80441bb117de77d",
+  "head": "24d05d906ef99005508ccd389c481b7dcddd4bda",
+  "comparators": [
+    "Unchanged upstream sequential conversion",
+    "Unchanged proposed sharded conversion",
+    "Minimal local amendment only after a reproduced failure"
+  ],
+  "scope": [
+    "Constructed local v2.1-format datasets",
+    "Native parquet writer, upstream video encoder/converter and LeRobotDataset consumer",
+    "CPU; explicit PyAV decoding; no model, hardware, Hub upload or paid resource"
+  ],
+  "hypotheses": [
+    "Non-first video shards mix global episode IDs with local list positions and sanity checks.",
+    "Pooling shifts file-local video timestamps by preceding separate-file durations.",
+    "Pooling adds per-file frame prefixes to already shard-global dataset indices."
+  ],
+  "development": [
+    "Run author's posted three tests unchanged",
+    "Two camera videos, non-first shard, marked episode/camera/frame identities",
+    "Multiple parquet files per shard and nonzero temporal query"
+  ],
+  "confirmation": "Freeze candidate before new source identities, lengths and packing/shard layouts; confirmation is constructed in the same session, not blinded or independent.",
+  "oracle": "Pre-encoding source manifest; grayscale tile identities with a fixed maximum intensity error of 4/255. Check codec round trip before conversion. Compare actual consumer state/action/time as well as identities and metadata intervals.",
+  "negative_controls": [
+    "Equal-count wrong-frame substitution",
+    "Wrong-camera substitution",
+    "Wrong-source-episode substitution"
+  ],
+  "failure_accounting": "Retain every command and assigned outcome; distinguish source/environment/fixture admission from converter errors, wrong association and correct output. Exit status alone is not the endpoint.",
+  "stop_conditions": [
+    "Source change or author overlap removes the concrete question",
+    "Fixture cannot be admitted through unchanged sequential native consumer",
+    "Four-hour intake ceiling without defensible native result",
+    "Resource need beyond local CPU or authorized task"
+  ],
+  "unchanged_gates": [
+    "Actual camera measurement and metric reference",
+    "Independent owner complete-cost and transfer comparison",
+    "Ricci nominal/controller regression gate"
+  ],
+  "setup_findings": [
+    "Initial checkout stopped because git-lfs is absent. Task-owned checkout retried with LFS filters disabled, retaining pointers; external LFS artifacts are not used.",
+    "Upstream uv sync auto-selected Python 3.14 and started building locked numpy/grpc. Only that task-owned process was terminated; recreated its environment with Python 3.12.13 and the unmodified upstream lock."
+  ],
+  "publication_boundary": "Prepare a source-bound technical artifact. A paper's claim or an open PR does not establish superiority, physical validity, owner acceptance or authorization for unrelated outreach."
+}

@@ -1,0 +1,45 @@
+{
+  "subsystem": "Native dataset conversion, provenance and software verification",
+  "assessed_on": "2026-12-06",
+  "scope": "Live engineering continuation; the broader literature register retains its 2026-12-03 publication cutoff.",
+  "contemporary_alternatives": [
+    "Conversion exit/row counts/table equality",
+    "Metadata equivalence against sequential conversion",
+    "Source-derived identities and temporal windows through native readers",
+    "Learned similarity or an additional schema framework",
+    "PyAV and preferred TorchCodec native decoding"
+  ],
+  "verified_supporting_literature": [
+    {
+      "url": "https://github.com/huggingface/lerobot/pull/5627",
+      "version": "24d05d906ef99005508ccd389c481b7dcddd4bda",
+      "date": "2026-12-06",
+      "inspection": "Full converter and added tests; live head unchanged on final read; original author farfriend."
+    },
+    {
+      "url": "https://github.com/huggingface/lerobot/blob/24d05d906ef99005508ccd389c481b7dcddd4bda/src/lerobot/datasets/dataset_reader.py",
+      "version": "24d05d906ef99005508ccd389c481b7dcddd4bda",
+      "inspection": "Episode delta windows and file-local video timestamp shifts; retained exact source."
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/en/lerobot-dataset-v3",
+      "retrieved_on": "2026-12-06",
+      "inspection": "Relational episode metadata, shared Parquet/MP4 files and native temporal access; current documentation, not a dated paper."
+    }
+  ],
+  "comparative_evidence": [
+    "Original three tests pass; four new regressions fail on original and all seven pass with amendment.",
+    "Unchanged sequential readers admit all four constructed sources. Original sharding breaks source identity; staged candidate isolates worker, path and offset failures.",
+    "1,385 numeric rows and 58 video-bearing rows pass with the frozen correction; both PyAV and TorchCodec agree. Three real MP4 substitutions are detected."
+  ],
+  "selected_technique": "Source-marked native qualification using the current Nisayon command runner, source manifests and minimal upstream regressions.",
+  "selection_rationale": "The obligation is exact consumer identity, not perceptual similarity. Native reads exercise metadata, temporal padding, files and decoders together; independent source expectations avoid deriving the answer from converted metadata.",
+  "implementation_status": "implemented_and_locally_verified",
+  "verification_results": "results.json; three JUnit records; oracle-controls.json; frozen candidate and 27 command receipts.",
+  "independent_evaluation": "Not performed. Fresh confirmation is constructed in the same session; source-derived expectations are independent of converted metadata, not of the investigator.",
+  "remaining_limitations": [
+    "No multiprocessing, distributed workers, Hub transport, policy training, hardware or owner-cost qualification.",
+    "Controlled H.264 short-GOP RGB fixtures; not arbitrary schemas, cameras or codecs.",
+    "Upstream author has not requested or accepted this work."
+  ]
+}

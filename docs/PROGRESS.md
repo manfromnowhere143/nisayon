@@ -1,5 +1,20 @@
 # Engineering progress
 
+## 6 December · preserved storage is not preserved consumer identity
+
+The [LeRobot investigation](experiments/results/lerobot-sharded-2026-12-06/README.md)
+reproduces a non-first video-worker failure, incorrect video-path discovery,
+file-local timestamp shifts and doubled row offsets. The local amendment passes
+1,385 numeric rows and 58 video-bearing rows under the declared controls; seven
+native tests pass. PyAV and TorchCodec agree on the corrected and failing video
+cases. Fresh constructed confirmation and all failed stages are retained.
+This is local software qualification, not policy or physical validation.
+
+The [contribution review](contributions/review-2026-12-06.md) refreshes the ledger
+and records merged Retriever #3 plus its tested, open follow-through #23.
+No new LeRobot submission is implied. The existing camera-change, owner-value
+and Ricci controller gates remain open.
+
 ## 4 December · camera fit, scale and the measurement decision
 
 The [camera assessment](engineering/CAMERA_CALIBRATION.md) identifies direct prior

@@ -1,3 +1,21 @@
+# Native consumer qualification and continuation · 6 December 2026
+
+The [LeRobot sharding case](experiments/results/lerobot-sharded-2026-12-06/README.md)
+retains a local amendment, staged failures and fresh constructed confirmation.
+Seven regressions pass; the original converter fails four added cases. Candidate
+readers preserve all assigned source identities in the bounded fixtures under
+PyAV and TorchCodec. This is software qualification, not a physical or owner-value
+result. No LeRobot message or PR has been delivered for this case.
+
+The [contribution review](contributions/review-2026-12-06.md) records merged
+Retriever #3 and open, tested #23. Its source/CI evidence is distinct from
+maintainer acceptance. Camera-change qualification remains the core roadmap;
+independent measurement, owner cost/transfer and Ricci controller gates stay open.
+Hosted Actions remain manual-only. This source publication changes no package
+version or website deployment.
+
+---
+
 # Camera-change roadmap and continuation · 5 December 2026
 
 Read the [next mission](engineering/ROADMAP_2026-12-05.md) and its

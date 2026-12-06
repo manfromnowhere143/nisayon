@@ -1,6 +1,6 @@
 # Nisayon: implementation, evidence and open gates
 
-**4 December 2026.** Nisayon investigates changes to physical-AI systems. Its
+**6 December 2026.** Nisayon investigates changes to physical-AI systems. Its
 qualification software binds an engineering decision to the source, inputs,
 execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
@@ -28,7 +28,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Camera calibration research | Nine configurations, 27 fits, 216 checked pose hypotheses; failed acquisition retained | [CameraCalibration01](../experiments/camera_calibration01/README.md), [assessment](engineering/CAMERA_CALIBRATION.md) | All metric results unresolved; real camera, independent dimensions/workspace/timing checks and fresh confirmation required |
 | Laboratory and interface | Retained replay, bounded local contact protocols, Ricci inspection, Home, Products and Film | [Application](../apps/instrument/README.md), [interface status](ui/README.md) | Physical-device acceptance and browser support for newer verification contracts remain separate |
 | Remote execution | Two bounded CPU pilot executions with local verification and retained failed setup | [Scope](experiments/results/progress-2026-12-03/README.md#execution-and-laboratory-reconciliation) | No production cloud service, trusted-host guarantee or complete-cost advantage established |
-| External engineering | Reproduced defects, scoped corrections, upstream review and some retained adoption | [Contribution audit](contributions/retrospective-2026-11-23.md), [3 December status](contributions/status-2026-12-03.json) | Merge status, patch retention, scientific validity and owner value require different evidence |
+| External engineering | Retriever #3 merged; tested #23 awaits review. Local LeRobot sharding qualification passes seven regressions and all declared candidate consumer checks | [6 December review](contributions/review-2026-12-06.md), [native case](experiments/results/lerobot-sharded-2026-12-06/README.md) | LeRobot delivery, maintainer acceptance, physical validity and independent owner value remain separate gates |
 
 ## How the work fits together
 

@@ -220,6 +220,16 @@ have distinct scopes.
 
 ## Latest progress
 
+**6 December — qualify what the training reader receives.** The
+[LeRobot sharding investigation](docs/experiments/results/lerobot-sharded-2026-12-06/README.md)
+reproduces worker, path and temporal-index failures. A local amendment passes
+1,385 numeric rows, 58 video-bearing rows and seven native regressions; both
+PyAV and TorchCodec preserve the tested identities. Three equal-count video
+substitutions are detected. The result is local software qualification, with
+fresh constructed confirmation; upstream acceptance and owner value remain open.
+The [contribution review](docs/contributions/review-2026-12-06.md) also records
+merged Retriever #3 and its tested follow-through in open #23.
+
 **5 December — the next camera-change case.** The
 [roadmap review](docs/engineering/ROADMAP_2026-12-05.md) compares current research
 with retained experiments and recommends one recorded camera-change case through
@@ -312,12 +322,13 @@ alone does not measure contribution value.
 | [GR00T #796](https://github.com/NVIDIA/Isaac-GR00T/pull/796) · constant statistics | Closed; maintainer-linked internal adoption | Daniel supplied qualification on another author's patch. Later upstream extensions were not rerun in this audit. |
 | [Accelerate #4447](https://github.com/huggingface/accelerate/pull/4447) · owned FSDP source lifetime | Closed during a contribution-process transition; maintainer invited an update | Current-source CPU proof is local. Full integration and GPU claims remain open; no new submission is implied. |
 
-The immediate contribution recommendation is to finish the existing Accelerate
-review path with the narrow source-transition evidence, after its remaining
-integration gate. The [audit](docs/contributions/retrospective-2026-11-23.md)
-records why competing or already-owned issues were not selected. Upstream
-adoption and correspondence do not enroll an owner in Nisayon's prospective
-value comparison.
+The [6 December review](docs/contributions/review-2026-12-06.md) supersedes that
+earlier contribution ranking. Its [refreshed ledger](docs/contributions/status-2026-12-06.json)
+contains 59 attributable records, including newly opened Retriever #23.
+Retriever #3 is merged; #23 awaits review. LeRobot #5627 has a locally tested
+qualification packet, with no new upstream submission. The Accelerate
+integration gate remains open. Upstream adoption and correspondence do not enroll
+an owner in Nisayon's prospective value comparison.
 
 A finding from Nisayon's evaluation work was adopted in **arisole-eval 0.1.3**.
 A constructed case had 30 seed-matched episode pairs but only one fully labelled
@@ -344,7 +355,7 @@ evidence, with task outcomes and comparative value unproved.
 |---|---|---|
 | Terminal observations | [LeRobot](docs/experiments/results/terminal-observation-followthrough-001/README.md): same native CPU suite changes from 40 passes/eight failures to 48 passes. | [PR #4943](https://github.com/huggingface/lerobot/pull/4943) closed without merging on 2 December. A contributor's Windows fixture correction was incorporated; another contributor reports the same contrast on Thor, CPU only, without raw logs. No robot-task result. |
 | Terminal action dispatch | [EXPO-FT](docs/experiments/results/terminal-dispatch-001/README.md): 8/24 to 24/24 selected native/source controls, continuing outputs preserved. | [PR #2](https://github.com/pd-perry/expo-ft/pull/2) closed without merging on 27 November. Real sampler threads with explicit policy/environment doubles; no full training qualification. |
-| Replay identity and clock | [Retriever](docs/experiments/results/replay-identity-001/README.md): five to eight of eight session round-trips; restored clock reproduces a timing-sensitive decision. | [PR #3](https://github.com/openretriever/retriever/pull/3) open. Broader testing retains three shared optional-dependency failures; no clean full-suite or physical qualification. |
+| Replay identity and clock | [Retriever](docs/experiments/results/replay-identity-001/README.md): five to eight of eight session round-trips; restored clock reproduces a timing-sensitive decision. | [PR #3](https://github.com/openretriever/retriever/pull/3) merged 6 December. [Follow-through #23](https://github.com/openretriever/retriever/pull/23) remains open: 581 tests pass, 2 skip and both hosted workflows pass. Earlier environment failures remain historical evidence; no physical qualification. |
 | Sequential binary evidence | [N-SCORE](docs/experiments/results/sequential-confirmation-001/README.md): reverse test rejects 284/4096 exact null paths at alpha .05; corrected test rejects 4/4096 and passes 95 native tests. | [PR #5](https://github.com/dasnyder5/nscore/pull/5) merged; the correction remains upstream at the 23 November audit. Constructed six-pair IID Bernoulli(1/2) paths, not robot trials or a new statistical method. No runtime integration or measured savings. |
 | Async client identity | [vla.cpp](docs/experiments/results/native-routing-001/README.md): distinct binary envelopes collide and replace another client's pending request. Length framing passes all five transport controls and preserves same-client replacement. | [Report on PR #34](https://github.com/VinRobotics/vla.cpp/pull/34#issuecomment-6210116834) retained. The PR merged, but the framing correction remains unadopted at the 23 November audit. Extracted native transport and unchanged queue; full server, inference and robot tasks unqualified. |
 
