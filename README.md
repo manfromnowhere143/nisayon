@@ -220,14 +220,19 @@ have distinct scopes.
 
 ## Latest progress
 
-**6 December — preserve the first synchronized record.** The
+**7 December — third Retriever contribution merged.** Linfeng merged
+[PR #29](https://github.com/openretriever/retriever/pull/29) as `b6764a5` at
+02:04 UTC, after #3 and #23 on 6 December. All seven accepted files match the
+tested head. Merged-commit CI passes, including its documentation build; the
+separate documentation workflow was cancelled. The
+[merge readback](docs/contributions/review-2026-12-07.md) records the exact source,
+checks and count. The
 [Retriever investigation](docs/experiments/results/retriever-sync-2026-12-06/README.md)
 reproduces dropped zero and negative timestamps in an actual multiprocessing
 worker. The correction preserves all 14 changed-condition records; original
-source preserves nine. [PR #29](https://github.com/openretriever/retriever/pull/29)
-includes worker regressions and both temporal guides. Local tests pass 642 cases
-with two skips. The earlier recording fixes #3 and #23 are merged; the new
-scheduler correction awaits review. Physical and owner-value claims remain open.
+source preserves nine. The final 6 December local suite passes 642 cases with
+two skips. Upstream acceptance is verified; physical and owner-value claims
+remain open.
 
 **6 December — preserve the episode behind an evaluation score.** The
 [GR00T investigation](docs/experiments/results/groot-terminal-2026-12-06/README.md)
@@ -349,8 +354,10 @@ alone does not measure contribution value.
 | [Accelerate #4447](https://github.com/huggingface/accelerate/pull/4447) · owned FSDP source lifetime | Closed during a contribution-process transition; maintainer invited an update | Current-source CPU proof is local. Full integration and GPU claims remain open; no new submission is implied. |
 
 The [6 December review](docs/contributions/review-2026-12-06.md) supersedes that
-earlier contribution ranking. Its [refreshed ledger](docs/contributions/status-2026-12-06.json)
-contains 61 attributable records. Retriever #3 and #23 are merged. LeRobot
+earlier contribution ranking. The [7 December ledger update](docs/contributions/status-2026-12-07.json)
+retains its 61 attributable records and updates Retriever #29's acceptance:
+#3, #23 and #29 are merged by Linfeng. Other threads retain their earlier
+observation dates. LeRobot
 #5627's author adopted the correction and regressions; the requested rerun
 passes and its confirmation is delivered. The Accelerate
 integration gate remains open. Upstream adoption and correspondence do not enroll
@@ -388,7 +395,7 @@ evidence, with task outcomes and comparative value unproved.
 |---|---|---|
 | Terminal observations | [LeRobot](docs/experiments/results/terminal-observation-followthrough-001/README.md): same native CPU suite changes from 40 passes/eight failures to 48 passes. | [PR #4943](https://github.com/huggingface/lerobot/pull/4943) closed without merging on 2 December. A contributor's Windows fixture correction was incorporated; another contributor reports the same contrast on Thor, CPU only, without raw logs. No robot-task result. |
 | Terminal action dispatch | [EXPO-FT](docs/experiments/results/terminal-dispatch-001/README.md): 8/24 to 24/24 selected native/source controls, continuing outputs preserved. | [PR #2](https://github.com/pd-perry/expo-ft/pull/2) closed without merging on 27 November. Real sampler threads with explicit policy/environment doubles; no full training qualification. |
-| Replay identity and clock | [Retriever](docs/experiments/results/replay-identity-001/README.md): five to eight of eight session round-trips; restored clock reproduces a timing-sensitive decision. The [timestamp continuation](docs/experiments/results/retriever-sync-2026-12-06/README.md) preserves 14/14 assigned worker outputs versus 9/14 on original source. | [PR #3](https://github.com/openretriever/retriever/pull/3) and [#23](https://github.com/openretriever/retriever/pull/23) merged 6 December. The separate scheduler [PR #29](https://github.com/openretriever/retriever/pull/29) is submitted: 642 local tests pass, 2 skip. Earlier environment failures remain retained; no physical qualification. |
+| Replay identity and clock | [Retriever](docs/experiments/results/replay-identity-001/README.md): five to eight of eight session round-trips; restored clock reproduces a timing-sensitive decision. The [timestamp continuation](docs/experiments/results/retriever-sync-2026-12-06/README.md) preserves 14/14 assigned worker outputs versus 9/14 on original source. | Linfeng merged [PR #3](https://github.com/openretriever/retriever/pull/3) and [#23](https://github.com/openretriever/retriever/pull/23) on 6 December and [#29](https://github.com/openretriever/retriever/pull/29) on 7 December. The [readback](docs/contributions/retriever-29-merge-2026-12-07.json) binds all seven accepted files to the tested head: 642 historical local passes, 2 skips. Earlier failures remain retained; no physical qualification. |
 | Sequential binary evidence | [N-SCORE](docs/experiments/results/sequential-confirmation-001/README.md): reverse test rejects 284/4096 exact null paths at alpha .05; corrected test rejects 4/4096 and passes 95 native tests. | [PR #5](https://github.com/dasnyder5/nscore/pull/5) merged; the correction remains upstream at the 23 November audit. Constructed six-pair IID Bernoulli(1/2) paths, not robot trials or a new statistical method. No runtime integration or measured savings. |
 | Async client identity | [vla.cpp](docs/experiments/results/native-routing-001/README.md): distinct binary envelopes collide and replace another client's pending request. Length framing passes all five transport controls and preserves same-client replacement. | [Report on PR #34](https://github.com/VinRobotics/vla.cpp/pull/34#issuecomment-6210116834) retained. The PR merged, but the framing correction remains unadopted at the 23 November audit. Extracted native transport and unchanged queue; full server, inference and robot tasks unqualified. |
 

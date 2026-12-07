@@ -7,6 +7,11 @@ binds a 64-row portfolio snapshot, eight contrasting cases and five candidate
 procedures to existing evidence. This extends the existing notes, focused source
 search and [bounded investigator](ENGAGEMENT_INVESTIGATIONS.md).
 
+The [7 December successor](contributions/learning/2026-12-07/README.md) records
+Linfeng's acceptance of Retriever #29, with an exact merge receipt. Select its
+dated catalogue explicitly for later tasks. The 6 December snapshot and its
+source bindings remain unchanged; all five procedures are still candidates.
+
 The implementation verifies source bindings and prepares selected evidence.
 It does not establish autonomous discovery, learned improvements, owner savings
 or superiority over another memory system. The existing experiment and delivery

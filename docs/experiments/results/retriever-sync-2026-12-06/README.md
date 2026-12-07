@@ -7,7 +7,14 @@ This investigation reproduces the effect in an actual worker and submits the
 [correction as PR #29](https://github.com/openretriever/retriever/pull/29), against
 release commit `3c77e23bee0b329a74cb5fd86770b6ba46813402`.
 The [delivery receipt](delivery.json) verifies the destination, author, exact
-body and candidate `95f6fdedf07d661ed19a1aa8c5a162355d611664`. Acceptance is pending.
+body and candidate `95f6fdedf07d661ed19a1aa8c5a162355d611664`.
+On 7 December, Linfeng merged the correction as
+`b6764a595982a6fde9e7e57a4970a93be6270fcf`. The
+[merge receipt](../../../contributions/retriever-29-merge-2026-12-07.json)
+verifies all seven accepted file identities and records successful merged-commit
+CI, including its docs build, separately from the cancelled docs-only workflow.
+The results below remain the original 6 December executions; none was rerun for
+this acceptance update.
 The [hosted checks](upstream-checks.json) pass on that head: release gates,
 Rerun 0.38 compatibility and the documentation workflow. Those results are
 separate from the local test counts and human review.

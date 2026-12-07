@@ -1,3 +1,30 @@
+# Retriever third merge verified · 7 December 2026
+
+Linfeng merged #29 at 02:04:38 UTC as `b6764a595982a6fde9e7e57a4970a93be6270fcf`.
+The [acceptance update](contributions/review-2026-12-07.md) and
+[receipt](contributions/retriever-29-merge-2026-12-07.json) verify all seven files
+against tested head `95f6fde`. This is his third merge of Daniel-authored
+Retriever PRs: #3, #23 and #29. His own #25/#26 are excluded. Merged-commit CI
+passed, including its docs build; the separate docs workflow was cancelled.
+The 642 local passes/two skips remain yesterday's results, not new execution.
+
+The [dated memory successor](contributions/learning/2026-12-07/README.md) records
+accepted integration while preserving the original eight cases, five candidate
+procedures and adverse findings. Use its explicit catalogue path for later tasks;
+the no-argument selector still uses the frozen 6 December snapshot. The updated
+64-row ledger has six merged/twelve open/four closed authored external entries;
+other threads retain their earlier read times. The monitor purpose now records
+completed review and no reply due. No upstream message was sent.
+
+Next: read only substantive new review, regression or source changes. Current
+Retriever main has later ingestion and flow/storage work; six contribution files
+remain identical and one guide changed terminology. Do not apply the old whole-
+release tests to that later source. Camera-change admission, independent physical
+references, owner value and prospective memory benefit remain separate gates.
+The earlier pending-acceptance descriptions below are historical.
+
+---
+
 # Contribution memory retained · 6 December 2026
 
 The [contribution memory interface](CONTRIBUTION_MEMORY.md) retains a frozen
