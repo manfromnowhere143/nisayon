@@ -1,10 +1,16 @@
-# Reviewer-path local candidate · 12 December 2026
+# Reviewer verification · 12 December 2026
 
-Read the [checkpoint](../memory/checkpoints/reviewer-path-2026-12-12.md) and
-[reviewer guide](REVIEWER.md). Verification repairs are local on
-`repair/reviewer-path-2026-12-12`; no push or deployment. The current research
-direction and existing owner/physical gates remain unchanged. Earlier entries
-remain verbatim below.
+Start with the [reviewer guide](REVIEWER.md). The source now has a single small
+proof with adoption, rejection, missing-evidence refusal and portable review.
+The SDK walkthrough separates released-wheel commands from current-source
+extensions. Research explanations, results and diagrams remain in place.
+
+The [checkpoint](../memory/checkpoints/reviewer-path-2026-12-12.md) and
+[verification record](reviews/reviewer-path-2026-12-12.json) retain the local
+implementation checks and their limits. Public-source integration was authorized
+on 12 December after that local-only record; hosted Actions remain manual-only.
+The camera-change direction and existing owner/physical gates remain unchanged.
+Earlier entries remain verbatim below.
 
 ---
 

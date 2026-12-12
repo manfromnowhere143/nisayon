@@ -1,47 +1,18 @@
 # Try native qualification
 
-Start with the exposed normalization example. No Git checkout, model download,
-simulator or GPU is required. This is a developer preview for local software
-comparisons, not a robot deployment service. Use a new directory and Python 3.12
-on macOS or Linux. Python 3.13 is allowed by the adapter; this release's retained
-installation check uses 3.12.
+The exposed normalization example requires no model download, simulator or GPU.
+It checks a local software relation and leaves deployment unresolved.
 
-## Current-source dependency qualification
+For a current source checkout, start with the [reviewer proof](REVIEWER.md): one
+command exercises adoption, rejection, missing-evidence refusal and portable
+review. Its installer and reader must come from the same source revision.
 
-The tagged wheel below stays at v0.2.0. Declared calibration snapshots, partial
-checks and pinned portable continuation require the current source checkout:
-
-```sh
-uv sync --frozen
-uv run --frozen nisayon-qualify --help
-```
-
-Follow the [executable calibration and continuation example](../examples/qualification/executable_checks/README.md).
-It includes expected refusal and rejection paths, permitted export and actual new
-confirmation. [Capability boundaries](CAPABILITIES.md) distinguish these software
-checks from native robot experiments and deployment acceptance.
-
-The [browser instrument](../apps/instrument/README.md) has its own locked Node
-environment and local file review. Neither installation starts a robot, a paid
-job or a persistent service.
-
-## Read an exported check packet (current source)
-
-Use the archive's actual expected digest and the exact checker that produced it.
-These commands execute no owner handler. The measurement selectors name the
-archived model's actual scoring input and checks; they are not universal defaults.
-
-```sh
-nisayon-qualify summarize-check-bundle checks.zip --sha256 EXPECTED_DIGEST
-nisayon-qualify explain-check-bundle checks.zip --sha256 EXPECTED_DIGEST
-nisayon-qualify review-check-measurements checks.zip --sha256 EXPECTED_DIGEST \
-  --contract-input scoring --observation-check observe --assessment-check score
-```
-
-Read the [summary](CHECK_SUMMARY.md), [explanation](CHECK_EXPLANATION.md) and
-[measurement](CHECK_MEASUREMENTS.md) contracts for exit codes and scope. A
-completed process is not acceptance. Historical archives retain their recorded
-checker; changing the installed source does not migrate them.
+The released-wheel walkthrough below requires no Git checkout. Use a new
+directory and Python 3.12 on macOS or Linux. Python 3.13 is allowed by the adapter;
+the release's retained installation check uses 3.12. The immutable
+[v0.2.0 guide](https://github.com/manfromnowhere143/nisayon/blob/v0.2.0/docs/QUICKSTART.md)
+also remains available. Current-source extensions follow the release walkthrough;
+the wheel does not contain those newer commands.
 
 ## Install v0.2.0
 
@@ -64,34 +35,8 @@ an existing robotics environment by these commands.
 
 ## Run with the CLI
 
-Current source also provides a complete workflow command:
-
-```sh
-.venv/bin/nisayon qualify owner-project/case.json \
-  --project owner-project --out qualification-001
-```
-
-This command executes trusted owner code. It freezes the plan, runs the existing
-native checks, assesses the result and exports and rechecks
-`qualification-001/review.nisayon.zip`. `result.json` names each artifact and
-reports scoped software acceptance separately from unresolved deployment
-acceptance. `nisayon-qualify qualify` exposes the same operation. These additions
-are available from this checkout; the tagged v0.2.0 wheel retains the separate
-commands below. Use `uv sync --frozen` here to install the current source.
-
-The current source SDK also exposes [executable dependency checks and measured claims](../examples/qualification/executable_checks/README.md).
-The OpenPI and retained Newton examples show observation reuse, fresh checks,
-explicit measurement coverage and read-only reconstruction. These APIs are
-available from current source; the tagged v0.2.0 wheel does not contain them.
-
-An output directory must be new. Partial and failed runs remain retained;
-retries require a new directory. `--timeout` bounds each native call and
-`--total-seconds` bounds the runner, including its preflight. Neither bounds the
-entire planning, sealing and review workflow. Workflow, runner and attempt
-timers overlap; human effort and complete cost remain unknown. Portable replay
-does not supply an independent adjudicator or confer deployment authorization.
-
-For an inspection pause before execution, use the existing separate commands:
+Use the tagged v0.2.0 commands below with the environment just installed. They
+keep planning, execution, assessment and portable review explicit:
 
 ```sh
 .venv/bin/nisayon-qualify plan owner-project/case.json \
@@ -121,56 +66,6 @@ this means a separate calculation, not an independent person or organization.
 Neither executes the owner project during review. Local file import is not an
 upload. Export preserves original inputs, logs and paths: inspect the contents
 before sharing your own case.
-
-## Compose reuse and confirmation (current source)
-
-The engine can freeze two stages together. Supply a second `CaseSpec`
-with the same question, targets, declared files, premises and comparison rule,
-but distinct inputs and their justified expected outputs. The case and probe
-IDs may differ. The engine refuses a relaxed confirmation criterion or input
-overlap, including equal integer/float representations and signed zeros.
-
-```sh
-nisayon qualify owner-project/case.json \
-  --confirmation owner-project/confirmation.json \
-  --condition-store qualification-conditions \
-  --project owner-project --out change-001
-nisayon-qualify review-change change-001
-```
-
-This executes the explicit trusted owner functions. Both plans are frozen before
-either stage starts. Valid investigation acceptance permits confirmation to run;
-acceptance requires both stages. A valid failure rejects. Invalid controls,
-missing premises, missing outcomes or changed identities leave the result
-unresolved. The unchanged single-case command still has its narrower scope.
-
-For a subsequent run, `--previous change-001/investigation` offers retained
-investigation evidence for rechecking. Only an unchanged, valid scoped claim is
-reused. Otherwise the investigation runs again, with an applicability explanation.
-Confirmation always requires new execution and new conditions. This conservative
-workflow does not yet execute the finer dependency planner or rescore old
-observations under a changed criterion.
-
-Share and retain the explicit condition store for the entire workload. Inputs
-are consumed before execution, including interrupted and unused assignments.
-Renaming cases or changing the candidate does not reset consumption. The store
-cannot discover exposure in another store, undeclared experiments or an external
-population. Local non-reuse is neither blinding nor independent confirmation.
-The SDK therefore retains unresolved deployment authority and unobserved
-independent adjudication even when the declared software relation is accepted.
-
-`protocol.json`, `reservations.json`, `receipt.json` and the referenced stage
-`.nisayon.zip` files form the portable record. Copy them together to review on
-another machine; raw run directories and owner code are not required.
-`review-change` verifies bindings and recomputes the decision instead of trusting
-`result.json`. Individual stage bundles open in the existing software review
-instrument. The instrument does not yet render the aggregate change receipt.
-
-`--total-seconds` applies to **each** native stage (at most two). Planning, sealing
-and review are additional work. Historical reused attempts are counted separately
-from new execution; they are not a measured saving in complete engineering cost.
-These additions require the current source checkout; they are not in the tagged
-v0.2.0 wheel.
 
 ## Use the Python SDK
 
@@ -253,3 +148,128 @@ inputs and justified expected outputs. Keep the interpreter and project explicit
 Behavioral and action-changing claims remain unresolved in this adapter.
 See [the complete capability map](CAPABILITIES.md),
 [case contract](NATIVE_QUALIFICATION.md), and [review format](PORTABLE_REVIEW.md).
+## Current-source dependency qualification
+
+The tagged wheel above stays at v0.2.0. Declared calibration snapshots, partial
+checks and pinned portable continuation require the current source checkout:
+
+```sh
+uv sync --frozen
+uv run --frozen nisayon-qualify --help
+```
+
+Follow the [executable calibration and continuation example](../examples/qualification/executable_checks/README.md).
+It includes expected refusal and rejection paths, permitted export and actual new
+confirmation. [Capability boundaries](CAPABILITIES.md) distinguish these software
+checks from native robot experiments and deployment acceptance.
+
+The [browser instrument](../apps/instrument/README.md) has its own locked Node
+environment and local file review. Neither installation starts a robot, a paid
+job or a persistent service.
+
+## Read an exported check packet (current source)
+
+Use the archive's actual expected digest and the exact checker that produced it.
+These commands execute no owner handler. The measurement selectors name the
+archived model's actual scoring input and checks; they are not universal defaults.
+
+```sh
+uv run --frozen nisayon-qualify summarize-check-bundle checks.zip --sha256 EXPECTED_DIGEST
+uv run --frozen nisayon-qualify explain-check-bundle checks.zip --sha256 EXPECTED_DIGEST
+uv run --frozen nisayon-qualify review-check-measurements checks.zip --sha256 EXPECTED_DIGEST \
+  --contract-input scoring --observation-check observe --assessment-check score
+```
+
+Read the [summary](CHECK_SUMMARY.md), [explanation](CHECK_EXPLANATION.md) and
+[measurement](CHECK_MEASUREMENTS.md) contracts for exit codes and scope. A
+completed process is not acceptance. Historical archives retain their recorded
+checker; changing the installed source does not migrate them.
+
+## Run the complete workflow (current source)
+
+Use a current source checkout and a new owner directory. Install the locked
+environment and generate its matching example before running the workflow:
+
+```sh
+uv sync --frozen
+uv run --frozen nisayon-qualify example source-owner-project
+```
+
+The complete workflow is:
+
+```sh
+uv run --frozen nisayon qualify source-owner-project/case.json \
+  --project source-owner-project --out qualification-001
+```
+
+This command executes trusted owner code. It freezes the plan, runs the existing
+native checks, assesses the result and exports and rechecks
+`qualification-001/review.nisayon.zip`. `result.json` names each artifact and
+reports scoped software acceptance separately from unresolved deployment
+acceptance. `nisayon-qualify qualify` exposes the same operation. These additions
+are available from this checkout; the tagged v0.2.0 wheel retains the separate
+commands in the earlier release walkthrough. Use `uv sync --frozen` here to install the current source.
+
+The current source SDK also exposes [executable dependency checks and measured claims](../examples/qualification/executable_checks/README.md).
+The OpenPI and retained Newton examples show observation reuse, fresh checks,
+explicit measurement coverage and read-only reconstruction. These APIs are
+available from current source; the tagged v0.2.0 wheel does not contain them.
+
+An output directory must be new. Partial and failed runs remain retained;
+retries require a new directory. `--timeout` bounds each native call and
+`--total-seconds` bounds the runner, including its preflight. Neither bounds the
+entire planning, sealing and review workflow. Workflow, runner and attempt
+timers overlap; human effort and complete cost remain unknown. Portable replay
+does not supply an independent adjudicator or confer deployment authorization.
+
+## Compose reuse and confirmation (current source)
+
+The engine can freeze two stages together. Create `source-owner-project/confirmation.json`
+explicitly; the generated example does not supply confirmation inputs. Supply a second `CaseSpec`
+with the same question, targets, declared files, premises and comparison rule,
+but distinct inputs and their justified expected outputs. The case and probe
+IDs may differ. The engine refuses a relaxed confirmation criterion or input
+overlap, including equal integer/float representations and signed zeros.
+
+```sh
+uv run --frozen nisayon qualify source-owner-project/case.json \
+  --confirmation source-owner-project/confirmation.json \
+  --condition-store qualification-conditions \
+  --project source-owner-project --out change-001
+uv run --frozen nisayon-qualify review-change change-001
+```
+
+This executes the explicit trusted owner functions. Both plans are frozen before
+either stage starts. Valid investigation acceptance permits confirmation to run;
+acceptance requires both stages. A valid failure rejects. Invalid controls,
+missing premises, missing outcomes or changed identities leave the result
+unresolved. The unchanged single-case command still has its narrower scope.
+
+For a subsequent run, `--previous change-001/investigation` offers retained
+investigation evidence for rechecking. Only an unchanged, valid scoped claim is
+reused. Otherwise the investigation runs again, with an applicability explanation.
+Confirmation always requires new execution and new conditions. This conservative
+workflow does not yet execute the finer dependency planner or rescore old
+observations under a changed criterion.
+
+Share and retain the explicit condition store for the entire workload. Inputs
+are consumed before execution, including interrupted and unused assignments.
+Renaming cases or changing the candidate does not reset consumption. The store
+cannot discover exposure in another store, undeclared experiments or an external
+population. Local non-reuse is neither blinding nor independent confirmation.
+The SDK therefore retains unresolved deployment authority and unobserved
+independent adjudication even when the declared software relation is accepted.
+
+`protocol.json`, `reservations.json`, `receipt.json` and the referenced stage
+`.nisayon.zip` files form the portable record. Copy them together to review on
+another machine; raw run directories and owner code are not required.
+`review-change` verifies bindings and recomputes the decision instead of trusting
+`result.json`. Use the matching current-source CLI for these stage bundles. Their import into
+the published browser is unqualified; the instrument does not render the
+aggregate change receipt.
+
+`--total-seconds` applies to **each** native stage (at most two). Planning, sealing
+and review are additional work. Historical reused attempts are counted separately
+from new execution; they are not a measured saving in complete engineering cost.
+These additions require the current source checkout; they are not in the tagged
+v0.2.0 wheel.

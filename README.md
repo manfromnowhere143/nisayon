@@ -56,7 +56,8 @@ count. The retained comparisons have **not established that advantage**. The
 next proof is an independently owned consequential change, followed by an
 untouched case using the frozen procedure.
 
-[Try the SDK](docs/QUICKSTART.md) · [Available capabilities](docs/CAPABILITIES.md) ·
+[Run the reviewer proof](docs/REVIEWER.md) · [SDK walkthrough](docs/QUICKSTART.md) ·
+[Available capabilities](docs/CAPABILITIES.md) ·
 [Research direction](docs/EDPI_RESEARCH.md) ·
 [Predictive evidence](docs/EDPI_PREDICTIVE.md) ·
 [Camera calibration](docs/engineering/CAMERA_CALIBRATION.md) ·
