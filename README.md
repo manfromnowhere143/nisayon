@@ -209,6 +209,20 @@ The review path follows the claim from implementation to evidence. Current
 software tests, historical experiment outcomes and untested product proposals
 have distinct scopes.
 
+From a source checkout, run the small software proof after installing the
+locked environment:
+
+```sh
+uv sync --frozen
+make reviewer-proof
+```
+
+It checks an accepted normalization, rejects a wrong candidate, withholds a
+decision when evidence is missing, and rechecks an exported packet after removing
+the owner's source from its original path. Deployment remains unresolved. This is
+an exposed software example; the [review guide](docs/REVIEWER.md) separates it from
+the learned-policy experiments and the next cumulative-learning test.
+
 | Question | Start here |
 |---|---|
 | What runs, and where are its boundaries? | [Implemented modules and data flow](docs/ARCHITECTURE.md#implemented-code-and-data-flow), followed by the proposed architecture. |
@@ -406,6 +420,8 @@ to fifteen; the historical D05 outcome stays unchanged. The
 [public delivery](docs/experiments/results/cost-publication-001/README.md) includes
 explicit accounting status in text reports. Correct accounting still leaves
 unmeasured labor, provider charges and maintenance unknown.
+
+<a name="results"></a>
 
 ## What the experiments found
 

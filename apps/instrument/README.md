@@ -31,7 +31,8 @@ npm run check      # typecheck, unit tests, production build
 npm run preview    # serves dist/ at http://127.0.0.1:4173/
 ```
 
-Node ≥ 20 (developed on 20.18.3). Dependencies are locked in `package-lock.json`
+Use Node 24.18.0 LTS for current development; 20.18.3 is the historical
+reproduction environment. Dependencies are locked in `package-lock.json`
 and stay inside this directory. React 19.3, Vite 6.4, three.js 0.186, Vitest 4.1.
 
 `npm run build` refreshes the source inventory through `prebuild`. To build the

@@ -360,6 +360,37 @@ def validate(root: Path, register: dict, sources: dict, inventory: dict) -> dict
     }
 
 
+def current_inventory(root: Path, inventory: dict) -> dict:
+    """Apply an additive coverage record; never replace dated assessments."""
+    overlay_path = root / DIRECTORY / "component-inventory-current.json"
+    if not overlay_path.exists():
+        return inventory
+    overlay = decode_json(overlay_path.read_bytes())
+    if overlay.get("schema") != "nisayon.engineering.inventory_overlay.v1":
+        raise ValueError("unsupported_inventory_overlay")
+    expected = {
+        "decision-register-2026-12-03.json",
+        "sources-2026-12-03.json",
+        "component-inventory-2026-12-03.json",
+    }
+    if set(overlay["basis"]) != expected:
+        raise ValueError("inventory_overlay_basis_incomplete")
+    for name, sha in overlay["basis"].items():
+        if hashlib.sha256((root / DIRECTORY / name).read_bytes()).hexdigest() != sha:
+            raise ValueError(f"inventory_overlay_basis_changed:{name}")
+    _date(overlay["captured_on"])
+    result = dict(inventory)
+    for field, key in (("components", "path"), ("dependencies", "name")):
+        additions = overlay[field]
+        if len({row[key] for row in additions}) != len(additions):
+            raise ValueError(f"duplicate_inventory_overlay_{field}")
+        rows = {row[key]: row for row in inventory[field]}
+        rows.update((row[key], row) for row in additions)
+        result[field] = list(rows.values())
+    result["dependency_declarations"] = overlay["dependency_declarations"]
+    return result
+
+
 def main():
     app = argparse.ArgumentParser(description=__doc__)
     app.add_argument("--require-qualified", action="store_true")
@@ -374,6 +405,7 @@ def main():
         inventory = decode_json(
             (root / DIRECTORY / "component-inventory-2026-12-03.json").read_bytes()
         )
+        inventory = current_inventory(root, inventory)
         report = validate(root, register, sources, inventory)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         app.exit(2, f"Invalid engineering register: {exc}\n")

@@ -70,8 +70,11 @@ def test_valid_structure_cannot_promote_pending_qualification(packet):
 
 def test_later_assessment_preserves_the_publication_cutoff(packet):
     root, register, sources, inventory = packet
-    register["assessed_on"] = "2026-12-04"
-    register["decisions"][0]["reviewed_on"] = "2026-12-04"
+    # Retained rows may be reviewed after the literature cutoff. Keep this
+    # positive fixture internally consistent as those rows acquire later reviews.
+    assessed_on = max(row["reviewed_on"] for row in register["decisions"])
+    register["assessed_on"] = assessed_on
+    register["decisions"][0]["reviewed_on"] = assessed_on
     assert check.validate(*packet)["structural_status"] == "valid"
     sources["sources"][0]["date"] = "2026-12-04"
     assert any(
@@ -81,9 +84,15 @@ def test_later_assessment_preserves_the_publication_cutoff(packet):
 
 
 def test_review_cannot_postdate_the_declared_assessment(packet):
+    from datetime import date, timedelta
+
     _, register, _, _ = packet
-    register["assessed_on"] = "2026-12-04"
-    register["decisions"][0]["reviewed_on"] = "2026-12-05"
+    assessed_on = max(row["reviewed_on"] for row in register["decisions"])
+    register["assessed_on"] = assessed_on
+    assert check.validate(*packet)["structural_status"] == "valid"
+    register["decisions"][0]["reviewed_on"] = (
+        date.fromisoformat(assessed_on) + timedelta(days=1)
+    ).isoformat()
     assert "review_after_assessment:S01" in check.validate(*packet)["errors"]
 
 
@@ -124,6 +133,62 @@ def test_unregistered_code_and_source_drift_remain_visible(packet):
     report = check.validate(root, register, sources, inventory)
     assert "uninventoried_component:unreviewed.py" in report["errors"]
     assert report["changed_since_inventory"] == ["module.py"]
+
+
+def test_current_coverage_binds_dated_records_and_preserves_review_drift(packet):
+    root, register, sources, inventory = packet
+    directory = root / check.DIRECTORY
+    directory.mkdir(parents=True)
+    basis = {}
+    for name, value in (
+        ("decision-register-2026-12-03.json", register),
+        ("sources-2026-12-03.json", sources),
+        ("component-inventory-2026-12-03.json", inventory),
+    ):
+        raw = json.dumps(value).encode()
+        (directory / name).write_bytes(raw)
+        basis[name] = hashlib.sha256(raw).hexdigest()
+    (root / "new.py").write_text("pass\n")
+    sha = hashlib.sha256((root / "new.py").read_bytes()).hexdigest()
+    review = json.dumps({"verified_components": {"new.py": sha}}).encode()
+    (root / "review.json").write_bytes(review)
+    overlay = {
+        "schema": "nisayon.engineering.inventory_overlay.v1",
+        "captured_on": "2026-12-12",
+        "basis": basis,
+        "components": [
+            {
+                "path": "new.py",
+                "sha256": sha,
+                "decisions": ["S24"],
+                "review_status": "bounded_software_verified",
+                "review": {
+                    "reference": "review.json",
+                    "source_sha256": sha,
+                    "sha256": hashlib.sha256(review).hexdigest(),
+                },
+            }
+        ],
+        "dependencies": [],
+        "dependency_declarations": inventory["dependency_declarations"],
+    }
+    (directory / "component-inventory-current.json").write_text(json.dumps(overlay))
+    current = check.current_inventory(root, inventory)
+    assert check.validate(root, register, sources, current)["structural_status"] == "valid"
+    assert "new.py" not in {row["path"] for row in inventory["components"]}
+    (root / "new.py").write_text("raise ValueError\n")
+    assert (
+        "stale_or_unbound_component_review:new.py"
+        in check.validate(root, register, sources, current)["errors"]
+    )
+    (root / "uninventoried.py").write_text("pass\n")
+    assert (
+        "uninventoried_component:uninventoried.py"
+        in check.validate(root, register, sources, current)["errors"]
+    )
+    (directory / "sources-2026-12-03.json").write_text("{}\n")
+    with pytest.raises(ValueError, match="inventory_overlay_basis_changed"):
+        check.current_inventory(root, inventory)
 
 
 def test_new_dependency_cannot_inherit_an_existing_review(packet):

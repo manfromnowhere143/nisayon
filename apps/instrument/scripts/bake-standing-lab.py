@@ -3,6 +3,7 @@
 Blender --background --python scripts/bake-standing-lab.py
 The dimensionless mask is non-colour data; direct robot shadows stay dynamic.
 """
+
 import hashlib
 import json
 import sys
@@ -32,8 +33,8 @@ scene.view_settings.view_transform = "Raw"
 convert = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 floor = None
 for entry in source["meshes"]:
-    points = [Vector(entry["positions"][i:i+3]) for i in range(0, len(entry["positions"]), 3)]
-    triangles = [entry["indices"][i:i+3] for i in range(0, len(entry["indices"]), 3)]
+    points = [Vector(entry["positions"][i : i + 3]) for i in range(0, len(entry["positions"]), 3)]
+    triangles = [entry["indices"][i : i + 3] for i in range(0, len(entry["indices"]), 3)]
     vertices, faces = [], []
     for values in entry["transforms"]:
         transform = convert @ Matrix([values[i::4] for i in range(4)])
@@ -51,7 +52,7 @@ for entry in source["meshes"]:
         for polygon in mesh.polygons:
             for loop in polygon.loop_indices:
                 index = mesh.loops[loop].vertex_index
-                uv.data[loop].uv = entry["uv"][2*index:2*index+2]
+                uv.data[loop].uv = entry["uv"][2 * index : 2 * index + 2]
 assert floor is not None
 material = bpy.data.materials.new("Floor contact occlusion")
 material.use_nodes = True
@@ -65,7 +66,9 @@ output = nodes.new("ShaderNodeOutputMaterial")
 material.node_tree.links.new(ao.outputs["AO"], emission.inputs["Color"])
 material.node_tree.links.new(emission.outputs["Emission"], output.inputs["Surface"])
 floor.data.materials.append(material)
-image = bpy.data.images.new("Standing laboratory floor occlusion", width=1024, height=1024, float_buffer=False)
+image = bpy.data.images.new(
+    "Standing laboratory floor occlusion", width=1024, height=1024, float_buffer=False
+)
 image.colorspace_settings.name = "Non-Color"
 destination = nodes.new("ShaderNodeTexImage")
 destination.image = image
@@ -83,12 +86,17 @@ name = f"standing-floor-ao-{digest[:16]}.png"
 PUBLIC.mkdir(parents=True, exist_ok=True)
 (PUBLIC / name).write_bytes(payload)
 receipt = {
-    "schema": "nisayon.presentation-occlusion.v1", "status": "authored static architecture, not measured light",
-    "sources": source["sources"], "export_sha256": hashlib.sha256(source_bytes).hexdigest(),
-    "blender": bpy.app.version_string, "method": "Cycles emission bake of AO; 1.2 m radius; 16 AO samples; 32 render samples; 1024 square; non-colour PNG",
+    "schema": "nisayon.presentation-occlusion.v1",
+    "status": "authored static architecture, not measured light",
+    "sources": source["sources"],
+    "export_sha256": hashlib.sha256(source_bytes).hexdigest(),
+    "blender": bpy.app.version_string,
+    "method": "Cycles emission bake of AO; 1.2 m radius; 16 AO samples; 32 render samples; 1024 square; non-colour PNG",
     "scope": "Static building, operator console and contact support. No recorded robot, specimen, physics, outcome or sensor data.",
     "bake_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-    "asset": "media/laboratory/" + name, "sha256": digest, "bytes": len(payload),
+    "asset": "media/laboratory/" + name,
+    "sha256": digest,
+    "bytes": len(payload),
 }
 (ARTIFACT / "occlusion-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
 (PUBLIC / Path(name).with_suffix(".json")).write_text(json.dumps(receipt, indent=2) + "\n")

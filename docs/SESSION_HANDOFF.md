@@ -1,3 +1,13 @@
+# Reviewer-path local candidate · 12 December 2026
+
+Read the [checkpoint](../memory/checkpoints/reviewer-path-2026-12-12.md) and
+[reviewer guide](REVIEWER.md). Verification repairs are local on
+`repair/reviewer-path-2026-12-12`; no push or deployment. The current research
+direction and existing owner/physical gates remain unchanged. Earlier entries
+remain verbatim below.
+
+---
+
 # Retriever third merge verified · 7 December 2026
 
 Linfeng merged #29 at 02:04:38 UTC as `b6764a595982a6fde9e7e57a4970a93be6270fcf`.

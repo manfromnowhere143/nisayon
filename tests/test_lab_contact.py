@@ -4,6 +4,7 @@ import copy
 import hashlib
 import http.client
 import json
+import os
 import threading
 import time
 
@@ -13,6 +14,15 @@ from nisayon.engine.io import canonical_bytes, decode_json, digest
 from nisayon.lab import capabilities, execute, experiment, inspect_packet
 from nisayon.lab.protocol import validate_experiment
 from nisayon.lab.service import make_server
+
+
+@pytest.fixture
+def native_contact():
+    if os.environ.get("NISAYON_REQUIRE_NATIVE") == "1":
+        import mujoco
+    else:
+        mujoco = pytest.importorskip("mujoco", reason="requires the separate locked native profile")
+    assert mujoco.__version__ == "3.3.2"
 
 
 def reseal(path, name, mutate):
@@ -27,7 +37,7 @@ def reseal(path, name, mutate):
     (path / "manifest.json").write_bytes(canonical_bytes(manifest))
 
 
-def test_native_contact_and_exact_reproduction(tmp_path):
+def test_native_contact_and_exact_reproduction(tmp_path, native_contact):
     declaration = experiment()
     first = execute(declaration, tmp_path / "first")
     second = execute(declaration, tmp_path / "second")
@@ -46,7 +56,7 @@ def test_native_contact_and_exact_reproduction(tmp_path):
         execute(declaration, tmp_path / "first")
 
 
-def test_equivalence_uses_existing_kernel(tmp_path):
+def test_equivalence_uses_existing_kernel(tmp_path, native_contact):
     params = experiment()["spec"]["parameters"]
     params["candidate_friction"] = params["reference_friction"]
     result = execute(experiment(params), tmp_path / "equal")
@@ -79,7 +89,7 @@ def test_semantic_identity_and_stale_source():
     with pytest.raises(ValueError, match="identity"):
         validate_experiment(changed)
     changed["experiment_id"] = digest(changed["spec"])
-    assert validate_experiment(changed)["experiment_id"] != value["experiment_id"]
+    assert validate_experiment(changed, executable=False)["experiment_id"] != value["experiment_id"]
     changed["spec"]["producer"]["contact.py"] = "0" * 64
     changed["experiment_id"] = digest(changed["spec"])
     with pytest.raises(ValueError, match="source"):
@@ -87,7 +97,7 @@ def test_semantic_identity_and_stale_source():
 
 
 @pytest.mark.parametrize("partial", [False, True])
-def test_cancellation_retains_partial_packet_and_unresolved(tmp_path, partial):
+def test_cancellation_retains_partial_packet_and_unresolved(tmp_path, partial, native_contact):
     stopped = threading.Event()
     if not partial:
         stopped.set()
@@ -101,7 +111,7 @@ def test_cancellation_retains_partial_packet_and_unresolved(tmp_path, partial):
     assert all(v["status"] == "unresolved" for v in packet["analysis"]["estimates"].values())
 
 
-def test_native_failure_is_retained(tmp_path, monkeypatch):
+def test_native_failure_is_retained(tmp_path, monkeypatch, native_contact):
     import mujoco
 
     monkeypatch.setattr(
@@ -117,7 +127,7 @@ def test_native_failure_is_retained(tmp_path, monkeypatch):
 @pytest.mark.parametrize(
     "mutation", ["missing", "corrupt", "schema", "timestamp", "force", "initial", "decision"]
 )
-def test_corruption_and_semantic_forgery_refused(tmp_path, mutation):
+def test_corruption_and_semantic_forgery_refused(tmp_path, mutation, native_contact):
     path = tmp_path / "packet"
     execute(experiment(), path)
     if mutation == "missing":
@@ -138,7 +148,7 @@ def test_corruption_and_semantic_forgery_refused(tmp_path, mutation):
         inspect_packet(path)
 
 
-def test_insufficient_excitation_and_stiction_are_unresolved(tmp_path):
+def test_insufficient_excitation_and_stiction_are_unresolved(tmp_path, native_contact):
     params = experiment()["spec"]["parameters"]
     params["high_force_n"] = params["low_force_n"] + 0.001
     execute(experiment(params), tmp_path / "weak")
@@ -160,7 +170,7 @@ def test_insufficient_excitation_and_stiction_are_unresolved(tmp_path):
     )
 
 
-def test_loopback_service_validates_identity_and_refuses_cross_origin(tmp_path):
+def test_loopback_service_validates_identity_and_refuses_cross_origin(tmp_path, native_contact):
     server = make_server(tmp_path, port=0)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -235,6 +245,19 @@ def test_no_public_or_arbitrary_execution_origin(tmp_path):
     assert capabilities()["execution"] == "local_registered_protocols"
     with pytest.raises(ValueError, match="loopback"):
         make_server(tmp_path, allow_origin="https://customer.example")
+
+
+def test_missing_native_profile_is_visible_and_refused(tmp_path, monkeypatch):
+    from nisayon.lab import protocol
+
+    runtime = protocol.runtime_identity()
+    runtime["packages"]["mujoco"] = None
+    monkeypatch.setattr(protocol, "runtime_identity", lambda: runtime)
+    assert capabilities()["instruments"][0]["executable"] is False
+    output = tmp_path / "unavailable"
+    with pytest.raises(ValueError, match="locked native profile"):
+        execute(experiment(), output)
+    assert not output.exists()
 
 
 def test_historical_presentation_revision_is_readable_not_executable():

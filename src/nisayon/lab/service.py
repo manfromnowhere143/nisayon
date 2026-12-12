@@ -252,7 +252,9 @@ def make_server(
                     # boundary. JSON clients may serialize 1.0 as 1; parameters
                     # normalize before hashing. Never accept a client-rewritten
                     # protocol, producer identity or authoritative decision.
-                    self.respond(202, lab.submit(experiment(data["parameters"]), data["expected_id"]))
+                    self.respond(
+                        202, lab.submit(experiment(data["parameters"]), data["expected_id"])
+                    )
                 elif path.startswith("/api/lab/runs/") and path.endswith("/cancel"):
                     parts = path.strip("/").split("/")
                     if len(parts) != 5 or data != {}:

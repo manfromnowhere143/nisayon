@@ -35,7 +35,7 @@ environment retained by an experiment protocol.
 
 ```sh
 uv sync --frozen
-make check
+make check-base
 uv run nisayon doctor
 ```
 
@@ -68,11 +68,14 @@ scientific replay. Use `PYTEST_ADDOPTS=-ra` to see the skip reasons.
 Native measurement and execution tests have a smaller locked profile:
 
 ```sh
-uv sync --frozen --group native
-uv run --frozen --group native python -m pytest tests/qualification/test_native*.py
+make check-native
 ```
 
-CI runs these controls on Linux and macOS. This profile selects MuJoCo 3.3.2
+The manual CI candidate has a separate Linux/macOS native job. Local execution
+uses `artifacts/venv-native` and requires the contact tests as well as native recorder tests;
+a missing native dependency fails that job. Base checks retain parameter, identity,
+capability and missing-runtime refusal coverage while skipping only the 14
+contact cases that execute MuJoCo. This profile selects MuJoCo 3.3.2
 with the development group's NumPy 1.26.4. It conflicts with the historical
 `simulation` extra, whose MuJoCo 3.2.7 pin remains unchanged; use separate
 environments. These tests do not install LIBERO, execute a learned policy, or
@@ -341,3 +344,23 @@ must remain local. Publish only the checked release branch and preserve its
 third-party notices and external-asset boundary.
 
 [Architecture](ARCHITECTURE.md) · [Current handoff](SESSION_HANDOFF.md)
+
+## Current coverage and frozen sources
+
+The dated 3 December decision register, literature cutoff and component inventory
+are historical inputs. `component-inventory-current.json` adds current coverage
+and binds all three dated files by digest. Changed components remain pending body
+review; a source change still invalidates a bound verified review. Registration
+is not qualification. New source paths must be inventoried explicitly.
+
+Three captured experiment sources are excluded individually from formatting and
+lint. `tests/test_frozen_source_bytes.py` checks their exact historical hashes.
+Maintained rendering scripts and service code remain under the normal checks.
+
+The instrument uses separate TypeScript programs: browser source receives only
+browser declarations; Node tooling and tests additionally receive locked Node
+declarations. Run `npm ci`, `npm run typecheck`, `npm test -- --maxWorkers=1` and
+`npm run build` separately in `apps/instrument`. Node 20.18.3 remains the historical
+reproduction environment. The maintained manual workflow uses Node 24.18.0 LTS;
+its type checks, 761 browser tests and production build passed separately on
+12 December 2026. Those local results do not establish hosted CI execution.

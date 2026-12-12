@@ -43,7 +43,7 @@ jobs:
       - run: make check
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: "20.18.3"
+          node-version: "24.18.0"
           cache: npm
           cache-dependency-path: apps/instrument/package-lock.json
       - name: Check the instrument source
@@ -53,11 +53,6 @@ jobs:
           npm run typecheck
           npm test -- --maxWorkers=1
           npm run build
-      - name: Check the native MuJoCo recorder and replay
-        run: |
-          uv sync --frozen --group native
-          uv run --frozen --group native python -c 'import mujoco, numpy; assert mujoco.__version__ == "3.3.2" and numpy.__version__ == "1.26.4"'
-          uv run --frozen --group native python -m pytest tests/qualification/test_native*.py
       - name: Exercise the installed SDK and CLI outside Git
         run: |
           uv sync --frozen --no-dev --no-editable
@@ -71,3 +66,20 @@ jobs:
           "$GITHUB_WORKSPACE/.venv/bin/nisayon-qualify" export nisayon-cli-run --out nisayon-cli-review.nisayon.zip
           mv nisayon-owner nisayon-owner-unavailable
           "$GITHUB_WORKSPACE/.venv/bin/nisayon-qualify" review nisayon-cli-review.nisayon.zip
+
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: "0.11.28"
+      - name: Run native qualification and contact tests without optional skips
+        run: make check-native

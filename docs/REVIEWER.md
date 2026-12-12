@@ -1,0 +1,82 @@
+# Review a change and its evidence
+
+Start with a small native software decision. The example runs actual Python
+functions, records their calls, checks the declared relation and exports a
+packet that can be reviewed without the owner's source. It requires no account,
+model download, simulator or hardware.
+
+## Current-source proof
+
+Use Python 3.12.13 and uv 0.11.28 in a clean checkout of the revision under review.
+The installer and reader must come from that same revision:
+
+```sh
+uv sync --frozen
+make reviewer-proof
+```
+
+The command exits zero only when all four observations agree with their expected
+outcomes. The underlying CLI distinguishes them:
+
+| Observation | Expected decision | CLI exit |
+| --- | --- | --- |
+| Correct normalization on two exposed inputs | Software `adopt` | 0 |
+| Candidate with the wrong sign | Software `reject` | 1 |
+| Required seal removed from a copied store | Software `unresolved` | 3 |
+| Export reviewed after the owner directory moves | Software `adopt` | 0 |
+
+Deployment stays `unresolved` in every case. Invalid input is a separate CLI error,
+exit 2. The proof wrapper's zero exit means those checks behaved as declared; it
+does not turn the negative case into a successful candidate.
+
+To retain every command, output, exit status, timing and archive digest, choose a
+new output directory:
+
+```sh
+uv run --frozen python scripts/reviewer_proof.py --out /tmp/nisayon-review-new
+```
+
+The first local run took 5.70 seconds on macOS 14.4 / Apple Silicon and exported
+101,288 bytes. Setup is excluded. This is one observed duration, not a performance
+guarantee. Without `--out`, temporary results are removed after checking.
+
+For an installation from the published wheel, use the immutable
+[v0.2.0 quickstart](https://github.com/manfromnowhere143/nisayon/blob/v0.2.0/docs/QUICKSTART.md).
+The package metadata on current source still says 0.2.0, but later commands and
+archive contracts are not all in that wheel. Record a source commit, not merely
+the version string. Use the CLI reader from the producing revision for this proof;
+direct import of its archive into the published browser is not qualified here.
+
+## Inspect the scientific result separately
+
+The [B2 learned-policy experiment](experiments/results/b2-semantic-transfer-001/README.md)
+retains 9/10 corrected and 0/10 unchanged task completions on its fresh paired
+simulator conditions. It establishes that scoped intervention result. It does
+not establish hardware transfer or cumulative learning.
+
+The [EDPI finite study](../experiments/edpi_finite/README.md) found no acquisition
+advantage; the [symmetry argument](../experiments/edpi_finite/SYMMETRY.md) explains
+why the compared choices tie. [Numerics04](../experiments/ricci_numerics04/README.md)
+preserves controller regressions even though one numerical solver passes the
+captured numerical screen. These failures determine the next work.
+
+The [camera-change roadmap](engineering/ROADMAP_2026-12-05.md) is the current
+implementation direction. Owner-defined acceptance, independent measurement,
+fresh confirmation and complete-cost comparison remain open. The
+[EDPI research plan](EDPI_RESEARCH.md) separates evidence applicability,
+experimental economy, cumulative adaptation and physical transformation.
+Cumulative progress needs old, new and compositional tasks evaluated across
+successive changes under matched budgets; preserving evidence files alone does
+not establish retained competence. No new campaign is claimed by this proof.
+
+The [merged Retriever correction](https://github.com/openretriever/retriever/pull/29)
+is separate evidence of externally reviewed engineering work. It is neither a
+Nisayon hardware result nor acceptance of the broader research claims.
+
+## Development checks
+
+`make check` runs the base checks. `make check-native` installs a separate locked
+environment and requires native qualification and contact execution. The
+[development guide](DEVELOPMENT.md) records intentional optional skips and the
+browser checks. Hosted workflows remain manual-only; a local pass does not imply
+a hosted Linux or macOS result.
