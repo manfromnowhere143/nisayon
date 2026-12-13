@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-13",
+  "scope": "Local macOS 14.4 arm64. Base and native test sets overlap. No hosted run or frontend suite.",
+  "python": "3.12.13",
+  "uv": "0.11.28",
+  "pytest": "9.1.1",
+  "ruff": "0.16.8",
+  "lock_sha256": "7ba36818a69b738b23d81f492635db58fb1d209f4353a20b678e22ced7534ae7",
+  "native": {
+    "command": "make check-native",
+    "diagnostic_flags": "PYTEST_ADDOPTS=\"--junitxml=OUTPUT -ra\"",
+    "source_at_start": "0f57b9509aa26c0738bf6d7fb84b275d84c3b4ac",
+    "passed": 264,
+    "failed": 0,
+    "skipped": 0,
+    "collection_outcome_sha256": "568ca9ae9025009aff23db679e6e7d2cf31787ac047b369d42b64c80043cd721",
+    "skips_by_module": {},
+    "skips_by_reason": {},
+    "pytest_seconds": 40.661,
+    "command_seconds": {
+      "real": 51.02,
+      "user": 36.71,
+      "sys": 8.46
+    },
+    "campaign_tests_passed": 39
+  },
+  "base": {
+    "command": "make check-base",
+    "diagnostic_flags": "PYTEST_ADDOPTS=\"--junitxml=OUTPUT -ra\"",
+    "source_at_start": "fac23258adafd2ad5f0a2b1cd778d9496a6f1dbb",
+    "passed": 3147,
+    "failed": 0,
+    "skipped": 80,
+    "collection_outcome_sha256": "973aef97b134b07cf1371116f22519ead416ab22cf47f7696e2e2d18b7140f37",
+    "skips_by_module": {
+      "tests.engine.test_freeze_a1_training_contract": 1,
+      "tests.engine.test_lift_boundary": 1,
+      "tests.engine.test_run_a1_training_pilot": 1,
+      "tests.evaluation.test_evaluation_a1_pilot_assessor": 1,
+      "tests.engine.test_a1_runtime_assessor_integration": 6,
+      "tests.engine.test_confirmation_view": 1,
+      "tests.engine.test_controller_target": 1,
+      "tests.engine.test_processor_case": 2,
+      "tests.engine.test_rtc_followthrough_probe": 36,
+      "tests.engine.test_rtc_snapshot_probe": 15,
+      "tests.engine.test_run_a1_runtime": 1,
+      "tests.evaluation.test_evaluation_a1_runtime_assessor": 13,
+      "tests.evaluation.test_evaluation_processor_reference": 1
+    },
+    "skips_by_reason": {
+      "collection skipped": 4,
+      "could not import 'torch': No module named 'torch'": 20,
+      "Original raw store is local evidence, not a copied test fixture": 1,
+      "could not import 'robosuite': No module named 'robosuite'": 1,
+      "requires the locked simulation extra": 3,
+      "source probe uses real CPU tensors": 51
+    },
+    "pytest_seconds": 706.112,
+    "command_seconds": {
+      "real": 708.94,
+      "user": 585.79,
+      "sys": 139.87
+    },
+    "campaign_tests_passed": 39,
+    "environment_note": "The local base worktree still had the optional native runtime available. The isolated wheel reader had no MuJoCo.",
+    "mujoco": "3.3.2",
+    "numpy": "1.26.4"
+  },
+  "outcome_hash_method": "SHA-256 of compact Python JSON arrays [classname, name, passed or skipped] in JUnit order, encoded as UTF-8",
+  "earlier_stop": "Ruff requested one formatting change inside a Markdown example. The first base invocation stopped before pytest. The second ran after the formatting correction.",
+  "wheel_setup": [
+    "uv build --offline --wheel --out-dir WHEELS",
+    "uv export --frozen --no-dev --no-emit-project -o base.txt",
+    "uv export --frozen --no-dev --group native --no-emit-project -o native.txt",
+    "uv venv ENV --python 3.12.13",
+    "uv pip install --require-hashes --python ENV/bin/python -r PROFILE.txt",
+    "uv pip install --no-deps --python ENV/bin/python WHEEL",
+    "uv pip check --python ENV/bin/python"
+  ],
+  "build_note": "The installed uv rejects --frozen on build. I used an offline wheel build and frozen hashed dependency exports in two new environments outside the repository.",
+  "software_control": {
+    "schema": "nisayon.reviewer-proof.v1",
+    "status": "passed",
+    "software_positive": "adopt",
+    "wrong_candidate": "reject",
+    "missing_seal": "unresolved",
+    "portable_review_without_owner_source": "adopt",
+    "deployment_decision": "unresolved",
+    "scope": "Two exposed pure-Python probes; no learned policy, simulation or hardware result",
+    "python": "3.12.13",
+    "platform": "macOS-14.4-arm64-arm-64bit",
+    "elapsed_seconds": 5.680767125042621,
+    "archive_bytes": 107463,
+    "archive_sha256": "73556f2c7b7c122710faa92f3c9c84d5a6b890222c46ebced25120505acb484a"
+  },
+  "supplementary_checks": {
+    "source": "10d0ad329817adda0e2bd3021bc4af22fb2959b0",
+    "scope": "The new optional replay and pair analysis were exercised separately. No production, dependency, existing example driver or test changes since the base suite began.",
+    "engineering_structure": "valid",
+    "engineering_qualification": "incomplete",
+    "inventory_components": 1192,
+    "local_documents": 437,
+    "local_link_errors": 0,
+    "mermaid_blocks": 39,
+    "new_diagram_rendered": "Mermaid CLI 11.4.2 with local Chrome"
+  }
+}
