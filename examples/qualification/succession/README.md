@@ -58,7 +58,9 @@ store = Path("example-slider")
 root = {"kp": 120, "kd": 10, "hold_ms": 1}
 candidate = {"kp": 140, "kd": 10, "hold_ms": 1}
 report = succession.create_campaign(
-    store, root, panels=[[-21, 121], [-11, 111], [-1, 101]],
+    store,
+    root,
+    panels=[[-21, 121], [-11, 111], [-1, 101]],
     known_mm_s=[-100, 50, 200],
 )
 for artifact in (root, candidate, None):
