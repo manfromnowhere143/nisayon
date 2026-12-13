@@ -13,6 +13,15 @@ Its record-completion bounds are not sampling confidence intervals. This separat
 audit path adds a fixed-budget sampling design; it does not change historical
 summaries, native confirmation rules or deployment acceptance.
 
+For a single accepted stratum and a fixed failure limit, the
+[early stopping example](../examples/qualification/sequential_audit/README.md)
+compares the fixed analysis below with two prespecified stopping rules.
+One preserves the terminal decision for every valid completion. The other
+budgets the probability of crossing a wrong boundary across all looks.
+Early stopping changes which labels are observed. The inclusion probabilities
+in the original draw plan describe the assigned panel. Do not use them to
+estimate a population rate from a stopped prefix.
+
 ## Freeze and collect
 
 Use one declared population, policy checkpoint, runtime, evaluator, input protocol

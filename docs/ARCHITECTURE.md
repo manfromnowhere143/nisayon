@@ -358,6 +358,14 @@ and check plans. The companion [finite proof](experiments/results/compound-decis
 calls the existing identification engine while keeping mandatory measurement
 and confirmation obligations outside the model-label decision.
 
+The [accepted-episode audit](../examples/qualification/sequential_audit/README.md)
+places a stopping rule inside one observation handler. Its input pins the
+maximum draw schedule, method, reference assumptions and code. Its output is
+the ordered label prefix. A second handler reconstructs the first permissible
+stop. A separate mandatory confirmation precedes review. The portable reader
+checks SDK receipts and recomputes the arithmetic using its own recurrence.
+The stopping logic lives entirely in the example.
+
 ```mermaid
 flowchart TB
     accTitle: Declared check execution and portable continuation
@@ -368,6 +376,7 @@ flowchart TB
     P["Previous evidence state"] --> A["Recompute applicability"]
     B --> A
     A --> K["Run or reuse eligible checks"]
+    Audit["Optional audit input<br/>frame · order · reference · stopping rule"] --> B
     A --> U["Unknown input<br/>withhold affected checks"]
     K --> F["Execute required fresh confirmation"]
     K --> E["Retain attempts and receipts"]

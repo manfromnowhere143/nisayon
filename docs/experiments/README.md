@@ -1,5 +1,12 @@
 # Experiments
 
+The [13 December inspection audit](results/sequential-audit-2026-12-13/README.md)
+asks when the next review can stop. Deterministic curtailment preserves the
+fixed decision for every valid completion. The sequential procedure uses fewer
+labels on the exposed cases and can make errors on other draw orders. The SDK
+and native implementations tie. The exact comparison covers every failure
+count in a 40-episode frame.
+
 The [13 December combined-change study](results/compound-change-2026-12-13/README.md)
 tests what survives a second upgrade. Existing Nisayon, an ordinary dependency
 workflow with the same composite check and full rerun reach the same 24 decisions

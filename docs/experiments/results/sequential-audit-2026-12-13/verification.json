@@ -1,0 +1,111 @@
+{
+  "schema": "nisayon.study.sequential-verification.v1",
+  "scope": "Bounded development evidence from authored finite frames, exposed outcomes and a separate arithmetic implementation.",
+  "decision": "keep_example",
+  "base": "4898201b41775978a64cd93df2ad5a08f02b67a7",
+  "protocol_commit": "bc0ac93dd339c1d40ba5ace66f8f3a1f6310af8e",
+  "draw_commit": "85aabeebdecdbe3123d505eb6df979361b94119c",
+  "verified_components": {
+    "examples/qualification/sequential_audit/contract.py": "fed2670a1ed791f21a3aaed79e845ae17b012780ac57c20fdbb62cbfe6d6f84d",
+    "examples/qualification/sequential_audit/enumerate_risks.py": "1ea43961cccfbbd0e2122e3788c683e546d18d7b8ba987214e5b588737e8362b",
+    "examples/qualification/sequential_audit/fixture.py": "7be56dcdf20760ce40dd83b247b87bd190b6df3c616190b8ecc0ec11eb1025bc",
+    "examples/qualification/sequential_audit/provider.py": "50304a8196bbde2d9071eb95d8322af5b5d65b553a2ad807dec40d5a8a6800a2",
+    "examples/qualification/sequential_audit/recheck.py": "b7e38753f74e297f3a20ba292fc752a6c18ba8a3a7024a76d0030e8825dcf2a2",
+    "examples/qualification/sequential_audit/run.py": "fbf1fbae746d0db531e6e4cea9c30fef0030badf8258c218fab639edabe8e085",
+    "examples/qualification/sequential_audit/verify.py": "01379b7a632870e5faaf8863e52321e803ef8da70dca1324a18b3a3a8254fd88",
+    "tests/qualification/test_sequential_audit.py": "13f22be8e8d39e3401155c7b8b79397f904e88aa5adb0a9a91edfe767116c5de"
+  },
+  "artifacts_sha256": {
+    "focused.xml": "2250ce7f9eb57ca873211de9a73afb47692221ae31a699d1999881b57d6a8055",
+    "checkout-reviewer.json": "c1bc4747530b3451ec372bbb5e218ad447c502ceebcbd645363d3a7a849e2b21",
+    "wheel-reviewer.json": "755fe844527901fe6c67158933da1e2907c33701e9d3e9c0eaa1e2267d37003d",
+    "report.json": "911413c75b7a7843e997b50dce02839fd51961bf636df4872410ae010743757c",
+    "summary.json": "dcf0905d2a6d91097d74a37f88af1c9beb003157f7f3bc46d074b0920f16abef",
+    "risks.json": "8f57847595de70200409156518a3431c42dfbf203d5709ea15dd35b2c017d2cc",
+    "freeze.json": "cb73894419513de76dcfde2083058404220d838de236d3ed944b2cc027683729",
+    "index.json": "75680ffa157cde1f94a6bfb640d69bcca836b8e4e4154020124012f4326e9221",
+    "walkthrough/first-label.json": "521c568f9bf3d24eed6ef2ab62a8817e24cd3d2e2fd3867dd07f56cfb753b809",
+    "walkthrough/labels.json": "c6ccedd565e10f59bec45ccddda955d72c11c1a25b1f8defd118f70757ffa64a",
+    "walkthrough/partial.json": "e3fad38eadc4d44188424d47e926fa41dce2df001f174162fe2c188d0ecdead7",
+    "walkthrough/plan.json": "e6b0cdd6755bab6be0f13f64e4a7c9cd0d9b969a4df545e7deca7dec038d6e4b",
+    "walkthrough/record.json": "4abbf458717747cc2d466e94917a0b595f33e7f67ee980fcc3fd5966b5212c94",
+    "walkthrough/spec.json": "0a52e1c45f3bf7221a5f699927d31017b3f2afd2f978c0fb169db081a62a64dc"
+  },
+  "focused": {
+    "command": "uv run --frozen pytest -ra --tb=short --junitxml=.nisayon/sequential/focused.xml tests/qualification/test_sequential_audit.py tests/qualification/test_compound*.py tests/qualification/test_applicability.py tests/qualification/test_checks.py tests/qualification/test_check_*.py tests/qualification/test_monitoring*.py tests/qualification/test_reference_audit.py tests/qualification/test_measurements.py",
+    "passed": 592,
+    "skipped": 0,
+    "elapsed_seconds": 98.87,
+    "junit_change": "Omit the machine hostname and reformat."
+  },
+  "checkout": {
+    "command": "make reviewer-proof",
+    "status": "passed",
+    "python": "3.12.13",
+    "platform": "macOS-14.4-arm64-arm-64bit"
+  },
+  "wheel": {
+    "build": "uv build --wheel --out-dir .nisayon/sequential/dist",
+    "scope": "Runtime source at the study freeze. Built before the documentation edits.",
+    "file": "nisayon_workspace-0.2.0-py3-none-any.whl",
+    "sha256": "81c309330489c6bb8a69c42d0f5a453386f39f30f03c99401d6bff8b69b61f52",
+    "lock_sha256": "7ba36818a69b738b23d81f492635db58fb1d209f4353a20b678e22ced7534ae7",
+    "installation": "New environment outside Git. Locked runtime export with hashes. Wheel installed without dependency resolution. PYTHONPATH and VIRTUAL_ENV removed for checks.",
+    "reviewer_proof": "passed",
+    "entry_points": [
+      {
+        "command": "nisayon-qualify example owner",
+        "exit": 0
+      },
+      {
+        "command": "nisayon qualify owner/case.json --project owner --out wheel-owner --python <wheel-python>",
+        "exit": 0,
+        "software_decision": "adopt",
+        "deployment_decision": "unresolved"
+      },
+      {
+        "command": "nisayon-qualify summarize-check-bundle",
+        "bundle_sha256": "b3e5badb0ab258c29b8078aa0453e13741276d4af5a8c297deb871120dca0f50",
+        "exit": 0
+      }
+    ],
+    "invocation_error": "The initial test sent summarize-check-bundle to nisayon qualify. It returned argparse exit 2 as designed. The corrected test used the dedicated command and exercised the owner case separately.",
+    "example_exits": {
+      "freeze": 0,
+      "assess_prefix": 3,
+      "assess_pinned_continuation": 0,
+      "output_collision": 2,
+      "verify_support": 0,
+      "verify_rejection": 1,
+      "recheck": 0
+    },
+    "reader_without_producer": {
+      "files": [
+        "contract.py",
+        "verify.py",
+        "fixture.py",
+        "recheck.py",
+        "orders.json",
+        "protocol.json"
+      ],
+      "verified_records": 80,
+      "verified_sdk_bundles": 32,
+      "active_source": "installed wheel"
+    }
+  },
+  "development_comparison": {
+    "initial_dependency_calls": 329,
+    "final_dependency_calls": 320,
+    "reason": "Also curtail when every valid completion is unresolved. All exposed outcomes remained in the comparison."
+  },
+  "diagram_sources_sha256": {
+    "checks": "ce9630722d8c20d202aac0db19e1e6369e8d438403c63f09d0e0dd3e7527eda4",
+    "decision": "39a0951f014bb8eae95e4d3557030191f7aae6538c6bb11e4c5bc9427b7288ad",
+    "system": "6af69444f4e7e5b8a8ab5f44d0d869e45c98cc072b13dc51438d41bc55a6adc3"
+  },
+  "limits": [
+    "No full repository suite in this pass. No second platform, physical reference, device, simulator, paid service, independent owner or agent case.",
+    "No economic, reliability or deployment claim."
+  ],
+  "deployment_decision": "unresolved"
+}

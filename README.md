@@ -96,6 +96,7 @@ flowchart TB
     L["Closed-loop task pairs<br/>policy + simulator"]:::execution
     N["Native comparisons<br/>reference · control · candidate"]:::execution
     Q["Declared checks<br/>bind · select · run or reuse"]:::execution
+    Audit["Accepted episodes · offline example<br/>frozen draw order + stopping rule"]:::record --> Q
     O --> L
     O --> N
     O --> Q
@@ -261,6 +262,17 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**13 December — when can an inspection stop early?** A
+[runnable audit](examples/qualification/sequential_audit/README.md) tests a conveyor and
+camera change on a fixed set of accepted episodes. If every episode passes,
+32 reviews suffice to preserve the 40-review decision. A statistical rule stops
+at 13. That difference carries risk. With nine failures against a limit of
+eight, the statistical rule supports the frame in 2.498% of random orders.
+The [80 comparisons](docs/experiments/results/sequential-audit-2026-12-13/README.md)
+include a conventional implementation that matches the SDK on all 16 cases
+and the same 247 label requests. The example stays optional. Required fresh
+confirmation still runs, and complete engineering cost remains unknown.
 
 **13 December — reassess the next engine step.** The
 [research review](docs/engineering/ENGINE_REVIEW_2026-12-13.md) maps all 25
