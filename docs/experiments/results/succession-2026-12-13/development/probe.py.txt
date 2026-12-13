@@ -1,0 +1,32 @@
+from time import perf_counter
+from nisayon.lab.contact import model_xml
+from nisayon.lab.protocol import experiment
+from nisayon.qualification.native_measurements import _runtime
+mj,np=_runtime()
+params=experiment()["spec"]["parameters"]
+def run(kp,kd,init_v=0.05,stride=1,goal=0.1,clip=6,n=500):
+    model=mj.MjModel.from_xml_string(model_xml(params,"reference"))
+    data=mj.MjData(model)
+    mj.mj_step(model,data,nstep=200)
+    data.time=0
+    data.qpos[0]=0
+    data.qvel[:]=[init_v,0]
+    data.qacc_warmstart[:]=0
+    s0=np.empty(mj.mj_stateSize(model,mj.mjtState.mjSTATE_INTEGRATION))
+    mj.mj_getState(model,data,s0,mj.mjtState.mjSTATE_INTEGRATION)
+    rows=[]
+    for t in range(n):
+        if t%stride==0:
+            u=kp*(goal-data.qpos[0])-kd*data.qvel[0]
+            data.ctrl[0]=max(-clip,min(clip,u))
+        mj.mj_step(model,data)
+        assert data.qfrc_actuator[0]==data.ctrl[0]
+        rows.append((data.qpos[0],data.qvel[0],data.ctrl[0]))
+    assert not np.any(data.warning.number)
+    x,v,u=np.array(rows).T
+    return np.round(np.array([abs(x[-1]-goal)*1e3,max(0,(max(x)-goal))*1e3,abs(v[-1])*1e3,max(abs(v))*1e3,sum(abs(u))/len(u)]),3).tolist()
+if __name__=='__main__':
+    start=perf_counter()
+    for x,y,s in [(100,10,1),(120,10,1),(150,10,1),(160,10,1),(180,10,1),(200,10,1),(220,10,1),(200,12,1),(230,12,1),(200,9,1),(180,8,1),(180,7,1),(180,6,1),(180,10,20),(180,10,40),(150,10,70)]:
+        print(x,y,s,[run(x,y,v,s) for v in (-0.1,0.05,0.2)])
+    print("s per episode", (perf_counter()-start)/48)

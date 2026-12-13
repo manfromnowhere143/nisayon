@@ -1,0 +1,17 @@
+import json,pathlib,math
+a=json.loads((pathlib.Path(__file__).parent/"primitives.json").read_bytes())
+assert len(a)==4 and a[0]["rows"]==a[1]["rows"]==a[3]["rows"]!=a[2]["rows"]
+for e in a:
+    rows=e["rows"]
+    p,v=0.,.05
+    assert len(rows)==500 and e["init"]==a[0]["init"]
+    for i, (x,w,u,f,next_x,next_w) in enumerate(rows):
+        assert all(math.isfinite(n) for n in rows[i])
+        assert p==x and v==w
+        if i%e["s"]==0:
+            control=min(6.,max(-6.,e["k"]*(.1-x)-e["d"]*w))
+        assert u==f==control and abs((x+.001*next_w)-next_x)<1e-14
+        p,v=next_x,next_w
+    error=abs(p-.1)
+    overshoot=max(0.,max(r[4] for r in rows)-.1)
+    print(e["k"],e["d"],"err, over, speed",error,overshoot,abs(v),"task",error<=.01 and abs(v)<=.001,"protected",overshoot<=.005,"reset_ns, total_ns",e["reset_ns"],e["total_ns"])

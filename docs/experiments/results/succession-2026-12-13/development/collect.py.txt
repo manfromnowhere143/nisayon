@@ -1,0 +1,40 @@
+import json, pathlib, time, hashlib
+from nisayon.lab.contact import model_xml, execute, inspect_packet
+from nisayon.lab.protocol import experiment
+from nisayon.qualification.native_measurements import _runtime, _state
+from nisayon.engine.budgets import DiagnosticLimits, DiagnosticBudget, BudgetExceeded
+from nisayon.engine.development_cases import Incident
+from nisayon.engine.configuration import Deployment
+from nisayon.engine.io import digest
+mj,np=_runtime()
+root=pathlib.Path(__file__).parent
+params=experiment()["spec"]["parameters"]
+params["candidate_friction"]=params["reference_friction"]
+decl=experiment(params)
+result=execute(decl,root/"no-change")
+print("lab existing equality",result["qualification"]["verdict"],result["measurements"])
+print("lab existing supported means",result["qualification"]["deployment_decision"])
+print("lab existing traces",[(r["role"],r["condition"],r["rows"][-1]["x_m"]) for r in inspect_packet(root/"no-change",expected_sha256=result["packet_sha256"])["traces"]])
+print("historical default",Incident.working.fget(None)==Deployment())
+rec=[]
+for k,d,s in [(120,10,1),(120,10,1),(180,6,1),(120,10,1)]:
+    start=time.perf_counter_ns()
+    xml=model_xml(params,"reference")
+    m=mj.MjModel.from_xml_string(xml); x=mj.MjData(m)
+    mj.mj_step(m,x,nstep=200)
+    x.time=0
+    x.qpos[0]=0
+    x.qvel[:]=[.05,0]
+    x.qacc_warmstart[:]=0
+    init=_state(mj,np,m,x)
+    reset=time.perf_counter_ns()-start
+    rows=[]
+    for t in range(500):
+        p,v=map(float,(x.qpos[0],x.qvel[0]))
+        if t%s==0:
+            x.ctrl[0]=max(-6.,min(6.,k*(.1-p)-d*v))
+        mj.mj_step(m,x)
+        rows.append([p,v,float(x.ctrl[0]),float(x.qfrc_actuator[0]),float(x.qpos[0]),float(x.qvel[0])])
+    assert not np.any(x.warning.number)
+    rec.append(dict(k=k,d=d,s=s,init=init,rows=rows,reset_ns=reset,total_ns=time.perf_counter_ns()-start,xml_sha256=hashlib.sha256(xml.encode()).hexdigest()))
+(root/"primitives.json").write_text(json.dumps(rec,allow_nan=False,separators=(',',':')))

@@ -1,0 +1,152 @@
+{
+  "schema": "nisayon.slider.study.v1",
+  "baseline": {
+    "kp": 120,
+    "kd": 10,
+    "hold_ms": 1
+  },
+  "development_mm_s": [
+    -100,
+    50,
+    200
+  ],
+  "rules": {
+    "target_mm": 100,
+    "ticks": 500,
+    "dt_ms": 1,
+    "settle_ticks": 200,
+    "force_limit_n": 6,
+    "terminal_error_um": 10000,
+    "terminal_speed_um_s": 1000,
+    "overshoot_um": 5000,
+    "root_peak_increase_um_s": 140000,
+    "minimum_gain_um": 250,
+    "retained_probe_mm_s": 50,
+    "attempts_per_trial": 2
+  },
+  "stages": [
+    {
+      "name": "adjust-gain",
+      "candidate": {
+        "kp": 140,
+        "kd": 10,
+        "hold_ms": 1
+      },
+      "expected_fixed_parent": 0
+    },
+    {
+      "name": "decimate",
+      "candidate": {
+        "kp": 150,
+        "kd": 10,
+        "hold_ms": 2
+      },
+      "expected_fixed_parent": 1
+    },
+    {
+      "name": "faster",
+      "candidate": {
+        "kp": 160,
+        "kd": 10,
+        "hold_ms": 2
+      },
+      "expected_fixed_parent": 2
+    },
+    {
+      "name": "underdamped",
+      "candidate": {
+        "kp": 180,
+        "kd": 5,
+        "hold_ms": 1
+      },
+      "expected_fixed_parent": 2
+    },
+    {
+      "name": "missing-sample",
+      "candidate": {
+        "kp": 152,
+        "kd": 10,
+        "hold_ms": 1
+      },
+      "expected_fixed_parent": 2
+    }
+  ],
+  "fixed": [
+    [
+      -94,
+      194
+    ],
+    [
+      -84,
+      184
+    ],
+    [
+      -74,
+      174
+    ],
+    [
+      -64,
+      164
+    ],
+    [
+      -54,
+      154
+    ],
+    [
+      -44,
+      144
+    ],
+    [
+      -34,
+      134
+    ]
+  ],
+  "live": [
+    [
+      -97,
+      197
+    ],
+    [
+      -87,
+      187
+    ],
+    [
+      -77,
+      177
+    ],
+    [
+      -67,
+      167
+    ],
+    [
+      -57,
+      157
+    ],
+    [
+      -47,
+      147
+    ],
+    [
+      -37,
+      137
+    ]
+  ],
+  "smoke": [
+    [
+      -21,
+      121
+    ],
+    [
+      -11,
+      111
+    ],
+    [
+      -1,
+      101
+    ]
+  ],
+  "faults": {
+    "fixed_and_live": "Remove the last x reading from the first new candidate trial of stage 5 after native execution. No retry on missing evidence.",
+    "live": "Terminate a worker during the second assignment on stage 2 after 125 post-reset steps. Charge it and restart that entire assignment once."
+  }
+}
