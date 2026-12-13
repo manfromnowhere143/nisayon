@@ -1,4 +1,4 @@
-# A faster endpoint exceeded the original speed allowance
+# A more accurate controller exceeded the original speed allowance
 
 13 December 2026 · [Reproduce or use the library](../../../../examples/qualification/succession/README.md) · [Design and prior work](DECISION.md) · [Study index](study/index.json)
 
@@ -147,6 +147,48 @@ retained their hashes, inspection outcomes and the [underlying observations](stu
 here. The portable [full](study/full.json.gz) and [conventional](study/conventional.json.gz)
 inputs contain the same fields. Review of these files rechecks the trajectory
 decisions. It does not regenerate the original SDK archive bytes.
+
+## Challenge the measurements and the commit
+
+I rebuilt the [declared plant](../../../../examples/qualification/succession/slider.xml)
+from its pinned XML. The [second pass](../../../../examples/qualification/succession/replay_physics.py)
+checks each assigned initial integration state after settling. It drives the
+simulator from the recorded commands alone. No measured successor state feeds
+back into this solve. Across 315 horizons, all **787,495 available outputs**
+matched exactly on this machine. I compared position, velocity, actuator force,
+acceleration and horizontal constraint force at each of 157,500 steps. The
+five withheld positions stayed missing. The [receipt](verification/physics.json)
+includes selected binary identities and 3.37 s for review and replay together.
+This extra computation supplies no new terminal evidence. Exact numerical
+agreement on another build or processor is untested.
+
+To test what the algebra alone misses, I changed friction on the candidate
+only in an [exploratory control](controls/friction.py.txt). I kept the
+50 mm/s development reset and recorded the [entire sweep](controls/friction.json).
+All 11 settings for gain 160 still failed at least one obligation. For gain
+150 the error reduction fell from 1.466 mm at friction 0.30 to 0.059 mm at
+0.35. That crosses the 0.25 mm requirement. Both traces satisfy the measured
+force balance and integration equations. Replaying the declared 0.30 model
+caught the latter mismatch at step one. These are single-condition probes,
+outside the enrolled campaigns. The extra replay checks consistency with the
+same simulator. It cannot establish physical truth or authenticate capture.
+
+I also [killed a writer](controls/commit_boundary.py.txt) immediately before
+and immediately after the exclusive link that publishes an admission. I
+forked one disposable development prefix for these two probes. The first
+retained the old parent until recovery. The second already exposed the new
+parent with its decision. [Both](controls/commit_boundary.json) preserved all
+12 trial results and ran zero additional trials on recovery and repeat.
+This tests process interruption on the local filesystem. Power loss remains
+untested.
+
+To repeat the controls from the repository root, run
+
+```sh
+uv run --frozen --group native python examples/qualification/succession/replay_physics.py
+PYTHONPATH=examples/qualification/succession uv run --frozen --group native python docs/experiments/results/succession-2026-12-13/controls/friction.py.txt
+uv run --frozen --group native python docs/experiments/results/succession-2026-12-13/controls/commit_boundary.py.txt
+```
 
 ## Revisions and verification
 

@@ -1,0 +1,63 @@
+"""Exploratory plant mismatch on one exposed condition. No enrollment or new votes."""
+
+from __future__ import annotations
+
+import json
+from unittest.mock import patch
+
+from reference import check
+from replay_physics import plant, reproduce
+
+from nisayon.engine import slider_native
+from nisayon.engine.succession_review import _metrics, obligations
+
+
+def control():
+    system = plant()
+    xml = system[2]
+    template = slider_native.bindings()["reset"]
+
+    def run(k, mu):
+        config = {"kp": k, "kd": 10, "hold_ms": 1 if k <= 140 else 2}
+        altered = xml.replace("0.3 0.3", f"{mu} {mu}")
+        with patch.object(slider_native, "_xml", return_value=altered):
+            trace, _ = slider_native.execute(config, 50)
+        metrics = _metrics(trace, config, 50, template)
+        try:
+            reproduce(system, 50, trace)
+        except ValueError as error:
+            mismatch = str(error)
+            check(mismatch.startswith("physics mismatch"), "unexpected failure")
+        else:
+            mismatch = None
+        check((mu == 0.3) == (mismatch is None), "plant control failed")
+        return metrics, mismatch
+
+    root, _ = run(120, 0.3)
+    previous, _ = run(140, 0.3)
+    admitted, _ = run(150, 0.3)
+    cases = []
+    for k, parent in ((160, admitted), (150, previous)):
+        for i in range(30, 41):
+            coefficient = i / 100
+            measures, mismatch = run(k, coefficient)
+            failures = obligations({50: [root, parent, measures]}, restoration=False)
+            cases.append(
+                {
+                    "kp": k,
+                    "candidate_friction": coefficient,
+                    "algebra_passed": True,
+                    "gain_mm": (parent["error_m"] - measures["error_m"]) * 1000,
+                    "peak_change_from_root_mm_s": (measures["peak_m_s"] - root["peak_m_s"]) * 1000,
+                    "one_condition_failures": failures,
+                    "declared_plant_mismatch": mismatch,
+                }
+            )
+    check(all(c["one_condition_failures"] for c in cases[:11]), "unexpected gain for 160")
+    check(not cases[11]["one_condition_failures"], "control case")
+    check(cases[16]["one_condition_failures"] == [[50, "candidate", "insufficient_gain"]], "gain")
+    return cases
+
+
+if __name__ == "__main__":
+    print(json.dumps(control(), indent=2))

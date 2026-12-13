@@ -12,21 +12,21 @@ from measured steps. A final confirmation tests the last admitted change
 against its actual predecessor. The historic software SDK keeps its own semantics.
 
 ```mermaid
-flowchart LR
+flowchart TB
     accTitle: A transaction for each change
     accDescr: The frozen root and current parent determine a stage. Every attempt is recorded before execution. The reader recomputes every trial and the complete admission rule. Only verified support changes the accepted parent.
-    R["Original rule and reserved resets"] --> S["Freeze candidate and expected parent"]
+    R["Original rule and reset panels"] --> S["Freeze change and parent"]
     H["Accepted receipt"] --> S
-    S --> A["Record start before execution"]
+    S --> A["Commit trial start"]
     A --> E["New closed-loop trial"]
-    E --> P["Measured successor states and forces"]
+    E --> P["Record states and forces"]
     A --> U["Lost worker remains unknown"]
     U -->|One whole retry| A
     P --> V["Pure replay of all assignments"]
     U -->|Retry exhausted| V
     V --> C["Append decision under writer lock"]
     C -->|Verified promotion| H
-    C --> B["Export history with a separately retained checkpoint"]
+    C --> B["Export and pin the checkpoint"]
 ```
 
 ## Earlier inspection and review

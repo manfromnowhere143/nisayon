@@ -1,0 +1,111 @@
+"""Kill a disposable writer immediately before or after linking a promotion receipt."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from nisayon.engine import succession as api
+from nisayon.engine.io import file_digest
+from nisayon.engine.succession_review import review_campaign
+
+
+def worker(store, key, edge):
+    link = os.link
+
+    def observe(source, destination, **kw):
+        receipt = json.loads(Path(source).read_bytes())
+        dying = receipt.get("kind") == "decision" and receipt["data"]["advance"]
+        if dying and edge == "before":
+            os.kill(os.getpid(), signal.SIGKILL)
+        link(source, destination, **kw)
+        if dying and edge == "after":
+            os.kill(os.getpid(), signal.SIGKILL)
+
+    with patch.object(os, "link", observe):
+        api.resume(store, key)
+    raise AssertionError("expected a killed worker")
+
+
+def propose(store, report, candidate):
+    return api.enroll(
+        store, candidate, expected_checkpoint=report["checkpoint"], expected_parent=report["head"]
+    )
+
+
+def stress(root):
+    # Conditions from the development tests. No new task inference.
+    store = root / "source"
+    baseline = {"kp": 120, "kd": 10, "hold_ms": 1}
+    better = {**baseline, "kp": 140}
+    report = api.create_campaign(
+        store, baseline, panels=[[0], [20], [40]], known_mm_s=[-100, 50, 200]
+    )
+    first = api.resume(store, propose(store, report, baseline))
+    key = propose(store, first, better)
+    partial = api.resume(store, key, max_trials=5)
+    assert partial["active"]["pending"] is None
+    output = []
+    for edge in ("before", "after"):
+        # Two forks of one disposable prefix are failure probes, never two fresh campaigns.
+        branch = root / edge
+        shutil.copytree(store, branch)
+        child = subprocess.run(
+            [sys.executable, __file__, str(branch), key, edge], timeout=60, check=False
+        )
+        assert child.returncode == -signal.SIGKILL
+        state = api.inspect_campaign(branch, since=partial["checkpoint"])
+        held = state["head"] == first["head"]
+        assert held == (edge == "before")
+        if held:
+            assert len(state["active"]["trials"]) == 6 and state["active"]["pending"] is None
+            assert state["accepted"] == baseline
+        else:
+            assert state["active"] is None and state["accepted"] == better
+        result_files = [
+            p
+            for p in (branch / "receipts").glob("[0-9]*.json")
+            if json.loads(p.read_bytes()).get("kind") == "result"
+        ]
+        evidence = {p.name: file_digest(p) for p in result_files}
+        assert len(evidence) == 12
+        with patch.object(api.slider_native, "execute", side_effect=AssertionError("reran")):
+            recovered = api.resume(branch, key, since=state["checkpoint"])
+            again = api.resume(branch, key, since=recovered["checkpoint"])
+        assert again == recovered and recovered["accepted"] == better
+        assert recovered["head"] == recovered["checkpoint"] != first["head"]
+        assert sum(len(s["attempts"]) for s in recovered["stages"]) == 12
+        assert evidence == {p.name: file_digest(p) for p in result_files}
+        out = root / (edge + ".nisayon.zip")
+        api.export_campaign(branch, out, expected_checkpoint=recovered["checkpoint"])
+        assert review_campaign(out, expected_checkpoint=recovered["checkpoint"]) == recovered
+        output.append(
+            {
+                "edge": edge,
+                "return_code": child.returncode,
+                "unchanged_parent_at_crash": held,
+                "head_at_crash": state["head"],
+                "old_head": first["head"],
+                "after_recovery": recovered["head"],
+                "committed_stage_count": len(recovered["stages"]),
+                "preserved_result_files": len(evidence),
+                "extra_trial_attempts": 0,
+                "verified_archive": True,
+            }
+        )
+    return output
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 4:
+        worker(*sys.argv[1:])
+    else:
+        with tempfile.TemporaryDirectory() as folder:
+            print(json.dumps(stress(Path(folder)), indent=2))

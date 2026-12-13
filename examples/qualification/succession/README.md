@@ -19,6 +19,17 @@ pinned index, reads each observation, recomputes action consistency, task and
 protection, and checks the accepted lineage. It also repeats the conventional
 calculation. Successful review can include rejections. All assignments count.
 
+For a stronger local comparison with the declared simulator, run
+
+```sh
+uv run --frozen --group native python examples/qualification/succession/replay_physics.py
+```
+
+This optional check solves the pinned model from reset using the recorded
+commands, compares the available outputs exactly and reports whether selected
+binary hashes match. It leaves missing values unknown. A difference across
+machines requires investigation. It cannot change a historical decision.
+
 ## Execute on CPU
 
 Install the locked native profile. Choose new output directories for each run.
