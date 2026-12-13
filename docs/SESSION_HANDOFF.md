@@ -1,3 +1,13 @@
+# Successive qualification on a guided slider · 13 December 2026
+
+[Run or inspect a campaign](../examples/qualification/succession/README.md).
+Two changes advanced, two failed protected requirements and one lacked a
+terminal observation. The [recorded comparison](experiments/results/succession-2026-12-13/README.md)
+includes the original speed limit, a lost worker, the complete retry,
+fresh final confirmation and the timing disadvantage against conventional
+verification. Keep the finite task, trusted measurements and population
+questions separate. The earlier inspection example retains its own scope.
+
 # Inspection stopping rules and command outcomes · 13 December 2026
 
 The [inspection example](../examples/qualification/sequential_audit/README.md)
