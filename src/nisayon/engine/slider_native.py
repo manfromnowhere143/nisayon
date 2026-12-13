@@ -101,6 +101,8 @@ def execute(config, velocity):
                 float(data.qvel[0]),
                 float(data.ctrl[0]),
                 float(data.qfrc_actuator[0]),
+                float(data.qacc[0]),
+                float(data.qfrc_constraint[0]),
             ]
         )
     return {

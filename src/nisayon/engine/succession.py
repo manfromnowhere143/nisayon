@@ -146,6 +146,10 @@ def _run_trial(ledger):
     start, cpu = time.perf_counter_ns(), time.process_time_ns()
     try:
         trace, reset = slider_native.execute(config.copy(), assignment["mm_s"])
+        # Even an unencodable return is an observed failure. Only a lost
+        # process or unfinished write leaves an unknown start.
+        canonical_bytes(trace)
+        integer(reset, 0, time.perf_counter_ns() - start)
     except Exception as error:
         status, trace, reset = "invalid", {"failure": type(error).__name__}, None
     else:
@@ -158,13 +162,17 @@ def _run_trial(ledger):
     return {"start": ledger.tip, "status": status, "trace": trace, "cost": cost}
 
 
-def resume(directory, enrollment, *, max_trials=None):
+def resume(directory, enrollment, *, max_trials=None, since=None):
     """Continue the frozen stage. A lost start consumes a slot before a whole retry."""
     if max_trials is not None:
         integer(max_trials, 1, 1024)
     root = _store(directory)
-    with _attempt(root, "resume", {"enrollment": enrollment, "limit": max_trials}) as attempt:
+    with _attempt(
+        root, "resume", {"enrollment": enrollment, "limit": max_trials, "since": since}
+    ) as attempt:
         ledger = _open(root)
+        if since is not None and since not in ledger.history:
+            raise DeclarationConflict("expected checkpoint missing from ancestry")
         if enrollment is None or ledger.enrollment != enrollment:
             if any(s["enrollment"] == enrollment for s in ledger.stages):
                 attempt["status"] = "identical_retry"

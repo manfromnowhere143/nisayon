@@ -1,0 +1,21 @@
+import sys
+from pathlib import Path
+from nisayon.engine import succession as c
+from nisayon.engine import slider_native as m
+d=Path(sys.argv[1])
+config=dict(kp=120,kd=10,hold_ms=1)
+s=c.create_campaign(d,config,panels=[[0],[20],[40]],known_mm_s=[-100,50,200])
+token=c.enroll(d,config,expected_parent=None,expected_checkpoint=s["checkpoint"])
+run=m.execute
+def inject(*args):
+    trace,cost=run(*args)
+    trace["warnings"]=1
+    return trace,cost
+m.execute=inject
+try:
+    c.resume(d,token,max_trials=1)
+except ValueError as exc:
+    print("observed error",exc)
+m.execute=run
+r=c.resume(d,token)
+print(r["stages"][0]["status"],[a["status"] for a in r["stages"][0]["attempts"]])

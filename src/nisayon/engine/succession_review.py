@@ -125,6 +125,9 @@ def _bindings(b):
     for sha in b["source"].values():
         _pin(sha)
     same(b["source"]["io"], file_digest(Path(__file__).with_name("io.py")), "decoder mismatch")
+    for dependency in ("bundle", "models"):
+        module = Path(__file__).resolve().parents[1] / "qualification" / (dependency + ".py")
+        same(b["source"][dependency], file_digest(module), "review dependency changed")
     runtime = fields(b["runtime"], {"machine", "system", "python", "packages"})
     same(runtime["packages"], {"mujoco": "3.3.2", "numpy": "1.26.4"}, "unqualified runtime")
     _require(
@@ -181,17 +184,17 @@ def _metrics(trace, config, velocity, reset):
     initial[3] = velocity / 1000
     same(trace["initial"], initial, "wrong observed reset")
     integer(trace["steps"], 500, 500)
-    integer(trace["warnings"], 0, 0)
+    _require(type(trace["warnings"]) is int and trace["warnings"] == 0, "simulator warning")
     _require(type(trace["end_s"]) is float and abs(trace["end_s"] - 0.5) < 1e-12, "termination")
     rows = trace["rows"]
     _require(isinstance(rows, list) and len(rows) == 500, "censored or excess steps")
     x, v = 0.0, velocity / 1000
     peak = overshoot = 0.0
     for i, row in enumerate(rows):
-        _require(isinstance(row, list) and len(row) == 4, "row shape")
+        _require(isinstance(row, list) and len(row) == 6, "row shape")
         if i % config["hold_ms"] == 0:
             intended = max(-6.0, min(6.0, config["kp"] * (0.1 - x) - config["kd"] * v))
-        successor, speed, command, applied = row
+        successor, speed, command, applied, acceleration, constraint = row
         missing = successor is None and i == 499
         _require(
             all(
@@ -201,6 +204,12 @@ def _metrics(trace, config, velocity, reset):
             "invalid primitive",
         )
         _require(command == intended == applied, "issued or applied force mismatch")
+        # Horizontal slide with no damping. The velocity equation also binds
+        # the *first* step to the reset when both feedback actions saturate.
+        _require(abs(v + 0.001 * acceleration - speed) < 1e-12, "inconsistent successor speed")
+        _require(
+            abs(0.4 * acceleration - applied - constraint) < 1e-7, "inconsistent force balance"
+        )
         if missing:
             return None
         _require(abs(x + 0.001 * speed - successor) < 1e-14, "inconsistent successor position")
@@ -232,9 +241,14 @@ def obligations(measures, *, restoration):
     return failures
 
 
-def _assess(stage, trials):
+def _assess(stage, trials, history):
     groups = {}
     seen = {}
+    for prior in history:
+        for old in prior["trials"]:
+            if old["status"] == "complete":
+                seen.setdefault((old["mm_s"], old["artifact"]), old["trajectory"])
+    mismatches = []
     incomplete = invalid = False
     for trial in trials:
         v = trial["mm_s"]
@@ -244,7 +258,9 @@ def _assess(stage, trials):
         if trial["status"] == "complete":
             key = (v, trial["artifact"])
             value = trial["trajectory"]
-            invalid |= seen.setdefault(key, value) != value
+            if seen.setdefault(key, value) != value:
+                invalid = True
+                mismatches.append([v, trial["role"], "inconsistent_restoration"])
     failed = obligations(
         groups,
         restoration=stage["baseline"] == stage["artifacts"]["candidate"]
@@ -252,8 +268,10 @@ def _assess(stage, trials):
         and stage["kind"] != "proposal",
     )
     if invalid:
-        return "invalid", failed
-    if incomplete or any(role != "candidate" for _, role, _ in failed):
+        return "invalid", failed + mismatches
+    if incomplete or (
+        stage["kind"] != "baseline" and any(role != "candidate" for _, role, _ in failed)
+    ):
         return "unresolved", failed
     return ("rejected" if failed else "supported"), failed
 
@@ -325,6 +343,7 @@ class Ledger:
             "attempt": 2 if retry else 1,
             "artifact": digest({"config": config, "bindings": self.plan["bindings"]}),
             "block": "regression" if velocity == 50 else "new_panel",
+            "execution": "repeat_after_loss" if retry else "new_execution",
         }
 
     def result(self, record):
@@ -347,8 +366,14 @@ class Ledger:
         m = None
         if status == "executed":
             config = self.stage["artifacts"][item["role"]]
-            m = _metrics(record["trace"], config, item["mm_s"], self.plan["bindings"]["reset"])
-            item["status"] = "complete" if m is not None else "missing"
+            # A returned bad sample consumed its assignment. Never let a failed
+            # semantic check masquerade as a crash and buy a clean retry.
+            try:
+                m = _metrics(record["trace"], config, item["mm_s"], self.plan["bindings"]["reset"])
+            except (ValueError, OverflowError, TypeError) as error:
+                item.update(status="invalid", failure=str(error))
+            else:
+                item["status"] = "complete" if m is not None else "missing"
         elif status == "invalid":
             failure = fields(record["trace"], {"failure"})["failure"]
             _require(isinstance(failure, str) and failure.isidentifier(), "invalid failure")
@@ -362,7 +387,7 @@ class Ledger:
 
     def decision(self):
         _require(self.stage and not self.pending and not self.outstanding(), "incomplete stage")
-        verdict, failures = _assess(self.stage, self.trials)
+        verdict, failures = _assess(self.stage, self.trials, self.stages)
         advance = verdict == "supported" and self.stage["kind"] != "confirmation"
         return {
             "enrollment": self.enrollment,

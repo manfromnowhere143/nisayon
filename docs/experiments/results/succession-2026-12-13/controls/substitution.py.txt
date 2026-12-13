@@ -1,0 +1,25 @@
+"""Run on each source revision. Use development velocities only."""
+from nisayon.engine import slider_native
+from nisayon.engine.succession_review import _metrics, obligations
+
+base = {"kp": 120, "kd": 10, "hold_ms": 1}
+change = {**base, "kp": 155}
+reset = slider_native.bindings()["reset"]
+
+
+def observe(policy, actual, reported):
+    trace, _ = slider_native.execute(policy, actual)
+    trace["initial"][3] = reported / 1000
+    return _metrics(trace, policy, reported, reset)
+
+
+for renamed in (False, True):
+    frame = {}
+    try:
+        for speed in (50, 200):
+            root = observe(base, speed, speed)
+            proposed = observe(change, 50 if renamed else speed, speed)
+            frame[speed] = [root, root, proposed]
+        print("renamed", renamed, "failures", obligations(frame, restoration=False))
+    except ValueError as error:
+        print("renamed", renamed, "invalid", str(error))

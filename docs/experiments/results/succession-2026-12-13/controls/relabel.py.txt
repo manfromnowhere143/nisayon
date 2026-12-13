@@ -1,0 +1,9 @@
+from nisayon.engine import slider_native as m
+from nisayon.engine.succession_review import _metrics
+cfg=dict(kp=120,kd=10,hold_ms=1)
+t,_=m.execute(cfg,50)
+real,_=m.execute(cfg,200)
+print("new and renamed speed",real["rows"][0][1],t["rows"][0][1])
+t["initial"][3]=0.2
+try: print("accepted as 200",_metrics(t,cfg,200,m.bindings()['reset']))
+except ValueError as e: print("refused",e)
