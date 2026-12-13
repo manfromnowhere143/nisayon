@@ -1,0 +1,174 @@
+{
+  "schema": "nisayon.compound_change.protocol.v1",
+  "date": "2026-12-13",
+  "base_commit": "8152cbe9a0302cc2e8b7519e287a4e56cd3c34d9",
+  "question": "Can separately accepted speed and exposure changes justify combined exposure travel, and does a new selector improve on the existing SDK with an explicit composite check?",
+  "status": "frozen authored development protocol; no owner or physical acceptance",
+  "domain": "Civilian conveyor inspection: commanded speed and camera exposure. Synthetic exposure travel only, not image blur quality, grasp success or robot safety.",
+  "reference": {
+    "speed_mm_s": 40,
+    "exposure_ms": 10,
+    "limit_um": 1400,
+    "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+    "fixed": true
+  },
+  "configs": [
+    "original",
+    "A",
+    "B",
+    "AB"
+  ],
+  "parents": {
+    "original": null,
+    "A": "original",
+    "B": "original",
+    "AB": "A"
+  },
+  "hypotheses": {
+    "product": "travel_um = speed_mm_s * exposure_ms; constant speed and continuous effective exposure",
+    "additive": "travel_um = 40*10 + (speed_mm_s-40)*10 + 40*(exposure_ms-10); an unqualified coupling/compensation could remove the cross term",
+    "boundary": "Both agree on original/A/B. If actual velocity and effective exposure are independently known constant, multiplication follows and additive is not a competing physical law. Here settings alone do not qualify those premises."
+  },
+  "cases": [
+    {
+      "id": "benign",
+      "speed": 60,
+      "exposure": 15,
+      "error_um": 50,
+      "combined_status": "observed",
+      "history": "declared"
+    },
+    {
+      "id": "interaction",
+      "speed": 80,
+      "exposure": 20,
+      "error_um": 50,
+      "combined_status": "observed",
+      "history": "declared"
+    },
+    {
+      "id": "straddling",
+      "speed": 70,
+      "exposure": 20,
+      "error_um": 80,
+      "combined_status": "observed",
+      "history": "declared"
+    },
+    {
+      "id": "missing",
+      "speed": 80,
+      "exposure": 20,
+      "error_um": 50,
+      "combined_status": "missing",
+      "history": "declared"
+    },
+    {
+      "id": "imprecise",
+      "speed": 80,
+      "exposure": 20,
+      "error_um": 250,
+      "combined_status": "observed",
+      "history": "declared"
+    },
+    {
+      "id": "unknown_history",
+      "speed": 80,
+      "exposure": 20,
+      "error_um": 50,
+      "combined_status": "observed",
+      "history": "unknown"
+    }
+  ],
+  "assignment": {
+    "development": [
+      "benign",
+      "interaction",
+      "missing",
+      "unknown_history"
+    ],
+    "reserved_development_results": [
+      "straddling",
+      "imprecise"
+    ],
+    "disclosure": "Parameters and formulas are authored and visible before freeze; no result files generated before protocol commit. Reserved here is ordering of evaluation only, not blind, independent or genuinely untouched evidence."
+  },
+  "measurement": {
+    "unit": "um",
+    "measurand": "exposure_travel",
+    "frame": "conveyor_axis",
+    "model": "authored constant-velocity displacement using integer endpoint arithmetic",
+    "diagnostic_start_um": 0,
+    "confirmation_start_um": 17000,
+    "uncertainty": "supplied deterministic +/- error_um bounds, not statistical confidence; interval widths do not shrink by repetition",
+    "missing": "No numeric bounds; never zero-fill",
+    "history": "Bind declared sequence/reset premise. Unknown combined-state history is None. No physical order independence is asserted.",
+    "acquisition": "A new analytic endpoint calculation for each diagnostic and confirmation condition. No model, sensor, images or hardware."
+  },
+  "execution": {
+    "arms": [
+      "sdk",
+      "dependency_baseline",
+      "full_rerun"
+    ],
+    "common_checks": [
+      "reference",
+      "observe",
+      "score",
+      "fresh_observe",
+      "fresh_score",
+      "confirm",
+      "review"
+    ],
+    "reference_check": "Check retained original reference and fixed rule; not a new physical measurement",
+    "mandatory": "One diagnostic and one distinct freshly executed confirmation per configuration in this finite control protocol. Rejection does not waive the declared confirmation execution. Unknown history withholds checks.",
+    "reuse": "Only exact unchanged declared dependencies and valid receipts. Keep A and B evidence scoped to their original executions. No multi-parent evidence splicing.",
+    "baseline": "Use existing examples/qualification/applicability/native_selector.py for observation/scoring selection, plus fixed reference check and always-fresh confirmation. Full rerun executes all checks. All arms use identical facts, measurement channels and output requirements.",
+    "acceptance": "Independent offline bound/assignment checker must agree with saved diagnostic and confirmation scores and final verdict. Missing/invalid/straddling takes precedence over acceptance; deployment unresolved."
+  },
+  "budget": {
+    "per_case_arm_max_measurement_calls": 8,
+    "per_configuration_diagnostic": 1,
+    "per_configuration_confirmation": 1,
+    "repeats": 0,
+    "wall_seconds": 300,
+    "network_during_run": false
+  },
+  "precision": {
+    "distinguishing_query": "One combined-state calibrated exposure-travel observation. At 80 mm/s and 20 ms, the two nominal hypotheses differ by 400 um; bounded half-width strictly below 200 um separates both sides of the 1400 um decision limit.",
+    "minimum": "Zero diagnostic queries cannot distinguish the opposed interaction hypotheses. One sufficiently precise combined query can; acceptance still requires the separately reserved confirmation under this protocol. Benign hypotheses already agree, so their conditional decision-information lower bound is zero, although this deliberately conservative execution protocol still measures. No global optimality claim."
+  },
+  "cost": {
+    "measured": "Separate preparation/intake, dependency-model checking, per-arm execution/reset/analytic observations/scoring, portable export and offline review clocks; total wall time, nested timers not added.",
+    "unmeasured": [
+      "active human intake and dependency review",
+      "real setup and resets",
+      "independent calibrated measurements and repeats",
+      "adoption",
+      "maintenance",
+      "external reviewer work",
+      "hardware/provider/energy charges"
+    ],
+    "hypothetical_lab_costs": "none imputed; report null rather than fabricated economics",
+    "decision": "No complete-cost advantage can be claimed while required components are unmeasured. A tie with dependency baseline rejects the need for a new selector on this fixture."
+  },
+  "controls": [
+    "naive additive false acceptance",
+    "zero-observation indistinguishability witness",
+    "missing/straddling/imprecise withholding",
+    "history/order input invalidation",
+    "stale/missing/tampered receipt refusal or reacquisition",
+    "confirmation leakage refusal",
+    "offline verification without importing producer",
+    "frozen assignment completeness and source binding"
+  ],
+  "owner_requirement": "One owner-admitted conveyor/camera change pair with independently calibrated object-plane travel during actual exposure, half-width <200 um near the interaction contrast, recorded reset/remount/order state and complete engineering costs; then another untouched case selected outside this study.",
+  "nonclaims": [
+    "physical equivalence",
+    "image quality",
+    "robot outcome",
+    "independent scientific replication",
+    "cumulative learning",
+    "complete-cost advantage",
+    "new general selection engine"
+  ]
+}
