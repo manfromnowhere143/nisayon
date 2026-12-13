@@ -15,7 +15,7 @@ check-base:
 check-native:
 	UV_PROJECT_ENVIRONMENT=artifacts/venv-native uv sync --frozen --group native
 	UV_PROJECT_ENVIRONMENT=artifacts/venv-native uv run --frozen --group native python -c 'import mujoco, numpy; assert mujoco.__version__ == "3.3.2" and numpy.__version__ == "1.26.4"'
-	UV_PROJECT_ENVIRONMENT=artifacts/venv-native NISAYON_REQUIRE_NATIVE=1 uv run --frozen --group native pytest tests/qualification/test_native*.py tests/test_lab_contact.py -ra
+	UV_PROJECT_ENVIRONMENT=artifacts/venv-native NISAYON_REQUIRE_NATIVE=1 uv run --frozen --group native pytest tests/qualification/test_native*.py tests/test_lab_contact.py tests/engine/test_succession*.py -ra
 
 reviewer-proof:
 	uv run --frozen python scripts/reviewer_proof.py

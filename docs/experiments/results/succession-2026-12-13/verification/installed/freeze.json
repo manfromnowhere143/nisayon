@@ -1,0 +1,225 @@
+{
+  "spec": {
+    "schema": "nisayon.slider.study.v1",
+    "baseline": {
+      "kp": 120,
+      "kd": 10,
+      "hold_ms": 1
+    },
+    "development_mm_s": [
+      -100,
+      50,
+      200
+    ],
+    "rules": {
+      "target_mm": 100,
+      "ticks": 500,
+      "dt_ms": 1,
+      "settle_ticks": 200,
+      "force_limit_n": 6,
+      "terminal_error_um": 10000,
+      "terminal_speed_um_s": 1000,
+      "overshoot_um": 5000,
+      "root_peak_increase_um_s": 140000,
+      "minimum_gain_um": 250,
+      "retained_probe_mm_s": 50,
+      "attempts_per_trial": 2
+    },
+    "stages": [
+      {
+        "name": "adjust-gain",
+        "candidate": {
+          "kp": 140,
+          "kd": 10,
+          "hold_ms": 1
+        },
+        "expected_fixed_parent": 0
+      },
+      {
+        "name": "decimate",
+        "candidate": {
+          "kp": 150,
+          "kd": 10,
+          "hold_ms": 2
+        },
+        "expected_fixed_parent": 1
+      },
+      {
+        "name": "faster",
+        "candidate": {
+          "kp": 160,
+          "kd": 10,
+          "hold_ms": 2
+        },
+        "expected_fixed_parent": 2
+      },
+      {
+        "name": "underdamped",
+        "candidate": {
+          "kp": 180,
+          "kd": 5,
+          "hold_ms": 1
+        },
+        "expected_fixed_parent": 2
+      },
+      {
+        "name": "missing-sample",
+        "candidate": {
+          "kp": 152,
+          "kd": 10,
+          "hold_ms": 1
+        },
+        "expected_fixed_parent": 2
+      }
+    ],
+    "fixed": [
+      [
+        -94,
+        194
+      ],
+      [
+        -84,
+        184
+      ],
+      [
+        -74,
+        174
+      ],
+      [
+        -64,
+        164
+      ],
+      [
+        -54,
+        154
+      ],
+      [
+        -44,
+        144
+      ],
+      [
+        -34,
+        134
+      ]
+    ],
+    "live": [
+      [
+        -97,
+        197
+      ],
+      [
+        -87,
+        187
+      ],
+      [
+        -77,
+        177
+      ],
+      [
+        -67,
+        167
+      ],
+      [
+        -57,
+        157
+      ],
+      [
+        -47,
+        147
+      ],
+      [
+        -37,
+        137
+      ]
+    ],
+    "smoke": [
+      [
+        -21,
+        121
+      ],
+      [
+        -11,
+        111
+      ],
+      [
+        -1,
+        101
+      ]
+    ],
+    "faults": {
+      "fixed_and_live": "Remove the last x reading from the first new candidate trial of stage 5 after native execution. No retry on missing evidence.",
+      "live": "Terminate a worker during the second assignment on stage 2 after 125 post-reset steps. Charge it and restart that entire assignment once."
+    }
+  },
+  "files": {
+    "run.py": "47f9943e6ebe67a78d0c5a1f8e08cf4cacdda7fde453857255385a62fb951cc7",
+    "comparison.py": "fd651e41d16bd06998f69d562992427fe9b19bf89cd054ed8627f8d04ec748b4",
+    "reference.py": "652709ddf9aff848a936f21ee809e1d219986f6db3df25be738369c3b738348b",
+    "protocol.json": "f7a13e97c64ce2baa9366d2d3548bdef2df3693468985da9e9f1ea542e1e1672"
+  },
+  "bindings": {
+    "evaluator": "ae4bae8487a6665b1967775a172b87f2f2ca2c1e0e866a64ebc1ce82225fb6fe",
+    "source": {
+      "orchestrator": "213c42a814d1f96246f2cf62e9b5384174c695359fe4c6f2c44b26be228b7c50",
+      "adapter": "90a0517e731aa101c97ae3a211e01ff7a172538b133e1c840769c89e5ad2ca8f",
+      "contact": "25718bb4a5590b43ad0892fc30f8f70dc82c3a8acf0787389cfd7048e18023cd",
+      "protocol": "1c38fa1d8254ddf23ed80b9186112be0599e6843d69e5fdf098efa4ea8162341",
+      "measurements": "d92aa70f5c67e3e351c28a63cfdf037726f1a095dcca54b8ef95e54551dacb56",
+      "models": "5bcf2cf925799c0d7e8549850a927f7c567e9adcf71c0a06f551d4f1107ca970",
+      "io": "fe32beb8af675eefcfd9586a4d1d0e3ad92bc6163f85ded28b2bf62fa6cb8303",
+      "native_measurements": "474854f89365907dd0a45ca4918eecf150f6028a2653f5f1752192156c7b9e89",
+      "declarations": "5ab97c3232197ba9b627a0574329993d29573e981e5d195410d718f5748e7b16",
+      "conditions": "f747d1635c17aa660b840f037f3650f2d558eaa1af529ae629c7edaae6d17f85",
+      "bundle": "e48f6a34a18e2ae52c73749b09a4066cd0fd572f1cb5fbbb30b70fe36ee00ad2"
+    },
+    "runtime": {
+      "packages": {
+        "mujoco": "3.3.2",
+        "numpy": "1.26.4"
+      },
+      "python": "3.12.13",
+      "machine": "arm64",
+      "system": "Darwin"
+    },
+    "xml": "8ef5da6f5a985ec6c7c358bee7fab6e640f2bf9b4c16ce4d02e562c3e46150e5",
+    "libraries": {
+      "mujoco": "5e08acfa6222309e3d57abcdb7a1ecd1a5f6146ddea9fb8a349820eb1bd265ba",
+      "functions": "a61404027cdd95fa437c3fc0cfbeee5a1ed9025d30490822c4b54fa6fcb9c5f3",
+      "numpy": "a51276f3aab2d91051aa0ced3ddaa39a776ae60132ca4c07a91b82a8b7a92ea7"
+    },
+    "reset": [
+      0.0,
+      0.0,
+      -0.0010024539457590648,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "known_harness_mm_s": [
+    0,
+    20,
+    40,
+    60,
+    80,
+    100,
+    120
+  ],
+  "mode": "smoke"
+}
