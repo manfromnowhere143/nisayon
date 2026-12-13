@@ -1,0 +1,17 @@
+{
+  "schema": "nisayon.compound_change.decision_proof.v1",
+  "scope": "Exposed exact finite development controls; no physical or statistical coverage",
+  "unit": "um",
+  "threshold": 1400,
+  "cases": [
+    {"id": "separate_changes", "observed": [400, 800, 800], "predictions": {"additive": [400, 800, 800], "product": [400, 800, 800]}, "travel": {"additive": 1200, "product": 1600}, "error_bound": 50, "combined_reading": null, "confirmation": null},
+    {"id": "combined_supported", "observed": [400, 800, 800, 1200], "predictions": {"additive": [400, 800, 800, 1200], "product": [400, 800, 800, 1600]}, "travel": {"additive": 1200, "product": 1600}, "error_bound": 50, "combined_reading": 1200, "confirmation": {"reading": 1200, "error_bound": 50}},
+    {"id": "combined_rejected", "observed": [400, 800, 800, 1600], "predictions": {"additive": [400, 800, 800, 1200], "product": [400, 800, 800, 1600]}, "travel": {"additive": 1200, "product": 1600}, "error_bound": 50, "combined_reading": 1600, "confirmation": {"reading": 1600, "error_bound": 50}},
+    {"id": "incompatible_observation", "observed": [400, 800, 800, 1800], "predictions": {"additive": [400, 800, 800, 1200], "product": [400, 800, 800, 1600]}, "travel": {"additive": 1200, "product": 1600}, "error_bound": 50, "combined_reading": 1800, "confirmation": null},
+    {"id": "identified_but_interval_straddles", "observed": [400, 800, 800, 1350], "predictions": {"additive": [400, 800, 800, 1200], "product": [400, 800, 800, 1600]}, "travel": {"additive": 1200, "product": 1600}, "error_bound": 150, "combined_reading": 1350, "confirmation": {"reading": 1200, "error_bound": 50}},
+    {"id": "confirmation_absent", "observed": [400, 800, 800, 1200], "predictions": {"additive": [400, 800, 800, 1200], "product": [400, 800, 800, 1600]}, "travel": {"additive": 1200, "product": 1600}, "error_bound": 50, "combined_reading": 1200, "confirmation": null},
+    {"id": "confirmation_contradiction", "observed": [400, 800, 800, 1200], "predictions": {"additive": [400, 800, 800, 1200], "product": [400, 800, 800, 1600]}, "travel": {"additive": 1200, "product": 1600}, "error_bound": 50, "combined_reading": 1200, "confirmation": {"reading": 1600, "error_bound": 50}},
+    {"id": "shared_bias", "observed": [1300, 1300, 1300], "predictions": {"low_with_bias_plus200": [1300, 1300, 1300], "high_with_bias_minus200": [1300, 1300, 1300]}, "travel": {"low_with_bias_plus200": 1100, "high_with_bias_minus200": 1500}, "error_bound": 0, "combined_reading": null, "confirmation": null}
+  ],
+  "interpretation": "The shared-bias states encode the same nuisance across readings. Confirmation fields are exposed synthetic assertions, not evidence of physical freshness. Missing evidence is not numeric zero. This is a prospective addendum to the recovered six-case study, whose protocol and results remain unchanged."
+}
