@@ -6,6 +6,12 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+[Successive qualification](experiments/results/succession-2026-12-13/README.md)
+now runs one finite MuJoCo task with an immutable reference, a current parent,
+whole-trial restart and portable decision review. Two changes advanced, two
+failed protection and one remained unresolved. Fixed-stream decisions matched
+all comparators. Cumulative learning and owner value remain open.
+
 This map reconciles the retained work across the engine, model-integration,
 laboratory, Ricci and measurement workstreams. The dated
 [progress journal](PROGRESS.md) preserves their history; the

@@ -5,6 +5,17 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Inspect a succession of changes
+
+With the same locked source setup, run
+`uv run --frozen python examples/qualification/succession/review.py`.
+This reads the [pinned study](experiments/results/succession-2026-12-13/README.md)
+using the portable evaluator and a second calculation of the trajectory
+requirements. It requires no simulator. The report includes rejected and
+unresolved proposals. Exit zero means the retained decisions recomputed
+successfully. [Run a new campaign](../examples/qualification/succession/README.md)
+with the separate CPU profile.
+
 ## Current-source proof
 
 Use Python 3.12.13 and uv 0.11.28 in a clean checkout of the revision under review.

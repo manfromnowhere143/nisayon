@@ -1,5 +1,36 @@
 # Architecture
 
+## A persistent requirement across changes
+
+The [slider campaign](../examples/qualification/succession/README.md) composes
+the local declaration writer, condition reservations and bounded ZIP review.
+A stage binds the accepted receipt as well as the artifact. The root is always
+run again. A supported promotion receipt advances the head by definition.
+Rejected, unresolved and invalid decisions still extend the checkpoint.
+The [reader](../src/nisayon/engine/succession_review.py) rederives these transitions
+from measured steps. A final confirmation tests the last admitted change
+against its actual predecessor. The historic software SDK keeps its own semantics.
+
+```mermaid
+flowchart LR
+    accTitle: A transaction for each change
+    accDescr: The frozen root and current parent determine a stage. Every attempt is recorded before execution. The reader recomputes every trial and the complete admission rule. Only verified support changes the accepted parent.
+    R["Original rule and reserved resets"] --> S["Freeze candidate and expected parent"]
+    H["Accepted receipt"] --> S
+    S --> A["Record start before execution"]
+    A --> E["New closed-loop trial"]
+    E --> P["Measured successor states and forces"]
+    A --> U["Lost worker remains unknown"]
+    U -->|One whole retry| A
+    P --> V["Pure replay of all assignments"]
+    U -->|Retry exhausted| V
+    V --> C["Append decision under writer lock"]
+    C -->|Verified promotion| H
+    C --> B["Export history with a separately retained checkpoint"]
+```
+
+## Earlier inspection and review
+
 The [13 December review](engineering/ENGINE_REVIEW_2026-12-13.md#architecture-decision)
 proposed one replaceable statistical evidence provider. The subsequent
 [inspection example](../examples/qualification/sequential_audit/README.md)

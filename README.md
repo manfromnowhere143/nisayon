@@ -25,11 +25,18 @@ experimental economy, cumulative adaptation and the physical consequences of
 uncertainty. Each step has its own proof obligation; a better qualification
 mechanism has not yet been shown to produce a better learning system.
 
+In the [successive qualification study](docs/experiments/results/succession-2026-12-13/README.md),
+a controller reduced final error again. Its peak speed rose by only 32.51 mm/s
+over its parent on a retained reset, but by 153.47 mm/s over the original.
+The campaign rejected the change against the original 140 mm/s allowance.
+[Recompute the decisions](examples/qualification/succession/README.md) from
+the recorded simulation steps. The conventional script agreed and ran faster.
+
 The implemented system has three execution paths with distinct contracts:
 
 | Path | What runs | What the result can establish |
 | --- | --- | --- |
-| Closed-loop task experiments | A frozen learned policy in a pinned headless CPU robosuite/MuJoCo runtime, with paired confirmation | Task outcomes for the declared policy, intervention, conditions and simulator |
+| Closed-loop task experiments | A frozen policy in CPU robosuite/MuJoCo or a sequence of feedback changes on a guided MuJoCo slider | Task outcomes for the declared policy, intervention, conditions and simulator |
 | Native software qualification | Source-bound reference, control and candidate functions; captured calls and owner-file reads | The declared software obligation in the recorded environment |
 | Declared dependency checks | Input acquisition, check selection, partial reuse, scoring and required confirmation | Applicability and a scoped decision under an explicitly reviewed dependency model |
 
