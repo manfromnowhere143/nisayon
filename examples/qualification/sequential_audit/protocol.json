@@ -1,0 +1,149 @@
+{
+  "schema": "nisayon.study.sequential-accepted.v1",
+  "base": "4898201b41775978a64cd93df2ad5a08f02b67a7",
+  "scope": "Exposed development comparison of synthetic inspection records. No owner enrollment, hidden data, lab or deployment decision.",
+  "population": "40 distinct accepted inspection episodes per fixed configuration. Four session IDs. Simple random sampling without replacement over episodes. No extrapolation.",
+  "outcome": "Travel in micrometres equals speed in mm/s times exposure in ms. An observation above 1400 fails. Inspect at most 40 records. Support at most 8 failures. Reject above 8. Missing labels span both outcomes. Unknown error bound or invalid reference withholds.",
+  "design": "For the first r episodes use base speed 40, else 30. A doubles speed, B doubles exposure from 10. Stateless synthetic exposure calculation. Use one frozen order per distinct frame. Run a disjoint mandatory single new sentinel at the assigned speed under each configuration. Require both affirmative for support. Missing evidence withholds. A known adverse sentinel vetoes support.",
+  "risk": "Per single fixed frame and decision, strict 1/40 per direction, no indifference region, independent one-sided first-crossing budgets. No cross-frame family guarantee. A hard bound covers total binary mislabels in every prefix. Reference hashes are supplied premises.",
+  "methods": [
+    "full",
+    "dependency",
+    "sdk_fixed",
+    "sdk_sequential",
+    "native_sequential"
+  ],
+  "comparator": "Full reruns all 40. Dependency uses exact deterministic curtailment. SDK fixed uses assess_reference_sensitivity at its assigned size. Sequential provider and separate native reference use the same risk rule. All rerun mandatory confirmation. Reuse only on identical audited inputs. All label counts refer to fixture inspections.",
+  "arithmetic": "Exact reference over all K=0..40, full and 24-label cap, with binary truth. Compare expected reviews, incorrect support, incorrect rejection, unresolved and stopped decision disagreement where applicable. Compare with exact curtailment. Check all binary paths through N=10 and adversarial missingness and corruption at small N.",
+  "limits": "Report all cases including unresolved and any mismatches. Charge all calls. Owner effort, real acquisition and complete cost unknown. Integrate no production selector without demonstrated matched quality and value.",
+  "cases": [
+    [
+      "original",
+      "0",
+      40,
+      24,
+      "clean"
+    ],
+    [
+      "speed",
+      "A",
+      40,
+      25,
+      "clean"
+    ],
+    [
+      "exposure",
+      "B",
+      40,
+      26,
+      "clean"
+    ],
+    [
+      "combined",
+      "AB",
+      40,
+      27,
+      "clean"
+    ],
+    [
+      "benign",
+      "AB",
+      0,
+      28,
+      "clean"
+    ],
+    [
+      "unrelated",
+      "AB",
+      0,
+      29,
+      "clean"
+    ],
+    [
+      "scorer_only",
+      "AB",
+      0,
+      32,
+      "strict_sentinel"
+    ],
+    [
+      "failed_confirmation",
+      "AB",
+      0,
+      36,
+      "clean"
+    ],
+    [
+      "missing_confirmation",
+      "AB",
+      0,
+      null,
+      "clean"
+    ],
+    [
+      "limit",
+      "AB",
+      8,
+      31,
+      "clean"
+    ],
+    [
+      "over_limit",
+      "AB",
+      9,
+      33,
+      "clean"
+    ],
+    [
+      "shared_error",
+      "AB",
+      9,
+      34,
+      "one_wrong"
+    ],
+    [
+      "straddling",
+      "AB",
+      8,
+      35,
+      "ambiguous"
+    ],
+    [
+      "missing",
+      "AB",
+      40,
+      23,
+      "unmeasured"
+    ],
+    [
+      "bad_reference",
+      "AB",
+      0,
+      22,
+      "invalid"
+    ],
+    [
+      "unknown_bound",
+      "AB",
+      0,
+      21,
+      "unspecified"
+    ]
+  ],
+  "case_fields": [
+    "id",
+    "configuration",
+    "r",
+    "sentinel_base_speed",
+    "control"
+  ],
+  "controls": {
+    "strict_sentinel": "Only the separate sentinel score changes to 1200 um. Existing diagnostic rule stays fixed.",
+    "one_wrong": "First failing episode by identity labelled success, joint binary error bound one.",
+    "ambiguous": "All nonfailures unclear.",
+    "unmeasured": "All labels unmeasured.",
+    "invalid": "Every returned label invalid.",
+    "unspecified": "No justified bound.",
+    "clean": "Exact authored labels with explicit zero-error premise."
+  }
+}
