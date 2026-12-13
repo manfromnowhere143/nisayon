@@ -94,9 +94,9 @@ flowchart TB
     accDescr: An engineer owns the deployment, dependency declarations and acceptance rule. Explicit commands enter one of three implemented qualification paths. Each retains its own records. The separate camera study retains image fits, pose hypotheses and numerical checks, with metric qualification unresolved. Scoped readers inspect protocol-specific records. Captured measurement checks can supply declared check inputs. Finite predictive analysis returns conditional bounds; its predictor integration remains proposed. These paths do not form a general autonomous dispatcher or grant deployment acceptance by themselves.
     O["ENGINEER / OWNER<br/>deployment · individual or combined change · acceptance rule"]:::contract
     L["Closed-loop task pairs<br/>policy + simulator"]:::execution
-    N["Native comparisons<br/>reference · control · candidate"]:::execution
+    N["Native software · SDK and CLI<br/>reference · control · candidate"]:::execution
     Q["Declared checks<br/>bind · select · run or reuse"]:::execution
-    Audit["Accepted episodes · offline example<br/>frozen draw order + stopping rule"]:::record --> Q
+    Audit["Offline inspection example<br/>fixed · curtailed · sequential"]:::record --> Q
     O --> L
     O --> N
     O --> Q
@@ -254,6 +254,8 @@ the learned-policy experiments and the next cumulative-learning test.
 
 | Question | Start here |
 |---|---|
+| Did the candidate fail, or was the input invalid? | [SDK and CLI decision path](docs/REVIEWER.md#read-the-decision) and [installed-wheel checks](docs/reviews/sdk-cli-publication-2026-12-13/README.md). |
+| When can the next inspection stop? | [Replay a saved review](examples/qualification/sequential_audit/README.md#use-one-plan) or examine [the exact risk of an early decision](docs/experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes). |
 | What runs, and where are its boundaries? | [Implemented modules and data flow](docs/ARCHITECTURE.md#implemented-code-and-data-flow), followed by the proposed architecture. |
 | What makes a correction acceptable? | [Fresh-confirmation obligation](docs/evaluation/CONFIRMATION_OBLIGATION.md), [assessment code](src/nisayon/evaluation/confirmation.py) and [failure paths](tests/evaluation/). |
 | What did the comparisons actually show? | [Results below](#what-the-experiments-found), [complete experiment index](docs/experiments/README.md), and each result's protocol, retained failures and reproduction commands. |
@@ -262,6 +264,15 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**13 December — distinguish a rejected change from an invalid request.**
+An invalid case could make `nisayon qualify` exit with the same status as a
+failed candidate. Both [qualification commands](docs/QUICKSTART.md#exercise-rejection-and-reuse)
+now return exit 2 for the malformed cases and reserve exit 1 for a valid
+rejection. The [installation check](scripts/verify_installed_sdk.py) runs the
+packaged example, compares both commands with the SDK and rechecks the
+exported result after the original source moves. See the
+[verification record](docs/reviews/sdk-cli-publication-2026-12-13/README.md).
 
 **13 December — when can an inspection stop early?** A
 [runnable audit](examples/qualification/sequential_audit/README.md) tests a conveyor and
@@ -278,9 +289,8 @@ confirmation still runs, and complete engineering cost remains unknown.
 [research review](docs/engineering/ENGINE_REVIEW_2026-12-13.md) maps all 25
 engineering areas and the SDK and CLI against retained evidence and current
 public alternatives. Combined-skill validation and sequential policy evaluation
-already have strong comparators. The decision is to keep the existing engine
-and qualify a narrow statistical evidence provider before considering runtime
-integration. Exact controls expose optional-stopping and session-confounding
+already have strong comparators. The review led to the optional inspection
+example above. Exact controls expose optional-stopping and session-confounding
 failures; 318 focused tests and a fresh installed-wheel reviewer proof pass.
 These are software and research results, with no new physical or complete-cost
 advantage established.

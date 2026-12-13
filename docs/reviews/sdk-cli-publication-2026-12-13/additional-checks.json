@@ -1,0 +1,465 @@
+{
+  "schema": "nisayon.qualify-cli-controls.v1",
+  "source_wheel": "58ecb766aabaed101c2cb5f8a163284262077f96fc6ec5533c4e78d28df75d3d",
+  "first_confirmation": {
+    "case": "First declared confirmation. Exact expected action had integer zero instead of the float returned by the owner function.",
+    "reference_oracle_difference": {
+      "candidate": 0.0,
+      "path": "/action/1",
+      "reason": "value",
+      "reference": 0
+    },
+    "obligations": [
+      "reference_failed_declared_oracle"
+    ],
+    "software_decision": "unresolved",
+    "reason_for_new_run": "Correct the authored expectation to 0.0 in both confirmation cases. Preserve original observations and the exact comparator."
+  },
+  "installed_runs": {
+    "3.12": {
+      "two_stage": {
+        "interpreter": "3.12",
+        "case": "Installed normalization example, disjoint single-probe confirmations",
+        "conditions": [
+          [
+            -10,
+            10,
+            30
+          ],
+          [
+            -20,
+            10,
+            40
+          ]
+        ],
+        "calls": [
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "example",
+              "owner test \u0394"
+            ],
+            "exit": 0
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "owner test \u0394/case.json",
+              "--project",
+              "owner test \u0394",
+              "--condition-store",
+              "conditions",
+              "--out",
+              "first",
+              "--confirmation",
+              "first.json"
+            ],
+            "exit": 0,
+            "software_decision": "adopt",
+            "deployment_decision": "unresolved",
+            "investigation_action": "run",
+            "new_native_attempts": 9,
+            "reused_native_attempts": 0,
+            "stages": {
+              "investigation": "adopt",
+              "confirmation": "adopt"
+            }
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "owner test \u0394/case.json",
+              "--project",
+              "owner test \u0394",
+              "--condition-store",
+              "conditions",
+              "--out",
+              "next",
+              "--confirmation",
+              "second.json",
+              "--previous",
+              "first/investigation"
+            ],
+            "exit": 0,
+            "software_decision": "adopt",
+            "deployment_decision": "unresolved",
+            "investigation_action": "reuse",
+            "new_native_attempts": 3,
+            "reused_native_attempts": 6,
+            "stages": {
+              "investigation": "adopt",
+              "confirmation": "adopt"
+            }
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "owner test \u0394/case.json",
+              "--project",
+              "owner test \u0394",
+              "--condition-store",
+              "conditions",
+              "--out",
+              "duplicate",
+              "--confirmation",
+              "second.json",
+              "--previous",
+              "first/investigation"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "review-change",
+              "next"
+            ],
+            "exit": 0,
+            "software_decision": "adopt",
+            "deployment_decision": "unresolved",
+            "investigation_action": "reuse",
+            "new_native_attempts": 3,
+            "reused_native_attempts": 6,
+            "stages": {
+              "investigation": "adopt",
+              "confirmation": "adopt"
+            }
+          }
+        ],
+        "refused_repeated_condition": true,
+        "review_without_original_sources_or_native_stores": true
+      },
+      "audit": [
+        {
+          "command": "reader/recheck.py",
+          "exit": 0,
+          "schema": null,
+          "review": null,
+          "verified_cases": 80
+        },
+        {
+          "command": "reader/verify.py",
+          "exit": 1,
+          "schema": null,
+          "review": "matched",
+          "verified_cases": null
+        },
+        {
+          "command": "review-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_bundle_review.v1",
+          "review": "verified",
+          "verified_cases": null
+        },
+        {
+          "command": "summarize-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_summary.v1",
+          "review": null,
+          "verified_cases": null
+        },
+        {
+          "command": "explain-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_explanation.v1",
+          "review": null,
+          "verified_cases": null
+        },
+        {
+          "command": "import-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_import.v1",
+          "review": null,
+          "verified_cases": null
+        },
+        {
+          "command": "summarize-check-bundle",
+          "exit": 2,
+          "schema": null,
+          "review": null,
+          "verified_cases": null
+        }
+      ],
+      "help_paths": 45,
+      "argument_errors": 6
+    },
+    "3.13": {
+      "two_stage": {
+        "interpreter": "3.13",
+        "case": "Installed normalization example, disjoint single-probe confirmations",
+        "conditions": [
+          [
+            -10,
+            10,
+            30
+          ],
+          [
+            -20,
+            10,
+            40
+          ]
+        ],
+        "calls": [
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "example",
+              "owner test \u0394"
+            ],
+            "exit": 0
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "owner test \u0394/case.json",
+              "--project",
+              "owner test \u0394",
+              "--condition-store",
+              "conditions",
+              "--out",
+              "first",
+              "--confirmation",
+              "first.json"
+            ],
+            "exit": 0,
+            "software_decision": "adopt",
+            "deployment_decision": "unresolved",
+            "investigation_action": "run",
+            "new_native_attempts": 9,
+            "reused_native_attempts": 0,
+            "stages": {
+              "investigation": "adopt",
+              "confirmation": "adopt"
+            }
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "owner test \u0394/case.json",
+              "--project",
+              "owner test \u0394",
+              "--condition-store",
+              "conditions",
+              "--out",
+              "next",
+              "--confirmation",
+              "second.json",
+              "--previous",
+              "first/investigation"
+            ],
+            "exit": 0,
+            "software_decision": "adopt",
+            "deployment_decision": "unresolved",
+            "investigation_action": "reuse",
+            "new_native_attempts": 3,
+            "reused_native_attempts": 6,
+            "stages": {
+              "investigation": "adopt",
+              "confirmation": "adopt"
+            }
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "owner test \u0394/case.json",
+              "--project",
+              "owner test \u0394",
+              "--condition-store",
+              "conditions",
+              "--out",
+              "duplicate",
+              "--confirmation",
+              "second.json",
+              "--previous",
+              "first/investigation"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "review-change",
+              "next"
+            ],
+            "exit": 0,
+            "software_decision": "adopt",
+            "deployment_decision": "unresolved",
+            "investigation_action": "reuse",
+            "new_native_attempts": 3,
+            "reused_native_attempts": 6,
+            "stages": {
+              "investigation": "adopt",
+              "confirmation": "adopt"
+            }
+          }
+        ],
+        "refused_repeated_condition": true,
+        "review_without_original_sources_or_native_stores": true
+      },
+      "audit": [
+        {
+          "command": "reader/recheck.py",
+          "exit": 0,
+          "schema": null,
+          "review": null,
+          "verified_cases": 80
+        },
+        {
+          "command": "reader/verify.py",
+          "exit": 1,
+          "schema": null,
+          "review": "matched",
+          "verified_cases": null
+        },
+        {
+          "command": "review-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_bundle_review.v1",
+          "review": "verified",
+          "verified_cases": null
+        },
+        {
+          "command": "summarize-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_summary.v1",
+          "review": null,
+          "verified_cases": null
+        },
+        {
+          "command": "explain-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_explanation.v1",
+          "review": null,
+          "verified_cases": null
+        },
+        {
+          "command": "import-check-bundle",
+          "exit": 0,
+          "schema": "nisayon.qualification.check_import.v1",
+          "review": null,
+          "verified_cases": null
+        },
+        {
+          "command": "summarize-check-bundle",
+          "exit": 2,
+          "schema": null,
+          "review": null,
+          "verified_cases": null
+        }
+      ],
+      "help_paths": 45,
+      "argument_errors": 6
+    }
+  },
+  "reviewer": {
+    "schema": "nisayon.reviewer-proof.v1",
+    "status": "passed",
+    "software_positive": "adopt",
+    "wrong_candidate": "reject",
+    "missing_seal": "unresolved",
+    "portable_review_without_owner_source": "adopt",
+    "deployment_decision": "unresolved",
+    "scope": "Two exposed pure-Python probes; no learned policy, simulation or hardware result",
+    "python": "3.12.13",
+    "platform": "macOS-14.4-arm64-arm-64bit",
+    "elapsed_seconds": 8.721661125018727,
+    "archive_bytes": 100747,
+    "archive_sha256": "b7609908de37510d935727e833c1a688e0157dce1f14323f52405487510b3887"
+  },
+  "diagram_checks": [
+    {
+      "path": "README.md",
+      "block": 1,
+      "source_sha256": "bcc538687d30ce0d3ed97631e01e9342fcbe4d35ee2f89623b2938b354dfb56b",
+      "rendered": true
+    },
+    {
+      "path": "README.md",
+      "block": 2,
+      "source_sha256": "f853afc8d04274d104689ed445d15143bc3576148f56e5d14853c54424d041a2",
+      "rendered": true
+    },
+    {
+      "path": "README.md",
+      "block": 3,
+      "source_sha256": "f8409ae7c0680482ac6adafc34761f0d1e82a88edd421a9d0e11694f5fc828c6",
+      "rendered": true
+    },
+    {
+      "path": "README.md",
+      "block": 4,
+      "source_sha256": "bcf18c5abdc6aaef3875bbcd24abdf8dab61cc5917c779d80d3160cf12cee119",
+      "rendered": true
+    },
+    {
+      "path": "README.md",
+      "block": 5,
+      "source_sha256": "c7090f9d1b32132a16c529c86d0d1e5e5b5e18d8f72d3f10b6d88adbe100bf17",
+      "rendered": true
+    },
+    {
+      "path": "docs/REVIEWER.md",
+      "block": 1,
+      "source_sha256": "21b23344726958a49793b188cd77a18b1be958b3c92a686f4d8f9f16ef7a257f",
+      "rendered": true,
+      "additional_views": [
+        "360 px light",
+        "360 px dark"
+      ]
+    },
+    {
+      "path": "examples/qualification/sequential_audit/README.md",
+      "block": 1,
+      "source_sha256": "39a0951f014bb8eae95e4d3557030191f7aae6538c6bb11e4c5bc9427b7288ad",
+      "rendered": true
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "block": 1,
+      "source_sha256": "b807daefb0a735619f61d8559f0d8e567e2f72ae424dea94b924da881426e986",
+      "rendered": true
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "block": 2,
+      "source_sha256": "41edad96fc0495ea36d150e61535a0a964438106fea7ba6bc480b7655db8190d",
+      "rendered": true
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "block": 3,
+      "source_sha256": "ce9630722d8c20d202aac0db19e1e6369e8d438403c63f09d0e0dd3e7527eda4",
+      "rendered": true
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "block": 4,
+      "source_sha256": "095dad3e7ed52fbf56416cb6ca5364d6499e8fcf928ea0564297950ed5366fa0",
+      "rendered": true
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "block": 5,
+      "source_sha256": "9d2a27f3d38a25f9de8f9d8840c3a878dfa04e23affe5b8ea42577a7fb6187ba",
+      "rendered": true
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "block": 6,
+      "source_sha256": "3a2a8db664c00398955bb88fd4856c885e1ec96f2824098cffdef082947f0406",
+      "rendered": true
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "block": 7,
+      "source_sha256": "a61bf2c552dcfebdeb5a5c57dcf5b8b40d96e0b51f30c00f894a168e0764a7af",
+      "rendered": true
+    }
+  ]
+}

@@ -10,6 +10,45 @@ import pytest
 from nisayon.qualification import CaseSpec, inspect_bundle, inspect_run, workflow
 
 
+@pytest.mark.parametrize("field", ["contract", "feedback", "effects"])
+@pytest.mark.parametrize("confirmation", [False, True])
+def test_malformed_case_is_invocation_error_on_both_commands(native, tmp_path, field, confirmation):
+    declaration, context = native
+    valid = tmp_path / "case.json"
+    valid.write_text(json.dumps(declaration))
+    malformed = tmp_path / "malformed.json"
+    declaration[field] = {"kind": []} if field == "contract" else {}
+    malformed.write_text(json.dumps(declaration))
+    with pytest.raises((TypeError, ValueError)):
+        CaseSpec.read(malformed)
+
+    store = tmp_path / "conditions"
+    errors = []
+    for module in ("nisayon.qualification.cli", "nisayon.cli"):
+        output = tmp_path / module
+        args = [
+            sys.executable,
+            "-m",
+            module,
+            "qualify",
+            str(valid if confirmation else malformed),
+            "--project",
+            str(context.project),
+            "--out",
+            str(output),
+        ]
+        if confirmation:
+            args += ["--confirmation", str(malformed), "--condition-store", str(store)]
+        process = subprocess.run(args, cwd=tmp_path, capture_output=True, text=True, timeout=30)
+        assert not output.exists() and not store.exists()
+        assert process.returncode == 2, process.stderr
+        assert not process.stdout
+        diagnostic = json.loads(process.stderr)
+        assert set(diagnostic) == {"error"} and diagnostic["error"]
+        errors.append(diagnostic)
+    assert errors[0] == errors[1]
+
+
 @pytest.mark.parametrize("module", ["nisayon.cli", "nisayon.qualification.cli"])
 @pytest.mark.parametrize(
     ("change", "expected", "code"),

@@ -1,0 +1,175 @@
+{
+  "schema": "nisayon.installed-qualification.v1",
+  "wheel_sha256": "58ecb766aabaed101c2cb5f8a163284262077f96fc6ec5533c4e78d28df75d3d",
+  "version": "0.2.0",
+  "compared_files": 159,
+  "python": "3.13.14",
+  "platform": "macOS-14.4-arm64-arm-64bit-Mach-O",
+  "calls": [
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "example",
+        "owner"
+      ],
+      "exit": 0
+    },
+    {
+      "command": "python",
+      "args": [
+        "-I",
+        "owner/sdk_example.py",
+        "--out",
+        "sdk"
+      ],
+      "exit": 0,
+      "software_decision": "adopt"
+    },
+    {
+      "command": "nisayon",
+      "args": [
+        "qualify",
+        "owner/case.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-adopt"
+      ],
+      "exit": 0,
+      "software_decision": "adopt"
+    },
+    {
+      "command": "nisayon",
+      "args": [
+        "qualify",
+        "wrong.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-reject"
+      ],
+      "exit": 1,
+      "software_decision": "reject"
+    },
+    {
+      "command": "nisayon",
+      "args": [
+        "qualify",
+        "unknown.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-unresolved"
+      ],
+      "exit": 3,
+      "software_decision": "unresolved"
+    },
+    {
+      "command": "nisayon",
+      "args": [
+        "qualify",
+        "invalid.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-invalid"
+      ],
+      "exit": 2
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "qualify",
+        "owner/case.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-qualify-adopt"
+      ],
+      "exit": 0,
+      "software_decision": "adopt"
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "qualify",
+        "wrong.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-qualify-reject"
+      ],
+      "exit": 1,
+      "software_decision": "reject"
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "qualify",
+        "unknown.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-qualify-unresolved"
+      ],
+      "exit": 3,
+      "software_decision": "unresolved"
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "qualify",
+        "invalid.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-qualify-invalid"
+      ],
+      "exit": 2
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "qualify",
+        "owner/case.json",
+        "--project",
+        "owner",
+        "--out",
+        "nisayon-adopt"
+      ],
+      "exit": 2
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "inspect",
+        "incomplete"
+      ],
+      "exit": 3,
+      "software_decision": "unresolved"
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "review",
+        "nisayon-adopt/review.nisayon.zip",
+        "--sha256",
+        "409b6c0bbd1d61bba115df2b3f6ecf2488265af1de8b7e9a9285b2bafaa47a1b"
+      ],
+      "exit": 0,
+      "software_decision": "adopt"
+    },
+    {
+      "command": "nisayon-qualify",
+      "args": [
+        "review",
+        "nisayon-adopt/review.nisayon.zip",
+        "--sha256",
+        "8810ad581e59f2bc3928b261707a71308f7e139eb04820366dc4d5c18d980225"
+      ],
+      "exit": 2
+    }
+  ],
+  "status": "passed",
+  "scope": "Installed software on exposed normalization vectors. Deployment stays unresolved."
+}

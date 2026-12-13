@@ -3,6 +3,12 @@
 The exposed normalization example requires no model download, simulator or GPU.
 It checks a local software relation and leaves deployment unresolved.
 
+For the current checkout, see the [decision diagram](REVIEWER.md#read-the-decision)
+and [installed-wheel procedure](reviews/sdk-cli-publication-2026-12-13/README.md).
+For a finite inspection after a change, the
+[audit example](../examples/qualification/sequential_audit/README.md) includes
+an interrupted review, a pinned continuation and a separate reader.
+
 For a current source checkout, start with the [reviewer proof](REVIEWER.md): one
 command exercises adoption, rejection, missing-evidence refusal and portable
 review. Its installer and reader must come from the same source revision.
@@ -128,6 +134,14 @@ Copy `case.json` to a new case and change only the candidate callable to
 `reject` and CLI exit 1. Exit 3 means unresolved; exit 2 indicates an invocation
 or malformed-input error. Read the JSON outcome rather than treating every
 nonzero exit as the same event.
+
+On current source, both qualification commands reject malformed declarations
+before creating a run or reserving confirmation conditions. For example,
+`contract.kind` must be a string. A JSON array in its place produces a
+diagnostic on standard error and no decision on standard output. Argument
+syntax errors use argparse's usage text. Python callers should handle
+`ValueError` and `TypeError` when parsing a declaration and `OSError` when
+reading a file.
 
 To inspect applicability without rerunning:
 

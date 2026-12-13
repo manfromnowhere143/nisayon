@@ -1,12 +1,13 @@
 # Architecture
 
 The [13 December review](engineering/ENGINE_REVIEW_2026-12-13.md#architecture-decision)
-retains the current kernel and proposes one replaceable statistical evidence
-provider behind existing declared checks. Its diagram separates that proposed
-provider from implemented capture, confirmation and portable review. The
-[SDK and CLI assessment](engineering/SDK_CLI_REVIEW_2026-12-13.md) adds current
-installation and failure-path evidence; neither review adds a runtime API or
-changes acceptance authority.
+proposed one replaceable statistical evidence provider. The subsequent
+[inspection example](../examples/qualification/sequential_audit/README.md)
+implements that proposal through declared checks. A conventional implementation
+matched its decisions and label count. The production kernel remains unchanged.
+The [installed SDK and CLI check](reviews/sdk-cli-publication-2026-12-13/README.md)
+covers the Python interface, two console commands and the distinction between
+malformed input and a rejected change.
 
 The [contribution memory interface](CONTRIBUTION_MEMORY.md) now prepares bounded,
 source-bound procedure candidates for the existing engagement investigator.
@@ -320,7 +321,7 @@ flowchart TB
 | Inspect | Implementation | Verification and limit |
 |---|---|---|
 | Workspace entry points | [CLI](../src/nisayon/cli.py), [MCP](../src/nisayon/mcp_server.py), [workspace](../src/nisayon/workspace.py) | [Workspace tests](../tests/test_workspace.py); developer permissions do not isolate evaluation answers. |
-| Native software qualification | [SDK and CLI](NATIVE_QUALIFICATION.md), [runner](../src/nisayon/qualification/runner.py), [read witness](../src/nisayon/qualification/reads.py) | [Controls](../tests/qualification/); exact source, data and environment identities, observed calls and bounded owner reads. Software acceptance leaves deployment unresolved. |
+| Native software qualification | [SDK and CLI](NATIVE_QUALIFICATION.md), [runner](../src/nisayon/qualification/runner.py), [read witness](../src/nisayon/qualification/reads.py) | [Controls](../tests/qualification/) and [installed commands](REVIEWER.md#read-the-decision). Exact source, data and environment identities, observed calls and bounded owner reads. Software acceptance leaves deployment unresolved. |
 | Evidence review and reuse | [Portable reader](../src/nisayon/qualification/bundle.py), [applicability](../src/nisayon/qualification/reuse.py) | [Portable review contract](PORTABLE_REVIEW.md); no owner code executes during review. Procedure, observations and verdict have separate reuse requirements. |
 | Complete owner cost | [Cost target](COST_TARGET.md), [active-effort recorder](../examples/qualification/owner_effort/README.md), [prospective comparison](OWNER_COMPARISON.md) | Setup, retries, review and declared charges are included; missing costs stay unknown. The twofold target remains unproven. |
 | Closed-loop execution and retention | [Execution store](../src/nisayon/engine/execution_store.py), [Lift adapter](../src/nisayon/engine/lift.py), [history](../src/nisayon/engine/history.py) | [Execution tests](../tests/engine/); the measured physical model is the pinned simulator, not a hardware guarantee. |

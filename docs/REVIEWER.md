@@ -47,6 +47,45 @@ archive contracts are not all in that wheel. Record a source commit, not merely
 the version string. Use the CLI reader from the producing revision for this proof;
 direct import of its archive into the published browser is not qualified here.
 
+## Read the decision
+
+The current-source commands `nisayon qualify` and `nisayon-qualify qualify`
+share one qualification workflow. An invocation error leaves the candidate
+unjudged. A completed rejection means a valid comparison failed its stated
+requirement. Keep unresolved evidence separate from both.
+
+```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 22
+    rankSpacing: 30
+    padding: 9
+---
+flowchart TB
+    accTitle: Qualification command outcomes
+    accDescr: An invalid declaration exits 2 without execution. Otherwise the SDK runs the checks and reviews their evidence. Insufficient evidence exits 3. Valid evidence leads to rejection at exit 1 or scoped adoption at exit 0. None authorizes deployment.
+    C["nisayon qualify<br/>nisayon-qualify qualify"]:::entry --> V{"Valid<br/>input?"}:::test
+    V -->|No| X["2 · Input error"]:::gate
+    V -->|Yes| S["SDK checks<br/>and review"]:::entry
+    S --> Q{"Enough<br/>evidence?"}:::test
+    Q -->|Yes| T{"Requirement<br/>met?"}:::test
+    Q -->|No| U["3 · Unresolved"]:::gate
+    T -->|No| R["1 · Reject"]:::reject
+    T -->|Yes| A["0 · Adopt<br/>in scope"]:::adopt
+    classDef entry fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef test fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#945909,color:#533600,stroke-width:1.5px
+    classDef reject fill:#fff0ed,stroke:#a0483a,color:#61271e,stroke-width:1.5px
+    classDef adopt fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+```
+
+The [wheel verification procedure](reviews/sdk-cli-publication-2026-12-13/README.md)
+exercises these outcomes through installed commands. The Python SDK returns
+assessments or raises exceptions. It does not assign process exits. These
+exit meanings apply to qualification. A transport or record verification
+command can succeed while its packet contains a rejection.
+
 ## Inspect the scientific result separately
 
 The [combined-change example](../examples/qualification/compound_change/README.md)

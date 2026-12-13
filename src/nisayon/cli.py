@@ -107,7 +107,12 @@ def main() -> None:
             case "qualify":
                 from .qualification.cli import qualification_command
 
-                result, exit_code = qualification_command(args)
+                # Match nisayon-qualify's input errors here only. Exit 1 is
+                # reserved for a completed rejection, never a malformed case.
+                try:
+                    result, exit_code = qualification_command(args)
+                except (KeyError, TypeError) as error:
+                    raise ValueError(str(error)) from error
             case "start":
                 result = records.context(root, args.focus)
                 if not args.json:

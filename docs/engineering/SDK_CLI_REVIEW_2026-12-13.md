@@ -1,5 +1,12 @@
 # SDK and CLI contract review
 
+**Follow-up on 13 December.** [Installed-wheel verification](../reviews/sdk-cli-publication-2026-12-13/README.md)
+found an exception to the exit contract below. Three malformed fields produced
+a traceback and exit 1 on the workspace command. The correction and six
+regressions preserve exit 2 for these inputs. Both packaged commands and
+the SDK example ran on macOS arm64 with Python 3.12.13 and 3.13.14. The
+earlier measurements below remain specific to their source revision.
+
 **13 December 2026 · current-source software review.**
 
 Retain the existing Python SDK and thin command-line entry points. Their useful
