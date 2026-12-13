@@ -1,0 +1,290 @@
+{
+  "schema": "nisayon.research.frontier-boundaries.v1",
+  "source_sha256": "796f9bf52cb8119a09cd11467d5a0f18ebc2e70f4852104c1bcf27caf6a72566",
+  "study": "exposed_development_controls",
+  "optional_stopping_premises": "independent fair Bernoulli trials; fixed null and score; no drift",
+  "nominal_alpha": {
+    "numerator": "1",
+    "denominator": "20",
+    "approximate": 0.05
+  },
+  "optional_stopping": [
+    {
+      "horizon": 20,
+      "fixed_terminal_false_rejection": {
+        "numerator": "5425",
+        "denominator": "131072",
+        "approximate": 0.04138946533203125
+      },
+      "inspect_fixed_test_every_prefix_false_rejection": {
+        "numerator": "27949",
+        "denominator": "262144",
+        "approximate": 0.10661697387695312
+      },
+      "mixture_every_prefix_false_rejection": {
+        "numerator": "2937",
+        "denominator": "131072",
+        "approximate": 0.02240753173828125
+      }
+    },
+    {
+      "horizon": 40,
+      "fixed_terminal_false_rejection": {
+        "numerator": "5288280983",
+        "denominator": "137438953472",
+        "approximate": 0.03847730828420026
+      },
+      "inspect_fixed_test_every_prefix_false_rejection": {
+        "numerator": "21098096309",
+        "denominator": "137438953472",
+        "approximate": 0.15350885448424378
+      },
+      "mixture_every_prefix_false_rejection": {
+        "numerator": "7436362077",
+        "denominator": "274877906944",
+        "approximate": 0.027053327637986513
+      }
+    },
+    {
+      "horizon": 100,
+      "fixed_terminal_false_rejection": {
+        "numerator": "1394423591691480037316962055",
+        "denominator": "39614081257132168796771975168",
+        "approximate": 0.03520020021770481
+      },
+      "inspect_fixed_test_every_prefix_false_rejection": {
+        "numerator": "1125608906640421505256905041",
+        "denominator": "4951760157141521099596496896",
+        "approximate": 0.22731490842040225
+      },
+      "mixture_every_prefix_false_rejection": {
+        "numerator": "4923326164558702551260798057",
+        "denominator": "158456325028528675187087900672",
+        "approximate": 0.031070556278976563
+      }
+    }
+  ],
+  "independent_path_enumeration": {
+    "methods": 2,
+    "horizons": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "status": "agreed"
+  },
+  "session_aliasing": {
+    "target_population": "Equal-weight mixture of session_1 and session_2",
+    "observation_model": "Independent Bernoulli draws in each observed policy/session cell",
+    "observed_assignment": {
+      "A": "session_1",
+      "B": "session_2"
+    },
+    "worlds": {
+      "one": {
+        "rate": {
+          "A": {
+            "numerator": "4",
+            "denominator": "5",
+            "approximate": 0.8
+          },
+          "B": {
+            "numerator": "3",
+            "denominator": "5",
+            "approximate": 0.6
+          }
+        },
+        "session_shift": {
+          "session_1": {
+            "numerator": "0",
+            "denominator": "1",
+            "approximate": 0.0
+          },
+          "session_2": {
+            "numerator": "0",
+            "denominator": "1",
+            "approximate": 0.0
+          }
+        }
+      },
+      "two": {
+        "rate": {
+          "A": {
+            "numerator": "3",
+            "denominator": "5",
+            "approximate": 0.6
+          },
+          "B": {
+            "numerator": "4",
+            "denominator": "5",
+            "approximate": 0.8
+          }
+        },
+        "session_shift": {
+          "session_1": {
+            "numerator": "1",
+            "denominator": "5",
+            "approximate": 0.2
+          },
+          "session_2": {
+            "numerator": "-1",
+            "denominator": "5",
+            "approximate": -0.2
+          }
+        }
+      }
+    },
+    "same_observed_laws": true,
+    "best_target_population_policy": {
+      "one": "A",
+      "two": "B"
+    },
+    "conclusion": "More samples in these single-policy sessions cannot distinguish the worlds"
+  },
+  "absolute_requirement": {
+    "loose_ceiling": {
+      "schema": "nisayon.predictive.sufficiency.v1",
+      "status": "bounded_within_supplied_scenarios",
+      "candidate_actions": [
+        "A"
+      ],
+      "shared_declared_admissible_actions": [
+        "A",
+        "B"
+      ],
+      "bounds": {
+        "A": {
+          "worst_regret": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "worst_absolute_loss": {
+            "numerator": "8",
+            "denominator": "1"
+          },
+          "regret_witnesses": [
+            {
+              "scenario": "declared_world",
+              "comparator": "A"
+            }
+          ],
+          "absolute_loss_witnesses": [
+            "declared_world"
+          ],
+          "meets_declared_limits": true
+        },
+        "B": {
+          "worst_regret": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "worst_absolute_loss": {
+            "numerator": "9",
+            "denominator": "1"
+          },
+          "regret_witnesses": [
+            {
+              "scenario": "declared_world",
+              "comparator": "A"
+            }
+          ],
+          "absolute_loss_witnesses": [
+            "declared_world"
+          ],
+          "meets_declared_limits": false
+        }
+      },
+      "regret_tolerance": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "absolute_loss_ceiling": {
+        "numerator": "9",
+        "denominator": "1"
+      },
+      "coverage": "not_established",
+      "task_confirmation": "not_assessed",
+      "physical_authorization": "not_assessed",
+      "scope": "exact finite supplied losses and admissibility; no probability or physical guarantee"
+    },
+    "strict_ceiling": {
+      "schema": "nisayon.predictive.sufficiency.v1",
+      "status": "unresolved_within_supplied_scenarios",
+      "candidate_actions": [],
+      "shared_declared_admissible_actions": [
+        "A",
+        "B"
+      ],
+      "bounds": {
+        "A": {
+          "worst_regret": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "worst_absolute_loss": {
+            "numerator": "8",
+            "denominator": "1"
+          },
+          "regret_witnesses": [
+            {
+              "scenario": "declared_world",
+              "comparator": "A"
+            }
+          ],
+          "absolute_loss_witnesses": [
+            "declared_world"
+          ],
+          "meets_declared_limits": false
+        },
+        "B": {
+          "worst_regret": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "worst_absolute_loss": {
+            "numerator": "9",
+            "denominator": "1"
+          },
+          "regret_witnesses": [
+            {
+              "scenario": "declared_world",
+              "comparator": "A"
+            }
+          ],
+          "absolute_loss_witnesses": [
+            "declared_world"
+          ],
+          "meets_declared_limits": false
+        }
+      },
+      "regret_tolerance": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "absolute_loss_ceiling": {
+        "numerator": "5",
+        "denominator": "1"
+      },
+      "coverage": "not_established",
+      "task_confirmation": "not_assessed",
+      "physical_authorization": "not_assessed",
+      "scope": "exact finite supplied losses and admissibility; no probability or physical guarantee"
+    }
+  },
+  "limits": [
+    "Finite enumeration is not a proof of coverage at unbounded horizons.",
+    "The mixture guarantee uses a nonnegative martingale and Ville's inequality under stated premises.",
+    "No power, cost, optimal-allocation or physical-reliability advantage is measured.",
+    "This does not test or change Nisayon's existing fixed confirmation protocol.",
+    "No independent evaluator, owner case or reserved outcome was used."
+  ]
+}

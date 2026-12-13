@@ -262,6 +262,17 @@ the learned-policy experiments and the next cumulative-learning test.
 
 ## Latest progress
 
+**13 December — reassess the next engine step.** The
+[research review](docs/engineering/ENGINE_REVIEW_2026-12-13.md) maps all 25
+engineering areas and the SDK and CLI against retained evidence and current
+public alternatives. Combined-skill validation and sequential policy evaluation
+already have strong comparators. The decision is to keep the existing engine
+and qualify a narrow statistical evidence provider before considering runtime
+integration. Exact controls expose optional-stopping and session-confounding
+failures; 318 focused tests and a fresh installed-wheel reviewer proof pass.
+These are software and research results, with no new physical or complete-cost
+advantage established.
+
 **13 December — qualify the combined change.** The
 [72-record study](docs/experiments/results/compound-change-2026-12-13/README.md)
 retains 19 adoptions, one rejection and four unresolved decisions per arm.

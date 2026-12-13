@@ -1,5 +1,13 @@
 # Architecture
 
+The [13 December review](engineering/ENGINE_REVIEW_2026-12-13.md#architecture-decision)
+retains the current kernel and proposes one replaceable statistical evidence
+provider behind existing declared checks. Its diagram separates that proposed
+provider from implemented capture, confirmation and portable review. The
+[SDK and CLI assessment](engineering/SDK_CLI_REVIEW_2026-12-13.md) adds current
+installation and failure-path evidence; neither review adds a runtime API or
+changes acceptance authority.
+
 The [contribution memory interface](CONTRIBUTION_MEMORY.md) now prepares bounded,
 source-bound procedure candidates for the existing engagement investigator.
 Historical technical outcomes, adoption and owner benefit remain separate.

@@ -1,0 +1,651 @@
+{
+  "schema": "nisayon.research.engine-review-matrix.v1",
+  "cutoff": "2026-12-13",
+  "source_base": "844e0804b616525aa8043a14484f8edbb17ed5cc",
+  "historical_basis_sha256": "bc41a96cd2d88fef2a9bd0f8c46c4f1265e8e68b6b396fc8e0e09858537c5f25",
+  "scope": "25 inherited subsystem decisions plus SDK and CLI. A mapped decision is not a completed component body review. Historical scientific statuses are not promoted.",
+  "decisions": [
+    {
+      "id": "S01",
+      "subsystem": "Physical robotic instrumentation",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S01",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "interface_prepared"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/instrumentation/repeatability.py"
+      ],
+      "decision_2026_12_13": "Retain independent displacement/force references and establish margin resolution before pad-change acquisition.",
+      "new_source_ids": [
+        "nist-grasping",
+        "tri-evaluation"
+      ],
+      "next_gate": "Reference identity, units, shared error, repeatability and restoration must be measured.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S02",
+      "subsystem": "Real-time telemetry acquisition",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S02",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "software_verified"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/rtde.py",
+        "src/nisayon/instrumentation/__main__.py"
+      ],
+      "decision_2026_12_13": "Retain captured vendor bytes and clock validity; no live telemetry claim.",
+      "new_source_ids": [
+        "kinex"
+      ],
+      "next_gate": "Actual hardware fields, device identities, rates and loss behavior must be qualified.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S03",
+      "subsystem": "Hardware abstraction and interoperability",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S03",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "interface_prepared"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/__init__.py",
+        "src/nisayon/qualification/checks.py",
+        "examples/qualification/instrumentation_checks.py"
+      ],
+      "decision_2026_12_13": "Prefer thin adapters to the deployed runtime; compare Kinex/ROS 2 when the owner uses those interfaces.",
+      "new_source_ids": [
+        "kinex",
+        "entry-points"
+      ],
+      "next_gate": "Demonstrate a required capability or lower complete integration cost before middleware migration.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S04",
+      "subsystem": "Multimodal sensor fusion",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S04",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "interface_prepared"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/instrumentation/clocks.py"
+      ],
+      "decision_2026_12_13": "Keep modalities separate until frame, time, calibration and dependence are admitted.",
+      "new_source_ids": [
+        "kinex",
+        "senseshift"
+      ],
+      "next_gate": "A learned fusion score does not establish independent physical accuracy.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S05",
+      "subsystem": "Temporal synchronization and clock estimation",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S05",
+        "reviewed_on": "2026-12-06",
+        "implementation_status": "software_verified"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/clocks.py",
+        "experiments/ricci_phase03/phase_clock.py",
+        "experiments/ricci_phase03/audit.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py"
+      ],
+      "decision_2026_12_13": "Retain exact bounded clock mapping; distinguish logical world time from measured synchronization.",
+      "new_source_ids": [
+        "kinex"
+      ],
+      "next_gate": "Measure latency and drift with independent shared events; refuse unsupported extrapolation.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S06",
+      "subsystem": "Camera calibration and physical metrology",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S06",
+        "reviewed_on": "2026-12-05",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/instrumentation/repeatability.py",
+        "experiments/camera_calibration01/geometry.py",
+        "experiments/camera_calibration01/backends.py",
+        "experiments/camera_calibration01/verify.py"
+      ],
+      "decision_2026_12_13": "Keep calibration fit and metric qualification separate.",
+      "new_source_ids": [
+        "senseshift",
+        "mems-hec"
+      ],
+      "next_gate": "Independent target/reference must resolve the actual tolerance; image fit alone cannot.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S07",
+      "subsystem": "Object tracking and six-dimensional pose estimation",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S07",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "interface_prepared"
+      },
+      "implementation_paths": [
+        "docs/engineering/PHYSICAL_INTERFACES.md",
+        "src/nisayon/instrumentation/measurement.py"
+      ],
+      "decision_2026_12_13": "Preserve replaceable geometric/learned pose adapters.",
+      "new_source_ids": [
+        "senseshift",
+        "robometrix"
+      ],
+      "next_gate": "Evaluate identical conditions with independent pose reference before selecting a backend.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S08",
+      "subsystem": "Contact-rich manipulation",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S08",
+        "reviewed_on": "2026-12-04",
+        "implementation_status": "proposed"
+      },
+      "implementation_paths": [
+        "experiments/ricci_brain02/DECISIONS.md",
+        "docs/engineering/PHYSICAL_INTERFACES.md",
+        "experiments/ricci_phase03/materialize.py",
+        "experiments/ricci_phase03/run_frozen.py",
+        "experiments/ricci_numerics04"
+      ],
+      "decision_2026_12_13": "Keep the existing controller fixed while testing the admitted physical change.",
+      "new_source_ids": [
+        "finest",
+        "recursive-harness"
+      ],
+      "next_gate": "Force/tactile hardware and protected task constraints must exist before a controller change.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S09",
+      "subsystem": "Slip detection and estimation",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S09",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "software_verified"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/measurement.py"
+      ],
+      "decision_2026_12_13": "Use calibrated relative displacement for the declared slip question.",
+      "new_source_ids": [
+        "nist-grasping"
+      ],
+      "next_gate": "Current flags and repeated frames do not establish incipient-slip sensitivity.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S10",
+      "subsystem": "Visual-tactile perception",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S10",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "interface_prepared"
+      },
+      "implementation_paths": [
+        "docs/engineering/PHYSICAL_INTERFACES.md"
+      ],
+      "decision_2026_12_13": "Do not select a tactile model without an actual device, calibration and task.",
+      "new_source_ids": [
+        "finest"
+      ],
+      "next_gate": "Preserve sensor-specific geometry, scale, missingness and reference error.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S11",
+      "subsystem": "Robotic proprioception and exteroception",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S11",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "interface_prepared"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/rtde.py",
+        "docs/engineering/PHYSICAL_INTERFACES.md"
+      ],
+      "decision_2026_12_13": "Separate controller state, perception and independently adjudicated outcomes.",
+      "new_source_ids": [
+        "daily-exam",
+        "arena360"
+      ],
+      "next_gate": "Validate observation coverage and known failure modes against external measurements.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S12",
+      "subsystem": "Physical system identification",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S12",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "proposed"
+      },
+      "implementation_paths": [
+        "docs/engineering/PHYSICAL_INTERFACES.md",
+        "src/nisayon/engine/identifiability.py"
+      ],
+      "decision_2026_12_13": "Retain finite identifiability analysis; do not infer physical parameters from insufficient excitation.",
+      "new_source_ids": [
+        "icc"
+      ],
+      "next_gate": "Declare the causal/physical model and exhibit a distinguishing experiment or remain unresolved.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S13",
+      "subsystem": "Causal inference under hardware interventions",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S13",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "proposed"
+      },
+      "implementation_paths": [
+        "experiments/edpi_finite/SYMMETRY.md",
+        "docs/engineering/BRAUDE_PILOT.md",
+        "experiments/ricci_phase03/audit.py"
+      ],
+      "decision_2026_12_13": "Use blocked interventions and restoration controls; preserve the session-aliasing counterexample.",
+      "new_source_ids": [
+        "tri-evaluation",
+        "social-harness",
+        "icc"
+      ],
+      "next_gate": "Recompute downstream observations after changed actions; recorded future inputs are not that run.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S14",
+      "subsystem": "Sequential experimental design",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S14",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "proposed"
+      },
+      "implementation_paths": [
+        "docs/engineering/BRAUDE_PILOT.md",
+        "src/nisayon/engine/confirmation_service.py"
+      ],
+      "decision_2026_12_13": "Qualify a replaceable sequential evidence provider before runtime integration.",
+      "new_source_ids": [
+        "drive",
+        "anyrank",
+        "confidence-sequences"
+      ],
+      "next_gate": "Pin endpoint, sampling, multiplicity, stopping, dependence and implementation; compare fixed protocols.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S15",
+      "subsystem": "Bayesian decision theory",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S15",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "experiments/edpi_finite/finite.py",
+        "experiments/edpi_finite/SYMMETRY.md",
+        "src/nisayon/engine/identifiability.py",
+        "src/nisayon/engine/predictive.py"
+      ],
+      "decision_2026_12_13": "Keep exact joint-scenario regret, absolute loss and admissibility distinct.",
+      "new_source_ids": [
+        "drive"
+      ],
+      "next_gate": "A selected policy must satisfy the absolute requirement, not merely outperform alternatives.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S16",
+      "subsystem": "Active experimental selection",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S16",
+        "reviewed_on": "2026-12-13",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "experiments/edpi_finite/finite.py",
+        "docs/engineering/BRAUDE_PILOT.md"
+      ],
+      "decision_2026_12_13": "Keep the combined-change example; selector symmetry and baseline ties are adverse evidence.",
+      "new_source_ids": [
+        "drive",
+        "anyrank",
+        "arfe",
+        "rpg"
+      ],
+      "next_gate": "Exhibit independently justified discrimination and complete-cost headroom before adding selection.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S17",
+      "subsystem": "Uncertainty quantification",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S17",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "software_verified"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/clocks.py",
+        "src/nisayon/instrumentation/measurement.py",
+        "src/nisayon/qualification/measurements.py",
+        "src/nisayon/engine/predictive.py",
+        "src/nisayon/instrumentation/repeatability.py"
+      ],
+      "decision_2026_12_13": "Preserve finite measurement bounds and fixed-frame monitoring inference; add no generic coverage claim.",
+      "new_source_ids": [
+        "confidence-sequences",
+        "scape",
+        "maicp"
+      ],
+      "next_gate": "Tie uncertainty semantics to sampling/population and distinguish optional-stopping validity.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S18",
+      "subsystem": "Selective regression testing",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S18",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "src/nisayon/qualification/applicability.py",
+        "src/nisayon/qualification/checks.py",
+        "docs/EVIDENCE_APPLICABILITY.md",
+        "experiments/ricci_phase03/audit.py"
+      ],
+      "decision_2026_12_13": "Retain explicit dependency selection, composite checks and mandatory fresh confirmation.",
+      "new_source_ids": [
+        "assurance-reuse",
+        "rpg"
+      ],
+      "next_gate": "Compare the competent combined-check arm; missing dependency knowledge cannot imply reuse.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S19",
+      "subsystem": "Distribution-shift detection",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S19",
+        "reviewed_on": "2026-12-03",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "src/nisayon/qualification/monitoring.py",
+        "src/nisayon/qualification/applicability.py"
+      ],
+      "decision_2026_12_13": "Use declared changes and residual monitoring; do not silently transfer calibration after shift.",
+      "new_source_ids": [
+        "senseshift",
+        "scape",
+        "maicp",
+        "no-free-checker"
+      ],
+      "next_gate": "Admit the new population and independently check labels and residual failures.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S20",
+      "subsystem": "Evidence transfer across system configurations",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S20",
+        "reviewed_on": "2026-12-13",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "src/nisayon/qualification/applicability.py",
+        "src/nisayon/qualification/check_bundle.py",
+        "src/nisayon/qualification/check_measurements.py",
+        "src/nisayon/contribution_memory.py",
+        "docs/CONTRIBUTION_MEMORY.md",
+        "docs/contributions/learning/2026-12-06/catalog.json"
+      ],
+      "decision_2026_12_13": "Separate observations, reuse premises, skills and release verdicts.",
+      "new_source_ids": [
+        "e2rua",
+        "robota",
+        "kinex",
+        "spare",
+        "cider",
+        "grounding",
+        "social-harness"
+      ],
+      "next_gate": "Require task-level retention and an untouched second case; a catalogue is not learned transfer.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S21",
+      "subsystem": "Scientific reproducibility",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S21",
+        "reviewed_on": "2026-12-06",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "src/nisayon/engine/io.py",
+        "src/nisayon/qualification/check_bundle.py",
+        "src/nisayon/instrumentation/rtde.py",
+        "experiments/ricci_phase03/audit.py",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/README.md",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/native_case.py",
+        "docs/experiments/results/groot-terminal-2026-12-06/README.md",
+        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py",
+        "src/nisayon/contribution_memory.py",
+        "docs/CONTRIBUTION_MEMORY.md",
+        "docs/contributions/learning/2026-12-06/catalog.json"
+      ],
+      "decision_2026_12_13": "Retain pinned inputs, portable readers, exact baselines and failed attempts.",
+      "new_source_ids": [
+        "drive-code",
+        "roboquiz-code",
+        "tri-evaluation"
+      ],
+      "next_gate": "Six smoke tests do not reproduce a paper; compare matching protocols and full denominators.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S22",
+      "subsystem": "Numerical computing",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S22",
+        "reviewed_on": "2026-12-04",
+        "implementation_status": "software_verified"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation/rtde.py",
+        "src/nisayon/instrumentation/clocks.py",
+        "src/nisayon/qualification/measurements.py",
+        "experiments/ricci_brain02/contact_audit.py",
+        "src/nisayon/engine/predictive.py",
+        "experiments/ricci_phase03/phase_clock.py",
+        "src/nisayon/instrumentation/repeatability.py",
+        "experiments/ricci_numerics04"
+      ],
+      "decision_2026_12_13": "Keep exact decision arithmetic and numerical boundary controls.",
+      "new_source_ids": [
+        "drive-code",
+        "mems-hec"
+      ],
+      "next_gate": "Distinguish a stopping shortcut from a reportable bound and numerical success from task success.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S23",
+      "subsystem": "Data integrity and provenance",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S23",
+        "reviewed_on": "2026-12-06",
+        "implementation_status": "retained_implementation"
+      },
+      "implementation_paths": [
+        "src/nisayon/engine/io.py",
+        "src/nisayon/qualification/check_bundle.py",
+        "src/nisayon/qualification/execution_contract.py",
+        "src/nisayon/instrumentation/__main__.py",
+        "experiments/ricci_phase03/audit.py",
+        "experiments/ricci_numerics04",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/README.md",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/native_case.py",
+        "docs/experiments/results/groot-terminal-2026-12-06/README.md",
+        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py",
+        "src/nisayon/contribution_memory.py",
+        "docs/CONTRIBUTION_MEMORY.md",
+        "docs/contributions/learning/2026-12-06/catalog.json"
+      ],
+      "decision_2026_12_13": "Retain captured-byte provenance; authenticate meaning separately.",
+      "new_source_ids": [
+        "slsa",
+        "assurance-reuse",
+        "no-free-checker"
+      ],
+      "next_gate": "An artifact hash or build attestation does not establish physical truth or complete dependencies.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S24",
+      "subsystem": "Software architecture and verification",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S24",
+        "reviewed_on": "2026-12-06",
+        "implementation_status": "software_verified"
+      },
+      "implementation_paths": [
+        "src/nisayon/instrumentation",
+        "scripts/check_engineering_standard.py",
+        "docs/engineering/decision-register-2026-12-03.json",
+        "src/nisayon/engine/predictive.py",
+        "experiments/ricci_numerics04",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/README.md",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/native_case.py",
+        "docs/experiments/results/groot-terminal-2026-12-06/README.md",
+        "docs/experiments/results/groot-terminal-2026-12-06/test_terminal_info.py",
+        "docs/experiments/results/retriever-sync-2026-12-06/README.md",
+        "docs/experiments/results/retriever-sync-2026-12-06/confirm_native.py",
+        "src/nisayon/contribution_memory.py",
+        "docs/CONTRIBUTION_MEMORY.md",
+        "docs/contributions/learning/2026-12-06/catalog.json"
+      ],
+      "decision_2026_12_13": "Keep proposal, execution, statistical evidence and acceptance authority separate.",
+      "new_source_ids": [
+        "rpg",
+        "kinex",
+        "e2rua",
+        "robota",
+        "recursive-harness"
+      ],
+      "next_gate": "No general autonomous planner or runtime rewrite without a measured decision/cost advantage.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "S25",
+      "subsystem": "Local execution performance on Apple Silicon",
+      "inherited_record": {
+        "path": "docs/engineering/decision-register-2026-12-03.json",
+        "id": "S25",
+        "reviewed_on": "2026-12-06",
+        "implementation_status": "software_verified"
+      },
+      "implementation_paths": [
+        "work/research/frontier-standard-2026-12-03/final-local-benchmark.json",
+        "src/nisayon/instrumentation/rtde.py",
+        "src/nisayon/instrumentation/clocks.py",
+        "src/nisayon/engine/predictive.py",
+        "experiments/ricci_numerics04",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/README.md",
+        "docs/experiments/results/lerobot-sharded-2026-12-06/native_case.py",
+        "src/nisayon/contribution_memory.py",
+        "docs/CONTRIBUTION_MEMORY.md",
+        "docs/contributions/learning/2026-12-06/catalog.json"
+      ],
+      "decision_2026_12_13": "Keep bounded CPU work local; qualify resource-specific backends only for the selected task.",
+      "new_source_ids": [
+        "groot2",
+        "pi07",
+        "mem",
+        "rlt",
+        "coap",
+        "x-harness"
+      ],
+      "next_gate": "Count setup, inference, retries and review; do not substitute author benchmark cost for owner cost.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "SDK",
+      "subsystem": "Public Python and packaging contract",
+      "implementation_paths": [
+        "src/nisayon/qualification/__init__.py",
+        "src/nisayon/qualification/workflow.py",
+        "pyproject.toml"
+      ],
+      "decision_2026_12_13": "Retain API; qualify any optional statistical producer through existing checks first.",
+      "new_source_ids": [
+        "pep387",
+        "entry-points",
+        "slsa"
+      ],
+      "next_gate": "Compatibility includes exceptions and semantics. Require installed artifact and negative-path evidence for changes.",
+      "qualification_promotion": false
+    },
+    {
+      "id": "CLI",
+      "subsystem": "Command and process contract",
+      "implementation_paths": [
+        "src/nisayon/cli.py",
+        "src/nisayon/qualification/cli.py"
+      ],
+      "decision_2026_12_13": "Retain thin CLI, explicit exit meanings and portable records; no framework replacement justified.",
+      "new_source_ids": [
+        "clig",
+        "entry-points"
+      ],
+      "next_gate": "Preserve machine-readable results, non-overwrite behavior and incomplete-attempt readback. Parser diagnostics remain a distinct interface.",
+      "qualification_promotion": false
+    }
+  ]
+}
