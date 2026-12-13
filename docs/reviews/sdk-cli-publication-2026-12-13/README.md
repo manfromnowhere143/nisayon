@@ -36,6 +36,27 @@ Both environments passed `uv pip check` using one locally built source wheel.
 baseline and the reviewed wheel. Package metadata still reads 0.2.0.
 The immutable release is separate. No package tag or website changed.
 
+## How the full checks finished
+
+The [test record](test-matrix.json) identifies the tested code and the
+digests used to compare test collections. On macOS 14.4 arm64 with
+Python 3.12.13, `make check-base` completed in a fresh run with 2,964
+passes and 102 skips. The skips include optional dependencies and an
+unavailable original store. The separate `make check-native` profile
+passed 225 checks with no skips. The profiles overlap.
+
+Two earlier runs exhausted temporary space. The earlier revision had
+76 failures or setup errors and the corrected code had 19. Each retry
+matched the affected test names exactly and passed. The complete run
+above used the same collection and skip set as the corrected attempt.
+No case was removed to obtain a pass.
+
+The reviewer proof preserved adoption, rejection, missing evidence and
+review without the owner source. All 38 Mermaid blocks across 25 public
+documents rendered to SVG with a positive view box. Only selected diagrams
+received a visual review. The engineering inventory passes structural
+checks and still lists open component and dependency reviews.
+
 ## What happens on the next change
 
 The [additional controls](additional-checks.json) exercise a fresh confirmation
