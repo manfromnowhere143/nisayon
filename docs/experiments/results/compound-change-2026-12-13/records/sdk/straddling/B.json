@@ -1,0 +1,269 @@
+{
+  "case": "straddling",
+  "config": "B",
+  "arm": "sdk",
+  "inputs": {
+    "configuration": {
+      "speed_mm_s": 40,
+      "exposure_ms": 20
+    },
+    "history": {
+      "sequence": [
+        "original",
+        "B"
+      ],
+      "reset": "authored stateless endpoint calculation",
+      "physical_state_measured": false
+    },
+    "diagnostic": {
+      "case": "straddling",
+      "configuration": "B",
+      "phase": "diagnostic",
+      "initial_position_um": 0
+    },
+    "confirmation": {
+      "case": "straddling",
+      "configuration": "B",
+      "phase": "confirmation",
+      "initial_position_um": 17000
+    },
+    "reference_data": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "scoring": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "measurement": {
+      "contract": {
+        "unit": "um",
+        "measurand": "exposure_travel",
+        "frame": "conveyor_axis",
+        "model": "authored constant-velocity displacement using integer endpoint arithmetic",
+        "diagnostic_start_um": 0,
+        "confirmation_start_um": 17000,
+        "uncertainty": "supplied deterministic +/- error_um bounds, not statistical confidence; interval widths do not shrink by repetition",
+        "missing": "No numeric bounds; never zero-fill",
+        "history": "Bind declared sequence/reset premise. Unknown combined-state history is None. No physical order independence is asserted.",
+        "acquisition": "A new analytic endpoint calculation for each diagnostic and confirmation condition. No model, sensor, images or hardware."
+      },
+      "error_um": 80,
+      "combined_status": "observed"
+    },
+    "population": {
+      "scope": "six authored development cases",
+      "physical_population_qualified": false
+    },
+    "runtime": {
+      "python": "3.12.13",
+      "implementation": "cpython",
+      "scope": "offline analytic fixture"
+    }
+  },
+  "artifacts": {
+    "fresh_observe": {
+      "condition": {
+        "case": "straddling",
+        "configuration": "B",
+        "phase": "confirmation",
+        "initial_position_um": 17000
+      },
+      "configuration": {
+        "speed_mm_s": 40,
+        "exposure_ms": 20
+      },
+      "raw": {
+        "start_um": 17000,
+        "end_um": 17800,
+        "travel_um": 800,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 720,
+        "upper": 880,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "cf6d7253df04a7b97b362fca377c5130ffcfe3908a955826f49678773747636e",
+        "status": "observed"
+      }
+    },
+    "observe": {
+      "condition": {
+        "case": "straddling",
+        "configuration": "B",
+        "phase": "diagnostic",
+        "initial_position_um": 0
+      },
+      "configuration": {
+        "speed_mm_s": 40,
+        "exposure_ms": 20
+      },
+      "raw": {
+        "start_um": 0,
+        "end_um": 800,
+        "travel_um": 800,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 720,
+        "upper": 880,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "fa314ab88132850cc9b887dfcdf133461a85c4450283ce032084b34640625849",
+        "status": "observed"
+      }
+    },
+    "reference": {
+      "reference": {
+        "speed_mm_s": 40,
+        "exposure_ms": 10,
+        "limit_um": 1400,
+        "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+        "fixed": true
+      },
+      "origin": "frozen authored reference"
+    },
+    "fresh_score": {
+      "verdict": "supported",
+      "limit_um": 1400
+    },
+    "score": {
+      "verdict": "supported",
+      "limit_um": 1400
+    },
+    "confirm": {
+      "verdict": "supported",
+      "condition_sha256": "7901ae2a9d97a542c75f255d5039600272bd4314e8b868794c7ae71df1c8efb3",
+      "fresh_execution": true,
+      "physical_confirmation": false
+    },
+    "review": {
+      "software_decision": "adopt",
+      "deployment_decision": "unresolved"
+    }
+  },
+  "actions": {
+    "fresh_observe": "run",
+    "observe": "run",
+    "reference": "reuse",
+    "fresh_score": "run",
+    "score": "run",
+    "confirm": "run",
+    "review": "run"
+  },
+  "execution_status": "completed",
+  "software_decision": "adopt",
+  "deployment_decision": "unresolved",
+  "bundle": "bundles/straddling/B.zip",
+  "bundle_sha256": "ddcce820c11b118d3da6fdb8559281308f213cefad94c8f688ebc651968f2278",
+  "sdk_state": {
+    "checks": {
+      "confirm": {
+        "artifact": {
+          "path": "sdk/straddling/B/checks/confirm/result.json",
+          "sha256": "e72768057da1bc379803465c2556dc805c34d057924f8f503ea9baca205d2182"
+        },
+        "basis_sha256": "2cbdf32bddfd0c19f3946ff32feb60726a1e674bf5dca1ef5a6a2f7d80cdef11"
+      },
+      "fresh_observe": {
+        "artifact": {
+          "path": "sdk/straddling/B/checks/fresh_observe/result.json",
+          "sha256": "8d1f3758f00343b4bdedba7498ed6b696abe53e6a9096c4e60686b8eaf7c8565"
+        },
+        "basis_sha256": "a3558ede97849df192a863ec28bc3b98c9248985783bbaa919e12599189918d2"
+      },
+      "fresh_score": {
+        "artifact": {
+          "path": "sdk/straddling/B/checks/fresh_score/result.json",
+          "sha256": "bcebc782a78cbd6d8e3d9f69fd4400f0498c96c103e1aed34da79857334e64de"
+        },
+        "basis_sha256": "96c761af16519acd2b2e74f8264a6c607b62832151bd94d5b844fa03a1bda4af"
+      },
+      "observe": {
+        "artifact": {
+          "path": "sdk/straddling/B/checks/observe/result.json",
+          "sha256": "8e8c2ca6ff5f0b8ac1b68c723f92446b67d6af82e379e58a6756b5ce6ef88538"
+        },
+        "basis_sha256": "34a28df117e82056a87918f88163b3abf78c229bd56c7aa46df0d68e5006c604"
+      },
+      "reference": {
+        "artifact": {
+          "path": "sdk/straddling/B/checks/reference/result.json",
+          "sha256": "64a3ba2758c09ca5ca5a449861447d6fa1cb726e61c296b527b03360645750b9"
+        },
+        "basis_sha256": "7c5aa19cac2ea61402ba6a0040b4157bd254116803021aa8f24fd53fa956ed2d"
+      },
+      "review": {
+        "artifact": {
+          "path": "sdk/straddling/B/checks/review/result.json",
+          "sha256": "7cf9f007edc0cffe79aab4c14641d2b6110178015b894b6aa663f9068d13229b"
+        },
+        "basis_sha256": "f0e9bec9db5aa708788e1517b0a6478b3acc35f8803915c699b24345b74ca194"
+      },
+      "score": {
+        "artifact": {
+          "path": "sdk/straddling/B/checks/score/result.json",
+          "sha256": "bcebc782a78cbd6d8e3d9f69fd4400f0498c96c103e1aed34da79857334e64de"
+        },
+        "basis_sha256": "904cd7b125cfd31016ae1ededf17c01bdd4c3affd21e3ad3057923622fa1ef6d"
+      }
+    },
+    "inputs": {
+      "code": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+      "configuration": "14f2f84597822efdc68144aa3fd910ca7f0f16714429cb1835d8c49e767e76b2",
+      "confirmation": "bd0aafaec5d088bc093decd0c92448942e24609b99c471729066133bf045ffbc",
+      "diagnostic": "7ee5e883bb969ca84981bf786ea19c2c2358a68b405ddbffbdec080b125fce54",
+      "history": "626d29af4e402c69f42fa8339b64a31cff0069c9c2666078630f6155e918fae4",
+      "measurement": "79f45d2a116f2124aad1c9587757d67825fc8ad3f7238a666dfa1589af264e00",
+      "population": "de2adacfe776ab2a18b87471e6bb51d205ab621ff4edac585b43de4ed45c507b",
+      "procedure": "428f62e47cb0dafb23bede1d4635c3a555c16257c49a0767a9a7ca81e60f58a9",
+      "reference_data": "3cdb7152c091155c19d9f7efc439e745b6ae2bc65d91c6c5663a589d21b292da",
+      "runtime": "a3eea33958420b527126e3eb6096c0f91e3d952d68d3ade4d465ff3612717940",
+      "scoring": "3cdb7152c091155c19d9f7efc439e745b6ae2bc65d91c6c5663a589d21b292da"
+    },
+    "model_sha256": "23b9576a436f34f66d84cd624aba0b06241dae8159df9f46b1dd0370c1fa02e1",
+    "schema": "nisayon.qualification.evidence_state.v1"
+  },
+  "selection_inputs": {
+    "code": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+    "procedure": "88d7eaa3c643fe727b4dea5d84406cfc771ea71633e9c2c62a58f8714421cab0",
+    "calibration": "4fa91f2134944a7efc5af479d16026e5548270aceb2b2108052ce28c7e2be7f8",
+    "runtime": "ff157dd92e256f2a05f8f5c6e8495cf66a0d01dbb8958c59449761c8dbaf9040",
+    "reset": "39d5a894d0359e6b048bb2522d83cfb615af816c606882ab6b1def236594233c",
+    "diagnostics": "179477e360ff9e3cd080b07e0ddfd499ef5e9c2be9ce82bef486aedcf6aefc42",
+    "scoring": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b",
+    "reference_data": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b"
+  },
+  "artifact_receipts": {
+    "fresh_observe": "3f96be0951e864a9df70c3efbbcf33906ea749440a8751447de607af51941c83",
+    "observe": "996d3804a3784cfaa5d5787be3859f8332686e78ce242f0c915d2d033f15a4ef",
+    "reference": "a7a893fdf86ac07b4bf4ab8b194e643e5eedfb2fc8c722df3e7946911ecef509",
+    "fresh_score": "00e76b1db1d6381e727ab830701f117ead075b5ee256a85648523a7ae9356283",
+    "score": "00e76b1db1d6381e727ab830701f117ead075b5ee256a85648523a7ae9356283",
+    "confirm": "e71c6804e05ee9ce94e8e669944be785fc103c9ba6dcbaf520bfe097a3b3fc29",
+    "review": "2495cb843619fa798f9918957de2b9f28751203021796d858a843dbc286cc62f"
+  },
+  "costs": {
+    "selection_seconds": null,
+    "execution_seconds": 0.2426021249848418,
+    "portable_export_seconds": 0.2063948749564588,
+    "row_wall_seconds": 0.45023520896211267,
+    "analytic_observation_calls": 2,
+    "observed_intervals": 2,
+    "physical_measurements": 0,
+    "complete_cost": null
+  }
+}

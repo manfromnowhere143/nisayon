@@ -13,7 +13,7 @@ retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
 The central question is **what must be checked again after this particular
-change?** Current software can track declared dependencies, preserve applicable
+change, including a second change to an already qualified system?** Current software can track declared dependencies, preserve applicable
 observations, rerun affected checks and require fresh confirmation. A reviewer
 can inspect a pinned portable packet without executing its producer's code.
 Procedures, observations and verdicts have different reuse requirements.
@@ -92,7 +92,7 @@ complete-cost headroom are still missing.
 flowchart TB
     accTitle: Nisayon implementation, ownership and evidence boundaries
     accDescr: An engineer owns the deployment, dependency declarations and acceptance rule. Explicit commands enter one of three implemented qualification paths. Each retains its own records. The separate camera study retains image fits, pose hypotheses and numerical checks, with metric qualification unresolved. Scoped readers inspect protocol-specific records. Captured measurement checks can supply declared check inputs. Finite predictive analysis returns conditional bounds; its predictor integration remains proposed. These paths do not form a general autonomous dispatcher or grant deployment acceptance by themselves.
-    O["ENGINEER / OWNER<br/>deployment · change · acceptance rule"]:::contract
+    O["ENGINEER / OWNER<br/>deployment · individual or combined change · acceptance rule"]:::contract
     L["Closed-loop task pairs<br/>policy + simulator"]:::execution
     N["Native comparisons<br/>reference · control · candidate"]:::execution
     Q["Declared checks<br/>bind · select · run or reuse"]:::execution
@@ -155,6 +155,33 @@ later reviews. A changed calibration invalidates its dependent observations;
 an unrelated change can preserve them. A scoring-only change can reuse an
 applicable observation while requiring a new score. Missing dependencies withhold
 affected work. Required confirmation still runs.
+
+The [second-upgrade example](examples/qualification/compound_change/README.md)
+makes composition explicit. A faster conveyor and a longer exposure each pass
+an illustrative travel limit; together they fail. The existing engine reruns
+the affected combined check and its confirmation. Only the fixed reference is
+reused. Across six authored cases it matches the competent dependency baseline
+on all 24 decisions and check plans; no observation or complete-cost advantage
+is established.
+
+```mermaid
+flowchart TB
+    accTitle: Evidence after two separately accepted changes
+    accDescr: Original observations support the individually changed configurations A and B. Their accepted verdicts do not establish acceptance of AB. The current combined configuration and known history enter the existing dependency check. Applicable fixed evidence can be reused, affected measurements and confirmation run again, and the reviewer returns a scoped decision or unresolved.
+    O["Original qualification"] --> A["A observations<br/>separate acceptance"]
+    O --> B["B observations<br/>separate acceptance"]
+    A -. "verdict is not transferable" .-> AB["Current A+B<br/>configuration + history"]
+    B -. "verdict is not transferable" .-> AB
+    AB --> C["Existing composite check<br/>reuse applicable reference<br/>acquire affected observations"]
+    C --> F["Required fresh confirmation"]
+    F --> R["Scoped support · reject · unresolved"]
+```
+
+An [executable finite proof](docs/experiments/results/compound-decision-proof-2026-12-13/README.md)
+also preserves opposing models under shared measurement error and refuses an
+empty feasible set. Even agreement on a model leaves acceptance unresolved
+when a mandatory measured interval crosses the limit. These are exact controls
+over supplied states; physical coverage remains a separate obligation.
 
 ```mermaid
 sequenceDiagram
@@ -234,6 +261,17 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**13 December — qualify the combined change.** The
+[72-record study](docs/experiments/results/compound-change-2026-12-13/README.md)
+retains 19 adoptions, one rejection and four unresolved decisions per arm.
+Existing Nisayon, a competent dependency workflow and full rerun reach the same
+decisions. Each makes 46 analytic observation calls. The useful deliverable is
+a reproducible example and separate reader; the result does not justify a new
+selector. The [finite proof](docs/experiments/results/compound-decision-proof-2026-12-13/README.md)
+adds shared-error, incompatible-evidence and confirmation controls through the
+existing engine. The [research assessment](docs/engineering/COMPOUND_EVIDENCE.md)
+connects the result to prior work and the independent owner comparison still required.
 
 **7 December — third Retriever contribution merged.** Linfeng merged
 [PR #29](https://github.com/openretriever/retriever/pull/29) as `b6764a5` at
@@ -426,7 +464,7 @@ unmeasured labor, provider charges and maintenance unknown.
 
 ## What the experiments found
 
-**No decision or efficiency advantage has been demonstrated.** Both comparisons
+**No decision or efficiency advantage has been demonstrated.** These two early comparisons
 are retained, including failed, invalid, unsupported and unresolved assignments.
 
 | Development comparison | Accepted A / B | Runs per arm | Trial time A / B |

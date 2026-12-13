@@ -1,3 +1,26 @@
+# Combined evidence after two changes · 13 December 2026
+
+The [combined-change example](../examples/qualification/compound_change/README.md)
+uses the existing SDK and retains 72 assigned records. All three workflows reach
+19 adoptions, one rejection and four unresolved decisions per 24 configurations;
+SDK and dependency check plans match. Each arm makes 46 analytic observation
+calls. Keep the example; no new selector or complete-cost advantage is justified.
+
+The separate [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md)
+uses existing identification on eight exposed cases, including shared error,
+empty joint evidence, absent confirmation and model identification with a
+straddling mandatory interval. Its 156 constraint orders pass. The
+[integration review](reviews/compound-integration-2026-12-13/README.md) records
+fresh software checks. These are authored software/mathematical findings;
+physical adequacy, independent owner value and a second untouched case remain open.
+
+Read the [assessment](engineering/COMPOUND_EVIDENCE.md) and retained negative
+comparisons before proposing a selector. The next substantive extension needs
+an owner-admitted decision with discriminating observations, independently
+qualified measurement, actual installation/history evidence and complete work
+accounting. Existing measured research and unrelated interface work retain their
+own evidence and gates. No hardware operation or website deployment occurred.
+
 # Reviewer verification · 12 December 2026
 
 Start with the [reviewer guide](REVIEWER.md). The source now has a single small

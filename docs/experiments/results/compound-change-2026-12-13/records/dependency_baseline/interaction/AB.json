@@ -1,0 +1,203 @@
+{
+  "case": "interaction",
+  "config": "AB",
+  "arm": "dependency_baseline",
+  "inputs": {
+    "configuration": {
+      "speed_mm_s": 80,
+      "exposure_ms": 20
+    },
+    "history": {
+      "sequence": [
+        "original",
+        "A",
+        "AB"
+      ],
+      "reset": "authored stateless endpoint calculation",
+      "physical_state_measured": false
+    },
+    "diagnostic": {
+      "case": "interaction",
+      "configuration": "AB",
+      "phase": "diagnostic",
+      "initial_position_um": 0
+    },
+    "confirmation": {
+      "case": "interaction",
+      "configuration": "AB",
+      "phase": "confirmation",
+      "initial_position_um": 17000
+    },
+    "reference_data": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "scoring": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "measurement": {
+      "contract": {
+        "unit": "um",
+        "measurand": "exposure_travel",
+        "frame": "conveyor_axis",
+        "model": "authored constant-velocity displacement using integer endpoint arithmetic",
+        "diagnostic_start_um": 0,
+        "confirmation_start_um": 17000,
+        "uncertainty": "supplied deterministic +/- error_um bounds, not statistical confidence; interval widths do not shrink by repetition",
+        "missing": "No numeric bounds; never zero-fill",
+        "history": "Bind declared sequence/reset premise. Unknown combined-state history is None. No physical order independence is asserted.",
+        "acquisition": "A new analytic endpoint calculation for each diagnostic and confirmation condition. No model, sensor, images or hardware."
+      },
+      "error_um": 50,
+      "combined_status": "observed"
+    },
+    "population": {
+      "scope": "six authored development cases",
+      "physical_population_qualified": false
+    },
+    "runtime": {
+      "python": "3.12.13",
+      "implementation": "cpython",
+      "scope": "offline analytic fixture"
+    }
+  },
+  "artifacts": {
+    "reference": {
+      "reference": {
+        "speed_mm_s": 40,
+        "exposure_ms": 10,
+        "limit_um": 1400,
+        "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+        "fixed": true
+      },
+      "origin": "frozen authored reference"
+    },
+    "observe": {
+      "condition": {
+        "case": "interaction",
+        "configuration": "AB",
+        "phase": "diagnostic",
+        "initial_position_um": 0
+      },
+      "configuration": {
+        "speed_mm_s": 80,
+        "exposure_ms": 20
+      },
+      "raw": {
+        "start_um": 0,
+        "end_um": 1600,
+        "travel_um": 1600,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 1550,
+        "upper": 1650,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "d1f437ce1dda648a79c071938ec2b1a6761c54f8b948a6f50a8b4667a90adeaa",
+        "status": "observed"
+      }
+    },
+    "score": {
+      "verdict": "rejected",
+      "limit_um": 1400
+    },
+    "fresh_observe": {
+      "condition": {
+        "case": "interaction",
+        "configuration": "AB",
+        "phase": "confirmation",
+        "initial_position_um": 17000
+      },
+      "configuration": {
+        "speed_mm_s": 80,
+        "exposure_ms": 20
+      },
+      "raw": {
+        "start_um": 17000,
+        "end_um": 18600,
+        "travel_um": 1600,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 1550,
+        "upper": 1650,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "03faaf6075e6e01b1262898b2c937e935aac6d5496f989b9cd41337771a40193",
+        "status": "observed"
+      }
+    },
+    "fresh_score": {
+      "verdict": "rejected",
+      "limit_um": 1400
+    },
+    "confirm": {
+      "verdict": "rejected",
+      "condition_sha256": "41b25276748e15dfc452f3e5ca60cb07394cc95ff77ef8ebedcd6719d83367e1",
+      "fresh_execution": true,
+      "physical_confirmation": false
+    },
+    "review": {
+      "software_decision": "reject",
+      "deployment_decision": "unresolved"
+    }
+  },
+  "actions": {
+    "reference": "reuse",
+    "observe": "run",
+    "score": "run",
+    "fresh_observe": "run",
+    "fresh_score": "run",
+    "confirm": "run",
+    "review": "run"
+  },
+  "execution_status": "completed",
+  "software_decision": "reject",
+  "deployment_decision": "unresolved",
+  "bundle": null,
+  "bundle_sha256": null,
+  "sdk_state": null,
+  "selection_inputs": {
+    "code": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+    "procedure": "88d7eaa3c643fe727b4dea5d84406cfc771ea71633e9c2c62a58f8714421cab0",
+    "calibration": "1fa7d1fcaf71454e19b39d72cef15508e78e0cdff909ecc7870e0222fcb22cff",
+    "runtime": "ff157dd92e256f2a05f8f5c6e8495cf66a0d01dbb8958c59449761c8dbaf9040",
+    "reset": "4260249aac1f87dbefc89374a41186fc7d3685561de85e0a06bd23fc9c22e0d7",
+    "diagnostics": "f4406871e607d57ad348aa7f92e78ad369578193103ed03328c5276192694cd6",
+    "scoring": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b",
+    "reference_data": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b"
+  },
+  "artifact_receipts": {
+    "reference": "a7a893fdf86ac07b4bf4ab8b194e643e5eedfb2fc8c722df3e7946911ecef509",
+    "observe": "898a1a9bfee7b27911d652b8e9e9fd9b127fd7943834084c2b14e6d4e3f2140a",
+    "score": "398278c83f5fa2a8b30381991f9aa7a3aef67bfd6ccfd08dd381f174dcee4035",
+    "fresh_observe": "8dbc2e15ac6288a006ada196b03abb2e7128b34e6ed7ee1922e2e68d7b204157",
+    "fresh_score": "398278c83f5fa2a8b30381991f9aa7a3aef67bfd6ccfd08dd381f174dcee4035",
+    "confirm": "dd9ad700670a2ed77c87185725d857f0a3711d3d3e23a5dd35690125bc88a72e",
+    "review": "30bceb9c8db14a61639dcafcf66fdc595053c8203dcf6da06b8587ddc462d181"
+  },
+  "costs": {
+    "selection_seconds": 6.225000834092498e-05,
+    "execution_seconds": 0.00014316599117591977,
+    "portable_export_seconds": 0.0,
+    "row_wall_seconds": 0.0016982919769361615,
+    "analytic_observation_calls": 2,
+    "observed_intervals": 2,
+    "physical_measurements": 0,
+    "complete_cost": null
+  }
+}

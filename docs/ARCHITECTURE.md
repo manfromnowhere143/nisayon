@@ -6,7 +6,7 @@ Historical technical outcomes, adoption and owner benefit remain separate.
 This extends retained evidence and explicit selection; learned retrieval,
 automatic consolidation and prospective learning benefit remain unqualified.
 
-**Design v0.1 · 17 September 2026; implementation status updated 4 December
+**Design v0.1 · 17 September 2026; implementation status updated 13 December
 2026.** The general product architecture remains proposed.
 
 The [camera comparison](../experiments/camera_calibration01/README.md) adds an
@@ -340,11 +340,22 @@ This implemented path uses trusted handlers and an explicitly reviewed dependenc
 model. It does not infer complete dependencies. Inputs, earlier observations,
 scoring and required confirmation have separate roles.
 
+The [combined-change example](../examples/qualification/compound_change/README.md)
+uses these interfaces unchanged. One prior evidence state supplies eligible
+records; separately accepted parent verdicts are not fused into acceptance of
+their combination. Configuration and history bind the combined observation,
+scoring and confirmation. Its separate reader reconstructs the complete finite
+assignment and both measurement phases. The baseline reaches the same decisions
+and check plans. The companion [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md)
+calls the existing identification engine while keeping mandatory measurement
+and confirmation obligations outside the model-label decision.
+
 ```mermaid
 flowchart TB
     accTitle: Declared check execution and portable continuation
     accDescr: The executor captures current declared inputs and checks prior receipts against a reviewed dependency model. Missing inputs withhold dependent checks; invalid acquisition stops execution. Eligible work is reused or executed, mandatory confirmation runs, and record inspection checks every completed receipt. Portable import verifies a supplied digest and reconstructs records without executing handlers; a new execution is still required.
     M["Reviewed model and trusted handlers"] --> B["Capture declared current inputs"]
+    C["Combined configuration + known history<br/>A and B verdicts do not imply AB"] --> B
     B --> Z["Failed acquisition<br/>retain failure; execute no checks"]
     P["Previous evidence state"] --> A["Recompute applicability"]
     B --> A
@@ -368,6 +379,8 @@ flowchart TB
 | Mechanism | Source and controls |
 | --- | --- |
 | Explicit applicability and receipts | [Planner](../src/nisayon/qualification/applicability.py), [controls](../tests/qualification/test_applicability.py) |
+| Combined-change example | [Execution and separate review](../examples/qualification/compound_change/README.md), [controls](../tests/qualification/test_compound_change.py); existing SDK, no multi-parent acceptance primitive |
+| Finite joint-evidence proof | [Proof and retained results](experiments/results/compound-decision-proof-2026-12-13/README.md), [controls](../tests/qualification/test_compound_decision_proof.py); supplied finite states, no coverage guarantee |
 | Snapshot acquisition and partial checks | [Executor](../src/nisayon/qualification/checks.py), [acquisition](../tests/qualification/test_check_acquisition.py), [unknown-input controls](../tests/qualification/test_partial_inputs.py) |
 | Exact-byte reuse | [Executor](../src/nisayon/qualification/checks.py), [independent regression](../tests/qualification/test_reused_native_bytes.py); reuse preserves verified bytes, not a newly serialized equivalent |
 | Unfinished record reconstruction | [Prefix controls](../tests/qualification/test_check_prefix_review.py); incomplete execution cannot hide a corrupted completed receipt |

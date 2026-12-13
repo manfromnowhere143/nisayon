@@ -1,6 +1,6 @@
 # Nisayon: implementation, evidence and open gates
 
-**6 December 2026.** Nisayon investigates changes to physical-AI systems. Its
+**13 December 2026.** Nisayon investigates changes to physical-AI systems. Its
 qualification software binds an engineering decision to the source, inputs,
 execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
@@ -16,6 +16,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Workstream | Implemented or observed | Evidence | Next gate |
 | --- | --- | --- | --- |
 | Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md) | Independently owned consequential decision, matched competent workflow and complete costs |
+| Evidence after two changes | Six authored cases, 24 decisions per arm; same decisions and observation counts for existing SDK, dependency baseline and full rerun. Eight finite joint-evidence controls use the existing engine | [Combined checks](experiments/results/compound-change-2026-12-13/README.md), [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md) | No new selector justified; independent calibrated measurement and complete owner costs remain open |
 | Execution receipts | New v3 plans bind completion to the declared command; optional external plan/archive pins; historical v1/v2 review retained | [Command boundary](NATIVE_QUALIFICATION.md), [November verification](experiments/results/progress-2026-12-03/README.md#execution-and-laboratory-reconciliation) | A consistent artifact cannot establish an honest producer or independently measured physical truth |
 | Learned-policy transfer | B2 correction: 9/10 fresh paired simulator tasks versus 0/10 unchanged; N100: native LongWAM updates and 60 executions over 20 distinct task/state conditions | [B2](experiments/results/b2-semantic-transfer-001/README.md), [N100](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb) | Task-specific evidence does not establish a general robot adapter, hardware transfer or economic advantage |
 | EDPI experiment selection | 264 executions; seven methods; no acquisition advantage. Exact symmetry audit explains the tie | [Finite study](../experiments/edpi_finite/README.md), [symmetry](../experiments/edpi_finite/SYMMETRY.md) | An owner-defined decision where observations discriminate between valid corrections |
@@ -28,7 +29,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Camera calibration research | Nine configurations, 27 fits, 216 checked pose hypotheses; failed acquisition retained | [CameraCalibration01](../experiments/camera_calibration01/README.md), [assessment](engineering/CAMERA_CALIBRATION.md) | All metric results unresolved; real camera, independent dimensions/workspace/timing checks and fresh confirmation required |
 | Laboratory and interface | Retained replay, bounded local contact protocols, Ricci inspection, Home, Products and Film | [Application](../apps/instrument/README.md), [interface status](ui/README.md) | Physical-device acceptance and browser support for newer verification contracts remain separate |
 | Remote execution | Two bounded CPU pilot executions with local verification and retained failed setup | [Scope](experiments/results/progress-2026-12-03/README.md#execution-and-laboratory-reconciliation) | No production cloud service, trusted-host guarantee or complete-cost advantage established |
-| External engineering | Retriever #3 and #23 merged. LeRobot author adoption and requested rerun are verified and delivered. GR00T terminal-metadata amendment passes 39 relevant tests with one skip per Gymnasium version | [Contribution review](contributions/review-2026-12-06.md), [LeRobot](experiments/results/lerobot-sharded-2026-12-06/README.md), [GR00T](experiments/results/groot-terminal-2026-12-06/README.md) | GR00T adoption, LeRobot maintainer acceptance, physical validity and independent owner value remain separate gates |
+| External engineering | Retriever #3, #23 and #29 merged. LeRobot author adoption and requested rerun are verified and delivered. GR00T terminal-metadata amendment passes 39 relevant tests with one skip per Gymnasium version | [Contribution review](contributions/review-2026-12-07.md), [LeRobot](experiments/results/lerobot-sharded-2026-12-06/README.md), [GR00T](experiments/results/groot-terminal-2026-12-06/README.md) | GR00T adoption, LeRobot maintainer acceptance, physical validity and independent owner value remain separate gates |
 
 ## How the work fits together
 
@@ -37,6 +38,7 @@ flowchart TB
     accTitle: Nisayon workstreams and their common evidence boundary
     accDescr: Physical and software observations support source-bound qualification. The separate camera comparison retains software findings with metric qualification unresolved. Current finite predictive analysis supplies conditional bounds, while learned-provider integration remains proposed. The laboratory displays bounded evidence. A separate owner comparison is required before a value claim.
     M["Physical measurements<br/>calibration · clocks · missingness"] --> Q
+    AB["Combined-change example<br/>explicit AB check · fixed-reference reuse"] --> Q
     X["Native execution<br/>source · inputs · actual commands"] --> Q
     H["Supplied joint scenarios"] --> P["Finite predictive analysis<br/>regret · loss · admissibility"]
     P -. "proposed predictor integration" .-> Q["Qualification engine<br/>applicability · checks · confirmation"]
@@ -62,7 +64,7 @@ G1 reference model for the retained dynamics experiments. The **Laboratory** is
 an implemented inspection and bounded-experiment surface, not an autonomous robot.
 
 The [25-subsystem engineering register](engineering/FRONTIER_2026-12-03.md) remains
-in progress. Its 100 source records supply dates, versions, inspected portions,
+in progress. Its 138 source records supply dates, versions, inspected portions,
 comparators and limits. Registration, software tests and publication do not
 establish frontier superiority. The next physical study must first demonstrate
 that its measurement process can distinguish an intervention from ordinary

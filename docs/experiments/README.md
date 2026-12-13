@@ -1,5 +1,14 @@
 # Experiments
 
+The [13 December combined-change study](results/compound-change-2026-12-13/README.md)
+tests what survives a second upgrade. Existing Nisayon, an ordinary dependency
+workflow with the same composite check and full rerun reach the same 24 decisions
+and make the same 46 analytic observation calls. The
+[finite joint-evidence addendum](results/compound-decision-proof-2026-12-13/README.md)
+tests model ambiguity, shared error and mandatory measurement obligations.
+Both are authored development evidence; no complete-cost or physical advantage
+is established.
+
 The [6 December Retriever continuation](results/retriever-sync-2026-12-06/README.md)
 checks synchronized timestamps through actual worker outputs. It retains the
 original failures, correction, changed-condition confirmation and upstream PR.

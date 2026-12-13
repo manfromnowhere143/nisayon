@@ -1,5 +1,23 @@
 # Engineering progress
 
+## 13 December · acceptance does not compose across upgrades
+
+The [combined-change study](experiments/results/compound-change-2026-12-13/README.md)
+uses the existing SDK and keeps all 72 assigned records. Each of three workflows
+returns 19 adoptions, one rejection and four unresolved decisions. Nisayon and
+the competent dependency workflow select the same checks; every arm makes
+46 analytic observation calls. Fixed-reference reuse saves checks but no
+observation, and complete owner cost is unmeasured. Keep the runnable example;
+the result does not justify another selector.
+
+The [finite addendum](experiments/results/compound-decision-proof-2026-12-13/README.md)
+executes the existing identification engine on eight exposed joint-state cases.
+It checks 156 constraint orders, retains shared-bias ambiguity, refuses empty
+feasible sets and keeps confirmation and interval obligations separate from
+model identification. These are software and mathematical controls, not physical
+or independent scientific validation. The [research assessment](engineering/COMPOUND_EVIDENCE.md)
+records the prior art, implementation choice and falsifying owner comparison.
+
 ## 6 December · preserved storage is not preserved consumer identity
 
 The [LeRobot investigation](experiments/results/lerobot-sharded-2026-12-06/README.md)

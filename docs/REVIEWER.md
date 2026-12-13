@@ -49,6 +49,14 @@ direct import of its archive into the published browser is not qualified here.
 
 ## Inspect the scientific result separately
 
+The [combined-change example](../examples/qualification/compound_change/README.md)
+provides a second offline route: run six assigned cases, then review pinned
+records without executing the producer. It retains the harmful interaction,
+missing observations, uncertain history and intervals that cross the limit.
+Its three workflows agree; the [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md)
+explains why accepted individual changes and even an identified model can leave
+the combined decision unresolved. Neither example supplies a physical result.
+
 The [B2 learned-policy experiment](experiments/results/b2-semantic-transfer-001/README.md)
 retains 9/10 corrected and 0/10 unchanged task completions on its fresh paired
 simulator conditions. It establishes that scoped intervention result. It does

@@ -1,0 +1,269 @@
+{
+  "case": "missing",
+  "config": "A",
+  "arm": "sdk",
+  "inputs": {
+    "configuration": {
+      "speed_mm_s": 80,
+      "exposure_ms": 10
+    },
+    "history": {
+      "sequence": [
+        "original",
+        "A"
+      ],
+      "reset": "authored stateless endpoint calculation",
+      "physical_state_measured": false
+    },
+    "diagnostic": {
+      "case": "missing",
+      "configuration": "A",
+      "phase": "diagnostic",
+      "initial_position_um": 0
+    },
+    "confirmation": {
+      "case": "missing",
+      "configuration": "A",
+      "phase": "confirmation",
+      "initial_position_um": 17000
+    },
+    "reference_data": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "scoring": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "measurement": {
+      "contract": {
+        "unit": "um",
+        "measurand": "exposure_travel",
+        "frame": "conveyor_axis",
+        "model": "authored constant-velocity displacement using integer endpoint arithmetic",
+        "diagnostic_start_um": 0,
+        "confirmation_start_um": 17000,
+        "uncertainty": "supplied deterministic +/- error_um bounds, not statistical confidence; interval widths do not shrink by repetition",
+        "missing": "No numeric bounds; never zero-fill",
+        "history": "Bind declared sequence/reset premise. Unknown combined-state history is None. No physical order independence is asserted.",
+        "acquisition": "A new analytic endpoint calculation for each diagnostic and confirmation condition. No model, sensor, images or hardware."
+      },
+      "error_um": 50,
+      "combined_status": "missing"
+    },
+    "population": {
+      "scope": "six authored development cases",
+      "physical_population_qualified": false
+    },
+    "runtime": {
+      "python": "3.12.13",
+      "implementation": "cpython",
+      "scope": "offline analytic fixture"
+    }
+  },
+  "artifacts": {
+    "fresh_observe": {
+      "condition": {
+        "case": "missing",
+        "configuration": "A",
+        "phase": "confirmation",
+        "initial_position_um": 17000
+      },
+      "configuration": {
+        "speed_mm_s": 80,
+        "exposure_ms": 10
+      },
+      "raw": {
+        "start_um": 17000,
+        "end_um": 17800,
+        "travel_um": 800,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 750,
+        "upper": 850,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "cf6d7253df04a7b97b362fca377c5130ffcfe3908a955826f49678773747636e",
+        "status": "observed"
+      }
+    },
+    "observe": {
+      "condition": {
+        "case": "missing",
+        "configuration": "A",
+        "phase": "diagnostic",
+        "initial_position_um": 0
+      },
+      "configuration": {
+        "speed_mm_s": 80,
+        "exposure_ms": 10
+      },
+      "raw": {
+        "start_um": 0,
+        "end_um": 800,
+        "travel_um": 800,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 750,
+        "upper": 850,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "fa314ab88132850cc9b887dfcdf133461a85c4450283ce032084b34640625849",
+        "status": "observed"
+      }
+    },
+    "reference": {
+      "reference": {
+        "speed_mm_s": 40,
+        "exposure_ms": 10,
+        "limit_um": 1400,
+        "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+        "fixed": true
+      },
+      "origin": "frozen authored reference"
+    },
+    "fresh_score": {
+      "verdict": "supported",
+      "limit_um": 1400
+    },
+    "score": {
+      "verdict": "supported",
+      "limit_um": 1400
+    },
+    "confirm": {
+      "verdict": "supported",
+      "condition_sha256": "877f3914c9e948da4275e1ea8c8ce538eef3a30b2bf56f46633b313662f54915",
+      "fresh_execution": true,
+      "physical_confirmation": false
+    },
+    "review": {
+      "software_decision": "adopt",
+      "deployment_decision": "unresolved"
+    }
+  },
+  "actions": {
+    "fresh_observe": "run",
+    "observe": "run",
+    "reference": "reuse",
+    "fresh_score": "run",
+    "score": "run",
+    "confirm": "run",
+    "review": "run"
+  },
+  "execution_status": "completed",
+  "software_decision": "adopt",
+  "deployment_decision": "unresolved",
+  "bundle": "bundles/missing/A.zip",
+  "bundle_sha256": "d0c16deb533b375614419f160ec1889d79e06ff72dc8abea4e0332c12e78c2fd",
+  "sdk_state": {
+    "checks": {
+      "confirm": {
+        "artifact": {
+          "path": "sdk/missing/A/checks/confirm/result.json",
+          "sha256": "da864115ce547e7766753d487f38d26346ac4ba211cc1f29d02254c6c37621ba"
+        },
+        "basis_sha256": "e08a91297845fcacdaa2c6fe989577e5dd1005e234572e195b46d6bbad12c9fe"
+      },
+      "fresh_observe": {
+        "artifact": {
+          "path": "sdk/missing/A/checks/fresh_observe/result.json",
+          "sha256": "e71ee2250289be806e74f68acb46facc14cc0d7e21f03c28b95d8401a3f10f37"
+        },
+        "basis_sha256": "a9a853d1467c47e9da4d68dc97141dc4fe77357321b97d13742f87ef7d35ced9"
+      },
+      "fresh_score": {
+        "artifact": {
+          "path": "sdk/missing/A/checks/fresh_score/result.json",
+          "sha256": "bcebc782a78cbd6d8e3d9f69fd4400f0498c96c103e1aed34da79857334e64de"
+        },
+        "basis_sha256": "15fe363096935bd7a2b4bcd4e5969e6722c6b8c4598ce19e0055b20114b18331"
+      },
+      "observe": {
+        "artifact": {
+          "path": "sdk/missing/A/checks/observe/result.json",
+          "sha256": "7af929d3573c2f5ec05a8fcadeaf192f0d15a2129d9eead4b0506ec84ca70024"
+        },
+        "basis_sha256": "0ae695983007506dbff0386021c318e13a26a7e2ccc493fc5cf697f2713e3d19"
+      },
+      "reference": {
+        "artifact": {
+          "path": "sdk/missing/A/checks/reference/result.json",
+          "sha256": "64a3ba2758c09ca5ca5a449861447d6fa1cb726e61c296b527b03360645750b9"
+        },
+        "basis_sha256": "7c5aa19cac2ea61402ba6a0040b4157bd254116803021aa8f24fd53fa956ed2d"
+      },
+      "review": {
+        "artifact": {
+          "path": "sdk/missing/A/checks/review/result.json",
+          "sha256": "7cf9f007edc0cffe79aab4c14641d2b6110178015b894b6aa663f9068d13229b"
+        },
+        "basis_sha256": "35c3989e8e4db2e7367916e4d4915128c0910ac61cdae8c43cc113c35cd5b225"
+      },
+      "score": {
+        "artifact": {
+          "path": "sdk/missing/A/checks/score/result.json",
+          "sha256": "bcebc782a78cbd6d8e3d9f69fd4400f0498c96c103e1aed34da79857334e64de"
+        },
+        "basis_sha256": "bf3b216ecbd2ba08afe2925fa87fde34f695d3a06272f46dec8a908b6f0431eb"
+      }
+    },
+    "inputs": {
+      "code": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+      "configuration": "f36648583a02fff8caaf4d31d58e2205d5808ec13fb1fbb540bbbb800704b2c4",
+      "confirmation": "bb9a6d10c6092b77202abf817a37281f695b6724669b9f7318727891daf33553",
+      "diagnostic": "630f66edfef65f8a221508121e35be7e39b823874f85025b3f2042aaa9a8fdd2",
+      "history": "8f01b043d2f599dd7cb8c4589221f041de9dd175334311687ec77555e8107839",
+      "measurement": "9d36e0ae96a44dbe81b2a1c150c67ea9ae830e74460805bb29cc6a0469c9329a",
+      "population": "de2adacfe776ab2a18b87471e6bb51d205ab621ff4edac585b43de4ed45c507b",
+      "procedure": "428f62e47cb0dafb23bede1d4635c3a555c16257c49a0767a9a7ca81e60f58a9",
+      "reference_data": "3cdb7152c091155c19d9f7efc439e745b6ae2bc65d91c6c5663a589d21b292da",
+      "runtime": "a3eea33958420b527126e3eb6096c0f91e3d952d68d3ade4d465ff3612717940",
+      "scoring": "3cdb7152c091155c19d9f7efc439e745b6ae2bc65d91c6c5663a589d21b292da"
+    },
+    "model_sha256": "23b9576a436f34f66d84cd624aba0b06241dae8159df9f46b1dd0370c1fa02e1",
+    "schema": "nisayon.qualification.evidence_state.v1"
+  },
+  "selection_inputs": {
+    "code": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+    "procedure": "88d7eaa3c643fe727b4dea5d84406cfc771ea71633e9c2c62a58f8714421cab0",
+    "calibration": "8fa0bab167858fb47af6dc3a4c928f7fe4ac35c34b2139a1b692e1a2f77e5c6d",
+    "runtime": "ff157dd92e256f2a05f8f5c6e8495cf66a0d01dbb8958c59449761c8dbaf9040",
+    "reset": "ea7d0c5648a74a99cc62639a555f0ed91548d7eea99f1d8f07a8af7240fd6c11",
+    "diagnostics": "0326b20a270979cb5618046e6f917be5bc71199d7d3f0c72a6fb9d6a495d4d0d",
+    "scoring": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b",
+    "reference_data": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b"
+  },
+  "artifact_receipts": {
+    "fresh_observe": "4aef704b860b7c6510394cbf50ba4d9de1e18815e4153f2b0b93423ff616f12c",
+    "observe": "92d0038ab4b68b8de0d51cfa0e34136c67e29265f6345ca7be36019a820487fd",
+    "reference": "a7a893fdf86ac07b4bf4ab8b194e643e5eedfb2fc8c722df3e7946911ecef509",
+    "fresh_score": "00e76b1db1d6381e727ab830701f117ead075b5ee256a85648523a7ae9356283",
+    "score": "00e76b1db1d6381e727ab830701f117ead075b5ee256a85648523a7ae9356283",
+    "confirm": "84f800af5bfc7d676ce5f87a554d1e0e0d6dd733bc50fce715824f572074ebb1",
+    "review": "2495cb843619fa798f9918957de2b9f28751203021796d858a843dbc286cc62f"
+  },
+  "costs": {
+    "selection_seconds": null,
+    "execution_seconds": 0.22846633405424654,
+    "portable_export_seconds": 0.2043107919744216,
+    "row_wall_seconds": 0.4340586250182241,
+    "analytic_observation_calls": 2,
+    "observed_intervals": 2,
+    "physical_measurements": 0,
+    "complete_cost": null
+  }
+}

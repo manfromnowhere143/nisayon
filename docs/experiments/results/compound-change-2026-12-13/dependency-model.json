@@ -1,0 +1,145 @@
+{
+  "checks": {
+    "confirm": {
+      "depends_on": [
+        "procedure",
+        "fresh_score",
+        "diagnostic",
+        "confirmation",
+        "population"
+      ],
+      "kind": "confirmation",
+      "refresh": "always"
+    },
+    "fresh_observe": {
+      "depends_on": [
+        "procedure",
+        "code",
+        "runtime",
+        "configuration",
+        "measurement",
+        "history",
+        "confirmation",
+        "population"
+      ],
+      "kind": "observation",
+      "refresh": "always"
+    },
+    "fresh_score": {
+      "depends_on": [
+        "procedure",
+        "fresh_observe",
+        "scoring"
+      ],
+      "kind": "analysis",
+      "refresh": "on_change"
+    },
+    "observe": {
+      "depends_on": [
+        "procedure",
+        "code",
+        "runtime",
+        "configuration",
+        "measurement",
+        "history",
+        "diagnostic"
+      ],
+      "kind": "observation",
+      "refresh": "on_change"
+    },
+    "reference": {
+      "depends_on": [
+        "procedure",
+        "code",
+        "runtime",
+        "reference_data"
+      ],
+      "kind": "observation",
+      "refresh": "on_change"
+    },
+    "review": {
+      "depends_on": [
+        "procedure",
+        "reference",
+        "score",
+        "confirm"
+      ],
+      "kind": "review",
+      "refresh": "on_change"
+    },
+    "score": {
+      "depends_on": [
+        "procedure",
+        "observe",
+        "scoring"
+      ],
+      "kind": "analysis",
+      "refresh": "on_change"
+    }
+  },
+  "decisions": {
+    "finite_relation": {
+      "depends_on": [
+        "review"
+      ],
+      "description": "Frozen bounded exposure-travel relation"
+    }
+  },
+  "id": "authored-compound-exposure-travel",
+  "inputs": {
+    "code": {
+      "description": "code",
+      "kind": "code"
+    },
+    "configuration": {
+      "description": "configuration",
+      "kind": "data"
+    },
+    "confirmation": {
+      "description": "confirmation",
+      "kind": "data"
+    },
+    "diagnostic": {
+      "description": "diagnostic",
+      "kind": "data"
+    },
+    "history": {
+      "description": "history",
+      "kind": "state"
+    },
+    "measurement": {
+      "description": "measurement",
+      "kind": "data"
+    },
+    "population": {
+      "description": "population",
+      "kind": "population"
+    },
+    "procedure": {
+      "description": "procedure",
+      "kind": "protocol"
+    },
+    "reference_data": {
+      "description": "reference_data",
+      "kind": "data"
+    },
+    "runtime": {
+      "description": "runtime",
+      "kind": "runtime"
+    },
+    "scoring": {
+      "description": "scoring",
+      "kind": "scoring"
+    }
+  },
+  "review": {
+    "artifact": {
+      "path": "model-review.json",
+      "sha256": "ffa900451d0a323783f48392ce9ec5b48aaddf3ef832da847ea7bf041e12c722"
+    },
+    "definition_sha256": "479861a3d63461890217f1f03e8d8bf467a2467d995830f5b5ca85d7968fe7d7",
+    "reviewer": "authored development review"
+  },
+  "schema": "nisayon.qualification.dependencies.v1",
+  "scope": "Six authored cases; original reference fixed; no physical transfer"
+}

@@ -1,0 +1,268 @@
+{
+  "case": "interaction",
+  "config": "original",
+  "arm": "sdk",
+  "inputs": {
+    "configuration": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10
+    },
+    "history": {
+      "sequence": [
+        "original"
+      ],
+      "reset": "authored stateless endpoint calculation",
+      "physical_state_measured": false
+    },
+    "diagnostic": {
+      "case": "interaction",
+      "configuration": "original",
+      "phase": "diagnostic",
+      "initial_position_um": 0
+    },
+    "confirmation": {
+      "case": "interaction",
+      "configuration": "original",
+      "phase": "confirmation",
+      "initial_position_um": 17000
+    },
+    "reference_data": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "scoring": {
+      "speed_mm_s": 40,
+      "exposure_ms": 10,
+      "limit_um": 1400,
+      "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+      "fixed": true
+    },
+    "measurement": {
+      "contract": {
+        "unit": "um",
+        "measurand": "exposure_travel",
+        "frame": "conveyor_axis",
+        "model": "authored constant-velocity displacement using integer endpoint arithmetic",
+        "diagnostic_start_um": 0,
+        "confirmation_start_um": 17000,
+        "uncertainty": "supplied deterministic +/- error_um bounds, not statistical confidence; interval widths do not shrink by repetition",
+        "missing": "No numeric bounds; never zero-fill",
+        "history": "Bind declared sequence/reset premise. Unknown combined-state history is None. No physical order independence is asserted.",
+        "acquisition": "A new analytic endpoint calculation for each diagnostic and confirmation condition. No model, sensor, images or hardware."
+      },
+      "error_um": 50,
+      "combined_status": "observed"
+    },
+    "population": {
+      "scope": "six authored development cases",
+      "physical_population_qualified": false
+    },
+    "runtime": {
+      "python": "3.12.13",
+      "implementation": "cpython",
+      "scope": "offline analytic fixture"
+    }
+  },
+  "artifacts": {
+    "fresh_observe": {
+      "condition": {
+        "case": "interaction",
+        "configuration": "original",
+        "phase": "confirmation",
+        "initial_position_um": 17000
+      },
+      "configuration": {
+        "speed_mm_s": 40,
+        "exposure_ms": 10
+      },
+      "raw": {
+        "start_um": 17000,
+        "end_um": 17400,
+        "travel_um": 400,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 350,
+        "upper": 450,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "b3470efb4fbe173e9a6cc1136909cd13577525d3f42d2bd07c08ea451b6539aa",
+        "status": "observed"
+      }
+    },
+    "observe": {
+      "condition": {
+        "case": "interaction",
+        "configuration": "original",
+        "phase": "diagnostic",
+        "initial_position_um": 0
+      },
+      "configuration": {
+        "speed_mm_s": 40,
+        "exposure_ms": 10
+      },
+      "raw": {
+        "start_um": 0,
+        "end_um": 400,
+        "travel_um": 400,
+        "origin": "analytic_fixture"
+      },
+      "bounded": {
+        "measurand": "exposure_travel",
+        "unit": "um",
+        "frame": "conveyor_axis",
+        "lower": 350,
+        "upper": 450,
+        "method": "authored_integer_endpoints",
+        "calibration_sha256": "325a4f26d053915d34583dd77c50865cd7fc7dcf8a6db05247107252683084c0",
+        "raw_sha256": "6c58b11073cf9b8a6cc2ceab7aa10f9340fe7c1b22480a25af4700882d2d48ac",
+        "status": "observed"
+      }
+    },
+    "reference": {
+      "reference": {
+        "speed_mm_s": 40,
+        "exposure_ms": 10,
+        "limit_um": 1400,
+        "rule": "upper <= limit supported; lower > limit rejected; otherwise unresolved",
+        "fixed": true
+      },
+      "origin": "frozen authored reference"
+    },
+    "fresh_score": {
+      "verdict": "supported",
+      "limit_um": 1400
+    },
+    "score": {
+      "verdict": "supported",
+      "limit_um": 1400
+    },
+    "confirm": {
+      "verdict": "supported",
+      "condition_sha256": "891ac256ad283c2512f2970356a3549fe5b2cb79d67469c06bad950b8282a440",
+      "fresh_execution": true,
+      "physical_confirmation": false
+    },
+    "review": {
+      "software_decision": "adopt",
+      "deployment_decision": "unresolved"
+    }
+  },
+  "actions": {
+    "fresh_observe": "run",
+    "observe": "run",
+    "reference": "run",
+    "fresh_score": "run",
+    "score": "run",
+    "confirm": "run",
+    "review": "run"
+  },
+  "execution_status": "completed",
+  "software_decision": "adopt",
+  "deployment_decision": "unresolved",
+  "bundle": "bundles/interaction/original.zip",
+  "bundle_sha256": "295e3985f4349bca315bdd8c749e994c92acdc5962d436f31efa196786c518ce",
+  "sdk_state": {
+    "checks": {
+      "confirm": {
+        "artifact": {
+          "path": "sdk/interaction/original/checks/confirm/result.json",
+          "sha256": "056fc2afae56c33d8c3f4410c11a01d4e6270eb6904f57898e567d8335ccbfc4"
+        },
+        "basis_sha256": "39fa6b722e8e7bab85fc62397707d71a751132287c0d1125f7f68c85c267e73f"
+      },
+      "fresh_observe": {
+        "artifact": {
+          "path": "sdk/interaction/original/checks/fresh_observe/result.json",
+          "sha256": "8e7ad62786650c067177ab7706954f3e27bede4244089ddfeec72253bce818d2"
+        },
+        "basis_sha256": "217192603fcb4b60ad518ebf6aeac9f00f6fe90be258a11aa04d631815d238b6"
+      },
+      "fresh_score": {
+        "artifact": {
+          "path": "sdk/interaction/original/checks/fresh_score/result.json",
+          "sha256": "bcebc782a78cbd6d8e3d9f69fd4400f0498c96c103e1aed34da79857334e64de"
+        },
+        "basis_sha256": "957d05afe360f97635cdbdd9c65ae4f7d1935f6e6bee94ccd24273d8a110abc6"
+      },
+      "observe": {
+        "artifact": {
+          "path": "sdk/interaction/original/checks/observe/result.json",
+          "sha256": "bbf63dbfcdf051deb2bde61c90d55b8067efcb9b0ff98a46efda99390bc7ed04"
+        },
+        "basis_sha256": "f8630692e367fb12e2b6e2465ccacddaa72b5d097e389d523e1c3e2337b7deff"
+      },
+      "reference": {
+        "artifact": {
+          "path": "sdk/interaction/original/checks/reference/result.json",
+          "sha256": "64a3ba2758c09ca5ca5a449861447d6fa1cb726e61c296b527b03360645750b9"
+        },
+        "basis_sha256": "7c5aa19cac2ea61402ba6a0040b4157bd254116803021aa8f24fd53fa956ed2d"
+      },
+      "review": {
+        "artifact": {
+          "path": "sdk/interaction/original/checks/review/result.json",
+          "sha256": "7cf9f007edc0cffe79aab4c14641d2b6110178015b894b6aa663f9068d13229b"
+        },
+        "basis_sha256": "fda315881d1651e2912aa383514e2d98e5df331f0931e357ed41628febc92bb6"
+      },
+      "score": {
+        "artifact": {
+          "path": "sdk/interaction/original/checks/score/result.json",
+          "sha256": "bcebc782a78cbd6d8e3d9f69fd4400f0498c96c103e1aed34da79857334e64de"
+        },
+        "basis_sha256": "663b601f85753d3d77f4b1887bc11e0df02d78af9783fdca5b76ffdbccd93a4a"
+      }
+    },
+    "inputs": {
+      "code": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+      "configuration": "d2f70f32e693e6f00cd58bc47c5ce009824c20b7ad84d907f343e3855771128e",
+      "confirmation": "caeb9288ab9b44bc61cc29a8247eedbd88684ee93a50888e09c437648b1f1935",
+      "diagnostic": "c0c840f0ca81358b958a108922f2dc2baf3b70bd882da05b2158b9733ac1e7df",
+      "history": "93d5d08752ea1bb7461c4830dffeb18a6ba8edda007d60bed312907233cd47ad",
+      "measurement": "75ff27918e48a2b324089035deaf6816abe1d08b0bb8ebe51dedf1b742b88196",
+      "population": "de2adacfe776ab2a18b87471e6bb51d205ab621ff4edac585b43de4ed45c507b",
+      "procedure": "428f62e47cb0dafb23bede1d4635c3a555c16257c49a0767a9a7ca81e60f58a9",
+      "reference_data": "3cdb7152c091155c19d9f7efc439e745b6ae2bc65d91c6c5663a589d21b292da",
+      "runtime": "a3eea33958420b527126e3eb6096c0f91e3d952d68d3ade4d465ff3612717940",
+      "scoring": "3cdb7152c091155c19d9f7efc439e745b6ae2bc65d91c6c5663a589d21b292da"
+    },
+    "model_sha256": "23b9576a436f34f66d84cd624aba0b06241dae8159df9f46b1dd0370c1fa02e1",
+    "schema": "nisayon.qualification.evidence_state.v1"
+  },
+  "selection_inputs": {
+    "code": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+    "procedure": "88d7eaa3c643fe727b4dea5d84406cfc771ea71633e9c2c62a58f8714421cab0",
+    "calibration": "716ebfa2cbd3dbb48ea4212a2499aa910ff48af98e587c25706a37d7b0c604e7",
+    "runtime": "ff157dd92e256f2a05f8f5c6e8495cf66a0d01dbb8958c59449761c8dbaf9040",
+    "reset": "db87db5009fd0897e5520d527db1d31c2c6df3456368c3ed115ce1b706cbc42f",
+    "diagnostics": "77818f07bc9d948235870c1b689af980b35c046e8372422559dd3b0f4ec031ca",
+    "scoring": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b",
+    "reference_data": "764b4533b5d89cb8500915306923f77a8fc83d161e8a423e9492b60fd8d7149b"
+  },
+  "artifact_receipts": {
+    "fresh_observe": "b0dcec361126c020cf19134bf9ee2e3284fba727e55cd5cdce12ce13ccfa1d91",
+    "observe": "c7394510d11bbeaec025e2779371c4c2d47f70eb89a62bf21a16e362a2d28bf4",
+    "reference": "a7a893fdf86ac07b4bf4ab8b194e643e5eedfb2fc8c722df3e7946911ecef509",
+    "fresh_score": "00e76b1db1d6381e727ab830701f117ead075b5ee256a85648523a7ae9356283",
+    "score": "00e76b1db1d6381e727ab830701f117ead075b5ee256a85648523a7ae9356283",
+    "confirm": "2ea13e26c6bb78ac74758342bbc10617b701ecb1f6a01b7ba6d78ea83103e2c9",
+    "review": "2495cb843619fa798f9918957de2b9f28751203021796d858a843dbc286cc62f"
+  },
+  "costs": {
+    "selection_seconds": null,
+    "execution_seconds": 0.21616899996297434,
+    "portable_export_seconds": 0.18029258301248774,
+    "row_wall_seconds": 0.39784904196858406,
+    "analytic_observation_calls": 2,
+    "observed_intervals": 2,
+    "physical_measurements": 0,
+    "complete_cost": null
+  }
+}

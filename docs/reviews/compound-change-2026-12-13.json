@@ -1,0 +1,178 @@
+{
+  "schema": "nisayon.compound-change.local-verification.v1",
+  "date": "2026-12-13",
+  "scope": "Local authored development fixture; no push, deployment, live equipment or physical claim",
+  "branch": "research/compound-change-2026-12-13",
+  "worktree": "/Users/danielwahnich/workspace/nisayon-compound-change-2026-12-13",
+  "base_commit": "8152cbe9a0302cc2e8b7519e287a4e56cd3c34d9",
+  "protocol_commits": [
+    "a98cf03779cead030ec022f221bdc3f3d8c48840",
+    "efa89ed68b425f4a5cc48e7bed2e11ef49df7120"
+  ],
+  "protocol_sha256": "9769d19f6bb7534ca57d9c1d0f41e110c0484a345cf5fc6ac91b48d0d684b953",
+  "retained_index_sha256": "324d69c9b11aa6d5be7ec5e764ec861d9218274d5faf691b23b4efbebba4ebfc",
+  "retained_result": "docs/experiments/results/compound-change-2026-12-13/README.md",
+  "sources": {
+    "sources/run.py": "db47bb2a0186a004e753421936e5c21918ec4fa30ed4e18652e16bcd9bf87271",
+    "sources/handlers.py": "bfc668380e06a5aaed9cbaf87bc3ca18c37f3bf863b500dca45317dbbd5aebda",
+    "sources/verify.py": "7057d0e3d351d1cb2c2fcacba4ee7425841ad5acb175f4043c026f5351a89249",
+    "sources/native_selector.py": "36f09cc14ecc5436232c6b45f3ce3f836f0bacdbeac5889495a600e80f8f3ebe"
+  },
+  "environment": {
+    "platform": "macOS-14.4-arm64-arm-64bit",
+    "python": "3.12.13",
+    "dependencies": "Existing uv.lock, uv sync --frozen; no dependency changes"
+  },
+  "checks": {
+    "study": {
+      "command": "/usr/bin/time -p uv run --frozen python examples/qualification/compound_change/run.py --out /Users/danielwahnich/Documents/Codex/2026-12-12/referenced-chatgpt-conversation-this-is-an/work/verification/compound-retained-01",
+      "exit_code": 0,
+      "real_seconds": 12.76,
+      "receipt": {
+        "output": "/Users/danielwahnich/Documents/Codex/2026-12-12/referenced-chatgpt-conversation-this-is-an/work/verification/compound-retained-01",
+        "index_sha256": "324d69c9b11aa6d5be7ec5e764ec861d9218274d5faf691b23b4efbebba4ebfc",
+        "rows": 72,
+        "production_wall_seconds": 10.453071333002299,
+        "offline_review_seconds": 2.194037917011883,
+        "workflow_wall_seconds": 12.64844145794632,
+        "timing_scope": "run_study entry through verification; excludes process/import/setup and final receipt serialization; phase clocks are nested",
+        "verification": "passed"
+      }
+    },
+    "relocated_review": {
+      "command": ".venv/bin/python -B examples/qualification/compound_change/verify.py docs/experiments/results/compound-change-2026-12-13 --sha256 324d69c9b11aa6d5be7ec5e764ec861d9218274d5faf691b23b4efbebba4ebfc",
+      "exit_code": 0,
+      "status": "verified",
+      "original_execution_and_input_directories_absent": true
+    },
+    "new_controls": {
+      "command": "uv run --frozen pytest -o addopts='' -q tests/qualification/test_compound_change.py",
+      "exit_code": 0,
+      "passed": 23,
+      "skipped": 0,
+      "seconds": 38.84
+    },
+    "existing_sdk_regressions": {
+      "command": "uv run --frozen pytest tests/qualification/test_applicability.py tests/qualification/test_checks.py tests/qualification/test_check_bundle.py tests/qualification/test_check_explanation.py tests/qualification/test_check_measurements.py tests/qualification/test_check_implementations.py tests/qualification/test_partial_inputs.py tests/qualification/test_check_acquisition.py tests/qualification/test_measurements.py tests/qualification/test_check_cost_records.py tests/qualification/test_check_export_recovery.py",
+      "exit_code": 0,
+      "passed": 290,
+      "skipped": 0,
+      "seconds": 26.23
+    },
+    "ordinary_reviewer_proof": {
+      "command": "make reviewer-proof",
+      "exit_code": 0,
+      "result": {
+        "schema": "nisayon.reviewer-proof.v1",
+        "status": "passed",
+        "software_positive": "adopt",
+        "wrong_candidate": "reject",
+        "missing_seal": "unresolved",
+        "portable_review_without_owner_source": "adopt",
+        "deployment_decision": "unresolved",
+        "scope": "Two exposed pure-Python probes; no learned policy, simulation or hardware result",
+        "python": "3.12.13",
+        "platform": "macOS-14.4-arm64-arm-64bit",
+        "elapsed_seconds": 5.556543042010162,
+        "archive_bytes": 100640,
+        "archive_sha256": "d4cc3acc474da53012bfd6c7e3bdc34116700d0db89c420a40777e1c6e46616f"
+      }
+    },
+    "engineering": {
+      "command": "PYTHONPATH=src uv run --frozen python scripts/check_engineering_standard.py",
+      "exit_code": 0,
+      "structural_status": "valid",
+      "engineering_qualification": "incomplete",
+      "components": 1167,
+      "errors": [],
+      "changed_since_inventory": [],
+      "removed_since_inventory": []
+    },
+    "lint": {
+      "command": "uv run --frozen ruff check .",
+      "exit_code": 0,
+      "result": "All checks passed"
+    },
+    "format": {
+      "command": "uv run --frozen ruff format --check .",
+      "exit_code": 0,
+      "files_already_formatted": 1145
+    },
+    "documentation": {
+      "command": "uv run --frozen python scripts/check_docs.py",
+      "exit_code": 0,
+      "result": {
+        "documents": 421,
+        "mermaid_blocks": 34,
+        "errors": [],
+        "scope": "local file links and code fences; Mermaid rendering is separate"
+      }
+    },
+    "diff_whitespace": {
+      "command": "git diff --check; git diff --cached --check",
+      "exit_code": 0,
+      "result": "clean"
+    }
+  },
+  "retained_outputs": {
+    "compound-retained-01.log": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-retained-01.log",
+      "sha256": "4abdd6e321db21c87665f4cfc518a91087d15654d92eac323e2a81c5ae002bb9"
+    },
+    "compound-relocated-review.json": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-relocated-review.json",
+      "sha256": "bd72ea35d051d330e9cd77731c808ef6ee2550fdd54264f0fb9dbdc7376ca62a"
+    },
+    "compound-new-tests.log": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-new-tests.log",
+      "sha256": "0e219ad0cd41d6b78a4d9a83b510eb65ed18c2a31e580292739d6dec74d69718"
+    },
+    "compound-sdk-regressions.log": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-sdk-regressions.log",
+      "sha256": "d6450b9c9e97748ff29206d860cda9e324d92a3b1818879803a82332d8f52f03"
+    },
+    "compound-reviewer-proof.log": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-reviewer-proof.log",
+      "sha256": "2b25396a99f90b58271f8959e57fa872d7d3bbb08bd3806d3fa961b3366cb07e"
+    },
+    "compound-ruff-check.log": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-ruff-check.log",
+      "sha256": "d79b8c07694be5f8f41d931664609537b51eda05a86a3927882b4cd20c134f92"
+    },
+    "compound-ruff-format.log": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-ruff-format.log",
+      "sha256": "97b560f70d06d6321e196d6f18b20d79d97eb0a57f9c6d677baef2851881232b"
+    },
+    "compound-engineering.json": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-engineering.json",
+      "sha256": "26084a03f71d5eadce897db0894b16e5128a58be09acbfcb5b10a13fbf1155cf"
+    },
+    "compound-docs.log": {
+      "path": "docs/reviews/compound-change-2026-12-13/compound-docs.log",
+      "sha256": "c12b9c002c9541f164fb89a9971043daf41dd4ee08c1d8702092c6da1d2b03cf"
+    }
+  },
+  "result": {
+    "per_arm": {
+      "adopt": 19,
+      "reject": 1,
+      "unresolved": 4
+    },
+    "analytic_observation_calls_per_arm": 46,
+    "physical_measurements": 0,
+    "sdk_dependency_decision_matches": 24,
+    "sdk_dependency_action_matches": 24,
+    "complete_cost": null,
+    "decision": "Keep the existing composite check; no new selector justified on this fixture"
+  },
+  "limits": [
+    "Authored development benchmark, including reserved subset; no blind or external confirmation",
+    "Only fixed reference check reuse; no A/B raw observation transfer to A+B",
+    "Unchanged SDK used; full repository suite, native simulator, frontend and Linux not rerun for this addition",
+    "No physical validation, image/task result, execution authentication or external cost evidence",
+    "No released-wheel or published browser compatibility qualification for the new example",
+    "Engineering qualification remains incomplete",
+    "No cumulative-learning or novel-selector claim"
+  ],
+  "workspace_preservation": "Canonical UI workspace not stashed or modified; all changes are in the dedicated worktree. No sibling repository changes."
+}
