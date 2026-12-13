@@ -1,3 +1,17 @@
+# Inspection stopping rules and command outcomes · 13 December 2026
+
+The [inspection example](../examples/qualification/sequential_audit/README.md)
+compares five methods on 16 cases. Start with the
+[retained decisions and counterexample](experiments/results/sequential-audit-2026-12-13/README.md).
+Both sequential implementations request 247 labels. Early statistical
+acceptance can disagree with a full review, even under valid random order.
+Keep the example and require a separate owner comparison for a cost claim.
+
+For automation, [read the decision](REVIEWER.md#read-the-decision).
+The [installed checks](reviews/sdk-cli-publication-2026-12-13/README.md)
+preserve six malformed-input controls and distinguish invocation failure
+from rejection. Use source from the same revision for execution and review.
+
 # Combined evidence after two changes · 13 December 2026
 
 The [combined-change example](../examples/qualification/compound_change/README.md)

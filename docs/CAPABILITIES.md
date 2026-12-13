@@ -1,8 +1,15 @@
 # What you can use
 
-**Current source, 4 December 2026.** The [workstream map](STATE_OF_NISAYON.md)
+**Current source, 13 December 2026.** The [workstream map](STATE_OF_NISAYON.md)
 separates implemented APIs, completed experiments and proposed products. The
-0.2.0 wheel retains its tagged scope; use current source for the later contracts.
+0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
+
+For automation, [read the qualification result](REVIEWER.md#read-the-decision)
+before acting on the exit code. The [installed-wheel checks](reviews/sdk-cli-publication-2026-12-13/README.md)
+exercise both commands, including malformed confirmation inputs.
+The [inspection example](../examples/qualification/sequential_audit/README.md)
+uses existing checks. It compares exhaustive review, stopping once the answer
+is forced and stopping under an explicit statistical error budget.
 
 ## Measurement and predictive research interfaces
 

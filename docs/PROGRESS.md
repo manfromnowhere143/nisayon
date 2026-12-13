@@ -1,5 +1,20 @@
 # Engineering progress
 
+## 13 December · what an early decision costs
+
+In the [inspection comparison](experiments/results/sequential-audit-2026-12-13/README.md),
+five methods reach six supported, four rejected and six unresolved decisions
+on the same 16 cases. Stopping when the remaining labels cannot change the
+answer uses 320 new labels. Both statistical implementations use 247.
+On a separate eight-episode frame the statistical rule can accept after
+five successes and miss three failures. Keep the example. Use deterministic
+stopping when the complete review must agree.
+
+The [installed SDK and CLI checks](reviews/sdk-cli-publication-2026-12-13/README.md)
+found an ambiguity before any experiment ran. Both commands now distinguish
+the tested malformed declarations from a valid rejection, including when the
+invalid field belongs to the confirmation case.
+
 ## 13 December · acceptance does not compose across upgrades
 
 The [combined-change study](experiments/results/compound-change-2026-12-13/README.md)

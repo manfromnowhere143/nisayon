@@ -15,7 +15,8 @@ software merge, and a completed software campaign is not a physical acceptance.
 
 | Workstream | Implemented or observed | Evidence | Next gate |
 | --- | --- | --- | --- |
-| Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md) | Independently owned consequential decision, matched competent workflow and complete costs |
+| Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md), [installed CLI checks](reviews/sdk-cli-publication-2026-12-13/README.md) | Independently owned consequential decision, matched competent workflow and complete costs |
+| When to stop an inspection | Five methods agree on 16 authored cases. Both sequential implementations use 247 labels. A separate eight-episode case reverses the early verdict | [Inspection study](experiments/results/sequential-audit-2026-12-13/README.md), [counterexample](experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes) | Require a forced decision for exact agreement. Statistical stopping requires an accepted error budget and valid random order |
 | Evidence after two changes | Six authored cases, 24 decisions per arm; same decisions and observation counts for existing SDK, dependency baseline and full rerun. Eight finite joint-evidence controls use the existing engine | [Combined checks](experiments/results/compound-change-2026-12-13/README.md), [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md) | No new selector justified; independent calibrated measurement and complete owner costs remain open |
 | Execution receipts | New v3 plans bind completion to the declared command; optional external plan/archive pins; historical v1/v2 review retained | [Command boundary](NATIVE_QUALIFICATION.md), [November verification](experiments/results/progress-2026-12-03/README.md#execution-and-laboratory-reconciliation) | A consistent artifact cannot establish an honest producer or independently measured physical truth |
 | Learned-policy transfer | B2 correction: 9/10 fresh paired simulator tasks versus 0/10 unchanged; N100: native LongWAM updates and 60 executions over 20 distinct task/state conditions | [B2](experiments/results/b2-semantic-transfer-001/README.md), [N100](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb) | Task-specific evidence does not establish a general robot adapter, hardware transfer or economic advantage |
@@ -36,9 +37,9 @@ software merge, and a completed software campaign is not a physical acceptance.
 ```mermaid
 flowchart TB
     accTitle: Nisayon workstreams and their common evidence boundary
-    accDescr: Physical and software observations support source-bound qualification. The separate camera comparison retains software findings with metric qualification unresolved. Current finite predictive analysis supplies conditional bounds, while learned-provider integration remains proposed. The laboratory displays bounded evidence. A separate owner comparison is required before a value claim.
+    accDescr: Measurements, combined-change inspections and native execution feed qualification. A fixed or early stop can change the inspection verdict. Camera metrics remain unresolved. Predictive analysis supplies conditional bounds. Predictor integration is proposed. An owner comparison is required before a value claim.
     M["Physical measurements<br/>calibration · clocks · missingness"] --> Q
-    AB["Combined-change example<br/>explicit AB check · fixed-reference reuse"] --> Q
+    AB["Combined changes<br/>joint check · reuse<br/>fixed or early stop"] --> Q
     X["Native execution<br/>source · inputs · actual commands"] --> Q
     H["Supplied joint scenarios"] --> P["Finite predictive analysis<br/>regret · loss · admissibility"]
     P -. "proposed predictor integration" .-> Q["Qualification engine<br/>applicability · checks · confirmation"]
