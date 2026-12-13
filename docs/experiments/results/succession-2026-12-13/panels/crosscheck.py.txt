@@ -1,0 +1,68 @@
+"""A separate standard-library count on recorded positions and velocities."""
+
+import gzip
+import hashlib
+import json
+from decimal import Decimal, localcontext
+from itertools import combinations
+from pathlib import Path
+
+ARCHIVE = "d7dbc538836baff09bea4b79f1ab40109630903b8bb2f1f97e48a3ee3a10788d"
+CONFIGS = ((120, 10, 1), (140, 10, 1), (150, 10, 2), (160, 10, 2), (180, 5, 1), (152, 10, 1))
+PARENTS = (0, 1, 2, 2, 2)
+
+
+def require(condition):
+    if not condition:
+        raise ValueError("inconsistent development panel")
+
+
+def readings():
+    payload = Path(__file__).with_name("trials.json.gz").read_bytes()
+    require(hashlib.sha256(payload).hexdigest() == ARCHIVE)
+    data = {}
+    for line in gzip.decompress(payload).splitlines():
+        row = json.loads(line)
+        v = row["mm_s"]
+        config = row["config"]
+        key = CONFIGS.index((config["kp"], config["kd"], config["hold_ms"]))
+        require(key not in data.setdefault(v, {}))
+        positions, speeds, *_ = zip(*row["trace"]["rows"], strict=True)
+        require(len(positions) == 500)
+        x = Decimal(abs(positions[-1] - 0.1)) * 1000
+        rest = Decimal(abs(speeds[-1])) * 1000
+        overshoot = Decimal(max(0.0, max(positions) - 0.1)) * 1000
+        peak = Decimal(max(map(abs, speeds))) * 1000
+        data[v][key] = (x, peak, x <= 10 and rest <= 1 and overshoot <= 5)
+    require(len(data) == 29 and all(len(v) == 6 for v in data.values()))
+    return data
+
+
+def counts():
+    data = readings()
+    out = []
+    for i, parent in enumerate(PARENTS, 1):
+        tally = [0, 0, 0]
+        for a, b in combinations(sorted(set(data) - {50}), 2):
+            original = moving = rounded = True
+            for v in (a, b, 50):
+                _, cap, root_ok = data[v][0]
+                previous, prior_peak, parent_ok = data[v][parent]
+                current, new_peak, candidate_ok = data[v][i]
+                require(root_ok and parent_ok and prior_peak - cap <= 140)
+                gain = previous - current
+                original &= candidate_ok and new_peak - cap <= 140 and gain >= Decimal("0.25")
+                moving &= candidate_ok and new_peak - prior_peak <= 140 and gain >= Decimal("0.25")
+                rounded &= (
+                    candidate_ok and new_peak - cap <= 140 and round(gain, 3) >= Decimal("0.25")
+                )
+            for j, vote in enumerate((original, moving, rounded)):
+                tally[j] += vote
+        out.append(dict(proposal=i, root=tally[0], moving=tally[1], gain_rounded_to_um=tally[2]))
+    return out
+
+
+if __name__ == "__main__":
+    with localcontext() as context:
+        context.prec = 100
+        print(json.dumps(counts(), indent=2))

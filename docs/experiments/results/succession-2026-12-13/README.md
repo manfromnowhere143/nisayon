@@ -16,6 +16,13 @@ and retained the preceding trial. These are controlled failures in a CPU
 simulation. I used a single contemporary computer, no hardware, no learned
 controller and no externally owned deployment.
 
+In a [separate sensitivity check](PANELS.md) I ran all six controllers on
+the same 29 exposed resets. The first two changes passed every pairing.
+The third failed all 378 pairings against the root and passed all 378 against
+its parent. The fifth passed only 276. Rounding one measured gain before
+comparison would have let 24 extra panels pass. The original missing
+measurement remains unknown.
+
 ## Read the decisions
 
 From this source revision, run
