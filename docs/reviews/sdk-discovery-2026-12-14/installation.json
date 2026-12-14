@@ -1,0 +1,1241 @@
+{
+  "source": "8dfd6a865a850f98c6113776361610a8a8125804",
+  "distribution": "nisayon_workspace-0.3.0rc5-py3-none-any.whl",
+  "wheel_sha256": "9c58404c5eaa321e312a9c6a99e20d3fb0d642037d94a52ff1485982f1ac9077",
+  "uv": "0.11.28",
+  "lock_sha256": "2d77d69958bc59007ac3160d45c12cee8c6e1b0ffb336769dda4a3e06eebf638",
+  "dependency_exports": {
+    "runtime.txt": "7bf929847e2e62cae8f12f7017db70c6e1867e01481c5820fc7763d28390535a",
+    "records.txt": "9cd93e57d0645a2b778ca2fa1126a3f1b4d25553888a18301c68862049ae16f7"
+  },
+  "scope": "Local developer preview. Readback of software and simulation results, without any new robot or physical trials.",
+  "replay": {
+    "inputs.json": "1f4ae1626cb7a42c6979c22aead119a37895e7e84f4744f2d7a94de0047f149a",
+    "responses.json": "29ae8b44d4119a9b5f42a1cfc1397f79124e0bcd0e0e49f993033fc04adc93d2",
+    "replay.py": "11393c982f5f7906051505d406a222e29c96bb7de683edec35343582db1d3b2a"
+  },
+  "installed": {
+    "3.12": {
+      "cli_and_sdk": {
+        "schema": "nisayon.installed-qualification.v1",
+        "wheel_sha256": "9c58404c5eaa321e312a9c6a99e20d3fb0d642037d94a52ff1485982f1ac9077",
+        "version": "0.3.0rc5",
+        "compared_files": 192,
+        "python": "3.12.13",
+        "platform": "macOS-14.4-arm64-arm-64bit",
+        "calls": [
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "example",
+              "owner"
+            ],
+            "exit": 0
+          },
+          {
+            "command": "python",
+            "args": [
+              "-I",
+              "owner/sdk_example.py",
+              "--out",
+              "sdk"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "owner/case.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-adopt"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "wrong.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-reject"
+            ],
+            "exit": 1,
+            "software_decision": "reject"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "unknown.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-unresolved"
+            ],
+            "exit": 3,
+            "software_decision": "unresolved"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "invalid.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-invalid"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "owner/case.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-adopt"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "wrong.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-reject"
+            ],
+            "exit": 1,
+            "software_decision": "reject"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "unknown.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-unresolved"
+            ],
+            "exit": 3,
+            "software_decision": "unresolved"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "invalid.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-invalid"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "owner/case.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-adopt"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "inspect",
+              "incomplete"
+            ],
+            "exit": 3,
+            "software_decision": "unresolved"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "review",
+              "nisayon-adopt/review.nisayon.zip",
+              "--sha256",
+              "eb6ae361785ad9d5780638814ce4b492caef38e6a04e43660af2f81e519988b8"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "review",
+              "nisayon-adopt/review.nisayon.zip",
+              "--sha256",
+              "8810ad581e59f2bc3928b261707a71308f7e139eb04820366dc4d5c18d980225"
+            ],
+            "exit": 2
+          }
+        ],
+        "status": "passed",
+        "scope": "Installed software on exposed normalization vectors. Deployment stays unresolved."
+      },
+      "help_probes": {
+        "qualification": [
+          "applicability",
+          "example",
+          "explain-check-bundle",
+          "export",
+          "export-checks",
+          "import-check-bundle",
+          "inspect",
+          "native-task",
+          "plan",
+          "qualify",
+          "reuse",
+          "review",
+          "review-change",
+          "review-check-bundle",
+          "review-check-measurements",
+          "review-checks",
+          "review-native-execution",
+          "review-native-measurement",
+          "review-native-task",
+          "run",
+          "summarize-check-bundle"
+        ],
+        "evaluation": [
+          "a1-assess",
+          "a1-runtime-assess",
+          "controls",
+          "evaluate",
+          "external",
+          "fixtures",
+          "index",
+          "inventory-robolab",
+          "ledger",
+          "normalizer",
+          "normalizer-controls",
+          "normalizer-conventional",
+          "normalizer-coverage",
+          "normalizer-store",
+          "package",
+          "population",
+          "population-controls",
+          "population-conventional",
+          "processor",
+          "processor-controls",
+          "processor-store",
+          "prospective",
+          "replay-control",
+          "reserved",
+          "scenarios",
+          "score",
+          "temporal"
+        ]
+      },
+      "metadata_ok": true,
+      "clamp": {
+        "python": "3.12.13",
+        "version": "0.3.0rc5",
+        "machine": "arm64",
+        "stages": {
+          "investigation": "adopt",
+          "confirmation": "reject"
+        },
+        "decision": "reject",
+        "deployment": "unresolved",
+        "new_attempts": 9,
+        "packets": {
+          "investigation": "174c29fd1e2a2fc4a029c5807a08c37aa690a712cbcbc652704f65705df865ec",
+          "confirmation": "6bcfb24e84f0e02b2f6abfe7c1aff95096e69fd43fbc1257893caf228bc7b19d"
+        },
+        "refused_altered_pin": true,
+        "owner_unavailable_during_review": true
+      },
+      "compatibility": {
+        "reviewed": 22,
+        "checker_source_mismatch": 12,
+        "assessment_mismatch": 16,
+        "source_required": 33
+      },
+      "quota_report_sha256": "08890c119562024956e24539736109e20290de701b63a3354a98d51eac5d5a6c"
+    },
+    "3.13": {
+      "cli_and_sdk": {
+        "schema": "nisayon.installed-qualification.v1",
+        "wheel_sha256": "9c58404c5eaa321e312a9c6a99e20d3fb0d642037d94a52ff1485982f1ac9077",
+        "version": "0.3.0rc5",
+        "compared_files": 192,
+        "python": "3.13.14",
+        "platform": "macOS-14.4-arm64-arm-64bit-Mach-O",
+        "calls": [
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "example",
+              "owner"
+            ],
+            "exit": 0
+          },
+          {
+            "command": "python",
+            "args": [
+              "-I",
+              "owner/sdk_example.py",
+              "--out",
+              "sdk"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "owner/case.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-adopt"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "wrong.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-reject"
+            ],
+            "exit": 1,
+            "software_decision": "reject"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "unknown.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-unresolved"
+            ],
+            "exit": 3,
+            "software_decision": "unresolved"
+          },
+          {
+            "command": "nisayon",
+            "args": [
+              "qualify",
+              "invalid.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-invalid"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "owner/case.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-adopt"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "wrong.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-reject"
+            ],
+            "exit": 1,
+            "software_decision": "reject"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "unknown.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-unresolved"
+            ],
+            "exit": 3,
+            "software_decision": "unresolved"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "invalid.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-qualify-invalid"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "qualify",
+              "owner/case.json",
+              "--project",
+              "owner",
+              "--out",
+              "nisayon-adopt"
+            ],
+            "exit": 2
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "inspect",
+              "incomplete"
+            ],
+            "exit": 3,
+            "software_decision": "unresolved"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "review",
+              "nisayon-adopt/review.nisayon.zip",
+              "--sha256",
+              "2886943d7bd27433ba35494d2c92b2ecd320873698743f36c6541f8f7af38f08"
+            ],
+            "exit": 0,
+            "software_decision": "adopt"
+          },
+          {
+            "command": "nisayon-qualify",
+            "args": [
+              "review",
+              "nisayon-adopt/review.nisayon.zip",
+              "--sha256",
+              "8810ad581e59f2bc3928b261707a71308f7e139eb04820366dc4d5c18d980225"
+            ],
+            "exit": 2
+          }
+        ],
+        "status": "passed",
+        "scope": "Installed software on exposed normalization vectors. Deployment stays unresolved."
+      },
+      "help_probes": {
+        "qualification": [
+          "applicability",
+          "example",
+          "explain-check-bundle",
+          "export",
+          "export-checks",
+          "import-check-bundle",
+          "inspect",
+          "native-task",
+          "plan",
+          "qualify",
+          "reuse",
+          "review",
+          "review-change",
+          "review-check-bundle",
+          "review-check-measurements",
+          "review-checks",
+          "review-native-execution",
+          "review-native-measurement",
+          "review-native-task",
+          "run",
+          "summarize-check-bundle"
+        ],
+        "evaluation": [
+          "a1-assess",
+          "a1-runtime-assess",
+          "controls",
+          "evaluate",
+          "external",
+          "fixtures",
+          "index",
+          "inventory-robolab",
+          "ledger",
+          "normalizer",
+          "normalizer-controls",
+          "normalizer-conventional",
+          "normalizer-coverage",
+          "normalizer-store",
+          "package",
+          "population",
+          "population-controls",
+          "population-conventional",
+          "processor",
+          "processor-controls",
+          "processor-store",
+          "prospective",
+          "replay-control",
+          "reserved",
+          "scenarios",
+          "score",
+          "temporal"
+        ]
+      },
+      "metadata_ok": true,
+      "clamp": {
+        "python": "3.13.14",
+        "version": "0.3.0rc5",
+        "machine": "arm64",
+        "stages": {
+          "investigation": "adopt",
+          "confirmation": "reject"
+        },
+        "decision": "reject",
+        "deployment": "unresolved",
+        "new_attempts": 9,
+        "packets": {
+          "investigation": "52fd35f1d6fc06090c7ca57426c7e82dfb5887d6cb620f79c287141b65a98da4",
+          "confirmation": "31afdd40b53579b3df8a02e68c50f4d27ad55006e4546a4c6fd4bbe90e913bcd"
+        },
+        "refused_altered_pin": true,
+        "owner_unavailable_during_review": true
+      },
+      "compatibility": {
+        "reviewed": 22,
+        "checker_source_mismatch": 12,
+        "assessment_mismatch": 16,
+        "source_required": 33
+      },
+      "quota_report_sha256": "08890c119562024956e24539736109e20290de701b63a3354a98d51eac5d5a6c"
+    }
+  },
+  "quickstart": {
+    "software_decision": "reject",
+    "deployment_decision": "unresolved",
+    "stages": {
+      "investigation": "adopt",
+      "confirmation": "reject"
+    },
+    "review_status": "verified",
+    "new_native_attempts": 9
+  },
+  "prior_source": {
+    "commit": "54036627079d6c429a36c77fc464086c84d40b7d",
+    "version": "0.3.0rc4",
+    "wheel_sha256": "3713280d470a02448c1ce8b3b860c72f423bb96ac2633358e0829b66259de4cc",
+    "direct_readers": [
+      {
+        "path": "apps/instrument/public/examples/qualification/accepted.nisayon.zip",
+        "result_sha256": "bac3fbecac19e9c5d639cdc9b95fc8fe987d4da11203911fb76af1f859f87a7e"
+      },
+      {
+        "path": "apps/instrument/public/examples/qualification/rejected.nisayon.zip",
+        "result_sha256": "cd2743f691c3622bb7f47c03eab8e0f9ca45e021a610837769865fb980f3a225"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/checks/failed.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/checks/historical.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/checks/rejected.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/checks/rescored.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/checks/unknown.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/inspect-checks/inspect-admission.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/inspect-checks/inspect-bootstrap.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/inspect-checks/inspect-data_bytes.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/inspect-checks/inspect-tolerance_only.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/native-task/n100-spatial.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/qualification/merged.nisayon.zip",
+        "result_sha256": "93592008bea1dbd5a92fbd26c14598711dbab3944317ceddb2b36dc2ce0408b5"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/qualification/restored-defect.nisayon.zip",
+        "result_sha256": "0ece39879d84833ab45970856c844c05ccc1e9ceeb9631587a8b1393508e4a05"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/qualification/sdk-v2-accepted.nisayon.zip",
+        "result_sha256": "bac3fbecac19e9c5d639cdc9b95fc8fe987d4da11203911fb76af1f859f87a7e"
+      },
+      {
+        "path": "apps/instrument/test/fixtures/qualification/sdk-v2-rejected.nisayon.zip",
+        "result_sha256": "cd2743f691c3622bb7f47c03eab8e0f9ca45e021a610837769865fb980f3a225"
+      },
+      {
+        "path": "docs/experiments/results/contact-transition-2026-12-14/fixed.nisayon.zip",
+        "result_sha256": "97a640a13391309e2fcbbf11be1d8de6b9214285ef72980477924b8e4c6d3e3e"
+      },
+      {
+        "path": "docs/experiments/results/contact-transition-2026-12-14/interruption.nisayon.zip",
+        "result_sha256": "f01ccf1111c2fdcb2b8c00b6019f491d6f36a77ad8434496112de0fa2add3b39"
+      },
+      {
+        "path": "docs/experiments/results/contact-transition-2026-12-14/live.nisayon.zip",
+        "result_sha256": "859cf7e119635090baa059146d6b40cac7045b67cf931e254fbd5f02ea6d8967"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/nisayon-c-1975d86b.nisayon.zip",
+        "result_sha256": "ac0451474c1ff48a53968451465da649bda7d605a20f47293be4e5ef1794b8c2"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/nisayon-c-2447c73c.nisayon.zip",
+        "result_sha256": "ebcc8cb6f37b76674b01d48f100885ea0ce2a4fedb1d2d86dd1c3f26f05170d3"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/nisayon-c-2ade37ec.nisayon.zip",
+        "result_sha256": "0be9db332a755ddb3d567fc914c4002277a44dac9739481fbd638c4165153ec6"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/nisayon-c-dcc5ae8b.nisayon.zip",
+        "result_sha256": "ffa9fac5023adebca8e3606d90876a789143c75a842dbb7a0fd46407baed0528"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/nisayon-c-f23d0a2f.nisayon.zip",
+        "result_sha256": "81cf03baa6a6e7d70445a286d99ab23565b0f2c37a88249e21730c56a2f44d7c"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/selected-current-base.nisayon.zip",
+        "result_sha256": "0652dcfafcb84e74a1e0037d9d1bcc24fb36595d5af7cc6906f6ce4a1492cbe7"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/selected-current-head.nisayon.zip",
+        "result_sha256": "1fe6636ecdd0d0fa4f6614fa7efb1058e0f9c737a21d0ae5a40a85d56ab7ed56"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/selected-positive-control.nisayon.zip",
+        "result_sha256": "9352ab0babf4a2df675550d1d789b323d4a69accc4adf990c7cf4f23d3172c12"
+      },
+      {
+        "path": "docs/experiments/results/contract-reuse-2026-10-24/selected-precision-control.nisayon.zip",
+        "result_sha256": "2387abf47dfbd4c20a27dcf18d3e072358f741f8a069ef1912dd2b0c3653a301"
+      },
+      {
+        "path": "docs/experiments/results/g1-observation-2026-12-14/pair.nisayon.zip",
+        "result_sha256": "48946c472661da20f1aeaac4aeb18b139f796b0e5a801aa78941d3f49de138d4"
+      },
+      {
+        "path": "docs/experiments/results/lift-sender-2026-12-14/A.nisayon.zip",
+        "result_sha256": "deaecfe26c211df5253e0cfc899aaa34d17e61a96621697113f3c7554ed3e184"
+      },
+      {
+        "path": "docs/experiments/results/lift-sender-2026-12-14/B.nisayon.zip",
+        "result_sha256": "fff936d0746bbb3f1a4ad9bdf06b378cdccf36980bcbbc5543fc639672db4dfc"
+      },
+      {
+        "path": "docs/experiments/results/lift-sender-2026-12-14/quota.nisayon.zip",
+        "result_sha256": "9907471bda3124940a800c724d9f639cc9a65bcc0bd4118ff2401bdb94f4338d"
+      },
+      {
+        "path": "docs/experiments/results/lift-threshold-2026-12-14/lift.nisayon.zip",
+        "result_sha256": "e51947c37c87b5f048f51308f3d06d464a38caf8e2ff3f0f1b3479e35ea2a6a3"
+      },
+      {
+        "path": "docs/experiments/results/lift-threshold-2026-12-14/triple.nisayon.zip",
+        "result_sha256": "bda668274e1427a080e1e4e41591eabd611afe500b51df6878d6f26f771e4d7e"
+      },
+      {
+        "path": "docs/experiments/results/sdk-readiness-2026-10-25/accepted.nisayon.zip",
+        "result_sha256": "bac3fbecac19e9c5d639cdc9b95fc8fe987d4da11203911fb76af1f859f87a7e"
+      },
+      {
+        "path": "docs/experiments/results/sdk-readiness-2026-10-25/rejected.nisayon.zip",
+        "result_sha256": "cd2743f691c3622bb7f47c03eab8e0f9ca45e021a610837769865fb980f3a225"
+      },
+      {
+        "path": "docs/experiments/results/succession-2026-12-13/study/fixed.nisayon.zip",
+        "result_sha256": "15d17df08625c94c54218a1df414540b862ab799e62759e53152c203a4d4b98b"
+      },
+      {
+        "path": "docs/experiments/results/succession-2026-12-13/study/live.nisayon.zip",
+        "result_sha256": "b20f95e90ae9f78cad28f8549f7392822403c9c0162ffdaa33ac8ebedbdaab50"
+      },
+      {
+        "path": "docs/experiments/results/succession-2026-12-13/verification/installed/smoke.nisayon.zip",
+        "result_sha256": "364ed990ab99ad933bd3ceea69b8264cae4eccbd44e9098b99b68d953b91a1cd"
+      },
+      {
+        "path": "docs/experiments/results/untouched-reuse-2026-10-23/review-c-1975d86b.nisayon.zip",
+        "result_sha256": "dc62f7db4c2f7addec2da5b574820734f85f5c1ee22bb93ec550200e4c8aec85"
+      },
+      {
+        "path": "docs/experiments/results/untouched-reuse-2026-10-23/review-c-2447c73c.nisayon.zip",
+        "result_sha256": "a05f60c0b1fa8f1d6d6ebd8a1879d8715d531ad7a0b028b1481444e1763a3433"
+      },
+      {
+        "path": "docs/experiments/results/untouched-reuse-2026-10-23/review-c-2ade37ec.nisayon.zip",
+        "result_sha256": "e81d22f50aa5660cab273e1923c943afbc7b8ef6536dc65642973849a20ff16c"
+      },
+      {
+        "path": "docs/experiments/results/untouched-reuse-2026-10-23/review-c-dcc5ae8b.nisayon.zip",
+        "result_sha256": "1fadd43dcb04a02ee7bda516a18470e3139552255053f2fe6de0b5bb75b26bc7"
+      },
+      {
+        "path": "docs/experiments/results/untouched-reuse-2026-10-23/review-c-f23d0a2f.nisayon.zip",
+        "result_sha256": "63099bd5038965501c8ef421e45b961e1bc6478389af9aff8d41f08dc7db2854"
+      },
+      {
+        "path": "docs/experiments/results/verified-prefix-2026-12-14/fork/complete.nisayon.zip",
+        "result_sha256": "94406a5497ac67999427398abecf75beed432dd9b0b2010c8b41dee67a1c9bf7"
+      },
+      {
+        "path": "docs/experiments/results/verified-prefix-2026-12-14/fork/masked.nisayon.zip",
+        "result_sha256": "f8b2da1f9f35be9131191d36c3531244a70e309c0fee522ac461c58498792252"
+      },
+      {
+        "path": "docs/experiments/results/verified-prefix-2026-12-14/installed/installed.nisayon.zip",
+        "result_sha256": "47ac381f04f8fe3760bf70f90ffa0b15e01662d5e450155a0d4d5f99d80d08d8"
+      },
+      {
+        "path": "experiments/edpi_finite/evidence/publication-edpi-review.nisayon.zip",
+        "status": "checker_source_mismatch"
+      },
+      {
+        "path": "experiments/edpi_phase2/physical/mechanism.nisayon.zip",
+        "status": "checker_source_mismatch"
+      }
+    ]
+  },
+  "cross_version": {
+    "3.12": {
+      "recipient": "3.13",
+      "standalone": {
+        "investigation": "adopt",
+        "confirmation": "reject"
+      },
+      "planar": "violated",
+      "composed_exit": 1,
+      "composed": "reject",
+      "composed_status": "verified",
+      "error": ""
+    },
+    "3.13": {
+      "recipient": "3.12",
+      "standalone": {
+        "investigation": "adopt",
+        "confirmation": "reject"
+      },
+      "planar": "violated",
+      "composed_exit": 1,
+      "composed": "reject",
+      "composed_status": "verified",
+      "error": ""
+    }
+  },
+  "adverse_changes": [
+    {
+      "scenario": "omit_bundle",
+      "reader": "3.13",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Declared file is missing or escapes the project: confirmation.nisayon.zip"
+    },
+    {
+      "scenario": "omit_assignment",
+      "reader": "3.13",
+      "code": 3,
+      "status": "decision_mismatch",
+      "decision": "unresolved",
+      "reason": ""
+    },
+    {
+      "scenario": "favorable_substitution",
+      "reader": "3.13",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Stage evidence belongs to a different frozen plan"
+    },
+    {
+      "scenario": "wrong_installation",
+      "reader": "3.13",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Stage evidence belongs to a different frozen plan"
+    },
+    {
+      "scenario": "unconfirmed_receipt",
+      "reader": "3.13",
+      "code": 3,
+      "status": "decision_mismatch",
+      "decision": "unresolved",
+      "reason": ""
+    },
+    {
+      "scenario": "missing_reservations",
+      "reader": "3.13",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Declared file is missing or escapes the project: reservations.json"
+    },
+    {
+      "scenario": "swapped_reservations",
+      "reader": "3.13",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Confirmation was not reserved for this protocol"
+    },
+    {
+      "scenario": "omit_bundle",
+      "reader": "3.12",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Declared file is missing or escapes the project: confirmation.nisayon.zip"
+    },
+    {
+      "scenario": "omit_assignment",
+      "reader": "3.12",
+      "code": 3,
+      "status": "decision_mismatch",
+      "decision": "unresolved",
+      "reason": ""
+    },
+    {
+      "scenario": "favorable_substitution",
+      "reader": "3.12",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Stage evidence belongs to a different frozen plan"
+    },
+    {
+      "scenario": "wrong_installation",
+      "reader": "3.12",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Stage evidence belongs to a different frozen plan"
+    },
+    {
+      "scenario": "unconfirmed_receipt",
+      "reader": "3.12",
+      "code": 3,
+      "status": "decision_mismatch",
+      "decision": "unresolved",
+      "reason": ""
+    },
+    {
+      "scenario": "missing_reservations",
+      "reader": "3.12",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Declared file is missing or escapes the project: reservations.json"
+    },
+    {
+      "scenario": "swapped_reservations",
+      "reader": "3.12",
+      "code": 2,
+      "status": null,
+      "decision": null,
+      "reason": "Confirmation was not reserved for this protocol"
+    }
+  ],
+  "study_source": [
+    {
+      "name": "g1-receiver-boundary",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/boundary.nisayon.zip",
+        "--sha256",
+        "b621794e5fee1c01cc6acd60466a076a671ce4e0acec0af894b4ddc50234d46b"
+      ],
+      "exit": 0,
+      "output_sha256": "a0c3f19dce662b753d889f427ef5a0330b9c002cccbc9153fda6ef9c504de780"
+    },
+    {
+      "name": "g1-receiver-installed",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/installed.nisayon.zip",
+        "--sha256",
+        "490e0371a2119e0137d579456c438ae14d8f0c594f57076a97a23dfbe63c814a"
+      ],
+      "exit": 0,
+      "output_sha256": "5193e40862c9b8b3b45367925185ecc597ae7126b935137ba8428b7bcd5964c3"
+    },
+    {
+      "name": "g1-receiver-natural",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/natural.nisayon.zip",
+        "--sha256",
+        "75e29599a02e4d101a9355d7ed17eada347c8ba003285bdc4af2a7ffe53f02e0"
+      ],
+      "exit": 0,
+      "output_sha256": "8a877fbab272fee591cc937ab134e1a5f099c21d83885d015c295472c3bb1d66"
+    },
+    {
+      "name": "g1-receiver-outage-installed",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/outage-installed.nisayon.zip",
+        "--sha256",
+        "b72c75bc465a91f76bed80fd31142ed185ff0b04c42b2646c4821d489c41ac6f"
+      ],
+      "exit": 0,
+      "output_sha256": "80cbd2d98333b51abc1e6c66fb0597ff3344d427989fa8b1e8f9b9ef9d88c0ec"
+    },
+    {
+      "name": "g1-receiver-outage",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/outage.nisayon.zip",
+        "--sha256",
+        "59ec88f5ab3dc860de61a1853ef8a9efa71e656ad5850ed478232b0e5cf7cf3a"
+      ],
+      "exit": 0,
+      "output_sha256": "6ae728580ab1e9133d9e8221957786f6ba642ecc6f4b81718e4563834a5695b1"
+    },
+    {
+      "name": "g1-receiver-smoke",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/smoke.nisayon.zip",
+        "--sha256",
+        "f964c5255be780d32b6801f6726257a253aaa07d416505689d2f22e422335257"
+      ],
+      "exit": 0,
+      "output_sha256": "eea93dfb974d2aba8b33e512347d73bd6f4a5e9546096755355e3090a3881f6c"
+    },
+    {
+      "name": "g1-receiver-stall",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/stall.nisayon.zip",
+        "--sha256",
+        "ab3c571dfa9e82d4be6fc3ab725840cc8bbafe8a278dc9379af6c9f0034cc4a8"
+      ],
+      "exit": 0,
+      "output_sha256": "10d34f8f68d2a89154b14c600b0f505eedeb9027ec69a4208c1a4705627197da"
+    },
+    {
+      "name": "g1-receiver-workload",
+      "module": "actuator_receipt.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/actuator-receipt-2026-12-14/workload.nisayon.zip",
+        "--sha256",
+        "b7e4d1e427f2988942a1d9dd8457b4c2938c688048b3ff97a2b319cb48da9f75"
+      ],
+      "exit": 0,
+      "output_sha256": "e216b13829b330539709613e93e0f78b0269967104b670c32cec5a25a7d07c21"
+    },
+    {
+      "name": "g1-command_delivery-carry",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/carry.nisayon.zip",
+        "--sha256",
+        "8dab7b5fef1565456b9b5d46d12acc547257238b18b5845cbe01511e6d2711b4"
+      ],
+      "exit": 0,
+      "output_sha256": "5ba28cf5ea91b3dbaa864b113e0577a9f551a3af75284188bc99286fef5e28b3"
+    },
+    {
+      "name": "g1-command_delivery-challenge",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/challenge.nisayon.zip",
+        "--sha256",
+        "ab16f1cac5bd7568c764e7009b4496d80f3d0b6231bec9ef0a8952284124f2a7"
+      ],
+      "exit": 0,
+      "output_sha256": "34b04d87284ac2379011356b9b24fb4e6d1bfe5f51c01a896468ba7fd0a6d934"
+    },
+    {
+      "name": "g1-command_delivery-fixed",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/fixed.nisayon.zip",
+        "--sha256",
+        "f727321abcb8ed8020e56342d059b98ca5ed8e3c1dacb1774f00887b2a9aef5f"
+      ],
+      "exit": 0,
+      "output_sha256": "eb15bce05cdc2e6c6389281a992a321f139b527e4884c4386287c7dead8f6708"
+    },
+    {
+      "name": "g1-command_delivery-handover",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/handover.nisayon.zip",
+        "--sha256",
+        "20a415bee668dda3aa5ce629228ecb16a9eb4a058107de7c1f41fa501f840715"
+      ],
+      "exit": 0,
+      "output_sha256": "dcceff7747377c2b3d99aa7f07483c7d9ca672a26c09a160958c3f75a8885000"
+    },
+    {
+      "name": "g1-command_delivery-installed-landing",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/installed-landing.nisayon.zip",
+        "--sha256",
+        "133427a9ec552b4c35a2ba5559054b6491cf8317933947de1b7a8c6aa571f415"
+      ],
+      "exit": 0,
+      "output_sha256": "97abe74683b1a4be00b4813bfacb8eec219a73a661bee1473511ee825a9913aa"
+    },
+    {
+      "name": "g1-command_delivery-installed-observation",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/installed-observation.nisayon.zip",
+        "--sha256",
+        "02e6e2fb61b6217090036252791f6951d86d865078b7aac478e40f4816477f6c"
+      ],
+      "exit": 0,
+      "output_sha256": "d20a64154ab7d7adb13f7e347ab0a85ee0f5e75e68d030289eeae05395832c3b"
+    },
+    {
+      "name": "g1-command_delivery-landing",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/landing.nisayon.zip",
+        "--sha256",
+        "fdea584f28e967531f95484f4b01af1eb3edc4f373505e8e891d6df8746c2fc5"
+      ],
+      "exit": 0,
+      "output_sha256": "46fb5a4371e1846f6483c5c750a7f9d7f801f4694ee0b132d2212faa36cd4bdb"
+    },
+    {
+      "name": "g1-command_delivery-measured",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/measured.nisayon.zip",
+        "--sha256",
+        "6fc640746db4a691944722729e61e8c6781014522de6b2af1eb28e9bbeba530d"
+      ],
+      "exit": 0,
+      "output_sha256": "a8c9af3421cb2fd9d51dda230e4ff2d49ad13579f44c66def0e79523d41aa7e1"
+    },
+    {
+      "name": "g1-command_delivery-neighbors",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/neighbors.nisayon.zip",
+        "--sha256",
+        "2afe974d59c94bbc7a56907aa0525f3b8f9a9bc14361bb0745f5f8a6d9bdb827"
+      ],
+      "exit": 0,
+      "output_sha256": "7916d9e9796c0845c3bb58ea1da22fe109a83ea91601b254d016ab5f1ece2a3e"
+    },
+    {
+      "name": "g1-command_delivery-observation",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/observation.nisayon.zip",
+        "--sha256",
+        "ea2c8609c3a5b149476bec708b0763a6183e29e2ca9db3b0d62ffecdb4f634f4"
+      ],
+      "exit": 0,
+      "output_sha256": "b8504f13627d390dcbd0a9a7861ea48a097851bccd0ff8205adcfce99a301f07"
+    },
+    {
+      "name": "g1-command_delivery-propagation",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/propagation.nisayon.zip",
+        "--sha256",
+        "8822a759ab87dfa38638228cdf04558d8381f64effef2b9f3b2ba91a0472ecf1"
+      ],
+      "exit": 0,
+      "output_sha256": "32cdd51a1b80832119ac6f7fa789948196a3556a6c8befc999f7bcade304be54"
+    },
+    {
+      "name": "g1-command_delivery-window",
+      "module": "command_delivery.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/command-delivery-2026-12-14/window.nisayon.zip",
+        "--sha256",
+        "24b266742aac822c0a79bdf14c3fd576f18e233e808fa5a938e3a1a8a686b716"
+      ],
+      "exit": 0,
+      "output_sha256": "120a25e4c55efaf369aaee4f1a2deca0f007e358cc929e35a24b16d68d40bfc3"
+    },
+    {
+      "name": "g1-actuation-neighbors",
+      "module": "g1_latch.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/g1-latch-2026-12-14/neighbors.nisayon.zip",
+        "--sha256",
+        "9304d137cb1b51ba3db7e6b3f1956995ee5d85e4bb2f6250f43afec070a216f7"
+      ],
+      "exit": 0,
+      "output_sha256": "7c8cf08e165b361fa88c954f8e188d2d5a380fc03bfa3ecf332c9d06e88bdb78"
+    },
+    {
+      "name": "g1-actuation-recovery",
+      "module": "g1_latch.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/g1-latch-2026-12-14/recovery.nisayon.zip",
+        "--sha256",
+        "d3f56b2668ccb1b06b26b7673476b30fae48eab5fb696397d7b916fd4130689d"
+      ],
+      "exit": 0,
+      "output_sha256": "d1f2802752e8f8a19f7359ef00361b382082e9e09c61a3cfde675690a7afd0c5"
+    },
+    {
+      "name": "g1-actuation-resolution",
+      "module": "g1_latch.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/g1-latch-2026-12-14/resolution.nisayon.zip",
+        "--sha256",
+        "6cdd551a524a87b8ec87c32119f00a5bfaedf54749ae443b64e5678197c4389b"
+      ],
+      "exit": 0,
+      "output_sha256": "6e24a6fc751081b9c01ce2c2e7e43ae969b19b606e4b5f274bdf915e13c0a401"
+    },
+    {
+      "name": "g1-actuation-retry",
+      "module": "g1_latch.review",
+      "args": [
+        "--archive",
+        "docs/experiments/results/g1-latch-2026-12-14/retry.nisayon.zip",
+        "--sha256",
+        "5ab82a2924b268886f281b239b2e1dccd6fb4380d7d185b0508e6bc78871af21"
+      ],
+      "exit": 0,
+      "output_sha256": "52497db044da70590208d226b1f7f7c6c5db95e78e12c57f92af9cfcd6edfb9e"
+    },
+    {
+      "name": "contact",
+      "module": "contact_transition.review",
+      "args": [],
+      "exit": 0,
+      "output_sha256": "aa67a7aaaba75e60f12bcf673b64e81e22b0727394de1fe3472e0a6d95bdbda9"
+    },
+    {
+      "name": "balance",
+      "module": "g1_observation.balance",
+      "args": [],
+      "exit": 0,
+      "output_sha256": "03dd91c36afc1e40a1c7635cbde9b4ad5c184eec43b2059fadbddb31b70bd72c"
+    },
+    {
+      "name": "lift",
+      "module": "lift_threshold.check",
+      "args": [],
+      "exit": 0,
+      "output_sha256": "f4b1b35724225a7c83d9adcdca744a72c39da56251ead6b895aa83f5d99e48a0"
+    }
+  ],
+  "records_python_3_12": {
+    "schema": "nisayon.normalizer-controls.v1",
+    "contract": "normalizer-execution-001/contract.v1",
+    "reference": {
+      "path": "src/nisayon/evaluation/normalizer_reference.py",
+      "sha256": "70b23a7aa32d45d29efa8f2f6d6aa7f40b563b9fa5d1687ce14274b67ba1881a"
+    },
+    "families": [
+      "NX1",
+      "NX2",
+      "NX3",
+      "NX4",
+      "NX5",
+      "NX6",
+      "NX7",
+      "NX8"
+    ],
+    "runs": 23,
+    "cases_evaluated": 26,
+    "passed": 26,
+    "conventional_agreements": 25,
+    "conventional_v2_agreements": 26,
+    "conventional_v2_disagreements": [],
+    "conventional_disagreements": [
+      "NX5d"
+    ]
+  },
+  "typing": {
+    "mypy": "2.4.1",
+    "consumer_ok": "from pathlib import Path\nfrom typing import assert_type\n\nfrom nisayon.qualification import CaseSpec, ExecutionContext, ExperimentPlan, plan_change\nfrom nisayon.review import Identity, Report, identify, review\n\n\ndef prepare(case: CaseSpec, env: ExecutionContext) -> ExperimentPlan:\n    return assert_type(plan_change(case, context=env), ExperimentPlan)\n\n\ndef receive(path: Path, sha256: str) -> Report:\n    assert_type(identify(path), Identity)\n    result = review(path, expected_sha256=sha256)\n    assert_type(result[\"packet\"][\"reader\"], str)\n    return assert_type(result, Report)\n",
+    "consumer_negative": "from nisayon.qualification import CaseSpec, ExecutionContext, plan_change\nfrom nisayon.review import review\n\ndef broken(env: ExecutionContext) -> None:\n    CaseSpec.read(41)\n    plan_change(42, context=env)\n    review(43, expected_sha256=44)\n",
+    "expected_errors_per_consumer_negative": 4,
+    "source_before": "Found 121 errors in 20 files (checked 35 source files)",
+    "source_after": [
+      "src/nisayon/qualification/models.py:51: error: Unsupported operand types for >= (\"float\" and \"object\")  [operator]",
+      "src/nisayon/qualification/models.py:51: error: Unsupported operand types for < (\"int\" and \"object\")  [operator]",
+      "src/nisayon/qualification/models.py:53: error: Argument 1 to \"float\" has incompatible type \"object\"; expected \"str | Buffer | SupportsFloat | SupportsIndex\"  [arg-type]",
+      "src/nisayon/qualification/models.py:157: error: Incompatible return value type (got \"object\", expected \"dict[Any, Any]\")  [return-value]",
+      "src/nisayon/qualification/models.py:201: error: Incompatible return value type (got \"object\", expected \"dict[Any, Any]\")  [return-value]",
+      "src/nisayon/qualification/models.py:225: error: Incompatible return value type (got \"object\", expected \"dict[Any, Any]\")  [return-value]",
+      "src/nisayon/qualification/bundle.py:56: error: Need type annotation for \"prefixes\" (hint: \"prefixes: dict[<type>, <type>] = ...\")  [var-annotated]",
+      "Found 7 errors in 2 files (checked 40 source files)"
+    ]
+  }
+}

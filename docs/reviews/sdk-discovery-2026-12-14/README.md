@@ -6,6 +6,12 @@ failed to review all six. Two files in the original evaluator were
 bound by digest. I kept both files byte for byte and moved the routing
 logic outside them. The original checkpoints now work.
 
+The [installation record](installation.json) includes the build identity,
+the two Python environments, the observed decisions and the failures.
+I built the wheel from [8dfd6a86](https://github.com/manfromnowhere143/nisayon/tree/8dfd6a865a850f98c6113776361610a8a8125804)
+with uv 0.11.28. Its SHA-256 is
+`9c58404c5eaa321e312a9c6a99e20d3fb0d642037d94a52ff1485982f1ac9077`.
+
 ## Try the developer preview
 
 Use the source tree for 0.3.0rc5 and Python 3.12 or 3.13. The v0.2.0
@@ -124,6 +130,38 @@ matching study guides and prerequisites. The installation diagnostic
 reports declared entry points and top-level distribution versions.
 Use `uv pip check` for dependency consistency. A matching version alone
 cannot establish that an optional simulator runs.
+
+## What I tested outside the checkout
+
+I installed the same wheel on CPython 3.12.13 and 3.13.14 on macOS
+14.4 arm64. Both installations passed the [installed workflow](../../../scripts/verify_installed_sdk.py),
+the compatibility replay above and the help checks for qualification
+and evaluation. The base installation can open evaluator help without
+NumPy. The numeric controls request the `records` extra. I ran that
+profile on 3.12. All 26 cases passed and the revised conventional
+implementation agreed on all 26.
+
+I transferred five files between the installations in both directions.
+Each recipient recovered the clamp rejection from the protocol, receipt,
+reservation record and two stage packets. The producing project was
+unavailable. Seven changes in each direction tested omission, substitution,
+reservation mismatch and a false claim of success. Ten reviews refused
+the inputs and four returned unresolved. None adopted the change.
+These cases check consistency under the recorded protocol. They do
+not establish that the supplied protocol itself is trustworthy.
+
+I also ran the source guides for the 33 archives that require them.
+The installation record lists the arguments and output hashes for 27
+invocations of `python -m examples.qualification.<module>`. Some commands
+read a whole study. Successful source review does not add coverage to
+the installed readers.
+
+The two marked packages pass the valid consumer example with mypy
+2.4.1 in strict mode. The negative example produces four argument errors
+on each installation. Both examples are in the record. A separate
+source check still reports seven diagnostics in `qualification/models.py`
+and `qualification/bundle.py`, the two files bound by the slider evaluator.
+Changing those files requires an explicit compatibility decision.
 
 ## Design references
 
