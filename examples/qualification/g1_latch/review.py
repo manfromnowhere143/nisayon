@@ -16,14 +16,16 @@ from nisayon.engine.io import canonical_bytes, decode_json, digest
 from nisayon.qualification.bundle import MAX_FILE_BYTES, MAX_PAYLOAD_BYTES, _read_bundle
 from nisayon.qualification.models import fields
 
-from . import audit, challenge, plan
+from . import audit, plan
 
 FOLDER = Path(__file__).resolve().parents[3] / "docs/experiments/results/g1-latch-2026-12-14"
 PINS = {
     "recovery": "d3f56b2668ccb1b06b26b7673476b30fae48eab5fb696397d7b916fd4130689d",
     "retry": "5ab82a2924b268886f281b239b2e1dccd6fb4380d7d185b0508e6bc78871af21",
     "neighbors": "9304d137cb1b51ba3db7e6b3f1956995ee5d85e4bb2f6250f43afec070a216f7",
+    "resolution": "6cdd551a524a87b8ec87c32119f00a5bfaedf54749ae443b64e5678197c4389b",
 }
+RESOLUTION = "6213790e618fd2eb18778aa7b52af2a9beadf18564928754e6a1f86750c9a026"
 CHALLENGE = "c6d3c7b6908c2bfc971601e5191032e82497a756cdfc5c2f563fc5242bcb0375"
 SOURCES = {
     "assignment": "3c7b69894bc606723be9aa3fea59d3746ac4365dccdc9205c7a7dd0bf7487106",
@@ -66,9 +68,21 @@ def derive(payload):
 
     spec = take("plan")
     neighbors = spec["case"] == "neighbors"
-    if neighbors:
-        check_sources(spec["bindings"], **SOURCES, challenge=CHALLENGE)
-        expected, frame = challenge.manifest(spec["bindings"], spec["run_id"])
+    refined = spec["case"] == "resolution"
+    if refined or neighbors:
+        extra = {"resolution": RESOLUTION} if refined else {"challenge": CHALLENGE}
+        check_sources(spec["bindings"], **SOURCES, **extra)
+        base, frame = plan.manifest("retry", spec["bindings"], spec["run_id"])
+        slots = base["assignments"]
+        if refined:
+            assignments = [
+                dict(slots[i], subdivisions=n) for n in audit.FACTORS for i in (0, *audit.SELECTED)
+            ]
+        else:
+            assignments = [
+                dict(slots[i], interval=k) for k in (333, 332, 334) for i in audit.SELECTED
+            ]
+        expected = dict(base, case=spec["case"], assignments=assignments)
     else:
         check_sources(spec["bindings"], **SOURCES)
         expected, frame = plan.manifest(spec["case"], spec["bindings"], spec["run_id"])
@@ -87,7 +101,11 @@ def derive(payload):
         "plan": spec,
         "elapsed_ns": elapsed,
         "trials": trials,
-        **audit.compare(trials, intact=not neighbors),
+        **(
+            audit.compare_resolutions(trials)
+            if refined
+            else audit.compare(trials, intact=not neighbors)
+        ),
         "confirmation": "not_opened",
     }
 
@@ -105,14 +123,34 @@ def read(path, expected):
 def summary(report):
     trials, pairs = report["trials"], report["pairs"]
     slots = report["plan"]["assignments"]
+    extra = {}
+    if report["plan"]["case"] == "resolution":
+        extra["outcomes_by_local_step_ns"] = {
+            plan.STEP // n: [
+                t["task"]["outcome"]
+                for slot, t in zip(slots, trials, strict=True)
+                if slot["subdivisions"] == n
+            ]
+            for n in audit.FACTORS
+        }
     return {
+        **extra,
         "case": report["plan"]["case"],
         "tasks": dict(Counter(t["task"]["outcome"] for t in trials)),
         "steps": sum(t["application"]["steps"] for t in trials),
+        "violations_by_trial": {
+            str(i): t["task"]["violations"] for i, t in enumerate(trials) if t["task"]["violations"]
+        },
         "equal_moment_pairs": len(pairs),
         "different_next_states": sum(not p["same_next_state"] for p in pairs),
         "different_outcomes": [
-            [slots[p["indices"][0]]["interval"], p["losses"], p["outcomes"]]
+            {
+                "trials": p["indices"],
+                "interval": slots[p["indices"][0]]["interval"],
+                "step_ns": trials[p["indices"][0]]["application"].get("fine_step_ns", plan.STEP),
+                "losses": p["losses"],
+                "outcomes": p["outcomes"],
+            }
             for p in pairs
             if len(set(p["outcomes"])) > 1
         ],
@@ -132,7 +170,7 @@ def repeat_differences(original, installed):
             {k: v for k, v in row.items() if k.endswith("_ns") == clock} for row in trial["retries"]
         ]
 
-    for j, i in enumerate(challenge.SELECTED):
+    for j, i in enumerate(audit.SELECTED):
         same(
             original["plan"]["assignments"][i],
             installed["plan"]["assignments"][j],
@@ -172,7 +210,7 @@ def main():
                 same([r["plan"]["case"] for r in records], list(PINS), "different cases")
             result = records if args.full else [summary(r) for r in records]
             if not args.archive and not args.full:
-                result[-1]["repeat_differences"] = repeat_differences(records[1], records[2])
+                result[2]["repeat_differences"] = repeat_differences(records[1], records[2])
         print(json.dumps(result, allow_nan=False, indent=2))
     except (
         ValueError,

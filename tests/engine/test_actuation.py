@@ -5,7 +5,7 @@ from itertools import combinations, product
 
 import pytest
 
-from examples.qualification.g1_latch import measurement, plan, review
+from examples.qualification.g1_latch import audit, measurement, plan, review
 from nisayon.engine.actuation import loss_moments, review_actuation
 from nisayon.engine.io import canonical_bytes, decode_json
 from nisayon.qualification.bundle import _pack, _read_bundle, _sha
@@ -205,3 +205,27 @@ def test_external_identity_and_incomplete_frame():
     files.pop("evidence/00.result.json.gz")
     with pytest.raises(KeyError, match="00.result"):
         review.derive(files)
+
+
+def test_local_resolution_changes_only_one_of_the_pair_decisions():
+    report = review.read(review.FOLDER / "resolution.nisayon.zip", review.PINS["resolution"])
+    summary = review.summary(report)
+    assert summary["steps"] == 73720
+    assert [p["trials"] for p in summary["different_outcomes"]] == [[1, 2], [6, 7]]
+    assert [p["step_ns"] for p in summary["different_outcomes"]] == [1000000, 500000]
+    assert [summary["violations_by_trial"][k]["fall"] for k in ("1", "6")] == [479, 473]
+    assert [report["trials"][i]["task"]["outcome"] for i in [0, 3, 4, 5, 8, 9]] == ["supported"] * 6
+
+
+@pytest.mark.parametrize("column", [0, 1, 2, 3, 4])
+def test_even_the_first_half_of_a_single_loss_slot_has_to_be_observed(column):
+    _, files, _ = _read_bundle(review.FOLDER / "resolution.nisayon.zip", schema=plan.SCHEMA)
+    start = decode_json(files["evidence/01.start.json"])
+    record = decode_json(gzip.decompress(files["evidence/01.result.json.gz"]))
+    # Mutate a half-step while preserving all ten coarse observations.
+    if column < 3:
+        record["fine"][2][column] += 1
+    else:
+        record["fine"][2][column][0] += 0.01
+    with pytest.raises(ValueError, match="incorrect fine integration"):
+        audit._check_resolution(start, record, {"steps": record["count"]})

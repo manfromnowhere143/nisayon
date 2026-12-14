@@ -12,6 +12,9 @@ from nisayon.qualification.models import fields
 
 from .plan import STEP, N
 
+# Fixed independently of the follow-up acquisition modules.
+SELECTED = (15, 16, 17, 18)
+FACTORS = (2, 4)
 PERIOD = N * STEP
 VECTOR = struct.Struct("<29d")
 
@@ -88,27 +91,50 @@ def _applied(request, result):
     }
 
 
+def _check_resolution(request, result, application):
+    # Both the requested torque and measured effect are held through
+    # every fine step. Derive times from the frozen grid, not a reported dt.
+    factor = request["subdivisions"]
+    require(factor in FACTORS, "unknown integration factor")
+    dt = STEP // factor
+    start = request["interval"] * PERIOD
+    fine = []
+    for i in range(N * factor):
+        fine.append([start + i * dt, start + (i + 1) * dt, *result["window"][i // factor][2:]])
+    same(result["fine"], fine, "incorrect fine integration")
+    application["grid_steps"] = application["steps"]
+    application["steps"] += N * (factor - 1)
+    application["fine_step_ns"] = dt
+    application["fine_sha256"] = digest(fine)
+
+
 def verify(request, result, frame, parent):
-    fields(result, {"trial", "count", "series", "dofs", "runs", "window"})
+    refined = "subdivisions" in request
+    keys = {"trial", "count", "series", "dofs", "runs", "window"}
+    fields(result, keys | {"fine"} if refined else keys)
     trial = result["trial"]
     events = trial["events"]
     k = request["interval"]
     require(k < len(events) <= 800, "did not reach assigned interval")
     report = _audit(request, trial, list(_decisions(events, frame[2])))
-    until = k if request["disabled"] else 799
+    unchanged = not refined and not request["disabled"]
+    until = 799 if unchanged else k
     # Interval k is the first potentially changed integration. The sensor
     # and command at k were both produced before that integration.
     check_prefix(parent, trial, until - 1)
     for j in (until - 1, until):
         for key in ("source", "torque", "release", "sensor", "state"):
             same(parent["events"][j][key], events[j][key], "changed pre-intervention control")
-    if not request["disabled"]:
+    if unchanged:
         same(trial["states"], parent["states"], "intact control states changed")
         same(trial["trace"]["rows"], parent["trace"]["rows"], "intact control signals changed")
         same(trial["trace"]["hashes"], parent["trace"]["hashes"], "intact control changed")
         same(report["task"]["outcome"], "supported", "intact control failed")
+    application = _applied(request, result)
+    if refined:
+        _check_resolution(request, result, application)
     return {
-        "application": _applied(request, result),
+        "application": application,
         "task": report["task"],
         "cost": report["cost"],
         "hashes": report["hashes"],
@@ -171,3 +197,23 @@ def compare(trials, *, intact=True):
             }
         )
     return {"pairs": pairs, "single_step_for_all_masks": sorted(common)}
+
+
+def compare_resolutions(trials):
+    groups = []
+    width = 1 + len(SELECTED)
+    for offset in range(0, len(trials), width):
+        section = compare(trials[offset : offset + width])
+        for pair in section["pairs"]:
+            pair["indices"] = [offset + i for i in pair["indices"]]
+        groups.append(section)
+    same(len(groups), len(FACTORS), "missing resolution")
+    same(
+        groups[0]["single_step_for_all_masks"],
+        groups[1]["single_step_for_all_masks"],
+        "different loss families",
+    )
+    return {
+        "pairs": [p for section in groups for p in section["pairs"]],
+        "single_step_for_all_masks": groups[0]["single_step_for_all_masks"],
+    }
