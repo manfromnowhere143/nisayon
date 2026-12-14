@@ -4,6 +4,25 @@ The task is to send fewer updates without losing any lift or making
 one later or more expensive in sends. Three exposed resets suffice
 to show why separate pair tests can mislead. [Read the evidence](../../../docs/experiments/results/lift-threshold-2026-12-14/README.md).
 
+## Review one observation
+
+For a separate [decision about an inaccurate copy of the first command](../../../docs/experiments/results/lift-threshold-2026-12-14/ORDER.md)
+use the following from the source root.
+
+```sh
+D=docs/experiments/results/lift-threshold-2026-12-14
+H=cd8ad0d072a398195e8f611555d0db11fb81119feb271c85b80ae4921bf2512e
+M=examples.qualification.lift_threshold
+uv run --frozen python -m "$M.decision" "$D/observation.nisayon.zip" --sha256 "$H"
+uv run --frozen python -m "$M.decision" "$D/observation.nisayon.zip" --sha256 "$H" --reading 0.2 --error 0.04
+```
+
+The first command checks the boundary on 32 exposed resets using
+only the 71 direct trials. The second checks one reading. It should
+find three possible resets and return 0.023789018392562866. A valid
+review can also return `unresolved`, `incompatible_reading` or
+`no_common_setting`. Exit status alone cannot tell them apart.
+
 ## From a checkout
 
 Use Python 3.12 or 3.13 and uv. From the repository root run
@@ -40,7 +59,7 @@ W="$T/dist/nisayon_workspace-0.3.0rc3-py3-none-any.whl"
 openssl dgst -sha256 "$W" "$T/runtime.txt"
 ```
 
-Check both digests against the installation record before continuing.
+Check both digests against the current [installation record](../../../docs/experiments/results/lift-threshold-2026-12-14/INSTALL.md) before continuing.
 
 ```sh
 uv venv --python 3.12 "$T/env"
@@ -71,6 +90,25 @@ The expected report includes `each_pair_passes_separately: true`,
 and `deployment_decision: unresolved`. Exit 0 means the review ran.
 Exit 2 means invalid invocation or unusable evidence. The pair
 witnesses use different thresholds.
+
+### Send the bounded observation check to another reader
+
+The two scripts are source examples separate from the installed SDK.
+From the source root, with `T`, `D` and `P` from the wheel instructions,
+copy them and the single additional packet to the empty recipient
+directory. Use a trusted pin from outside the packet.
+
+```sh
+mkdir "$T/case"
+cp examples/qualification/lift_threshold/decision.py examples/qualification/lift_threshold/ordinary.py "$D/observation.nisayon.zip" "$T/case/"
+cd "$T"
+"$P" -m case.decision case/observation.nisayon.zip --sha256 cd8ad0d072a398195e8f611555d0db11fb81119feb271c85b80ae4921bf2512e
+```
+
+The recipient recomputes the direct result under the recorded
+capture premises. This route omits search accounting. To check the
+entire search, run `uv run --frozen python -m examples.qualification.lift_threshold.observation "$D/observation.nisayon.zip" --sha256 "$H"`
+from the source root, with `H` from the observation section.
 
 ## Compute one interval
 
@@ -142,3 +180,23 @@ the retained predecessors in `$D`. The fresh output archives are
 separate checks. For each exporter replace `--export DIRECTORY` with
 `--sha256 DIGEST` to review its archive. An error or a missing trial
 blocks a complete review. Keep the attempt and use a new directory.
+
+To rerun the observation study from that source environment and the
+original five packets, use a new output path. The previous simulation
+phases do not need to run again.
+
+```sh
+D=docs/experiments/results/lift-threshold-2026-12-14
+M=examples.qualification.lift_threshold
+for phase in discover edges confirm; do
+    "$P" -m "$M.run_exclusion" "$phase" "$T/observation" --observation --assets "$T/assets" || exit 1
+done
+"$P" -m "$M.observation" "$T/observation.nisayon.zip" --export "$T/observation" --prior "$D"
+```
+
+Use an editable source installation for acquisition. The executor
+reads the Git identity. The study pins its task, policy, control,
+model and dependency versions. All new phases must share one runtime
+record. A changed installation must reproduce every path needed in
+the direct calculation, including the controls. A disagreement
+invalidates transfer. Retain partial directories on failure.

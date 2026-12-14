@@ -8,13 +8,19 @@ from pathlib import Path
 from nisayon.engine.io import canonical_bytes, decode_json, digest, file_digest
 from nisayon.engine.lift_regions import _match, _measure
 
-from . import delay, exclusion, triple
+from . import delay, exclusion, observation, triple
 from .native import DESIGN, _episode, _identity, _write
 
 
-def run(root, phase, assets, delay_test=False):
+def run(root, phase, assets, delay_test=False, observation_test=False):
     start, cpu = time.perf_counter_ns(), time.process_time_ns()
     protocol, pin = ("DELAY.md", delay.PLAN) if delay_test else ("EXCLUSION.md", exclusion.PLAN)
+    if observation_test:
+        if delay_test or phase not in ("discover", "edges", "confirm"):
+            raise ValueError("observation requires its own discovery and endpoint phases")
+        protocol, pin = "OBSERVATION.md", observation.PLAN
+    if phase == "confirm" and not observation_test:
+        raise ValueError("confirmation requires the observation study")
     if phase == "triple":
         if delay_test:
             raise ValueError("the triple has a separate protocol")
@@ -83,6 +89,16 @@ def run(root, phase, assets, delay_test=False):
         triple._history(DESIGN.parent, context)
         for i, (t, seed) in enumerate(triple.CASES):
             capture(i, i, seed, "direct", t)
+    elif observation_test:
+        result, requests = observation.analyze(DESIGN.parent, context, acquire)
+        count = result["acquired"]
+        if phase == "confirm":
+            for i, ((seed, t), old) in enumerate(requests.items()):
+                trial = capture(i, i, seed, "always" if t is None else "direct", t)
+                if trial["reset"] != old["reset"]:
+                    raise ValueError("confirmation reset changed")
+                _match(trial, old)
+            count = len(requests)
     elif delay_test:
         result, matched = delay.analyze(DESIGN.parent, context, acquire)
         count = result["acquired"]
@@ -118,12 +134,13 @@ def run(root, phase, assets, delay_test=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["discover", "edges", "witness", "triple"])
+    parser.add_argument("phase", choices=["discover", "edges", "witness", "triple", "confirm"])
     parser.add_argument("--delay", action="store_true")
     parser.add_argument("root", type=Path)
     parser.add_argument("--assets", type=Path, required=True)
+    parser.add_argument("--observation", action="store_true")
     args = parser.parse_args()
-    run(args.root, args.phase, args.assets, args.delay)
+    run(args.root, args.phase, args.assets, args.delay, args.observation)
 
 
 if __name__ == "__main__":

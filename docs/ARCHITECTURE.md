@@ -17,6 +17,13 @@ checks a conflict without rerunning the optimizer. The
 [three-reset figure](experiments/results/lift-threshold-2026-12-14/conflict.svg)
 shows which obligation rules out each part of the range.
 
+A separate [observation calculation](experiments/results/lift-threshold-2026-12-14/ORDER.md)
+uses these intervals to ask which setting could work for every reset
+consistent with one reading. Historical paths guide the acquisition.
+A [direct reader](../examples/qualification/lift_threshold/decision.py)
+checks both sides of the boundary on new control and intervention
+trajectories under one installation. It needs no historical label.
+
 This inference requires a deterministic reset, identical exogenous
 inputs and no other effect of the parameter. Beyond the first changed
 send the [native adapter](../examples/qualification/lift_threshold/native.py)

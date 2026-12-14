@@ -1,5 +1,27 @@
 # Check the Lift result outside the checkout
 
+## Current source with the observation example
+
+I repeated the build after updating the README. Its text is embedded
+in the package metadata. The current 0.3.0rc3 wheel is 767,207 bytes
+with SHA-256 `789fde36e653c5c34e82b541240eb06d5a3fa0413c1a382ed036f3c4334549d4`.
+The only changed wheel members are `METADATA` and `RECORD`. Use this
+digest and the unchanged runtime requirements digest below for
+the [current commands](../../../../examples/qualification/lift_threshold/README.md).
+The earlier build remains identified separately.
+
+The [observation packet](observation.nisayon.zip) is 1,761,369 bytes
+with SHA-256 `cd8ad0d072a398195e8f611555d0db11fb81119feb271c85b80ae4921bf2512e`.
+The two additional example scripts travel beside the installed SDK.
+In separate clean CPython 3.12.13 and 3.13.14 environments I checked
+all 179 installed files, 14 SDK and CLI calls, the earlier conflict
+report and the [71-trial recipient calculation](ORDER.md). Both gave
+the same JSON for the boundary and the reading 0.2 with error 0.04.
+Each also reproduced the boundary from an unpacked wheel with site
+packages disabled. There is no release tag for this source build.
+
+## Original five-packet installation
+
 I built [0.3.0rc3 from the combined source](https://github.com/manfromnowhere143/nisayon/tree/fca5f60d56d2806306e970158a43f0cc86048c16)
 on macOS 14.4 arm64 with uv 0.11.28. The [installation commands](../../../../examples/qualification/lift_threshold/README.md)
 use that root, an exact runtime export and a fresh directory.

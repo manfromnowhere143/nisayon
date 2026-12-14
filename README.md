@@ -499,6 +499,15 @@ checks the intervals between the displayed settings. An ordinary
 script agreed. This measures commanded updates in simulation. Network
 savings and physical behavior remain unmeasured.
 
+I then let the sender choose once, using a copy of one number from the
+first command. How accurate must that copy be? With two settings the
+first conflict appeared at an error of 0.00473. Allowing intermediate
+settings moved it to **0.04667**. At that point five resets can give
+the same reading and no setting works for all five. The [exact bounds](docs/experiments/results/lift-threshold-2026-12-14/ORDER.md)
+apply to this simulated panel and a hypothetical error in normalized
+command units. I checked both sides of the second bound with 71 direct
+runs, including the controls.
+
 [Review the evidence without the policy or simulator](examples/qualification/lift_threshold/README.md)
 
 ## When the reference moves

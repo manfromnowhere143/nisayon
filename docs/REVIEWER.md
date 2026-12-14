@@ -14,6 +14,14 @@ It checks why a setting for each pair does not yield one setting for
 all three. The full comparison also checks costs, assignments and the
 [failed 32-reset transfer](experiments/results/lift-threshold-2026-12-14/README.md).
 
+## Check a decision with an uncertain observation
+
+The [observation example](experiments/results/lift-threshold-2026-12-14/ORDER.md) uses
+a single packet. Check the setting selected at a reading of 0.2
+with error 0.04, then try the exact midpoint at which no setting can
+satisfy all compatible resets. The short route verifies 71 direct
+simulations without the search.
+
 ## Decide what the recorded drive can establish
 
 The [installed example](../examples/qualification/g1_observation/README.md)

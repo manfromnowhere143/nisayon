@@ -18,6 +18,11 @@ standard library and the five pinned archives. It executes no policy.
 uv run --frozen python -m examples.qualification.lift_threshold.check
 ```
 
+In a [separate follow-up](ORDER.md) I let the sender choose once from
+an imperfect copy of the first command. Allowing an intermediate
+setting resolved a conflict that looked like a need for greater
+precision. The follow-up has its own packet and 85 additional runs.
+
 ## The three resets
 
 Each entry gives calls and full-vector updates. A miss consumes all

@@ -14,6 +14,14 @@ six completions. [Three resets suffice](experiments/results/lift-threshold-2026-
 to disprove a shared setting, even though every pair has a solution.
 Both computations agreed. All conditions are now exposed.
 
+The [next test](experiments/results/lift-threshold-2026-12-14/ORDER.md) lets that sender
+choose after seeing an uncertain copy of a single policy value.
+On these 32 resets, a third available setting resolved a conflict
+between two earlier choices. Five resets can share a reading at the
+larger error bound. Even the full threshold range then fails. The
+[recipient check](../examples/qualification/lift_threshold/README.md)
+uses only contemporaneous trajectories. The error model is hypothetical.
+
 The [planar reference reader](../examples/qualification/planar_reference/README.md)
 in source candidate 0.3.0rc2 tests a full block under one bounded
 translation. A separate exact monitor agreed on all 96

@@ -1,3 +1,12 @@
+# A sender choice from one observation · 14 December 2026
+
+Use the [exact reading and error examples](experiments/results/lift-threshold-2026-12-14/ORDER.md).
+The single-packet reader checks 71 direct trajectories. The wider
+uncertainty limit depends on allowing intermediate settings. The
+initial setup failure and package identity change are retained.
+Keep all 32 resets exposed. Test any future selector on new assigned
+conditions before claiming transfer.
+
 # One setting across several lifts · 14 December 2026
 
 Run `uv run --frozen python -m examples.qualification.lift_threshold.check`.
