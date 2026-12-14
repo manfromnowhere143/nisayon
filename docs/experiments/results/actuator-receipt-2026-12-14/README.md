@@ -178,3 +178,15 @@ external pin failed review. The second installed run also recorded late
 validations at releases 29 and 636. Only release 332 controlled timing
 in that pair, so the extra overruns stayed visible without changing its
 trajectory. A timing claim would have to account for them.
+
+## Integration checks
+
+I retained the [inertial comparison](../command-delivery-2026-12-14/AUDIT.md)
+when joining the two changes to the G1 reader. It checks that the solver
+point agrees with the issued torque. This study also checks whether the
+sender was occupied at the next release. The combined reader reproduced
+the original, installed and inertial report hashes, plus this study's
+full report and clock comparison. The [verification record](verification.json)
+separates the base, native and combined checks. It also lists 57
+source-file comparisons against acquisition revisions and 72 raw records
+checked against their archive members.
