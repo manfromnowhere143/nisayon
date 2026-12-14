@@ -1,0 +1,81 @@
+"""Exercise a committed pause, a cold restart and portable review in separate environments."""
+
+import hashlib
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+from nisayon.engine.succession_review import review_campaign
+
+
+def produce():
+    from nisayon.engine import succession as api
+
+    assert Path(api.__file__).is_relative_to(sys.prefix)
+    store = api.CampaignSession("local")
+    baseline = {"kp": 120, "kd": 10, "hold_ms": 1}
+    accepted = api.create_campaign(
+        store, baseline, panels=[[0], [20], [40]], known_mm_s=[-100, 50, 200]
+    )
+    for candidate in (baseline, dict(baseline, kp=140), None):
+        token = api.enroll(
+            store,
+            candidate or accepted["accepted"],
+            expected_parent=accepted["head"],
+            expected_checkpoint=accepted["checkpoint"],
+        )
+        paused = api.resume(store, token, max_trials=1, since=accepted["checkpoint"])
+        assert len(paused["active"]["attempts"]) == 1
+        store = api.CampaignSession("local")
+        assert api.inspect_campaign(store, since=paused["checkpoint"]) == paused
+        accepted = api.resume(store, token, since=paused["checkpoint"])
+        assert api.inspect_campaign(Path("local")) == accepted
+    assert accepted["accepted"] == dict(baseline, kp=140)
+    receipt = api.export_campaign(
+        store, "installed.nisayon.zip", expected_checkpoint=accepted["checkpoint"]
+    )
+    Path("receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+
+
+def review():
+    for name in (
+        "mujoco",
+        "nisayon.engine.succession",
+        "nisayon.engine.slider_native",
+        "comparison",
+        "run",
+    ):
+        assert importlib.util.find_spec(name) is None, name
+    assert not Path("local").exists()
+    receipt = json.loads(Path("receipt.json").read_bytes())
+    path = Path("installed.nisayon.zip")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == receipt["bundle_sha256"]
+    report = review_campaign(
+        path, expected_campaign=receipt["campaign"], expected_checkpoint=receipt["checkpoint"]
+    )
+    try:
+        review_campaign(path, expected_checkpoint="0" * 64)
+    except ValueError as error:
+        assert "external checkpoint" in str(error)
+    else:
+        raise RuntimeError("accepted the wrong checkpoint")
+    statuses = [s["status"] for s in report["stages"]]
+    attempts = sum(len(s["attempts"]) for s in report["stages"])
+    assert statuses == ["supported"] * 3 and attempts == 18
+    print(
+        json.dumps(
+            {
+                **receipt,
+                "statuses": statuses,
+                "attempts": attempts,
+                "wrong_checkpoint": "refused",
+                "producer_present": False,
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    {"produce": produce, "review": review}[sys.argv[1]]()
