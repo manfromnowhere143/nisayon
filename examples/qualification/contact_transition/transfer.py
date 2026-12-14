@@ -23,11 +23,13 @@ def check_policy(actions, domain, policy, error):
             rules.append((left, right, branch["command"]))
             left = right
         require(left == domain[1] + error, "uncovered observations")
+    margins = []
     for index, (left, right, command) in enumerate(rules):
         if command not in actions:
             return {"status": "unresolved", "missing_command": command}
         a, b = actions[command]
         low, high = max(domain[0], left - error), min(domain[1], right + error)
+        margins.append(min(low - a, b - high))
         if low < a or high > b:
             # The preceding branch owns a shared edge. Stay strictly inside
             # the failing branch if a lower-edge incompatibility is found.
@@ -42,7 +44,10 @@ def check_policy(actions, domain, policy, error):
                 "true_target_um": str(target),
                 "served_um": [a, b],
             }
-    return {"status": "supported"}
+    # Descriptive on the new panel. No threshold or policy is refitted.
+    remaining = 2 * min(margins)
+    require(remaining == int(remaining), "expected half-micrometre inputs")
+    return {"status": "supported", "remaining_half_um": int(remaining)}
 
 
 def transfer(development, fresh):
@@ -82,6 +87,18 @@ def compare_margins(development, challenge):
             actions = design["actions_um"]
             robust = dispatch_with_margin(actions, domain, error_um=error)
             margin = robust["margin_half_um"]
+            if margin is None:
+                result[key][name] = {
+                    "original": {"status": "unavailable"},
+                    "reserved": {"status": "unavailable"},
+                    "dispatch": robust,
+                }
+                continue
+            same(
+                check_policy(actions, domain, robust["policy"], error)["remaining_half_um"],
+                margin,
+                "margin not attained",
+            )
             for d in (margin, margin + 1):
                 shrunk = {k: [2 * a + d, 2 * b - d] for k, (a, b) in actions.items() if b - a >= d}
                 same(

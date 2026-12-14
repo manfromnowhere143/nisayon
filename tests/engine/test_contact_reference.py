@@ -40,7 +40,11 @@ def test_greater_available_radius_does_not_preserve_old_policy():
     assert check_policy(new, domain, greedy, 0)["status"] == "outside_envelope"
     robust = dispatch_with_margin(old, domain, error_um=0)
     assert robust["margin_half_um"] == 2
-    assert check_policy(new, domain, robust["policy"], 0)["status"] == "supported"
+    assert check_policy(new, domain, robust["policy"], 0) == {
+        "status": "supported",
+        "remaining_half_um": 0,
+    }
+    assert check_policy(old, domain, robust["policy"], 0)["remaining_half_um"] == 2
 
 
 def test_enumerate_small_domains_against_direct_feasible_action_check():
