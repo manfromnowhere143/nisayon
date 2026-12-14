@@ -31,13 +31,13 @@ def variant(folder, command):
     return module
 
 
-def execute(folder):
+def execute(folder, transfer=False):
     folder.mkdir(parents=True, exist_ok=True)
     with _attempt(folder, "station", {}), tempfile.TemporaryDirectory() as tmp:
-        commands = {k["command_mm"] for k in service_grid()}
+        commands = {k["command_mm"] for k in service_grid(transfer)}
         variants = {k: variant(Path(tmp), k) for k in sorted(commands)}
         plan = {
-            "cells": service_grid(),
+            "cells": service_grid(transfer),
             "sources": {str(k): v.bindings() for k, v in variants.items()},
         }
         if (folder / "plan.json").exists():
@@ -73,4 +73,6 @@ def execute(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
-    execute(parser.parse_args().directory)
+    parser.add_argument("--transfer", action="store_true")
+    args = parser.parse_args()
+    execute(args.directory, args.transfer)

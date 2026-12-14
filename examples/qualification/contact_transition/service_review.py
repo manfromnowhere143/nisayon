@@ -97,7 +97,7 @@ def boundary(actions):
     return {"actions_um": actions, "boundary": result, "cases": cases}
 
 
-def _derive(files):
+def _derive(files, transfer):
     used = set()
 
     def get(label):
@@ -110,7 +110,7 @@ def _derive(files):
     same(
         plan,
         {
-            "cells": service_grid(),
+            "cells": service_grid(transfer),
             "sources": {k: dict(plan["sources"]["30"], adapter=v) for k, v in ADAPTERS.items()},
         },
         "different service experiment",
@@ -178,21 +178,21 @@ def _derive(files):
     return {"designs": result, "trials": trials, "interrupted": lost}
 
 
-def export_service(folder, path):
+def export_service(folder, path, *, transfer=False):
     start = time.perf_counter_ns()
     files = {"evidence/" + p.name: p.read_bytes() for p in folder.glob("*.json")}
-    evidence = _derive(files)
+    evidence = _derive(files, transfer)
     files["assessment.json"] = canonical_bytes(evidence)
     index = {
         "schema": SCHEMA,
-        "plan_sha256": digest(service_grid()),
+        "plan_sha256": digest(service_grid(transfer)),
         "files": {k: {"sha256": _sha(v), "bytes": len(v)} for k, v in files.items()},
     }
     with path.open("xb") as out:
         out.write(_pack({"bundle.json": canonical_bytes(index), **files}))
     end = time.perf_counter_ns()
     sha = file_digest(path)
-    read_service(path, sha)
+    read_service(path, sha, transfer=transfer)
     elapsed = [
         decode_json(p.read_bytes())["cost_wall_s"]
         for p in (folder / "attempts").glob("*.result.json")
@@ -205,11 +205,11 @@ def export_service(folder, path):
     }
 
 
-def read_service(path, expected):
+def read_service(path, expected, *, transfer=False):
     index, files, sha = _read_bundle(Path(path), schema=SCHEMA)
     same(sha, expected, "station checkpoint")
-    same(index["plan_sha256"], digest(service_grid()), "different grid")
+    same(index["plan_sha256"], digest(service_grid(transfer)), "different grid")
     saved = files.pop("assessment.json")
-    actual = _derive(files)
+    actual = _derive(files, transfer)
     require(canonical_bytes(actual) == saved, "wrong station conclusion")
     return actual
