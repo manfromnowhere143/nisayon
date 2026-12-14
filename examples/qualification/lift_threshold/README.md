@@ -4,6 +4,24 @@ The task is to send fewer updates without losing any lift or making
 one later or more expensive in sends. Three exposed resets suffice
 to show why separate pair tests can mislead. [Read the evidence](../../../docs/experiments/results/lift-threshold-2026-12-14/README.md).
 
+## Check a rule frozen before the next lifts
+
+Use the [0.3.0rc4 installation and results](../../../docs/experiments/results/lift-sender-2026-12-14/README.md)
+for the new comparison. The first command reviews the original
+two panels. The second also checks the quota and the two witness pairs.
+
+```sh
+D=docs/experiments/results/lift-sender-2026-12-14
+uv run --frozen python -m nisayon.engine.lift_panels "$D" --sha256 ba85fdcc504ab7ff1e9325cc78e104d1ee9808a85874c6a82055057139e723be
+uv run --frozen python -m nisayon.engine.lift_budget "$D" --sha256 5bf6c1d78babac96ebbe6fa35fd96d719a97c9cffc172d2e419c47c9071e964e
+```
+
+A successful review reproduces the rejection. For the original
+simulator commands and the historical rc3 wheel below, use the
+[original source](https://github.com/manfromnowhere143/nisayon/tree/af073da726464853270365c5226e21aa4bf7521a).
+The old sender freezes its native dependency lock. The current
+readers can still review its original evidence.
+
 ## Review one observation
 
 For a separate [decision about an inaccurate copy of the first command](../../../docs/experiments/results/lift-threshold-2026-12-14/ORDER.md)

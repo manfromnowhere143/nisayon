@@ -20,6 +20,20 @@ the release's retained installation check uses 3.12. The immutable
 also remains available. Current-source extensions follow the release walkthrough;
 the wheel does not contain those newer commands.
 
+## Check a frozen sender from 0.3.0rc4 source
+
+From the checkout root, verify three archives without a policy or simulator.
+
+```sh
+D=docs/experiments/results/lift-sender-2026-12-14
+uv run --frozen python -m nisayon.engine.lift_budget "$D" --sha256 5bf6c1d78babac96ebbe6fa35fd96d719a97c9cffc172d2e419c47c9071e964e
+```
+
+Inspect `original.robust` for the lost and gained resets. The rule
+misses one required lift. The [study](experiments/results/lift-sender-2026-12-14/README.md)
+explains the two conflicts and gives the clean installation procedure.
+This path is absent from the v0.2.0 prerelease.
+
 ## Check a learned policy change from 0.3.0rc3 source
 
 Run `uv run --frozen python -m examples.qualification.lift_threshold.check`

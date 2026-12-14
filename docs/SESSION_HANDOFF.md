@@ -1,3 +1,13 @@
+# Two panels of simulated lifts · 14 December 2026
+
+Review [the frozen sender experiment](experiments/results/lift-sender-2026-12-14/README.md)
+with the installed 0.3.0rc4 source candidate. The 31/32 rule failed
+one required lift. The periodic and fixed event baselines beat it
+under a common cap. Two disjoint pairs explain the minimum number of
+violations after exposure. All A and B assignments are consumed.
+Preserve the frozen artifacts. No further tuning can turn B into
+another confirmation. The external recorder and owner gates remain open.
+
 # A sender choice from one observation · 14 December 2026
 
 Use the [exact reading and error examples](experiments/results/lift-threshold-2026-12-14/ORDER.md).

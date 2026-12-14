@@ -4,6 +4,12 @@
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
+Use [the frozen Lift sender study](experiments/results/lift-sender-2026-12-14/README.md)
+in 0.3.0rc4 to check what a rule chosen on one set of resets did on
+another. The installed reader separates failures at the exact input
+from additional failures possible under a bounded copy error. The
+protocol applies to the simulated five-setting menu.
+
 Use [the Lift threshold example](../examples/qualification/lift_threshold/README.md)
 in 0.3.0rc3 to find which settings reproduce a recorded sequence of
 updates under the stated deterministic assumptions. A second reader

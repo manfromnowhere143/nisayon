@@ -22,6 +22,13 @@ larger error bound. Even the full threshold range then fails. The
 [recipient check](../examples/qualification/lift_threshold/README.md)
 uses only contemporaneous trajectories. The error model is hypothetical.
 
+I then [froze a rule on one panel and tested it on another](experiments/results/lift-sender-2026-12-14/README.md).
+On B it sent 67 fewer commands and finished 31 of 32 lifts, one more
+than the reference. The remaining miss rejected it. Under a shared
+quota, both a periodic schedule and a fixed event trigger had fewer
+violations. The two-pair proof describes these exposed simulated
+resets only. The installed reader is in source candidate 0.3.0rc4.
+
 The [planar reference reader](../examples/qualification/planar_reference/README.md)
 in source candidate 0.3.0rc2 tests a full block under one bounded
 translation. A separate exact monitor agreed on all 96

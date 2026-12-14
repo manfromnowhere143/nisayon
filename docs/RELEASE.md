@@ -1,5 +1,13 @@
 # Research source and releases
 
+## Checking the next lifts · 14 December 2026
+
+Source candidate 0.3.0rc4 adds [frozen panel and quota review](experiments/results/lift-sender-2026-12-14/README.md#review).
+It retains the earlier interval and conflict readers. The local
+[installation record](experiments/results/lift-sender-2026-12-14/installed.json)
+covers Python 3.12 and 3.13. The v0.2.0 hosted prerelease, tags,
+website and existing qualification verdicts are unchanged.
+
 ## A shared command setting · 14 December 2026
 
 Source candidate 0.3.0rc3 adds the [threshold path and proof readers](../examples/qualification/lift_threshold/README.md).

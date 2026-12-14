@@ -827,7 +827,8 @@
         "Coverage-constrained sequential model selection",
         "ARFE surrogate-based active evaluation",
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
-        "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor"
+        "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
       ],
       "verified_supporting_literature": [
         "cs",
@@ -845,16 +846,24 @@
         "lift-gripper",
         "lift-height",
         "lift-frozen",
-        "lift-state"
+        "lift-state",
+        "lift-selector-intersection",
+        "lift-selector-perturbation",
+        "lift-selector-persistence",
+        "lift-selector-elimination",
+        "lift-selector-milp",
+        "lift-selector-control",
+        "lift-selector-progress"
       ],
       "comparative_evidence": [
         "Modern confidence sequences support optional stopping under explicit premises; newer constrained selection adds simultaneous feasibility concerns.",
         "No current Braude sampling process is qualified for an anytime guarantee.",
         "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately.",
-        "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple."
+        "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
       ],
-      "selected_technique": "Fixed exploratory budget for the initial two-hour pilot; adaptive stopping only after the sampling/estimand contract is justified. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset.",
-      "selection_rationale": "Stopping when an effect looks promising invalidates ordinary fixed-sample uncertainty. The small pilot first estimates measurement feasibility. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes.",
+      "selected_technique": "Fixed exploratory budget for the initial two-hour pilot; adaptive stopping only after the sampling/estimand contract is justified. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
+      "selection_rationale": "Stopping when an effect looks promising invalidates ordinary fixed-sample uncertainty. The small pilot first estimates measurement feasibility. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
       "implementation_status": "proposed",
       "implementation_paths": [
         "docs/engineering/BRAUDE_PILOT.md",
@@ -876,7 +885,17 @@
         "examples/qualification/lift_threshold/run.py",
         "examples/qualification/lift_threshold/run_exclusion.py",
         "examples/qualification/lift_threshold/transfer.py",
-        "examples/qualification/lift_threshold/triple.py"
+        "examples/qualification/lift_threshold/triple.py",
+        "src/nisayon/engine/lift_panels.py",
+        "tests/engine/test_reading_policy.py",
+        "src/nisayon/engine/reading_policy.py",
+        "examples/qualification/lift_threshold/panels.py",
+        "src/nisayon/engine/lift_receipts.py",
+        "examples/qualification/lift_threshold/locked.py",
+        "examples/qualification/lift_threshold/panel_milp.py",
+        "src/nisayon/engine/lift_budget.py",
+        "examples/qualification/lift_threshold/export_budget.py",
+        "tests/engine/test_lift_panels.py"
       ],
       "verification_results": [
         {
@@ -893,13 +912,19 @@
           "status": "bounded_lift_threshold",
           "reference": "docs/experiments/results/lift-threshold-2026-12-14/README.md",
           "scope": "Deterministic simulator, binary64 thresholds and exposed resets. Repeated upper endpoints and independently computed integer interval comparisons."
+        },
+        {
+          "status": "bounded_lift_sender_transfer",
+          "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
+          "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
       "remaining_limitations": [
         "No sample-size power calculation without meaningful effect and variance.",
         "Pilot results remain exploratory and cannot be reused as untouched confirmation.",
-        "No network, physical validation, independent owner comparison or population guarantee. An alternate sender, runtime or changed reset needs new evidence."
+        "No network, physical validation, independent owner comparison or population guarantee. An alternate sender, runtime or changed reset needs new evidence.",
+        "Finite exposed simulation panels. No physical timing, packet loss, population reliability, independent owner or complete cost comparison."
       ],
       "next_qualification": "Estimate variance and invalid-attempt rate; preregister fixed or anytime-valid confirmation with explicit multiplicity and dependence assumptions."
     },
@@ -1012,7 +1037,8 @@
         "Bounded interval/set-membership inference",
         "Conformal calibration and time-uniform statistical intervals",
         "Exact circle intersections and a pairwise overlap check on the same bounded readings",
-        "Sampled pose sets and calibrated keypoint sets for richer pose problems"
+        "Sampled pose sets and calibrated keypoint sets for richer pose problems",
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
       ],
       "verified_supporting_literature": [
         "gum",
@@ -1032,7 +1058,14 @@
         "planar-purse",
         "planar-cgal",
         "planar-opencv5",
-        "planar-violations"
+        "planar-violations",
+        "lift-selector-intersection",
+        "lift-selector-perturbation",
+        "lift-selector-persistence",
+        "lift-selector-elimination",
+        "lift-selector-milp",
+        "lift-selector-control",
+        "lift-selector-progress"
       ],
       "comparative_evidence": [
         "New clock fit retains feasible rate/offset sets; measured-limit checks use exact represented endpoint comparisons.",
@@ -1040,10 +1073,11 @@
         "Conformal assumptions and source/theorem gaps were inspected. Conditional finite bounds explicitly retain unestablished coverage; no hardware confidence bound is inferred.",
         "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs.",
         "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks.",
-        "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission."
+        "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission.",
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
       ],
-      "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate. For a fixed planar frame use rational power distances with directly checkable support weights.",
-      "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them. The support gives a lower bound an offline reader can verify without invoking the search.",
+      "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate. For a fixed planar frame use rational power distances with directly checkable support weights. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
+      "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them. The support gives a lower bound an offline reader can verify without invoking the search. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
       "implementation_status": "software_verified",
       "implementation_paths": [
         "src/nisayon/instrumentation/clocks.py",
@@ -1061,7 +1095,20 @@
         "examples/qualification/planar_reference/witness.py",
         "examples/qualification/planar_reference/contamination.py",
         "examples/qualification/planar_reference/opencv_check.py",
-        "examples/qualification/planar_reference/recipient_check.py"
+        "examples/qualification/planar_reference/recipient_check.py",
+        "src/nisayon/engine/lift_panels.py",
+        "tests/engine/test_reading_policy.py",
+        "src/nisayon/engine/reading_policy.py",
+        "examples/qualification/lift_threshold/panels.py",
+        "src/nisayon/engine/lift_receipts.py",
+        "src/nisayon/engine/lift_regions.py",
+        "examples/qualification/lift_threshold/review_transfer.py",
+        "examples/qualification/lift_threshold/locked.py",
+        "examples/qualification/lift_threshold/panel_milp.py",
+        "src/nisayon/engine/lift_budget.py",
+        "examples/qualification/lift_threshold/export_budget.py",
+        "tests/engine/test_lift_panels.py",
+        "examples/qualification/lift_threshold/run.py"
       ],
       "verification_results": [
         {
@@ -1093,6 +1140,11 @@
           "status": "observed_single_group_sensitivity",
           "reference": "docs/experiments/results/planar-reference-2026-12-14/contamination.json",
           "scope": "One unrestricted residual per image or one exposure per pooled fold with fits held fixed. No detector attribution."
+        },
+        {
+          "status": "bounded_lift_sender_transfer",
+          "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
+          "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1101,7 +1153,8 @@
         "Unmodelled correlations or misspecified calibration invalidate their interpretation.",
         "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
         "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open.",
-        "The assumed shared translation and local bounds require measurement. No physical camera control, independent evaluation or owner cost comparison."
+        "The assumed shared translation and local bounds require measurement. No physical camera control, independent evaluation or owner cost comparison.",
+        "Finite exposed simulation panels. No physical timing, packet loss, population reliability, independent owner or complete cost comparison."
       ],
       "next_qualification": "Build a measured uncertainty budget; validate coverage on withheld references and document distributional assumptions separately."
     },
@@ -1266,7 +1319,8 @@
         "Layered memory/consolidation and independently evaluated relevant/noisy streams (Anthropic/AgentCL/AML)",
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
         "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
-        "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice."
+        "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice.",
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
       ],
       "verified_supporting_literature": [
         "ownership",
@@ -1305,7 +1359,14 @@
         "lift-state",
         "lift-observation-intersection",
         "lift-observation-order",
-        "lift-observation-information"
+        "lift-observation-information",
+        "lift-selector-intersection",
+        "lift-selector-perturbation",
+        "lift-selector-persistence",
+        "lift-selector-elimination",
+        "lift-selector-milp",
+        "lift-selector-control",
+        "lift-selector-progress"
       ],
       "comparative_evidence": [
         "Existing portable import/reassessment reconstructs captured bytes and dependencies.",
@@ -1315,10 +1376,11 @@
         "Contribution memory compares nine primary sources through 3 December. Current layer verifies source-bound case/procedure records and prepares evidence for the existing investigator. 118 related deterministic tests pass; local 25-repeat warm verification median 2.21 ms. No task-level memory benchmark or prospective owner-value advantage is established. Sources and scope: docs/CONTRIBUTION_MEMORY.md.",
         "13 December combined-change study: existing SDK, competent dependency workflow and full rerun agree on 24 decisions each and all make 46 analytic observation calls. SDK and dependency plans match. Complete owner cost remains null; no new selector is justified. Sources and scope: docs/engineering/COMPOUND_EVIDENCE.md.",
         "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
-        "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records."
+        "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records.",
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
       ],
-      "selected_technique": "Reuse only source-, condition-, calibration- and claim-bound evidence whose reviewed dependencies remain valid. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict.",
-      "selection_rationale": "Matching hashes demonstrate identity, not causal transport. New pad/camera/controller domains require an explicit applicability argument. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes.",
+      "selected_technique": "Reuse only source-, condition-, calibration- and claim-bound evidence whose reviewed dependencies remain valid. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
+      "selection_rationale": "Matching hashes demonstrate identity, not causal transport. New pad/camera/controller domains require an explicit applicability argument. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
       "implementation_status": "retained_implementation",
       "implementation_paths": [
         "src/nisayon/qualification/applicability.py",
@@ -1349,7 +1411,17 @@
         "examples/qualification/lift_threshold/observation.py",
         "examples/qualification/lift_threshold/decision.py",
         "tests/engine/test_lift_sender_observation.py",
-        "tests/engine/test_lift_routing.py"
+        "tests/engine/test_lift_routing.py",
+        "src/nisayon/engine/lift_panels.py",
+        "tests/engine/test_reading_policy.py",
+        "src/nisayon/engine/reading_policy.py",
+        "examples/qualification/lift_threshold/panels.py",
+        "src/nisayon/engine/lift_receipts.py",
+        "examples/qualification/lift_threshold/locked.py",
+        "examples/qualification/lift_threshold/panel_milp.py",
+        "src/nisayon/engine/lift_budget.py",
+        "examples/qualification/lift_threshold/export_budget.py",
+        "tests/engine/test_lift_panels.py"
       ],
       "verification_results": [
         {
@@ -1386,6 +1458,11 @@
           "status": "bounded_lift_observation",
           "reference": "docs/experiments/results/lift-threshold-2026-12-14/ORDER.md",
           "scope": "85 simulated episodes. Prior trajectories guide proposals only. The separate direct calculation checks a finite noisily observed panel without the search or its answers."
+        },
+        {
+          "status": "bounded_lift_sender_transfer",
+          "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
+          "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1396,7 +1473,8 @@
         "Contribution procedures are all candidates derived from already-seen cases. Semantic correctness, authenticated chronology, evaluation isolation, learned retrieval, autonomous work and measured owner benefit remain unqualified.",
         "Combined-change development ties the competent baseline. Shared-error and measurement obligations are exercised over supplied finite states; independent calibrated owner evidence and complete costs remain required.",
         "No network, physical validation, independent owner comparison or population guarantee. An alternate sender, runtime or changed reset needs new evidence.",
-        "An assumed error on a copied command component for exposed resets. No sensor specification or evidence on unseen conditions."
+        "An assumed error on a copied command component for exposed resets. No sensor specification or evidence on unseen conditions.",
+        "Finite exposed simulation panels. No physical timing, packet loss, population reliability, independent owner or complete cost comparison."
       ],
       "next_qualification": "Bind physical configuration changes to named dependencies and test adversarial omission controls before selectively reusing outcomes. For contribution learning, freeze one procedure and compare the prior workflow on later related and unrelated cases at equal total cost; the current eight cases cannot serve as untouched confirmation."
     },
@@ -1587,7 +1665,8 @@
         "Sampled pose sets and calibrated keypoint sets for richer pose problems",
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
         "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
-        "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice."
+        "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice.",
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
       ],
       "verified_supporting_literature": [
         "decimal",
@@ -1635,7 +1714,14 @@
         "lift-state",
         "lift-observation-intersection",
         "lift-observation-order",
-        "lift-observation-information"
+        "lift-observation-information",
+        "lift-selector-intersection",
+        "lift-selector-perturbation",
+        "lift-selector-persistence",
+        "lift-selector-elimination",
+        "lift-selector-milp",
+        "lift-selector-control",
+        "lift-selector-progress"
       ],
       "comparative_evidence": [
         "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
@@ -1653,10 +1739,11 @@
         "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks.",
         "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission.",
         "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
-        "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records."
+        "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records.",
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
       ],
-      "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification. For a fixed planar frame use rational power distances with directly checkable support weights. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict.",
-      "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates. The support gives a lower bound an offline reader can verify without invoking the search. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes.",
+      "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification. For a fixed planar frame use rational power distances with directly checkable support weights. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
+      "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates. The support gives a lower bound an offline reader can verify without invoking the search. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
       "implementation_status": "software_verified",
       "implementation_paths": [
         "src/nisayon/instrumentation/rtde.py",
@@ -1705,7 +1792,17 @@
         "examples/qualification/lift_threshold/observation.py",
         "examples/qualification/lift_threshold/decision.py",
         "tests/engine/test_lift_sender_observation.py",
-        "tests/engine/test_lift_routing.py"
+        "tests/engine/test_lift_routing.py",
+        "src/nisayon/engine/lift_panels.py",
+        "tests/engine/test_reading_policy.py",
+        "src/nisayon/engine/reading_policy.py",
+        "examples/qualification/lift_threshold/panels.py",
+        "src/nisayon/engine/lift_receipts.py",
+        "examples/qualification/lift_threshold/locked.py",
+        "examples/qualification/lift_threshold/panel_milp.py",
+        "src/nisayon/engine/lift_budget.py",
+        "examples/qualification/lift_threshold/export_budget.py",
+        "tests/engine/test_lift_panels.py"
       ],
       "verification_results": [
         {
@@ -1787,6 +1884,11 @@
           "status": "bounded_lift_observation",
           "reference": "docs/experiments/results/lift-threshold-2026-12-14/ORDER.md",
           "scope": "85 simulated episodes. Prior trajectories guide proposals only. The separate direct calculation checks a finite noisily observed panel without the search or its answers."
+        },
+        {
+          "status": "bounded_lift_sender_transfer",
+          "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
+          "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1800,7 +1902,8 @@
         "A prepared backup in a logical slot does not establish its availability during an actual outage.",
         "The assumed shared translation and local bounds require measurement. No physical camera control, independent evaluation or owner cost comparison.",
         "No network, physical validation, independent owner comparison or population guarantee. An alternate sender, runtime or changed reset needs new evidence.",
-        "An assumed error on a copied command component for exposed resets. No sensor specification or evidence on unseen conditions."
+        "An assumed error on a copied command component for exposed resets. No sensor specification or evidence on unseen conditions.",
+        "Finite exposed simulation panels. No physical timing, packet loss, population reliability, independent owner or complete cost comparison."
       ],
       "next_qualification": "Compare selective retry and the original controller under one measured target-runtime delivery contract before reserving new confirmation."
     },
@@ -2036,7 +2139,8 @@
         "Exact conventional set enumeration and an ordered raw trace under the same timing and actuator assumptions",
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
         "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
-        "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice."
+        "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice.",
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
       ],
       "verified_supporting_literature": [
         "ros-control",
@@ -2093,7 +2197,14 @@
         "lift-state",
         "lift-observation-intersection",
         "lift-observation-order",
-        "lift-observation-information"
+        "lift-observation-information",
+        "lift-selector-intersection",
+        "lift-selector-perturbation",
+        "lift-selector-persistence",
+        "lift-selector-elimination",
+        "lift-selector-milp",
+        "lift-selector-control",
+        "lift-selector-progress"
       ],
       "comparative_evidence": [
         "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
@@ -2114,10 +2225,11 @@
         "A raw eight-bit mask is simpler for a new logger. With exact moments already available, samples at any one of steps 2, 3, 6 or 7 distinguish the nine remaining pairs with powered endpoints.",
         "The ordered interior record and exact moments plus one synchronized slot both decided 19 of 19. The simple enumeration agreed with every decision and was faster on these inputs.",
         "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
-        "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records."
+        "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records.",
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
       ],
-      "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict.",
-      "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes.",
+      "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
+      "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
       "implementation_status": "software_verified",
       "implementation_paths": [
         "src/nisayon/instrumentation",
@@ -2162,7 +2274,17 @@
         "examples/qualification/lift_threshold/observation.py",
         "examples/qualification/lift_threshold/decision.py",
         "tests/engine/test_lift_sender_observation.py",
-        "tests/engine/test_lift_routing.py"
+        "tests/engine/test_lift_routing.py",
+        "src/nisayon/engine/lift_panels.py",
+        "tests/engine/test_reading_policy.py",
+        "src/nisayon/engine/reading_policy.py",
+        "examples/qualification/lift_threshold/panels.py",
+        "src/nisayon/engine/lift_receipts.py",
+        "examples/qualification/lift_threshold/locked.py",
+        "examples/qualification/lift_threshold/panel_milp.py",
+        "src/nisayon/engine/lift_budget.py",
+        "examples/qualification/lift_threshold/export_budget.py",
+        "tests/engine/test_lift_panels.py"
       ],
       "verification_results": [
         {
@@ -2264,6 +2386,11 @@
           "status": "bounded_lift_observation",
           "reference": "docs/experiments/results/lift-threshold-2026-12-14/ORDER.md",
           "scope": "85 simulated episodes. Prior trajectories guide proposals only. The separate direct calculation checks a finite noisily observed panel without the search or its answers."
+        },
+        {
+          "status": "bounded_lift_sender_transfer",
+          "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
+          "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2280,7 +2407,8 @@
         "Measured job time excludes physical capture and actuator transport. The contact study cannot qualify either.",
         "A prepared backup in a logical slot does not establish its availability during an actual outage.",
         "No network, physical validation, independent owner comparison or population guarantee. An alternate sender, runtime or changed reset needs new evidence.",
-        "An assumed error on a copied command component for exposed resets. No sensor specification or evidence on unseen conditions."
+        "An assumed error on a copied command component for exposed resets. No sensor specification or evidence on unseen conditions.",
+        "Finite exposed simulation panels. No physical timing, packet loss, population reliability, independent owner or complete cost comparison."
       ],
       "next_qualification": "Check the actual applied-effort channel, time markers, missingness and shared failure domains against a distinct reference before accepting a target record."
     },

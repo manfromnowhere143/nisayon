@@ -5,6 +5,14 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Test a rule on the next lifts
+
+Run the [three-packet check](experiments/results/lift-sender-2026-12-14/README.md#review)
+with source candidate 0.3.0rc4. It rederives both fitted rules from
+A before checking B. Compare `original.robust` with the full sender, then
+`quota.robust` with `quota.grid` under the same cap. The two `conflicts` give exact
+readings where incompatible actions first become possible.
+
 ## Test one setting across three resets
 
 From the current root, run

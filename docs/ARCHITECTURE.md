@@ -30,6 +30,15 @@ send the [native adapter](../examples/qualification/lift_threshold/native.py)
 recomputes the future from reset. This offline path leaves deployment
 unresolved.
 
+The [two-panel reader](../src/nisayon/engine/lift_panels.py) checks
+a prospective assignment, rebuilds the [finite policy](../src/nisayon/engine/reading_policy.py)
+from the first panel and verifies its first-command choice against
+a separately executed direct path on the second. The [quota reader](../src/nisayon/engine/lift_budget.py)
+requires the same second-panel resets and charges every repetition.
+Two disjoint conflicts independently check the minimum number of
+violations under a bounded error on one copied value. The argument
+depends on the [specific feasible settings](experiments/results/lift-sender-2026-12-14/README.md).
+
 ## Receipt and the next available release
 
 The [two-process G1 route](../examples/qualification/actuator_receipt/README.md)
