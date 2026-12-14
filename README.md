@@ -15,7 +15,9 @@ stays unresolved.
 The central question is **what must we check again after each change?**
 In a [G1 tray task](#what-happens-after-the-tray-is-down), I tested whether
 a change that improved lift also left the hands ready for the next operation.
-Fresh confirmation stopped with the tray still attached.
+Fresh confirmation stopped with the tray still attached. That led to a
+[second question](#what-survives-a-missed-command). When the robot
+cannot issue a command in time, which observations should it keep?
 In a [MuJoCo experiment](#when-the-reference-moves), three successive
 proposals brought a slider closer to its target. Only the first two stayed
 within the original speed allowance. A reviewer can
@@ -100,12 +102,12 @@ complete-cost headroom are still missing.
 ```mermaid
 flowchart TB
     accTitle: From a proposed change to a scoped decision
-    accDescr: The engineer supplies the change and the acceptance rule. Closed-loop tasks, native software and declared checks retain separate evidence. Task readers protect the original requirement while tracking the accepted parent. G1 review also records the last observed state. Software review and declared continuation have their own limits.
+    accDescr: The engineer supplies the change and the acceptance rule. Closed-loop tasks, native software and declared checks retain separate evidence. Task readers protect the original requirement while tracking the accepted parent. G1 review also distinguishes controller memory, applied actions and the last observed state. Software review and declared continuation have their own limits.
     O["Engineer defines the task<br/>and acceptance rule"]:::contract
     O --> L["Closed-loop tasks<br/>Lift · slider · G1 service"]:::execution
     O --> N["Native software<br/>reference and controls"]:::execution
     O --> Q["Declared checks<br/>select · acquire or reuse"]:::execution
-    L --> LT["Trajectories and resets<br/>attempts · costs"]:::record
+    L --> LT["Sensors · applied torque<br/>resets · attempts · costs"]:::record
     N --> NT["Source and inputs<br/>calls · outputs"]:::record
     Q --> QT["Dependencies and receipts<br/>inspection · confirmation"]:::record
     LT --> V["Each reader checks its own<br/>evidence and requirements"]:::contract
@@ -251,7 +253,7 @@ original soles also worked in development.
 ```mermaid
 flowchart TB
     accTitle: The last development change and the last observed G1 state
-    accDescr: The original pair and the 70 millimetre change pass development. A larger lift is rejected. The accepted 70 millimetre change completes one reserved condition. The supervisor ends the other at 6.66 seconds before the tray is released. Confirmation remains unresolved. Two diagnostic retries failed timing or convergence checks.
+    accDescr: The original pair and the 70 millimetre change pass development. A larger lift is rejected. The accepted 70 millimetre change completes one reserved condition. The supervisor ends the other at 6.66 seconds before the tray is released. Confirmation remains unresolved. Two diagnostic retries failed timing or convergence checks. Selective retries completed the fixed comparison but did not qualify on measured timing.
     R["Original task and two<br/>development resets"]:::contract --> J["New contact and controller<br/>70 mm lift command"]:::execution
     J --> B["80 mm command<br/>One fall · rejected"]:::gate
     B --> H["Keep the 70 mm pair<br/>Check two reserved resets"]:::record
@@ -262,6 +264,8 @@ flowchart TB
     U -.-> D["Diagnostic reruns only<br/>20 ms delivery budget"]:::gate
     D --> E["Strict retry<br/>Both calls late"]:::gate
     D --> F["Bounded retry<br/>Both hit iteration cap"]:::gate
+    D --> G["Selective retries<br/>Fixed clock 8 of 8"]:::record
+    G --> W["Measured delivery<br/>No method qualified"]:::gate
     classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
     classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
     classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
@@ -293,6 +297,41 @@ scope is a finite simulation and a bounded measurement model.
 I computed the [remaining margin](docs/experiments/results/contact-transition-2026-12-14/README.md#remaining-margin-after-the-third-panel)
 after both rules passed. It measures how far the command limits could
 move inward together while preserving the decision on these trials.
+
+## What survives a missed command
+
+The robot has 20 ms to return each new command. I tried solving the
+same control problem a second time only when a numerical answer missed
+the controller’s row limits. Retrying immediately and waiting until
+the last opportunity both completed all eight exposed tasks on a fixed
+clock. Waiting took two extra solves instead of 22. When I delayed
+one job at six different positions, the immediate policy finished all
+six. Waiting finished two.
+
+The [measured comparison](docs/experiments/results/command-delivery-2026-12-14/README.md#a-better-numerical-answer-can-arrive-too-late)
+changed the question. All seven late calls occurred on jobs that
+used no retry. **What should the controller do with a sensor reading
+when its command cannot reach the robot in time?**
+
+![The two G1 trials received the same temporary torques. With the intervening contact reading the robot finished. With only the timestamp it fell.](docs/experiments/results/command-delivery-2026-12-14/observation.svg)
+
+In this pair I kept the temporary torques identical and changed how the
+controller processed one contact observation. Updating the estimate
+took 0.528 ms of the modeled 0.656 ms available. The next issued
+command changed. One simulation ended in a fall at 9.58 seconds.
+The other completed setdown, withdrawal and inspection.
+
+I expected processing the observation alone to reproduce four
+trajectories. It reproduced three. In the fourth, the controller
+[recorded the foot position one release later](docs/experiments/results/command-delivery-2026-12-14/README.md#a-reference-that-depends-on-one-reading).
+That moved its reference by 0.228 mm even though both runs finished.
+The difference was visible in the actions before it was visible in
+the simulated motion.
+
+The [158 trials](docs/experiments/results/command-delivery-2026-12-14/README.md) include imposed
+timing tests and separate measurements of host computation. No method
+met the full timing and task requirements. I kept fresh confirmation
+closed. The next test needs end-to-end timing on the intended runtime.
 
 ## When the reference moves
 
@@ -394,6 +433,13 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · one observation can change what happens after a missed command.**
+I added [two command clocks and an independent review](examples/qualification/command_delivery/README.md).
+Across seven exposed interruptions, keeping one pending input completed
+six tasks with newly measured processing times after each interruption.
+Skipping occupied releases completed three. The [comparison](docs/experiments/results/command-delivery-2026-12-14/README.md#keep-one-pending-observation)
+retains the remaining stop, the fall and the shared histories.
 
 **14 December · the last accepted recipe and the last observed state.**
 I added a [G1 contact and controller workflow](examples/qualification/contact_transition/README.md).
@@ -918,6 +964,17 @@ describes its pinned inputs, output manifest, deterministic pair iterator and
 recovery checks. Statistical consumption is retrospective: the exposed records
 do not establish the sampling assumptions of a new decision contract.
 
+### Review command timing and controller memory
+
+```sh
+uv run --frozen python -m examples.qualification.command_delivery.review
+```
+
+This checks all eight [evidence archives](docs/experiments/results/command-delivery-2026-12-14/README.md)
+without the simulator. Add `--full` for individual misses, timing costs
+and touchdown coordinates. The [native instructions](examples/qualification/command_delivery/README.md#run-an-exposed-native-comparison)
+include a two-trial smoke run and the full experiment.
+
 ### Review the contact change
 
 ```sh
@@ -1028,6 +1085,12 @@ larger, already completed fresh confirmation; its spent seeds must not be reused
 as new confirmation.
 
 ## What would justify the next experiment
+
+For the G1, the [remaining time](docs/experiments/results/command-delivery-2026-12-14/README.md#same-torques-different-next-action)
+after one late job was enough for a contact update on one invocation.
+I would measure the full path from sensing to actuator handoff on the
+target runtime before deciding whether to spend that interval on a
+command, a state update or neither.
 
 The [session comparison](docs/experiments/results/verified-prefix-2026-12-14/README.md) reduced
 repeated computation on one machine. The remaining question is whether

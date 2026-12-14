@@ -5,6 +5,17 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Check a missed command
+
+Run `uv run --frozen python -m examples.qualification.command_delivery.review`
+from current source. Expect 158 trials, no winner and no new confirmation.
+With `--full`, check `clocks` for all seven measured overruns, `pending`
+for the seven matched interventions and `observation` for the failed
+prediction at 378. In `landing` check the two different confirmation
+ticks and the two measured overruns at 175. The [review route](../examples/qualification/command_delivery/README.md)
+uses the base wheel and example reader files. [Archived job times](experiments/results/command-delivery-2026-12-14/README.md)
+and native simulator measurements remain trusted inputs.
+
 ## Review a contact change and the next operation
 
 Run `uv run --frozen python -m examples.qualification.contact_transition.review`.

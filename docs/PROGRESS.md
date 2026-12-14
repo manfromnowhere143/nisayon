@@ -1,5 +1,24 @@
 # Engineering progress
 
+## 14 December · after a late command
+
+I traced two numerical stops to solutions outside the controller’s
+original row limits. A second solver recovered both exposed tasks on
+a fixed clock. Waiting for the last opportunity reduced the extra
+solves from 22 to two, then lost four of six tasks when I moved a
+single delay. In the [measured comparison](experiments/results/command-delivery-2026-12-14/README.md)
+every late call was on a job without a retry. I kept fresh confirmation
+closed.
+
+A late output and its sensor reading have different consequences.
+I varied what the controller kept, with the same temporary torques.
+Processing one reading separated a fall from a completed inspection.
+A [smaller update](experiments/results/command-delivery-2026-12-14/OBSERVATION.md) predicted
+three of four trajectories. The fourth depended on [when the controller
+recorded the left foot position](experiments/results/command-delivery-2026-12-14/LANDING.md).
+Those two runs finished with different actions. All 158 simulated
+trials, including the failed prediction, are available for review.
+
 ## 14 December · a better lift can still leave the next task open
 
 I extended the G1 simulation past setdown and kept the controller, estimation

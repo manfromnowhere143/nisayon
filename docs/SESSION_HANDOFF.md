@@ -1,3 +1,25 @@
+# G1 command timing and controller memory · 14 December 2026
+
+Start with `uv run --frozen python -m examples.qualification.command_delivery.review --full`.
+The [comparison](experiments/results/command-delivery-2026-12-14/README.md) checks 158 simulated
+trials. The [instructions](../examples/qualification/command_delivery/README.md) include
+a two-trial native smoke case. Both selective numerical methods completed
+the fixed panel. No method qualified when service times counted. Leave
+fresh confirmation closed. The previous contact result remains unresolved.
+
+One issued action can depend on an observation from a release whose
+own command never reached the plant. At 175, updating the filter alone
+reproduced the completed trajectory. At 378 that shortcut missed a
+touchdown reference change. A separate check recovered the distinction
+but exceeded the available interval twice at 175. The inputs are now
+exposed. Do not use them as terminal evidence.
+
+Next measure the full path on the intended runtime, including dispatch,
+sensor age, supervisor availability and output transport. Compare skipping,
+one pending input and bounded observation processing under identical
+workload traces. Preserve overrun costs, missed completions and every
+lost release. Hardware operation and the supervised pad pilot are separate.
+
 # Contact change, service and the station reference · 14 December 2026
 
 Start with `uv run --frozen python -m examples.qualification.contact_transition.review`.

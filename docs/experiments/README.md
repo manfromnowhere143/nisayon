@@ -1,5 +1,11 @@
 # Experiments
 
+The [G1 command study](results/command-delivery-2026-12-14/README.md)
+follows two early stops through numerical recovery, missed deadlines and
+the state updates that change a later action. The [reader](../../examples/qualification/command_delivery/README.md)
+checks 158 simulations without a simulator. Neither selective retry
+met the complete deadline requirement.
+
 The [14 December G1 comparison](results/contact-transition-2026-12-14/README.md)
 crosses sole contact and controller changes, then measures parking and
 inspection without resetting the simulation. Its selected pair gained lift

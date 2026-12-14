@@ -1,5 +1,52 @@
 # Architecture
 
+## A command has a deadline and an observation has a history
+
+The [G1 experiment](../examples/qualification/command_delivery/README.md)
+separates the state of the computing worker from the state of the
+actuator supervisor. A command from release k can first affect the
+next interval. At that edge the supervisor can still veto it. The
+worker may remember processing a sample whose output never arrived.
+
+```mermaid
+flowchart TB
+    accTitle: G1 observation and command delivery
+    accDescr: A sensor reading can enter a free worker, wait for a partial slot or be skipped. The worker can retain observation state even when its command is discarded. Only a timely approved command can update accepted torque and release a fixture. A third refusal ends the simulation.
+    R["Latch the observation<br/>Keep its original deadline"]:::contract --> Q{"Time to start<br/>under this rule?"}:::contract
+    Q -->|Yes| W["Update estimate and phase<br/>Propose a command"]:::execution
+    W --> M["Keep the worker update<br/>even if the output is late"]:::record
+    W --> D{"On time and<br/>approved?"}:::contract
+    D -->|Yes| A["Accept new torque<br/>Check fixture release"]:::execution
+    D -->|No| F["Use local continuation<br/>Count a refusal"]:::gate
+    Q -->|No| F
+    A --> I["Integrate the next interval<br/>Measure the new state"]:::record
+    F --> I
+    I --> T{"Third refusal<br/>or fall?"}:::contract
+    T -->|Yes| X["End and retain<br/>the observed prefix"]:::gate
+    T -->|No| N["Continue or score<br/>the full horizon"]:::record
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
+```
+
+[CommandClock](../src/nisayon/engine/command_delivery.py) skips a
+release when the worker is occupied. [PendingClock](../src/nisayon/engine/pending_delivery.py)
+can keep a single input for the remainder of its interval. Both consume
+integer nanoseconds and return a disposition with the next state.
+Their readers reconstruct absolute start and finish times. Neither
+clock supplies a physical supervisor or grants permission to actuate.
+
+The [G1 reader](../examples/qualification/command_delivery/audit.py)
+checks numerical eligibility, discarded results, refusal counts,
+actual torque history, fixture release and task predicates against
+retained observations. The [follow-up](../examples/qualification/command_delivery/state_review.py)
+checks interventions on the solver point, contact filter and landing
+reference. In those diagnostic arms a skipped command can leave time
+for observation processing alone. That cost is compared with time
+remaining separately. The [results](experiments/results/command-delivery-2026-12-14/README.md)
+keep the timing decision distinct from a simulated completion.
+
 ## Contact change and the next operation
 
 A trial can leave a robot in a state the last accepted recipe does not

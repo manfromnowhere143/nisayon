@@ -6,6 +6,14 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [command study](experiments/results/command-delivery-2026-12-14/README.md)
+checks whether a correction can reach the next actuator interval and
+which state changes survive a discarded output. It contains 158 simulated
+trials. Both selective retry strategies completed the eight fixed-clock
+tasks. No method passed the timing and task requirements. Confirmation
+for this study stayed closed. The [engine clocks](ARCHITECTURE.md#a-command-has-a-deadline-and-an-observation-has-a-history)
+model one worker and require an available local supervisor.
+
 The [G1 contact study](experiments/results/contact-transition-2026-12-14/README.md)
 keeps development admission, last observed simulation state and fresh
 confirmation separate. It executes the next operation from the reached

@@ -11,6 +11,16 @@ The [inspection example](../examples/qualification/sequential_audit/README.md)
 uses existing checks. It compares exhaustive review, stopping once the answer
 is forced and stopping under an explicit statistical error budget.
 
+## Review a command deadline
+
+Use [CommandClock and PendingClock](../examples/qualification/command_delivery/README.md#use-the-command-clocks)
+to step through periodic releases with one worker. Their separate
+readers reject a late or stale source. A ready output still needs the
+controller’s own approval. The [G1 example](experiments/results/command-delivery-2026-12-14/README.md)
+checks the original trajectories, numerical retries, omitted releases,
+filter state and contact references. Timing on the intended deployment
+and the physical meaning of its readings remain unverified.
+
 ## Change contact and control together
 
 The [G1 example](../examples/qualification/contact_transition/README.md)
