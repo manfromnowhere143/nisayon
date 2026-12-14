@@ -16,6 +16,20 @@ unresolved proposals. Exit zero means the retained decisions recomputed
 successfully. [Run a new campaign](../examples/qualification/succession/README.md)
 with the separate CPU profile.
 
+Read `live.verdicts` in order. The baseline and the first two changes pass.
+Two proposals fail and a missing measurement leaves the next unresolved.
+The last entry confirms change 2 again. The run assigned 63 trials and
+recorded 64 attempts, including one interrupted trial. The
+[installed reader check](experiments/results/succession-2026-12-13/verification/portable.json)
+also refused a different checkpoint.
+
+Two further checks answer different questions. The
+[command replay](../examples/qualification/succession/README.md#recompute-the-saved-study)
+compares recorded outputs with a new solve of the declared model. The
+[panel analysis](experiments/results/succession-2026-12-13/PANELS.md#reproduce)
+checks the choice of conditions on exposed resets. Neither changes the
+original verdicts.
+
 ## Current-source proof
 
 Use Python 3.12.13 and uv 0.11.28 in a clean checkout of the revision under review.

@@ -12,31 +12,29 @@ executes bounded experiments, tests a frozen correction on fresh conditions and
 retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
-The central question is **what must be checked again after this particular
-change, including a second change to an already qualified system?** Current software can track declared dependencies, preserve applicable
-observations, rerun affected checks and require fresh confirmation. A reviewer
-can inspect a pinned portable packet without executing its producer's code.
-Procedures, observations and verdicts have different reuse requirements.
+The central question is **what must we check again after each change?**
+In a [MuJoCo experiment](#when-the-reference-moves), three successive
+proposals brought a slider closer to its target. Only the first two stayed
+within the original speed allowance. A reviewer can
+[recompute the decisions](#review-the-controller-sequence) from the recorded
+steps without running the controller.
+
+Nisayon tracks declared dependencies, reruns affected checks and preserves
+applicable observations. Reusing a measurement, recomputing its score and
+accepting a changed system each require different evidence.
 
 The longer-term research aim is **physical intelligence that acquires and retains
 competence without weakening the evidence required to accept a change**. The
 [EDPI research direction](docs/EDPI_RESEARCH.md) connects evidence applicability,
 experimental economy, cumulative adaptation and the physical consequences of
-uncertainty. Each step has its own proof obligation; a better qualification
-mechanism has not yet been shown to produce a better learning system.
+uncertainty. Each step has its own proof obligation. Whether stronger
+qualification improves learning remains an open question.
 
-In the [successive qualification study](docs/experiments/results/succession-2026-12-13/README.md),
-a controller reduced final error again. Its peak speed rose by only 32.51 mm/s
-over its parent on a retained reset, but by 153.47 mm/s over the original.
-The campaign rejected the change against the original 140 mm/s allowance.
-[Recompute the decisions](examples/qualification/succession/README.md) from
-the recorded simulation steps. The conventional script agreed and ran faster.
-
-The implemented system has three execution paths with distinct contracts:
+Three execution paths answer different questions.
 
 | Path | What runs | What the result can establish |
 | --- | --- | --- |
-| Closed-loop task experiments | A frozen policy in CPU robosuite/MuJoCo or a sequence of feedback changes on a guided MuJoCo slider | Task outcomes for the declared policy, intervention, conditions and simulator |
+| Closed-loop task experiments | A frozen policy in CPU robosuite/MuJoCo or a sequence of feedback changes on a guided MuJoCo slider | Task outcomes on the assigned conditions and, for the slider, which changes preserved the original requirements |
 | Native software qualification | Source-bound reference, control and candidate functions; captured calls and owner-file reads | The declared software obligation in the recorded environment |
 | Declared dependency checks | Input acquisition, check selection, partial reuse, scoring and required confirmation | Applicability and a scoped decision under an explicitly reviewed dependency model |
 
@@ -72,7 +70,7 @@ untouched case using the frozen procedure.
 [Open the instrument](https://nisayon.danielwahnich.dev/)
 
 [Current state across the workstreams](docs/STATE_OF_NISAYON.md) ·
-[System map](#the-system-and-the-next-proof) · [Results](#what-the-experiments-found) ·
+[System map](#the-system-and-the-next-proof) · [Successive changes](#when-the-reference-moves) · [Results](#what-the-experiments-found) ·
 [Code and review](#inspect-the-work) ·
 [Latest progress](#latest-progress) ·
 [Contributions](#external-corrections-and-open-decisions) · [Current boundary](#current-evidence-boundary) ·
@@ -97,47 +95,44 @@ complete-cost headroom are still missing.
 
 ```mermaid
 flowchart TB
-    accTitle: Nisayon implementation, ownership and evidence boundaries
-    accDescr: An engineer owns the deployment, dependency declarations and acceptance rule. Explicit commands enter one of three implemented qualification paths. Each retains its own records. The separate camera study retains image fits, pose hypotheses and numerical checks, with metric qualification unresolved. Scoped readers inspect protocol-specific records. Captured measurement checks can supply declared check inputs. Finite predictive analysis returns conditional bounds; its predictor integration remains proposed. These paths do not form a general autonomous dispatcher or grant deployment acceptance by themselves.
-    O["ENGINEER / OWNER<br/>deployment · individual or combined change · acceptance rule"]:::contract
-    L["Closed-loop task pairs<br/>policy + simulator"]:::execution
-    N["Native software · SDK and CLI<br/>reference · control · candidate"]:::execution
-    Q["Declared checks<br/>bind · select · run or reuse"]:::execution
-    Audit["Offline inspection example<br/>fixed · curtailed · sequential"]:::record --> Q
-    O --> L
-    O --> N
-    O --> Q
-    M["Captured measurements<br/>clock · calibration · validity"]:::record --> Q
-    H["Supplied joint scenarios"]:::record --> F["Finite predictive bounds<br/>regret · loss · admissibility"]:::execution
-    F -. "future predictor adapter" .-> Q
-    L --> E[("RETAIN<br/>source · observations · failures<br/>receipts · measured costs")]:::record
-    N --> E
-    C["Camera study records<br/>fits · pose hypotheses · metric limits"]:::record --> E
-    Q --> E
-    E --> R["REVIEW<br/>integrity + assigned inputs + scoped outputs<br/>supported · rejected · unresolved"]:::contract
-    R --> P["Portable continuation<br/>bind current inputs<br/>run required fresh confirmation"]:::execution
-    R -- "bounded projection" --> U["Browser instrument<br/>inspect recorded evidence"]:::record
+    accTitle: From a proposed change to a scoped decision
+    accDescr: The engineer supplies the change and the acceptance rule. Closed-loop tasks, native software and declared checks retain separate evidence. The slider reader protects the original requirement while tracking the accepted parent. Software review and declared continuation have their own limits.
+    O["Engineer defines the task<br/>and acceptance rule"]:::contract
+    O --> L["Closed-loop tasks<br/>Lift pairs · slider campaigns"]:::execution
+    O --> N["Native software<br/>reference and controls"]:::execution
+    O --> Q["Declared checks<br/>select · acquire or reuse"]:::execution
+    L --> LT["Trajectories and resets<br/>attempts · costs"]:::record
+    N --> NT["Source and inputs<br/>calls · outputs"]:::record
+    Q --> QT["Dependencies and receipts<br/>inspection · confirmation"]:::record
+    LT --> V["Each reader checks its own<br/>evidence and requirements"]:::contract
+    NT --> V
+    QT --> V
+    V --> A["Task decision<br/>Slider tracks the accepted<br/>controller and original limit"]:::execution
+    V --> S["Software decision<br/>Review the candidate<br/>Deployment remains open"]:::execution
+    V --> P["Continue declared checks<br/>Bind current inputs<br/>Confirm on fresh evidence"]:::execution
     classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
     classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
     classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
 ```
 
-
-The diagram connects existing interfaces; it does not imply a general autonomous
-dispatch service. Assigned-input checks are protocol-specific: the serving
-supplement reconstructs its finite recipe; the production kernel does not infer
-arbitrary experimental input semantics. Native episode capture and source-specific upstream studies
-also retain their own evidence contracts. The paths have different acceptance rules. A native software verdict does not
-grant task acceptance; upstream training studies are separate experiments, not
-general SDK backends. Scripted temporal tests cover queues, timing and resets
-without learned inference. Prediction-audit research remains separate from
-runtime acceptance. The [implementation map](docs/ARCHITECTURE.md#implemented-code-and-data-flow)
+A software verdict covers the declared software behavior. The
+[slider campaign](docs/ARCHITECTURE.md#a-persistent-requirement-across-changes)
+uses its own task rules to decide which controller advances. The
+[implementation map](docs/ARCHITECTURE.md#implemented-code-and-data-flow)
 and [native qualification flow](docs/NATIVE_QUALIFICATION.md#python-interface)
-link these boundaries to code and controls.
+identify the entry points.
 
-The [camera comparison](experiments/camera_calibration01/README.md) has its own
-research environment and audit. It retains image-fitting evidence alongside the
-other studies; it does not supply a qualified physical-camera backend to the SDK.
+The [inspection example](examples/qualification/sequential_audit/README.md)
+uses declared checks. [Captured measurements](docs/engineering/PHYSICAL_INTERFACES.md)
+can supply inputs when their validity conditions hold. The serving study
+reconstructs its assigned inputs using a protocol-specific reader. The
+[camera comparison](experiments/camera_calibration01/README.md) retains image
+fits and pose hypotheses with metric qualification unresolved. The
+[predictive analysis](docs/EDPI_PREDICTIVE.md) bounds loss and regret on
+supplied scenarios. Its integration with a predictor remains proposed.
+The browser exposes selected records for inspection. Native episode capture,
+scripted timing tests and upstream training studies keep their own execution
+and evidence requirements.
 
 The next milestone is one engineer's live choice between a runtime correction,
 more training or data, and a different policy. Start with that engineer's
@@ -239,6 +234,44 @@ pass; calibration invalidation, tamper reacquisition and unknown-input refusal
 remain effective. This repaired continuation and reviewability. It did not
 demonstrate a false task acceptance or a cost saving.
 
+## When the reference moves
+
+The conveyor example tests two changes together. The slider tests a
+sequence. **Can each revision improve on its predecessor while the system
+breaks a requirement it met at the start?**
+
+I gave a simulated slider half a second to travel 100 mm. Each new controller
+had to reduce final error by at least 0.25 mm on every paired reset. Peak
+speed could rise by at most 140 mm/s over the original controller. I kept
+that limit fixed as the accepted controller changed. The chart shows the
+first three proposals on the reset repeated throughout the campaign.
+
+![On the 50 mm/s reset, final error falls from 6.629 to 3.384, 1.918 and 0.574 mm. Peak speed rises by 80.79, 120.96 and 153.47 mm/s. Only the third proposal exceeds the 140 mm/s allowance.](docs/experiments/results/succession-2026-12-13/speed-allowance.svg)
+
+The [first two changes](docs/experiments/results/succession-2026-12-13/study/live.json)
+had already raised peak speed by 120.96 mm/s. The third added another
+32.51 mm/s. **It cut final error from 1.918 mm to 0.574 mm and exceeded
+the original allowance by 13.47 mm/s.**
+
+I killed a worker during the second change. Recovery retained the interrupted
+attempt and started that trial again from reset. The second change passed.
+The third failed the speed check and the fourth exceeded both speed and
+overshoot limits. A missing final position left the fifth unresolved.
+The second controller remained in use and met every requirement again
+on the reserved final panel.
+
+I then ran all six controllers at the [same 29 starting velocities](docs/experiments/results/succession-2026-12-13/PANELS.md).
+All 29 had already appeared in the study. Keeping the 50 mm/s reset and
+varying the other two gives 378 overlapping panels. Comparing peak speed
+with the predecessor would have admitted proposal 3 on all 378. Comparing
+with the original rejected it on every one. The panels share 174 simulations.
+They show how the choice of conditions affects a decision. The original
+decisions stand.
+
+[Recompute the decisions](#review-the-controller-sequence) ·
+[Inspect the evidence and costs](docs/experiments/results/succession-2026-12-13/README.md) ·
+[Follow the recovery protocol](docs/ARCHITECTURE.md#a-persistent-requirement-across-changes)
+
 ## Inspect the work
 
 The review path follows the claim from implementation to evidence. Current
@@ -261,16 +294,26 @@ the learned-policy experiments and the next cumulative-learning test.
 
 | Question | Start here |
 |---|---|
+| How did the second controller stay accepted through three later proposals? | [Follow the accepted history](examples/qualification/succession/README.md#use-the-library) and [recompute the decisions](#review-the-controller-sequence). |
 | Did the candidate fail, or was the input invalid? | [SDK and CLI decision path](docs/REVIEWER.md#read-the-decision) and [installed-wheel checks](docs/reviews/sdk-cli-publication-2026-12-13/README.md). |
 | When can the next inspection stop? | [Replay a saved review](examples/qualification/sequential_audit/README.md#use-one-plan) or examine [the exact risk of an early decision](docs/experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes). |
 | What runs, and where are its boundaries? | [Implemented modules and data flow](docs/ARCHITECTURE.md#implemented-code-and-data-flow), followed by the proposed architecture. |
 | What makes a correction acceptable? | [Fresh-confirmation obligation](docs/evaluation/CONFIRMATION_OBLIGATION.md), [assessment code](src/nisayon/evaluation/confirmation.py) and [failure paths](tests/evaluation/). |
 | What did the comparisons actually show? | [Results below](#what-the-experiments-found), [complete experiment index](docs/experiments/README.md), and each result's protocol, retained failures and reproduction commands. |
 | Can this checkout reproduce the software checks? | [Development setup](docs/DEVELOPMENT.md), [locked dependencies](uv.lock) and [Linux/macOS checks](.github/workflows/ci.yml). Optional-stack and private-store skips remain explicit. |
-| What checks support the published source? | [Camera study checks](experiments/camera_calibration01/README.md#verification-and-limits), [numerical/control results](experiments/ricci_numerics04/RESULTS.md), [3 December source and diagram reconciliation](docs/experiments/results/progress-2026-12-03/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
+| What checks support the published source? | [Campaign tests and skips](docs/experiments/results/succession-2026-12-13/verification/gates.json), [installed reader](docs/experiments/results/succession-2026-12-13/verification/portable.json), [camera study checks](experiments/camera_calibration01/README.md#verification-and-limits), [numerical/control results](experiments/ricci_numerics04/RESULTS.md), [3 December source and diagram reconciliation](docs/experiments/results/progress-2026-12-03/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**13 December — keep the original requirement through successive changes.**
+The [new campaign](examples/qualification/succession/README.md) binds each proposal to the
+accepted controller and the complete history of attempts. Two changes
+advanced, two failed and one remained unresolved. In a
+[separate repeat](docs/experiments/results/succession-2026-12-13/PANELS.md#outcome), the fifth proposal
+passed 276 of 378 panels. At one starting velocity its gain was 0.24990007 mm.
+Rounding to 0.250 mm before applying the rule would have counted **24 extra
+passes**. The reader compares the measured values before formatting them.
 
 **13 December — distinguish a rejected change from an invalid request.**
 An invalid case could make `nisayon qualify` exit with the same status as a
@@ -504,8 +547,25 @@ unmeasured labor, provider charges and maintenance unknown.
 
 ## What the experiments found
 
-**No decision or efficiency advantage has been demonstrated.** These two early comparisons
-are retained, including failed, invalid, unsupported and unresolved assignments.
+**The conventional workflow reached the same decisions and ran faster.**
+In the [fixed controller comparison](docs/experiments/results/succession-2026-12-13/README.md#fixed-stream-and-separate-live-run),
+all four methods acquired 63 trials apiece. Each admitted the two useful
+changes, rejected the two regressions and withheld the incomplete case.
+
+| Fixed controller sequence | Trials | Wall time | CPU time |
+|---|---:|---:|---:|
+| Full native rerun | 63 | 0.672 s | 2.086 s |
+| Conventional script | 63 | 0.585 s | 0.578 s |
+| Existing SDK with an external decision script | 63 | 1.284 s | 1.257 s |
+| Persistent campaign | 63 | 4.893 s | 4.787 s |
+
+The persistent campaign rechecks earlier evidence before advancing the
+accepted controller. In a separate live run it retained 64 attempts for
+63 assignments, including the interrupted trial. These are single-machine
+timings. Human effort and complete owner costs remain unknown.
+
+Two earlier comparisons measured diagnostic procedures on different tasks.
+Both retained failed, invalid, unsupported and unresolved assignments.
 
 | Development comparison | Accepted A / B | Runs per arm | Trial time A / B |
 |---|---:|---:|---:|
@@ -646,9 +706,14 @@ on the same executor and witnesses used by B. No model, simulator or robot ran.
 
 ## How a correction earns acceptance
 
+For a single diagnosed failure, freeze one correction before examining its
+confirmation results. The [slider campaign](docs/ARCHITECTURE.md#a-persistent-requirement-across-changes)
+adds a separate check across revisions. Every new proposal must still
+satisfy the original limits.
+
 ```mermaid
 flowchart TB
-    accTitle: A correction earns acceptance through fresh confirmation
+    accTitle: Fresh confirmation for one diagnosed correction
     accDescr: Reproduce the reference and regression, use diagnostic experiments to choose a correction, and freeze the candidate, scorer and acceptance rule. Fresh paired execution must supply valid evidence and task progress. Missing or invalid evidence remains unresolved, a failed obligation rejects the correction, and only a satisfied frozen contract supports scoped acceptance. Every path retains its outcome and cost.
     R["Reproduce<br/>working reference + regression"]:::execution
     R --> D["Diagnose<br/>discriminating experiments"]:::execution
@@ -670,7 +735,10 @@ flowchart TB
 Changing an action requires recomputing its affected future state and
 observations. Replaying observations from the old trajectory cannot establish
 what the intervention would do. Nisayon therefore executes each supported
-intervention as a full closed-loop rerun; partial continuation is unsupported.
+intervention in a new closed-loop run. The [slider campaign](examples/qualification/succession/README.md#use-the-library)
+can resume between completed trials. If a process dies during a trial, that
+start remains in the record and one whole retry is permitted. No trajectory
+is spliced across the interruption.
 
 The evaluator checks source and configuration identity, acquisition timing,
 reset evidence, candidate scope, confirmation freshness and task progress.
@@ -729,6 +797,27 @@ The [adapter report](docs/experiments/results/confirmation-engine-001/README.md)
 describes its pinned inputs, output manifest, deterministic pair iterator and
 recovery checks. Statistical consumption is retrospective: the exposed records
 do not establish the sampling assumptions of a new decision contract.
+
+### Review the controller sequence
+
+From the source checkout, recompute the five recorded runs without MuJoCo
+or the controller.
+
+```sh
+uv run --frozen python examples/qualification/succession/review.py
+```
+
+The live run reports a supported baseline, two supported changes, two
+rejections, one unresolved change and a supported final confirmation.
+A successful review means the recorded decisions agree with the evidence.
+I also [replayed the recorded commands](docs/experiments/results/succession-2026-12-13/README.md#challenge-the-measurements-and-the-commit)
+from reset in MuJoCo. All 787,495 available output values matched on that
+machine. The five withheld values remained missing.
+
+The [developer guide](examples/qualification/succession/README.md) also shows how to
+run a new CPU campaign, resume a stage and export a review archive.
+The [pair analysis](docs/experiments/results/succession-2026-12-13/PANELS.md#reproduce)
+checks all 378 choices of conditions for each proposal.
 
 ### Distinguish a declared correction choice
 
@@ -796,6 +885,12 @@ larger, already completed fresh confirmation; its spent seeds must not be reused
 as new confirmation.
 
 ## What would justify the next experiment
+
+The slider study exposed a specific cost. Each time the writer opens the
+campaign it verifies the committed history again. Can it avoid repeated checks
+and still catch a missing rejection, a stale parent and an interrupted
+promotion? The [crash and replay controls](docs/experiments/results/succession-2026-12-13/README.md#challenge-the-measurements-and-the-commit)
+give an incremental implementation the same failures to survive.
 
 The scripted comparison exposed a fixed selector that already knew its remedy.
 Replacing it with a live model gave both arms a more direct procedure, but the

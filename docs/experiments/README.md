@@ -1,5 +1,13 @@
 # Experiments
 
+The [13 December slider campaign](results/succession-2026-12-13/README.md)
+holds the original speed allowance fixed while the accepted controller
+changes. Follow [one interrupted run](results/succession-2026-12-13/study/live.json)
+or [recompute its decisions](../../examples/qualification/succession/README.md).
+The [follow-up](results/succession-2026-12-13/PANELS.md) measures how the
+choice of reset conditions changes the answer. It uses 174 additional
+simulations on previously exposed conditions.
+
 The [13 December inspection audit](results/sequential-audit-2026-12-13/README.md)
 asks when the next review can stop. Deterministic curtailment preserves the
 fixed decision for every valid completion. The sequential procedure uses fewer
@@ -171,7 +179,7 @@ extend the evidence base without changing the negative comparative results above
 
 Upstream adoption, contributor reports, local software results and fresh task
 outcomes have different scopes. The [README](../../README.md#external-corrections-and-open-decisions)
-records dated contribution states; the [research plan](../RESEARCH_PLAN.md#current-roadmap)
+records dated contribution states; the [research plan](../RESEARCH_PLAN.md#retained-roadmap-and-later-corrections)
 sets the owner-value and repeat-use criteria.
 
 - [Portable Lift transfer readback](TRANSFER_EVIDENCE.md) recomputes B2's paired

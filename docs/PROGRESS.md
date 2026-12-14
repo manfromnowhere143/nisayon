@@ -1,5 +1,27 @@
 # Engineering progress
 
+## 13 December · what survives a succession of changes
+
+I tested whether a controller could get closer to the target with every
+change and still violate the original speed requirement. In the
+[guided slider experiment](experiments/results/succession-2026-12-13/README.md),
+the third proposal did exactly that. It added 32.51 mm/s to its predecessor’s
+peak speed and 153.47 mm/s to the original on the repeated reset. The
+allowance was 140 mm/s. Two changes advanced, two failed and one stayed
+unresolved. The second controller passed the reserved confirmation panel.
+
+The [writer](../src/nisayon/engine/succession.py) retained an interrupted
+trial and recovered after a full reset. The [reader](../src/nisayon/engine/succession_review.py)
+reconstructed the sequence without the controller. An optional solve from
+the recorded commands matched every available output on this machine.
+The [later comparison](experiments/results/succession-2026-12-13/PANELS.md)
+used only exposed conditions. It found four velocities where the fifth
+proposal missed the required gain.
+
+The conventional script agreed on every fixed decision and ran faster.
+The next engineering question is how much earlier evidence the writer can
+avoid rechecking while still detecting an omitted stage or a stale parent.
+
 ## 13 December · what an early decision costs
 
 In the [inspection comparison](experiments/results/sequential-audit-2026-12-13/README.md),

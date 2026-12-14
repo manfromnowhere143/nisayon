@@ -2,32 +2,74 @@
 
 ## A persistent requirement across changes
 
-The [slider campaign](../examples/qualification/succession/README.md) composes
-the local declaration writer, condition reservations and bounded ZIP review.
-A stage binds the accepted receipt as well as the artifact. The root is always
-run again. A supported promotion receipt advances the head by definition.
-Rejected, unresolved and invalid decisions still extend the checkpoint.
-The [reader](../src/nisayon/engine/succession_review.py) rederives these transitions
-from measured steps. A final confirmation tests the last admitted change
-against its actual predecessor. The historic software SDK keeps its own semantics.
+The [slider campaign](../examples/qualification/succession/README.md) keeps two references.
+The **original controller** sets the peak speed limit for the entire campaign.
+The **accepted controller** sets the error the next proposal has to improve.
+The writer reruns both alongside the proposal on every assigned reset. Each
+run starts with a new model and state. A changed command changes the next
+state and therefore the next observation.
+
+The campaign also keeps two positions in a single history. The checkpoint
+identifies the latest committed record, including an interrupted attempt or
+a rejection. The accepted parent identifies the last verified promotion.
+A later proposal must name both. The writer checks them while holding the
+local lock. A stale proposal has to be assessed against the current state.
 
 ```mermaid
 flowchart TB
-    accTitle: A transaction for each change
-    accDescr: The frozen root and current parent determine a stage. Every attempt is recorded before execution. The reader recomputes every trial and the complete admission rule. Only verified support changes the accepted parent.
-    R["Original rule and reset panels"] --> S["Freeze change and parent"]
-    H["Accepted receipt"] --> S
-    S --> A["Commit trial start"]
-    A --> E["New closed-loop trial"]
-    E --> P["Record states and forces"]
-    A --> U["Lost worker remains unknown"]
-    U -->|One whole retry| A
-    P --> V["Pure replay of all assignments"]
-    U -->|Retry exhausted| V
-    V --> C["Append decision under writer lock"]
-    C -->|Verified promotion| H
-    C --> B["Export and pin the checkpoint"]
+    accTitle: How the slider campaign records a trial and advances a controller
+    accDescr: The writer checks the latest checkpoint and accepted parent. It records each attempt before execution. A lost start consumes an attempt and permits one full retry. The verifier reads all committed evidence. Only a supported baseline or proposal advances the accepted parent. Every decision stays in the history.
+    R["Freeze requirements<br/>Reserve reset panels"]:::contract --> F["Bind proposal, parent<br/>and checkpoint"]:::execution
+    F --> S["Record each trial start"]:::record
+    S --> T["Reset and run<br/>500 simulation steps"]:::execution
+    T -->|Returned| D["Record measurements<br/>or observed failure"]:::record
+    T -->|Worker lost| U["Keep the unknown attempt"]:::gate
+    U -->|First loss| S
+    U -->|Second loss| N["Finish the assignment"]:::contract
+    D --> N
+    N -->|More assigned trials| S
+    N -->|Stage complete| V["Recompute the decision<br/>from committed records"]:::execution
+    V --> C["Commit the decision<br/>under the writer lock"]:::record
+    C --> H["Supported promotion<br/>Advance the parent"]:::record
+    C --> K["All other outcomes<br/>Keep the parent"]:::contract
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
 ```
+
+The [promotion receipt](../src/nisayon/engine/succession.py) is the update.
+There is no separate pointer to repair. In the [process interruption tests](experiments/results/succession-2026-12-13/controls/commit_boundary.json),
+killing the writer just before it published that receipt left the old parent
+in place. Killing it just after publication left the new parent visible with
+its justification. Both recoveries kept all 12 completed results and required
+zero additional trials. A loss *during* a trial instead consumes an attempt.
+The writer never resumes from a partial simulator state.
+
+The [recorded run](experiments/results/succession-2026-12-13/README.md)
+shows why the two positions matter. Final confirmation uses the last accepted
+controller, its predecessor and the original on a separately reserved panel.
+It reports a verdict without promoting the same controller twice.
+
+| Event | Latest decision | Accepted controller |
+|---|---|---|
+| Establish the original | Baseline restored on every reset | Original |
+| Change 1 | Supported on every reset | Change 1 |
+| Change 2 | Supported after one interrupted attempt and a whole retry | Change 2 |
+| Proposal 3 | Rejected on peak speed against the original | Change 2 |
+| Proposal 4 | Rejected on peak speed and overshoot | Change 2 |
+| Proposal 5 | Unresolved because a final position is missing | Change 2 |
+| Final confirmation | Supported against the original and change 1 on a reserved panel | Change 2 |
+
+The [portable reader](../src/nisayon/engine/succession_review.py) checks
+the assignments, held commands, force balance and state updates, then
+reconstructs each decision and promotion. Retain the expected checkpoint
+outside the archive. A local history cannot reveal an entirely hidden
+campaign. The [optional MuJoCo replay](../examples/qualification/succession/replay_physics.py)
+tests a separate premise by rebuilding the declared model and driving it
+with the recorded commands. It leaves missing observations unknown.
+Both checks depend on the declared simulator and honest capture. The
+software SDK continues to assess software obligations separately.
 
 ## Earlier inspection and review
 
@@ -327,26 +369,46 @@ connecting the offline probe planner to a robot.
 
 ```mermaid
 flowchart TB
-    accTitle: Current implementation and its execution boundaries
-    accDescr: Workspace CLI commands and MCP navigation share development context and records. Bounded experiment entry points use configuration identities, an execution store and the Lift adapter. Confirmation prepares fresh paired assignments. Evaluation produces scoped decisions and costs. Separate physical, serving and camera studies retain protocol-specific observations. Camera metric qualification and Ricci controller promotion remain unresolved or rejected as recorded. No research path connects an autonomous planner to a robot or authorizes deployment.
-    W["CLI commands · MCP navigation<br/>workspace context and records"]
-    W -. "explicit experiment command" .-> B["Bounded experiment entry points"]
-    B --> I["configuration.py · conditions.py<br/>deployment and condition identities"]
-    I --> X["execution_store.py · lift.py<br/>bounded closed-loop execution"]
-    C["confirmation_service.py<br/>frozen correction · fresh paired assignments"] --> X
-    X --> R["Retained records<br/>history · manifest · measurements"]
-    R --> E["evaluation/confirmation.py<br/>identity · freshness · task obligations"]
-    N["Separate native research probes<br/>physical dependencies · serving inputs"] --> P["Frozen source + raw arrays<br/>failed attempts retained"]
-    P --> A["Protocol-specific readback<br/>assigned inputs + scoped outputs"]
-    CA["Camera calibration research<br/>shared corners · fixed development folds"] --> CE["Images · fitted models · pose hypotheses<br/>numerical checks · metric unresolved"]
-    CE --> A
-    A --> U["Software / mechanism finding<br/>deployment gate still separate"]
-    RB["Ricci reference simulations<br/>Brain 01 · phase · numerics"] --> RE["Retained episodes<br/>causal · numerical · regression checks"]
-    RE --> RV["Read-only scientific inspection<br/>observations · clocks · commands · model"]
-    RV --> LV["Laboratory view boundary<br/>no motor or qualification authority"]
-    R --> K["evaluation/costs.py<br/>nested measurements · explicit unknowns"]
-    E --> O["Scoped assessment and report"]
-    K --> O
+    accTitle: Implemented task experiments and their readers
+    accDescr: Lift pairs and successive slider changes have separate execution stores and acceptance rules. Lift evaluates fresh pairs and costs. The slider reconstructs assigned actions, recorded outcomes and accepted lineage from its own receipts.
+    W["CLI and MCP<br/>Workspace context"]:::contract -.-> B["Explicit experiment<br/>entry points"]:::contract
+    B --> I["Lift deployment<br/>configuration.py<br/>conditions.py"]:::execution
+    I --> X["Fresh paired assignments<br/>confirmation_service.py"]:::execution
+    X --> L["Closed-loop execution<br/>execution_store.py · lift.py"]:::execution
+    L --> R["Manifest, history<br/>and measurements"]:::record
+    R --> E["Task checks and costs<br/>evaluation/confirmation.py<br/>evaluation/costs.py"]:::contract
+    B --> C["Slider campaign<br/>succession.py"]:::execution
+    C --> P["Reserve reset panels<br/>Bind both references<br/>and the proposal"]:::contract
+    P --> T["MuJoCo feedback<br/>slider_native.py"]:::execution
+    T --> H["Attempts, trajectories<br/>and decision receipts"]:::record
+    H --> V["Recompute decisions<br/>and accepted history<br/>succession_review.py"]:::contract
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
+```
+
+The research studies below have separate readers. They supply evidence
+about specific mechanisms and measurements. They cannot promote a controller
+in either task experiment.
+
+```mermaid
+flowchart TB
+    accTitle: Research observations and their limits
+    accDescr: Physical and serving studies verify assigned inputs and outputs. Camera studies retain image fits and pose hypotheses while metric qualification remains unresolved. Ricci records support scientific inspection without motor authority.
+    N["Native research probes<br/>physical dependencies<br/>and serving inputs"]:::execution --> P["Frozen source, raw arrays<br/>and failed attempts"]:::record
+    P --> A["Check assigned inputs<br/>and scoped outputs"]:::contract
+    A --> U["Mechanism finding<br/>Deployment remains open"]:::gate
+    CA["Camera calibration<br/>shared corners and fixed<br/>development folds"]:::execution --> CE["Images, fitted models<br/>and pose hypotheses"]:::record
+    CE --> CV["Check numerical fits<br/>and reference conditions"]:::contract
+    CV --> CU["Metric qualification<br/>remains unresolved"]:::gate
+    RB["Ricci simulations<br/>Brain 01, phase<br/>and numerics"]:::execution --> RE["Episodes, causal checks<br/>and regression tests"]:::record
+    RE --> RV["Inspect commands, clocks<br/>and model observations"]:::contract
+    RV --> LV["Read-only laboratory view<br/>No motor authority"]:::gate
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
 ```
 
 | Inspect | Implementation | Verification and limit |
@@ -356,6 +418,7 @@ flowchart TB
 | Evidence review and reuse | [Portable reader](../src/nisayon/qualification/bundle.py), [applicability](../src/nisayon/qualification/reuse.py) | [Portable review contract](PORTABLE_REVIEW.md); no owner code executes during review. Procedure, observations and verdict have separate reuse requirements. |
 | Complete owner cost | [Cost target](COST_TARGET.md), [active-effort recorder](../examples/qualification/owner_effort/README.md), [prospective comparison](OWNER_COMPARISON.md) | Setup, retries, review and declared charges are included; missing costs stay unknown. The twofold target remains unproven. |
 | Closed-loop execution and retention | [Execution store](../src/nisayon/engine/execution_store.py), [Lift adapter](../src/nisayon/engine/lift.py), [history](../src/nisayon/engine/history.py) | [Execution tests](../tests/engine/); the measured physical model is the pinned simulator, not a hardware guarantee. |
+| Successive changes | [Writer](../src/nisayon/engine/succession.py), [MuJoCo adapter](../src/nisayon/engine/slider_native.py), [reader](../src/nisayon/engine/succession_review.py) | [Recovery and concurrency](../tests/engine/test_succession.py), [review controls](../tests/engine/test_succession_review.py). One deterministic task, one fixed rule, local cooperating writers. |
 | Fresh task confirmation | [Producer service](../src/nisayon/engine/confirmation_service.py), [assessment](../src/nisayon/evaluation/confirmation.py) | [Frozen obligation](evaluation/CONFIRMATION_OBLIGATION.md); source identity and task progress must both hold. |
 | Cost accounting | [Reconciliation](../src/nisayon/evaluation/costs.py), [regressions](../tests/evaluation/test_evaluation_costs.py) | Nested measurements count once; invalid or unmeasured cost remains explicit. |
 | Bounded integration cases | [Temporal runtime](../src/nisayon/engine/temporal_runtime.py), [processor cases](../src/nisayon/engine/processor_case.py) | [Temporal interface](experiments/TEMPORAL_INTERFACE.md); constructed software execution and retained readback, with no robot-performance inference. |

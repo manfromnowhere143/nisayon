@@ -9,7 +9,13 @@ The frozen allowance was 140 mm/s. A predecessor-only check would have
 accepted all three comparisons for this proposal. The persistent check
 rejected all three. Two earlier improvements remained admitted.
 
-In a second challenged case I removed one terminal measurement. The engine
+![On the 50 mm/s reset, final error falls from 6.629 to 3.384, 1.918 and 0.574 mm. Peak speed rises by 80.79, 120.96 and 153.47 mm/s. Only the third proposal exceeds the 140 mm/s allowance.](speed-allowance.svg)
+
+The chart uses the 50 mm/s reset in the first four stages of the
+[live run](study/live.json). Each bar measures the difference from the same
+original peak of 694.89 mm/s. The dashed line marks the permitted increase.
+
+For the fifth proposal I removed one terminal measurement. The engine
 withheld admission even though the measured cases improved. A process death
 in an earlier stage cost another attempt. Its retry began with a new reset
 and retained the preceding trial. These are controlled failures in a CPU
@@ -101,11 +107,15 @@ prevent counting these executions as independent samples from a population.
 
 | Arm | Assigned / attempts | Visible outcomes | Setup ms | Declare ms | Reset ms | Final panel ms | Export ms | Review ms | Total wall s | CPU s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Full native](study/full.json) | 63 / 63 | 62 | 22 | 2.2 | 75.9 | 45 | 100 | 157 | 0.673 | 2.086 |
+| [Full native](study/full.json) | 63 / 63 | 62 | 22 | 2.2 | 75.9 | 45 | 100 | 157 | 0.672 | 2.086 |
 | [Conventional](study/conventional.json) | 63 / 63 | 62 | 14 | 2.3 | 61.8 | 45 | 90 | 161 | 0.585 | 0.578 |
 | [Current SDK and caller](study/sdk.json) | 63 / 63 | 62 | 14 | 2.2 | 62.4 | 148 | 91 | 157 | 1.284 | 1.257 |
 | [Persistent, fixed](study/fixed.json) | 63 / 63 | 62 | 18 | 1,040 | 70.7 | 941 | 615 | 306 | 4.893 | 4.787 |
 | [Persistent, live](study/live.json) | 63 / 64 | 62 | 19 | 997 | 71.8 | 940 | 612 | 310 | 5.433 | 6.900 |
+
+I display the total times to the nearest millisecond. The full rerun took
+672,493,167 ns. I corrected its earlier display of 0.673 s to 0.672 s on
+14 December without changing the recorded timings or any decision.
 
 The live [worker marker](study/interruption.json) shows 125 post-reset steps
 and 0.125 simulated seconds. The worker exited on signal 9. The frozen retry
