@@ -58,6 +58,29 @@ communication rules or the physical task.
 
 ![The transfer conflict, with separate marks for the small opening and exactly 2.](conflict.svg)
 
+## Why exactly 2.0 matters
+
+I checked two direct trajectories of reset 220026 at adjacent
+representable settings. The first 29 calls agree. At call 30, the
+last issued gripper input is −1 and the new proposal is +1. This
+component alone reaches a difference of 2. The comparison is strict.
+
+| Threshold | Call 30 | Maximum cube height | Result |
+| --- | --- | ---: | --- |
+| 1.9999999999999998 | Send the new vector | 0.828763 m | Miss after 60 calls, 31 updates |
+| 2.0 | Hold the old vector | 0.841394 m | Complete on call 41, 21 updates |
+
+Even the post-step cube height on call 30 is identical. The later
+motion separates. The entire seven-component input changes when the
+trigger fires, so this comparison cannot isolate the mechanical
+effect of the gripper. Rounding both settings to the same number
+would erase the distinction that starts the two futures.
+
+The [regression test](../../../../tests/engine/test_action_regions.py)
+compares `evidence/edges/8.json` in the [delay packet](delay.nisayon.zip)
+with `evidence/triple/10.json` in the [direct checks](triple.nisayon.zip).
+The last trajectory also agrees with the original alternate schedule.
+
 ## What a single trajectory can establish
 
 The policy proposes a clipped vector of seven normalized inputs at

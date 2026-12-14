@@ -297,3 +297,25 @@ def test_portable_index_and_terminal_record_account_for_the_same_panel():
     assert entry["seeds"] == bound["seeds"] == result["assigned_seeds"]
     assert result["first_development_panel"]
     assert result["cost"]["phases"]["transfer"]["calls"] == len(entry["seeds"]) * 4
+
+
+def test_two_adjacent_settings_split_at_the_clipped_gripper_proposal():
+    # Direct observations at both settings. Rounding either decimal to 2
+    # would erase the only disagreement that starts these two futures.
+    low = decode_json(read("delay")["evidence/edges/8.json"])
+    high = decode_json(read("triple")["evidence/triple/10.json"])
+    assert low["seed"] == high["seed"] == 220026
+    assert low["context"] == high["context"] and low["reset"] == high["reset"]
+    assert low["threshold"] == math.nextafter(2.0, 0.0)
+    assert high["threshold"] == 2.0
+    i = reader._split(low, high)
+    assert i == 29
+    before = high["rows"][i - 1][1]
+    proposal = low["rows"][i][0]
+    assert (before[-1], proposal[-1]) == (-1.0, 1.0)
+    assert all(abs(x - y) < 2.0 for x, y in zip(before[:-1], proposal[:-1], strict=True))
+    assert low["rows"][i][2] is True and high["rows"][i][2] is False
+    assert low["rows"][i][3] == high["rows"][i][3]
+    assert max(r[3] for r in low["rows"]) < 0.8 + 0.04
+    assert reader._measure(low)[1] == {"completed": False, "calls": 60, "updates": 31}
+    assert reader._measure(high)[1] == {"completed": True, "calls": 41, "updates": 21}
