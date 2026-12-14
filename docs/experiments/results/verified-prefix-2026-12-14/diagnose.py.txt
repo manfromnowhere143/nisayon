@@ -1,0 +1,34 @@
+import cProfile
+import pstats
+import statistics
+import sys
+import time
+from copy import deepcopy
+from pathlib import Path
+
+from nisayon.engine import slider_native
+from nisayon.engine import succession as api
+from nisayon.engine.succession_review import replay
+
+root = Path(sys.argv[1])
+raw = api._receipts(root)
+state = replay(raw)
+assert state.tip == "15ebcc1e10006459ae1a809b9923aa067414cd451a40265bc3e498c27580276f"
+print(len(raw), sum(map(len, raw.values())))
+print(len(state.stages), state.report()["confirmation"])
+print(slider_native.bindings() == state.plan["bindings"])
+for name, func in [
+    ("read and compare bytes", lambda: api._receipts(root) == raw),
+    ("copy state", lambda: deepcopy(state)),
+    ("bindings", slider_native.bindings),
+    ("replay", lambda: replay(raw)),
+]:
+    times = []
+    for _ in range(5):
+        start = time.perf_counter_ns()
+        res = func()
+        times.append((time.perf_counter_ns() - start) / 1e6)
+    print(name, round(statistics.median(times), 3), [round(s, 3) for s in times])
+pr = cProfile.Profile()
+pr.runcall(replay, raw)
+pstats.Stats(pr).strip_dirs().sort_stats("tottime").print_stats(11)
