@@ -222,3 +222,76 @@ def test_exposed_inputs_and_unqualified_claims_cannot_reserve(tmp_path):
             panel=[{"seed": 3, "mass_g": m} for m in [160, 190, 210, 240]],
         )
     assert not list(tmp_path.iterdir())
+
+
+def test_pending_budget_is_the_original_edge():
+    from nisayon.engine.pending_delivery import PendingClock, review_pending
+
+    boundary = 20_000_000
+    clock = PendingClock(boundary)
+    _, clock = clock.advance(0, 40_479_583)
+    assert not clock.available
+    with pytest.raises(ValueError):
+        clock.advance(1, 1)
+    state, clock = clock.advance(1, None)
+    assert state == "busy" and clock.budget_ns == 19_520_417
+    state, ready = clock.advance(2, clock.budget_ns)
+    assert state == "ready" and ready.budget_ns == boundary
+    state, late = clock.advance(2, clock.budget_ns + 1)
+    assert state == "discard" and late.budget_ns == boundary - 1
+    with pytest.raises(ValueError):
+        review_pending(boundary, [(0, 40_479_583, None), (1, None, None), (2, 19_520_418, 2)])
+    with pytest.raises(ValueError):
+        review_pending(boundary, [(0, 21_000_000, None), (1, 1, 0)])
+
+
+def test_pending_multiple_occupied_slots_against_absolute_completion_times():
+    from nisayon.engine.pending_delivery import PendingClock, review_pending
+
+    for values in product([0, 1, 2, 3, 4, 5], repeat=4):
+        clock = PendingClock(2)
+        events = []
+        expected = []
+        for d in values:
+            while not clock.available:
+                events.append((clock.tick, None, None))
+                expected.append(("busy", 0))
+                _, clock = clock.advance(clock.tick, None)
+            budget = clock.budget_ns
+            tick = clock.tick
+            result, clock = clock.advance(tick, d)
+            events.append((tick, d, tick if result == "ready" else None))
+            expected.append((result, budget))
+        assert review_pending(2, events) == expected
+
+
+def test_pending_age_and_earlier_delays_are_obligations():
+    from examples.qualification.command_delivery.audit import handover_clock
+
+    period = 20_000_000
+    # A prior overrun is replayed with skip. Only the second opens a pending slot.
+    prefix = [period + 1, None, period + 3]
+    request = dict(late=2, prefix_ns=prefix, schedule="edge")
+    durations = prefix + [period - 3]
+    budgets = [period, 0, period, period - 3]
+    events = [
+        dict(
+            tick=i,
+            duration_ns=x,
+            budget_ns=y,
+            age_at_edge_ns=24_000_000 if i else None,
+            source=3 if i == 3 else None,
+        )
+        for i, (x, y) in enumerate(zip(durations, budgets, strict=True))
+    ]
+    assert handover_clock(request, events) == ["discard", "busy", "discard", "ready"]
+    for index, key, value in [
+        (0, "duration_ns", 1),
+        (3, "budget_ns", period),
+        (3, "age_at_edge_ns", 40_000_001),
+        (3, "duration_ns", period - 2),
+    ]:
+        broken = [dict(e) for e in events]
+        broken[index][key] = value
+        with pytest.raises(ValueError):
+            handover_clock(request, broken)

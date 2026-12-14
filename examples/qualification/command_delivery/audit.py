@@ -8,6 +8,7 @@ from examples.qualification.contact_transition.guard_review import normalized
 from nisayon.engine.command_delivery import review_deliveries
 from nisayon.engine.contact_review import validate_bindings
 from nisayon.engine.contact_rules import assess, integer, pin, require, same
+from nisayon.engine.pending_delivery import review_pending
 from nisayon.qualification.models import fields
 
 from .plan import PERIOD
@@ -33,11 +34,11 @@ EVENT_KEYS = set(
 SOLVED = ("solved", "solved inaccurate")
 
 
-def check_sources(bindings):
+def check_sources(bindings, **extensions):
     validate_bindings(bindings["native"])
     same(
         {k: v for k, v in bindings.items() if k != "native"},
-        SOURCES,
+        {**SOURCES, **extensions},
         "different controller or execution sources",
     )
 
@@ -106,6 +107,51 @@ def _solver(event, slot, repeats):
     }
 
 
+def handover_clock(request, events):
+    """Anchor the new schedule to a verified prefix and use absolute edges."""
+    k = request["late"]
+    prefix = request["prefix_ns"]
+    mode = request["schedule"]
+    require(len(events) > k and len(prefix) == k + 1 and prefix[k] > PERIOD, "missing anchor")
+    same([e["duration_ns"] for e in events[: k + 1]], prefix, "changed historical timing")
+
+    def triples(rows, origin=0):
+        for e in rows:
+            source = e["source"]
+            if source is not None:
+                integer(source, 0, len(events) - 1)
+            yield (
+                integer(e["tick"], 0, len(events) - 1) - origin,
+                e["duration_ns"],
+                None if source is None else source - origin,
+            )
+
+    head = review_deliveries(PERIOD, triples(events[: k + 1]))
+    same(head[-1], "discard", "lost deadline anchor")
+    if mode in ("skip", "timed_skip"):
+        states = review_deliveries(PERIOD, triples(events))
+        slots = [(state, 0 if state == "busy" else PERIOD) for state in states]
+    else:
+        slots = [(state, 0 if state == "busy" else PERIOD) for state in head[:-1]]
+        slots.extend(review_pending(PERIOD, triples(events[k:], k)))
+    first = k + prefix[-1] // PERIOD
+    for i, (job, (state, budget)) in enumerate(zip(events, slots, strict=True)):
+        same(job["budget_ns"], budget, "unearned command time")
+        if i == 0:
+            same(job["age_at_edge_ns"], None, "startup packet")
+        else:
+            integer(job["age_at_edge_ns"], PERIOD, 2 * PERIOD)
+        if i > k and state != "busy":
+            if mode.startswith("timed"):
+                expected = job["policy_ns"]
+            elif i == first and mode != "skip":
+                expected = (first + 1 - k) * PERIOD - prefix[-1] + int(mode == "beyond")
+            else:
+                expected = PERIOD // 2
+            same(job["duration_ns"], expected, "changed service demand")
+    return [s for s, _ in slots]
+
+
 def audit(request, trial):
     fields(trial, {"trace", "events", "states", "startup", "limits"})
     trace, events = trial["trace"], trial["events"]
@@ -114,8 +160,11 @@ def audit(request, trial):
     same(trial["limits"], LIMITS, "changed joint limits")
     for state in trial["states"]:
         pin(state)
-    decisions = review_deliveries(
-        PERIOD, ((e["tick"], e["duration_ns"], e["source"]) for e in events)
+    handover = "schedule" in request
+    decisions = (
+        handover_clock(request, events)
+        if handover
+        else review_deliveries(PERIOD, ((e["tick"], e["duration_ns"], e["source"]) for e in events))
     )
     last = _vector(trial["startup"])
     applied, released = last, False
@@ -123,7 +172,7 @@ def audit(request, trial):
     retries, misses, skipped, discarded, times = [], [], [], [], []
     refusals = repeats = calls = 0
     for i, (event, decision) in enumerate(zip(events, decisions, strict=True)):
-        fields(event, EVENT_KEYS)
+        fields(event, EVENT_KEYS | ({"age_at_edge_ns", "budget_ns"} if handover else set()))
         same(event["state"], decision, "delivery decision")
         pin(event["sensor"])
         actions.update(struct.pack("<29d", *applied))
@@ -160,7 +209,8 @@ def audit(request, trial):
                 stall == i or (stall == "retry" and event["retry"] is not None)
             )
             expected = measured if request["clock"] == "measured" else PERIOD + int(injected)
-            same(event["duration_ns"], expected, "clock assumption changed")
+            if not handover:
+                same(event["duration_ns"], expected, "clock assumption changed")
             if decision == "discard":
                 discarded.append(i)
         proof = _solver(event, request, repeats)

@@ -18,14 +18,14 @@ from nisayon.qualification.bundle import (
 )
 from nisayon.qualification.models import fields
 
-from . import window
-from .audit import SOURCES, audit, check_prefix, check_sources
+from . import handover, window
+from .audit import audit, check_prefix, check_sources
 from .plan import PROTOCOL, plan
 
 SCHEMA = PROTOCOL["schema"]
 
 
-def derive(payload, folder=window.FOLDER):
+def derive(payload, folder=window.FOLDER, observe=None):
     used = set()
     expanded = 0
 
@@ -49,14 +49,20 @@ def derive(payload, folder=window.FOLDER):
 
     spec = fetch("plan")
     phase = spec["phase"]
-    if phase == "window":
+    if phase == "handover":
         bindings = spec["bindings"]
-        same(
-            bindings["driver"],
-            "b0b09212497232259d8fd97e0c609e3b1018b4d58519d360328a29d9ad66804d",
-            "different window driver",
+        check_sources(
+            bindings,
+            driver="dee45d88b0ae2b41fb2d1fd15bb6e03e9c32aa2ad85d2b8884e71e06a6a1c12f",
+            pending="022b31a516f9645403e566991ca9e5725019add17c9e24c5dc4d8f6c66a04374",
         )
-        check_sources({**bindings, "driver": SOURCES["driver"]})
+        cases = handover.reference(folder)
+        same(spec, handover.manifest(bindings, cases), "historical service input changed")
+    elif phase == "window":
+        bindings = spec["bindings"]
+        check_sources(
+            bindings, driver="b0b09212497232259d8fd97e0c609e3b1018b4d58519d360328a29d9ad66804d"
+        )
         histories = window.reference(folder)
         same(spec, window.manifest(bindings, histories), "schedule or prediction changed")
     else:
@@ -87,6 +93,25 @@ def derive(payload, folder=window.FOLDER):
         record = audit(request, result)
         if phase == "window":
             window.verify(histories[slot["case"], slot["method"]], result, record)
+        if phase == "handover":
+            baseline = cases[slot["origin"], slot["late"]][1]
+            k = slot["late"]
+            record["identical_prefix"] = check_prefix(baseline, result, k)
+            events = result["events"]
+            first = k + slot["prefix_ns"][-1] // handover.PERIOD
+            record["room_ns"] = (first + 1 - k) * handover.PERIOD - slot["prefix_ns"][-1]
+            record["first_slot"] = first
+            record["first_state"] = None if first >= len(events) else events[first]["state"]
+            record["first_issued"] = first < len(events) and events[first]["source"] is not None
+            record["first_policy_ns"] = None if first >= len(events) else events[first]["policy_ns"]
+            record["wait_ns"] = sum(
+                handover.PERIOD - v["budget_ns"]
+                for v in events[k + 1 :]
+                if v["policy_ns"] is not None
+            )
+            record["max_edge_age_ns"] = max(v["age_at_edge_ns"] or 0 for v in events)
+        if observe is not None:
+            observe(result)
         trials.append(record)
         if phase in ("fixed", "smoke"):
             group[slot["method"]] = (record, result)
@@ -125,11 +150,11 @@ def derive(payload, folder=window.FOLDER):
     return {"plan": spec, "elapsed_ns": elapsed, "trials": trials}
 
 
-def read(path, expected, *, folder=None):
+def read(path, expected, *, folder=None, observe=None):
     index, payload, actual = _read_bundle(Path(path), schema=SCHEMA)
     same(actual, expected, "wrong archive pin")
     saved = payload.pop("assessment.json")
-    report = derive(payload, Path(path).parent if folder is None else folder)
+    report = derive(payload, Path(path).parent if folder is None else folder, observe)
     same(digest(report["plan"]), index["plan_sha256"], "wrong plan pin")
     require(canonical_bytes(report) == saved, "review differs from saved report")
     return report
