@@ -114,6 +114,22 @@
       "errors": 0,
       "passed": 282,
       "seconds": 48.988
+    },
+    "make check-base": {
+      "tests": 3245,
+      "skipped": 80,
+      "failures": 0,
+      "errors": 0,
+      "passed": 3165,
+      "seconds": 719.218,
+      "skips_by_message": {
+        "Original raw store is local evidence, not a copied test fixture": 1,
+        "collection skipped": 4,
+        "could not import 'robosuite': No module named 'robosuite'": 1,
+        "could not import 'torch': No module named 'torch'": 20,
+        "requires the locked simulation extra": 3,
+        "source probe uses real CPU tensors": 51
+      }
     }
   },
   "evidence_sha256": {
@@ -124,6 +140,7 @@
     "fork/control.json": "2e9873f5ba85569a3fbfdebd68870f064a8ec3e39c24137bdec5b2608f5f7796",
     "fork/masked.nisayon.zip": "a64eb020cb9b9ae87babd9085bcc61d2660288369f9ddcf03c189ab0d52047ce",
     "fork/summary.json": "334d6770d4205ae0e959043ec4253c7cbea5dd073c72e6d0cf3161651a989f3a",
+    "installed/compatibility.py.txt": "d50951168ba29e23c85fbbabff3aedbdfcd26f6e40e53f4566a486569877136d",
     "installed/installed.nisayon.zip": "58e35ea96615b1a7d3eb1ad04192df946a9a7f36315094394bb0e173883b932f",
     "installed/receipt.json": "d28e461d01cbce6de42333034338ed984a9775c2a3acc31e6c663ef668329781",
     "installed/smoke.py.txt": "6cf0e8b728ac7d5b31e9d148bc4f7c0b958b9b8a7ef4e1d8b8dbc5bd0bc83260",
@@ -158,5 +175,25 @@
     "source_review_seconds": 9.88,
     "binary_identity": "Local wheel digest only. The wheel is not a published release."
   },
-  "diagrams": "Rendered the new README and architecture graphs with Mermaid CLI 11.4.2 and inspected both."
+  "compatibility": {
+    "prior_source": "9f5e0a9c0ae96efae10408178fcbbad2333e5e27",
+    "previous_evaluator": "With PYTHONPATH set to an archive of src at prior_source, the new review scripts reproduced the timed and fork summaries exactly. No changes to the original evaluator.",
+    "procedure": [
+      "git archive PRIOR_SOURCE src/nisayon | tar xf - -C OLD",
+      "native/bin/python -I compatibility.py.txt current OLD_LIVE_ZIP",
+      "PYTHONPATH=OLD/src native/bin/python -s compatibility.py.txt previous OLD_LIVE_ZIP"
+    ],
+    "scope": "Run from a new empty directory with absolute paths. OLD_LIVE_ZIP is docs/experiments/results/succession-2026-12-13/study/live.nisayon.zip. Contents were copied from this ZIP. No writes to the original.",
+    "current": {
+      "current_inspection": "matched",
+      "both_writes": "refused",
+      "original_zip_reproduced": "675faaf6dc5c78c522ee7b8197bf75c48a70825cca9752f316dc66d1720d2722"
+    },
+    "previous": {
+      "historical_writer_exact_retry": "matched",
+      "additional_trials": 0
+    }
+  },
+  "diagrams": "Rendered the new README and architecture graphs with Mermaid CLI 11.4.2 and inspected both.",
+  "checks": "Full base gate on the production change and all tests. The later standalone history control and final documentation also passed the source inventory, lint, format, direct execution and documentation checks."
 }

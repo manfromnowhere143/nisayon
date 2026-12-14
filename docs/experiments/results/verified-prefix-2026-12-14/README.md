@@ -149,6 +149,22 @@ process transfer and kills on either side of publishing a promotion.
 The [writer tests](../../../../tests/engine/test_succession.py)
 exercise competing writers, spent observations and changed runtime bindings.
 
+## What survives a writer change
+
+I used the evaluator from the [previous public revision](https://github.com/manfromnowhere143/nisayon/commit/9f5e0a9c0ae96efae10408178fcbbad2333e5e27)
+with the new review scripts. It reproduced both summaries exactly, including
+all 18 timed archives and both alternative histories. In the other direction,
+I [rebuilt the earlier store](installed/compatibility.py.txt) from a copy of
+its 143 numbered records. The new version read the old result and exported
+the original ZIP byte for byte.
+
+I also stopped after record 0041, with a valid enrollment awaiting execution.
+The current writer refused to run that stage through either a plain path or a
+session. The writer source was the only changed binding. Returning to the
+original code on the complete copy reproduced an exact historical retry
+with zero further trials. An existing store needs its bound writer for
+continuation. The [execution record](verification.json) includes both checks.
+
 ## Repeat the checks
 
 Use new output paths. The timed reproduction requires the original native

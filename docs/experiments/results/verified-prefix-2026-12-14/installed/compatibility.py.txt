@@ -1,0 +1,67 @@
+"""Run 'current' then 'previous' in a disposable directory, with the same native profile."""
+
+import json
+import sys
+from pathlib import Path
+
+from nisayon.engine import succession as api
+from nisayon.engine.io import file_digest
+from nisayon.engine.succession_review import BUNDLE, review_campaign
+from nisayon.qualification.bundle import _read_bundle
+
+root = Path("copied")
+path = Path(sys.argv[2])
+pin = "15ebcc1e10006459ae1a809b9923aa067414cd451a40265bc3e498c27580276f"
+assert file_digest(path) == "675faaf6dc5c78c522ee7b8197bf75c48a70825cca9752f316dc66d1720d2722"
+original = review_campaign(path, expected_checkpoint=pin)
+bindings = original["contract"]["bindings"]
+mode = sys.argv[1]
+if mode == "current":
+    assert hasattr(api, "CampaignSession")
+    now = api.slider_native.bindings()
+    assert now["source"]["orchestrator"] != bindings["source"]["orchestrator"]
+    now["source"]["orchestrator"] = bindings["source"]["orchestrator"]
+    assert now == bindings
+    _, records, _ = _read_bundle(path, schema=BUNDLE, identity_field="campaign_sha256")
+    store = api.CampaignSession(root)
+    receipts = root / "receipts"
+    receipts.mkdir(parents=True, exist_ok=False)
+    for i in range(143):
+        name = f"{i:04d}.json"
+        (receipts / name).write_bytes(records["evidence/" + name])
+        if i == 41:
+            paused = api.inspect_campaign(store, since=original["stages"][1]["receipt"])
+            assert paused["active"]["enrollment"] == original["stages"][2]["enrollment"]
+            for handle in (store, root):
+                try:
+                    api.resume(
+                        handle,
+                        paused["active"]["enrollment"],
+                        since=paused["checkpoint"],
+                        max_trials=1,
+                    )
+                except ValueError as e:
+                    assert "runtime or producer changed" in str(e)
+                else:
+                    raise AssertionError("wrong writer")
+                assert api.inspect_campaign(handle) == paused
+    assert api.inspect_campaign(store, since=pin) == original
+    api.export_campaign(store, "copy.nisayon.zip", expected_checkpoint=pin)
+    assert Path("copy.nisayon.zip").read_bytes() == path.read_bytes()
+    print(
+        json.dumps(
+            {
+                "current_inspection": "matched",
+                "both_writes": "refused",
+                "original_zip_reproduced": file_digest(path),
+            }
+        )
+    )
+elif mode == "previous":
+    assert not hasattr(api, "CampaignSession")
+    assert api.slider_native.bindings() == bindings
+    assert api.inspect_campaign(root, since=pin) == original
+    assert api.resume(root, original["stages"][2]["enrollment"], since=pin) == original
+    print(json.dumps({"historical_writer_exact_retry": "matched", "additional_trials": 0}))
+else:
+    raise ValueError(mode)
