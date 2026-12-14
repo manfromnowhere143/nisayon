@@ -1,16 +1,73 @@
 """Compare like assignments, retaining censored tasks and deadline failures."""
 
+import hashlib
 from collections import Counter
 from pathlib import Path
 
 from examples.qualification.contact_transition.guard_review import SCHEMA as OLD
 from nisayon.engine.contact_rules import require, same
-from nisayon.engine.io import decode_json, digest
+from nisayon.engine.io import canonical_bytes, decode_json, digest
 from nisayon.qualification.bundle import _read_bundle
 
 from .plan import CASES, METHODS, PERIOD
 
 PRIOR = "a5d6f9749203792560db3995cbae68bc469b86548f796b50792df85a3461262d"
+
+
+def paired_records(trial):
+    """Rolling fingerprints of the data available through each pending command."""
+    trace = trial["trace"]
+    applied = [trial["startup"], False]
+    history = hashlib.sha256(canonical_bytes([trace["hashes"]["initial"], trace["rows"][0]]))
+    snapshots = []
+    misses = []
+    prior = 0
+    for i, job in enumerate(trial["events"]):
+        history.update(
+            canonical_bytes([trial["states"][i], job["sensor"], trace["rows"][i + 1], applied])
+        )
+        snapshots.append(history.digest())
+        if job["state"] == "discard":
+            misses.append(
+                {
+                    "tick": i,
+                    "duration_ns": job["duration_ns"],
+                    "solver_status": job["status"],
+                    "would_issue": job["proposed"],
+                    "retry": job["retry"] is not None,
+                    "prior_refusals": prior,
+                }
+            )
+        applied = [job["torque"], job["release"]]
+        prior = 0 if job["source"] is not None else prior + 1
+    return snapshots, misses
+
+
+def compare_clocks(fixed, measured, captures):
+    pairs = []
+    for i, (before, after) in enumerate(zip(fixed["trials"], measured["trials"], strict=True)):
+        original, _ = captures["fixed"][i]
+        timed, misses = captures["measured"][i]
+        n = misses[0]["tick"] + 1 if misses else len(original)
+        require(
+            len(original) >= n and len(timed) >= n and original[:n] == timed[:n],
+            "different history before first late job",
+        )
+        if not misses:
+            same(before["hashes"], after["hashes"], "clock changed a timely trajectory")
+            same(before["task"], after["task"], "timely verdict changed")
+        pairs.append(
+            {
+                "index": i,
+                "case": i // 4,
+                "method": before["request"]["method"],
+                "matched_ticks": n,
+                "misses": misses,
+                "fixed": before["task"]["outcome"],
+                "measured": after["task"]["outcome"],
+            }
+        )
+    return pairs
 
 
 def reference(folder):
