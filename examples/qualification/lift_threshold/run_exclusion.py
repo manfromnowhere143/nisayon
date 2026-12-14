@@ -8,13 +8,16 @@ from pathlib import Path
 from nisayon.engine.io import canonical_bytes, decode_json, digest, file_digest
 from nisayon.engine.lift_regions import _match, _measure
 
-from .exclusion import PLAN, analyze
+from . import delay, exclusion
 from .native import DESIGN, _episode, _identity, _write
 
 
-def run(root, phase, assets):
+def run(root, phase, assets, delay_test=False):
     start, cpu = time.perf_counter_ns(), time.process_time_ns()
-    if file_digest(DESIGN.with_name("EXCLUSION.md")) != PLAN:
+    protocol, pin = ("DELAY.md", delay.PLAN) if delay_test else ("EXCLUSION.md", exclusion.PLAN)
+    if phase == "witness" and not delay_test:
+        raise ValueError("the witness belongs to the delay study")
+    if file_digest(DESIGN.with_name(protocol)) != pin:
         raise ValueError("changed question")
     discover = phase == "discover"
     if discover:
@@ -35,19 +38,15 @@ def run(root, phase, assets):
     context = digest(identity)
     setup = time.perf_counter_ns() - start
 
-    def acquire(i, seed, t):
-        mode = "cover"
-        if not discover:
-            reference = decode_json((root / "discover" / f"{i}.json").read_bytes())
-            mode, t = "endpoint", _measure(reference)[0].last
+    def capture(i, label, seed, mode, t):
         item = dict(seed=seed, mode=mode, threshold=t, context=context, process=process, order=i)
         before, pc = time.perf_counter_ns(), time.process_time_ns()
-        _write(folder / f"{i}.start.json", item)
+        _write(folder / f"{label}.start.json", item)
         try:
             observation = _episode(executor, seed, mode, t)
         except Exception as exc:
             _write(
-                folder / f"{i}.error.json",
+                folder / f"{label}.error.json",
                 dict(
                     type=type(exc).__name__,
                     elapsed_ns=time.perf_counter_ns() - before,
@@ -61,34 +60,60 @@ def run(root, phase, assets):
             "wall_ns": time.perf_counter_ns() - before,
             "cpu_ns": time.process_time_ns() - pc,
         }
-        _write(folder / f"{i}.json", trial)
+        _write(folder / f"{label}.json", trial)
         print(phase, i, seed, t, len(trial["rows"]), flush=True)
+        return trial
+
+    def acquire(i, seed, t):
         if discover:
-            return trial
-        _match(reference, trial)
+            return capture(i, i, seed, "cover", t)
+        reference = decode_json((root / "discover" / f"{i}.json").read_bytes())
+        if phase == "edges":
+            edge = capture(i, i, seed, "endpoint", _measure(reference)[0].last)
+            _match(reference, edge)
         return reference
 
-    result = analyze(DESIGN.with_name("transfer.nisayon.zip"), context, acquire)
+    if delay_test:
+        result, matched = delay.analyze(DESIGN.parent, context, acquire)
+        count = result["acquired"]
+        if phase == "witness":
+            if not matched:
+                raise ValueError("no finite upper bound to challenge")
+            for i, (seed, path) in enumerate(matched.items()):
+                trial = capture(i, seed, seed, "witness", result["witness"]["threshold"])
+                _match(path, trial)
+            count = len(matched)
+    else:
+        result = exclusion.analyze(DESIGN.with_name("transfer.nisayon.zip"), context, acquire)
+        count = result["acquired"]
     _write(
         folder / "completed.json",
         dict(
             process=process,
-            calls=result["acquired"],
+            calls=count,
             wall_ns=time.perf_counter_ns() - start,
             cpu_ns=time.process_time_ns() - cpu,
             setup_ns=setup,
         ),
     )
-    print(phase, result["fixed_family"], result["certificate"], flush=True)
+    print(
+        phase,
+        count,
+        result.get("fixed_family"),
+        result.get("status"),
+        result.get("least_delay_calls"),
+        flush=True,
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["discover", "edges"])
+    parser.add_argument("phase", choices=["discover", "edges", "witness"])
+    parser.add_argument("--delay", action="store_true")
     parser.add_argument("root", type=Path)
     parser.add_argument("--assets", type=Path, required=True)
     args = parser.parse_args()
-    run(args.root, args.phase, args.assets)
+    run(args.root, args.phase, args.assets, args.delay)
 
 
 if __name__ == "__main__":
