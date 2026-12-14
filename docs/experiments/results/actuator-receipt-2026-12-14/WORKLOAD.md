@@ -25,3 +25,21 @@ three losses, that explanation is wrong.
 The two 220 g inputs repeat one exposed reset. This is a conditional
 sensitivity test on imposed service traces. Neither a second independent
 confirmation nor a measured response after changing the worker is available.
+
+## What needs to become faster?
+
+The six re-integrations verified the prediction. The receiver kept both
+220 g runs. At 180 g the sender rule stopped after 314 intervals and the
+receiver rule after 532. The latter lost 529, 530 and 531 in succession.
+
+I will now change only release 529 in the 180 g workload. All later costs
+stay charged, including the other two overruns. Simulate an instantaneous
+return at the original validation time, then ask whether a faster outbound
+path could make a useful difference. Preserve the original return cost
+of 3,472,250 ns for three imposed total times of 40,000,001, 40,000,000
+and 20,000,000 ns. Each duration is an explicit hypothesis. At exactly
+40 ms the sender can start 531 while the original result is still too late.
+One nanosecond later the three-refusal limit precludes that attempt.
+The guard argument predicts an opportunity. Whether the robot completes
+the task must be determined by new trajectories. No time is removed from
+the measured record.

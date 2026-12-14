@@ -13,7 +13,7 @@ from nisayon.engine.io import canonical_bytes, decode_json, digest
 from nisayon.qualification.bundle import MAX_FILE_BYTES, MAX_PAYLOAD_BYTES, _read_bundle
 from nisayon.qualification.models import fields
 
-from . import workload
+from . import schedule_review
 from .audit import audit
 from .plan import PERIOD, SCHEMA, plan
 
@@ -21,6 +21,7 @@ FOLDER = (
     Path(__file__).resolve().parents[3] / "docs/experiments/results/actuator-receipt-2026-12-14"
 )
 PINS = {
+    "workload": "b7e4d1e427f2988942a1d9dd8457b4c2938c688048b3ff97a2b319cb48da9f75",
     "smoke": "f964c5255be780d32b6801f6726257a253aaa07d416505689d2f22e422335257",
     "natural": "75e29599a02e4d101a9355d7ed17eada347c8ba003285bdc4af2a7ffe53f02e0",
     "stall": "ab3c571dfa9e82d4be6fc3ab725840cc8bbafe8a278dc9379af6c9f0034cc4a8",
@@ -73,13 +74,21 @@ def derive(payload):
         return decode_json(data)
 
     spec = fetch("plan")
-    if spec["phase"] == "workload":
-        check_sources(
-            spec["bindings"],
-            driver="947cb9ce69c555aceeebc15a6342c42b2905566c4bd609d87bb1bd32814056d1",
-        )
-        frames = workload.histories(FOLDER, PINS)
-        expected = workload.manifest(spec["bindings"], spec["run_id"], frames)
+    phase = spec["phase"]
+    if phase in ("workload", "boundary"):
+        if phase == "workload" and "timing_plan" not in spec["bindings"]:
+            check_sources(
+                spec["bindings"],
+                driver="947cb9ce69c555aceeebc15a6342c42b2905566c4bd609d87bb1bd32814056d1",
+            )
+        else:
+            check_sources(
+                spec["bindings"],
+                driver="42a92ba07a0033dc5c899cda2fef6a54b842f1df4f731db54761810dafb629b4",
+                timing_plan="ac1d1dac6510bbc6bd768af2e8d592a3931fefd06319ef3a92bf6c7770c11286",
+            )
+        frames = schedule_review.histories(FOLDER, PINS, phase)
+        expected = schedule_review.manifest(spec["bindings"], spec["run_id"], frames, phase)
     else:
         check_sources(spec["bindings"], **SOURCES)
         expected = plan(spec["phase"], spec["bindings"], spec["run_id"])
@@ -90,8 +99,8 @@ def derive(payload):
         request = fetch(f"{i:02}.start")
         same(request, {"plan": digest(spec), "index": i, **slot}, "unassigned attempt")
         result = fetch(f"{i:02}.result")
-        if spec["phase"] == "workload":
-            records.append(workload.verify(request, result, frames[slot["origin"]]))
+        if phase in ("workload", "boundary"):
+            records.append(schedule_review.verify(request, result, frames[slot["origin"]]))
             continue
         report = audit(request, result)
         target = slot["target"]
@@ -128,9 +137,9 @@ def read(path, expected):
 
 def summarize(report):
     records = report["trials"]
-    if report["plan"]["phase"] == "workload":
+    if report["plan"]["phase"] in ("workload", "boundary"):
         return {
-            "phase": "workload",
+            "phase": report["plan"]["phase"],
             "trials": len(records),
             "confirmation": report["confirmation"],
             "reintegrated": [

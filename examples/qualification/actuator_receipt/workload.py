@@ -1,102 +1,16 @@
 """Re-integrate the simulation on a common pair of service times per release."""
 
 import argparse
-import gzip
-import io
 import secrets
 from pathlib import Path
 from time import monotonic_ns
 
-from examples.qualification.command_delivery.audit import _audit, check_prefix
 from nisayon.engine.command_delivery import CommandClock
-from nisayon.engine.contact_rules import assess, pin, require, same
-from nisayon.engine.io import decode_json, digest, file_digest
-from nisayon.qualification.bundle import MAX_FILE_BYTES, _read_bundle
+from nisayon.engine.contact_rules import assess, require, same
+from nisayon.engine.io import digest, file_digest
 
-from .audit import audit
-from .plan import PERIOD, SCHEMA
-
-
-def histories(folder, pins):
-    frames = {}
-    for phase, indices in (("smoke", [1]), ("stall", [2, 7])):
-        _, payload, sha = _read_bundle(folder / (phase + ".nisayon.zip"), schema=SCHEMA)
-        same(sha, pins[phase], "different workload source")
-        for index in indices:
-            name = f"evidence/{index:02}."
-            with gzip.GzipFile(fileobj=io.BytesIO(payload[name + "result.json.gz"])) as stream:
-                data = stream.read(MAX_FILE_BYTES + 1)
-            require(len(data) <= MAX_FILE_BYTES, "oversized trace")
-            request = decode_json(payload[name + "start.json"])
-            result = decode_json(data)
-            record = audit(request, result)
-            require(
-                record["task"]["ticks"] == 800
-                and request["delay"] == "after"
-                and request["gate"] == "receiver",
-                "missing history",
-            )
-            trace = []
-            for row in result["rows"]:
-                t = row["ingress"]["start"]
-                trace.append(
-                    None if row["job"] is None else [row["ack"]["validated"] - t, row["reply"] - t]
-                )
-            frames[f"{phase}/{index}"] = (request, result["trial"], trace)
-    return frames
-
-
-def manifest(bindings, run_id, frames):
-    slots = []
-    for name, (original, _, trace) in frames.items():
-        for gate in ("reply", "receiver"):
-            slots.append(
-                {
-                    key: original[key]
-                    for key in ("condition", "recipe", "name", "method", "clock", "stall")
-                }
-                | {
-                    "gate": gate,
-                    "origin": name,
-                    "trace": digest(trace),
-                    "attempt": digest(original),
-                }
-            )
-    return {
-        "phase": "workload",
-        "run_id": pin(run_id),
-        "bindings": bindings,
-        "assignments": slots,
-        "contract": "Impose all measured service pairs by release. Regenerate every trajectory.",
-    }
-
-
-def verify(request, trial, frame):
-    original, baseline, trace = frame
-    decisions = []
-    free = 0
-    for k, event in enumerate(trial["events"]):
-        now = k * PERIOD
-        if free > now:
-            same(event["duration_ns"], None, "busy sender ran a job")
-            decisions.append("busy")
-            continue
-        require(trace[k] is not None, "unmeasured job")
-        receive, reply = trace[k]
-        same(event["duration_ns"], reply, "changed occupied time")
-        free = now + reply
-        ready = receive if request["gate"] == "receiver" else reply
-        decisions.append("ready" if ready <= PERIOD else "discard")
-    report = _audit(request, trial, decisions)
-    # The state after the first changed proposal still uses its predecessor.
-    until = len(decisions) - 1
-    for k, event in enumerate(trial["events"]):
-        if event["state"] != baseline["events"][k]["state"]:
-            until = k
-            break
-    report["checked_prefix"] = check_prefix(baseline, trial, until)
-    report["target"] = original["target"]
-    return report
+from . import schedule_review
+from .plan import PERIOD
 
 
 class _Schedule:
@@ -136,7 +50,7 @@ def execute(request, trace):
     return native._local(native.acquire, _TimedPolicy=Fixed)(request)
 
 
-def run(directory):
+def run(directory, phase):
     from examples.qualification.command_delivery import native
     from nisayon.engine.declarations import _write_once
 
@@ -145,10 +59,14 @@ def run(directory):
     started = monotonic_ns()
 
     def sources():
-        return {**native.bindings(), "driver": file_digest(Path(__file__))}
+        return {
+            **native.bindings(),
+            "driver": file_digest(Path(__file__)),
+            "timing_plan": file_digest(Path(schedule_review.__file__)),
+        }
 
-    frames = histories(FOLDER, PINS)
-    spec = manifest(sources(), secrets.token_hex(32), frames)
+    frames = schedule_review.histories(FOLDER, PINS, phase)
+    spec = schedule_review.manifest(sources(), secrets.token_hex(32), frames, phase)
     directory.mkdir(parents=True, exist_ok=False)
     _write_once(directory / "plan.json", spec)
     for i, slot in enumerate(spec["assignments"]):
@@ -176,4 +94,6 @@ def run(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    run(parser.parse_args().directory)
+    parser.add_argument("--phase", choices=["workload", "boundary"], default="workload")
+    args = parser.parse_args()
+    run(args.directory, args.phase)
