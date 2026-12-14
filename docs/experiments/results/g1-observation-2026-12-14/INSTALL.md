@@ -125,5 +125,10 @@ tests and 282 tests in the separate native profile. These sets overlap
 with the broader local checks. The first base run exhausted temporary
 space during a historical fixture copy. I retained its error record
 and verified the evidence before freeing scratch space and restarting.
+The complete `make check-base` rerun passed 3,178 tests and skipped 126,
+including optional tensor, simulator and local-store cases. The separate
+native run exercised its locked MuJoCo profile. I checked the 475 public
+documents for local targets and code fences and rendered the changed
+architecture diagram. The test counts are local and overlap across gates.
 No installation here establishes Linux compatibility, a target timing
 guarantee, an independent owner trial or physical qualification.
