@@ -12,6 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
     "path,sha256",
     [
         (
+            "docs/experiments/results/lerobot-sharded-2026-12-06/worker-handoff/verify_cli.py",
+            "0265ba2c51d5da45f1a8ca6ef4679bc29f8d05b381cfd2ff8ce8e2014c1d66c0",
+        ),
+        (
             "docs/experiments/results/ricci-numerics04-2026-12-04/native-materializer-at-execution.py",
             "7e3cbb648dcc488ea6df1f4518e05d2c24f0c78bd7df23570f68d2e75f4c5435",
         ),

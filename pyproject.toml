@@ -75,5 +75,10 @@ extend-exclude = [
     "experiments/camera_calibration01/evidence/detection-01/detect-at-execution.py",
 ]
 
+[tool.ruff.format]
+# The worker study binds this exact executed file in results.json.
+# Preserve it under tests/test_frozen_source_bytes.py and still lint it.
+exclude = ["docs/experiments/results/lerobot-sharded-2026-12-06/worker-handoff/verify_cli.py"]
+
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
