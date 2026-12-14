@@ -73,6 +73,8 @@ def execute(folder, transfer=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--transfer", action="store_true")
+    panel = parser.add_mutually_exclusive_group()
+    panel.add_argument("--transfer", action="store_true")
+    panel.add_argument("--challenge", dest="transfer", action="store_const", const="challenge")
     args = parser.parse_args()
     execute(args.directory, args.transfer)

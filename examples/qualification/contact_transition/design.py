@@ -27,7 +27,11 @@ def grid():
 TRANSFER = [{"seed": 61103, "mass_g": 170}, {"seed": 61117, "mass_g": 230}]
 
 
+CHALLENGE = [{"seed": 62113, "mass_g": 195}, {"seed": 62137, "mass_g": 205}]
+
+
 def service_grid(transfer=False):
+    panel = CHALLENGE if transfer == "challenge" else TRANSFER if transfer else DEVELOPMENT
     return [
         {
             "recipe": {**ROOT, "mu_milli": mu, "cone_milli": slope, "lift_mm": lift},
@@ -42,7 +46,7 @@ def service_grid(transfer=False):
             (350, 245, 60, "cone_only"),
         )
         if not transfer or mu != 350
-        for condition in (TRANSFER if transfer else DEVELOPMENT)
+        for condition in panel
         for command in ((18, 24, 30, 36, 42) if mu != 350 else (30,))
     ]
 
@@ -62,4 +66,13 @@ def diagnostic_grid():
             ("joint", 500, 350, 70),
             ("software", 600, 420, 70),
         )
+    ]
+
+
+def refinement_grid():
+    return [
+        {**slot, "condition": condition}
+        for condition in TERMINAL + CHALLENGE
+        for slot in diagnostic_grid()[:5]
+        if slot["name"] in ("joint", "software")
     ]
