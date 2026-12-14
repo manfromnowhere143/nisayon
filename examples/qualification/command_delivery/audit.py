@@ -8,6 +8,7 @@ from examples.qualification.contact_transition.guard_review import normalized
 from nisayon.engine.command_delivery import review_deliveries
 from nisayon.engine.contact_review import validate_bindings
 from nisayon.engine.contact_rules import assess, integer, pin, require, same
+from nisayon.engine.io import digest
 from nisayon.engine.pending_delivery import review_pending
 from nisayon.qualification.models import fields
 
@@ -303,3 +304,97 @@ def check_prefix(original, candidate, until):
         if i < until:
             same([a["torque"], a["release"]], [b["torque"], b["release"]], "applied prefix changed")
     return count
+
+
+def verify_switch(trial, proof, pair, record):
+    """Verify the common history, controlled state selection and two endpoints."""
+    fields(
+        proof,
+        {
+            "before",
+            "after",
+            "selected",
+            "packet_ticks",
+            "selected_tick",
+            "sensors",
+            "commands",
+            "shadow_ns",
+        },
+    )
+    req = record["request"]
+    j = req["late"] + 1
+    old = not req["other_updated"]
+    warm = req["warm_updated"]
+    events = trial["events"]
+    for label in ("skip", "beyond"):
+        check_prefix(pair[label], trial, j + 1)
+    require(
+        events[j]["state"] == "discard"
+        and events[j]["source"] is None
+        and events[j]["ok"]
+        and not events[j]["release"],
+        "missing discarded update",
+    )
+    same(proof["sensors"], digest([x["sensor"] for x in events[:j]]), "shadow inputs changed")
+    torque = hashlib.sha256()
+    for event in events[: j + 1]:
+        torque.update(struct.pack("<29d", *event["torque"]))
+    same(proof["commands"], torque.hexdigest(), "shadow command changed")
+    # Ten integration steps between releases and a two-step sensor delay.
+    ticks = [10 * (j - 1) - 2, 10 * j - 2]
+    same(proof["packet_ticks"], ticks, "wrong observation history")
+    same(proof["selected_tick"], ticks[0 if old else 1], "wrong policy state")
+    for name in ("before", "after"):
+        point = proof[name]
+        require(
+            isinstance(point, list)
+            and len(point) == 59
+            and all(type(x) is float and math.isfinite(x) for x in point),
+            "invalid primal point",
+        )
+    same(proof["selected"], proof["after" if warm else "before"], "wrong primal point")
+    shadow = integer(proof["shadow_ns"], 1, record["cost"]["total_ns"] - record["policy_ns"])
+    matching = []
+    differences = {}
+    for name in ("skip", "beyond"):
+        ref = pair[name]
+        differences[name] = {
+            "torque": next(
+                (
+                    i
+                    for i, (a, b) in enumerate(zip(events, ref["events"], strict=False))
+                    if a["torque"] != b["torque"]
+                ),
+                None,
+            ),
+            "state": next(
+                (
+                    i
+                    for i, (a, b) in enumerate(zip(trial["states"], ref["states"], strict=False))
+                    if a != b
+                ),
+                None,
+            ),
+        }
+        if record["hashes"] == ref["trace"]["hashes"]:
+            same(trial["trace"]["rows"], ref["trace"]["rows"], "different endpoint readings")
+            for key in ("end", "plane", "native_task", "soles"):
+                same(trial["trace"][key], ref["trace"][key], "different endpoint condition")
+            same(trial["states"], ref["states"], "different endpoint states")
+            matching.append(name)
+    if req["other_updated"] == warm:
+        require(("beyond" if warm else "skip") in matching, "unreproduced control")
+    return {
+        "tick": req["late"],
+        "other_updated": not old,
+        "warm_updated": warm,
+        "observation": proof["selected_tick"],
+        "shadow_ns": shadow,
+        "warm_changed": proof["before"] != proof["after"],
+        "matches": matching,
+        "differences": differences,
+        "outcome": record["task"]["outcome"],
+        "end": record["end"],
+        "ticks": record["task"]["ticks"],
+        "violations": record["task"]["violations"],
+    }

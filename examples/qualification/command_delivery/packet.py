@@ -18,8 +18,8 @@ from nisayon.qualification.bundle import (
 )
 from nisayon.qualification.models import fields
 
-from . import handover, window
-from .audit import audit, check_prefix, check_sources
+from . import carry, handover, window
+from .audit import audit, check_prefix, check_sources, verify_switch
 from .plan import PROTOCOL, plan
 
 SCHEMA = PROTOCOL["schema"]
@@ -49,7 +49,17 @@ def derive(payload, folder=window.FOLDER, observe=None):
 
     spec = fetch("plan")
     phase = spec["phase"]
-    if phase == "handover":
+    if phase == "carry":
+        bindings = spec["bindings"]
+        check_sources(
+            bindings,
+            driver="f4562ef8d64da6530d599c94a50cac7d427b1351397ee387e79aef13efbb43f0",
+            pending="022b31a516f9645403e566991ca9e5725019add17c9e24c5dc4d8f6c66a04374",
+            handover="dee45d88b0ae2b41fb2d1fd15bb6e03e9c32aa2ad85d2b8884e71e06a6a1c12f",
+        )
+        cases = carry.reference(folder)
+        same(spec, carry.manifest(bindings, cases), "changed state crossover")
+    elif phase == "handover":
         bindings = spec["bindings"]
         check_sources(
             bindings,
@@ -90,7 +100,13 @@ def derive(payload, folder=window.FOLDER, observe=None):
             request, {"plan": digest(spec), "index": i, **slot}, "unassigned trial or changed order"
         )
         result = fetch(f"{i:02}.result")
+        if phase == "carry":
+            proof = result.pop("switch")
         record = audit(request, result)
+        if phase == "carry":
+            record["switch"] = verify_switch(
+                result, proof, cases[slot["origin"], slot["late"]], record
+            )
         if phase == "window":
             window.verify(histories[slot["case"], slot["method"]], result, record)
         if phase == "handover":
