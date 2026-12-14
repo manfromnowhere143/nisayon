@@ -1,6 +1,6 @@
 # What does a robot keep after it misses a command?
 
-14 December 2026 · G1 simulation · [Run or review](../../../../examples/qualification/command_delivery/README.md) · [Study pins](index.json) · [Costs and source revisions](runs.json)
+14 December 2026 · G1 simulation · [Run or review](../../../../examples/qualification/command_delivery/README.md) · [Study pins](index.json) · [Costs and source revisions](runs.json) · [Verification](verification.json)
 
 A late command can be discarded while its computation still changes the
 next action. I tested that distinction after a [tray experiment](../contact-transition-2026-12-14/README.md)
