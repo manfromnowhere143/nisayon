@@ -8,7 +8,7 @@ from nisayon.qualification.models import fields
 
 from .audit import check_prefix
 from .plan import PERIOD
-from .state_review import first_difference, same_trajectory
+from .state_review import common_inputs, first_difference, same_trajectory
 
 
 def _triple(values):
@@ -68,7 +68,36 @@ def _prediction(before, after, sample):
             check(after["R"][i][j], value + sine * first[j] + cosine * second[j])
 
 
+def verify_neighbors(group, history):
+    """Each shifted schedule has its own stamp and full controls."""
+    _, original, anchor = history
+    stamp, first, baseline = group["stamp"]
+    k = baseline["request"]["late"]
+    require(abs(k - anchor) == 1, "wrong interruption neighbor")
+    controls = {"skip": stamp, "filter": group["full"][0]}
+    warm = first["before"]["warm"]
+    require(
+        isinstance(warm, list)
+        and len(warm) == 59
+        and all(type(x) is float and math.isfinite(x) for x in warm),
+        "invalid common solver point",
+    )
+    for trial, proof, record in group.values():
+        same(record["request"]["late"], k, "unmatched neighboring history")
+        check_prefix(original, trial, min(k, anchor))
+        same(
+            common_inputs("propagation", first, k),
+            common_inputs("propagation", proof, k),
+            "unmatched filter inputs",
+        )
+        record["propagation"] = _verify(trial, proof, controls, record, warm)
+
+
 def verify_propagation(trial, proof, pair, record):
+    return _verify(trial, proof, pair, record, pair["updated"]["switch"]["before"])
+
+
+def _verify(trial, proof, pair, record, warm):
     fields(proof, {"before", "after", "current", "previous", "update_ns"})
     req = record["request"]
     op, k = req["operation"], req["late"]
@@ -78,7 +107,8 @@ def verify_propagation(trial, proof, pair, record):
     require(events[k + 1]["state"] == "busy", "expected skipped job")
     previous = _sample(proof["previous"], events[k], k)
     current = _sample(proof["current"], events[k + 1], k + 1)
-    accepted = next(e["torque"] for e in reversed(events[:k]) if e["source"] is not None)
+    require(k > 0 and events[k - 1]["source"] == k - 1, "missing preceding admission")
+    accepted = events[k - 1]["torque"]
     before, after = proof["before"], proof["after"]
     for tick, state in [(k, before), (k + 1, after)]:
         fields(
@@ -89,7 +119,7 @@ def verify_propagation(trial, proof, pair, record):
         )
         same(state["last_packet"], tick * 10 - 2, "unexpected last sensor tick")
         same(state["filter_s"], previous if tick == k or op == "stamp" else current, "filter time")
-        same(state["warm"], pair["updated"]["switch"]["before"], "changed warm start")
+        same(state["warm"], warm, "changed warm start")
         same([state["accepted"], state["refusals"]], [accepted, 2], "changed supervisor memory")
         pin(state["contact"])
         pin(state["covariance"])
@@ -125,4 +155,22 @@ def verify_propagation(trial, proof, pair, record):
         "ticks": record["task"]["ticks"],
         "violations": record["task"]["violations"],
         "end": record["end"],
+    }
+
+
+def next_release(update):
+    """If the update occupies the same worker, what remains for the next input?
+
+    No command may start in the skipped interval. Under strict skip, missing
+    the following release after two refusals forces expiry, conditional on
+    reaching that edge. Pending can wait, but cannot move the output edge.
+    """
+    available = integer(update["available_ns"], 1, PERIOD - 1)
+    elapsed = integer(update["cost_ns"], 1, 10**14)
+    debt = max(0, elapsed - available)
+    same(update["fits"], debt == 0, "inconsistent remaining time")
+    return {
+        "slack_ns": available - elapsed,
+        "skip_forces_third_refusal": debt > 0,
+        "pending_budget_ns": max(0, PERIOD - debt),
     }

@@ -18,10 +18,10 @@ from nisayon.qualification.bundle import (
 )
 from nisayon.qualification.models import fields
 
-from . import carry, handover, landing, observation, propagation, window
+from . import carry, handover, landing, neighbors, observation, propagation, window
 from .audit import audit, check_prefix, check_sources
 from .plan import PROTOCOL, plan
-from .propagation_review import verify_propagation
+from .propagation_review import verify_neighbors, verify_propagation
 from .state_review import common_inputs, verify_landing, verify_observation, verify_switch
 
 SCHEMA = PROTOCOL["schema"]
@@ -39,6 +39,7 @@ DRIVERS = {
         propagation,
         "1b98cfbc3af8dc49a051c599f41b1f332a231a568917edda85d5af99c132a198",
     ),
+    "neighbors": (neighbors, "e6cc75722308ec12466d42d10234a36ae05357309287b60c8932c02e89f94e65"),
 }
 INTERVENTIONS = {
     "propagation": ("propagation", verify_propagation),
@@ -118,7 +119,14 @@ def derive(payload, folder=window.FOLDER, observe=None):
         if phase in INTERVENTIONS:
             field, verify = INTERVENTIONS[phase]
             proof = result.pop(field)
+        if phase == "neighbors":
+            proof = result.pop("propagation")
         record = audit(request, result)
+        if phase == "neighbors":
+            group[slot["operation"]] = (result, proof, record)
+            if i % 4 == 3:
+                verify_neighbors(group, cases[slot["origin"], slot["late"]])
+                group.clear()
         if phase in INTERVENTIONS:
             key = (slot["origin"], slot["late"])
             record[field] = verify(result, proof, cases[key], record)

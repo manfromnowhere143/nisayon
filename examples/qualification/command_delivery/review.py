@@ -2,9 +2,11 @@
 
 import argparse
 import gzip
+import hashlib
 import json
 import secrets
 import zlib
+from collections import Counter
 from pathlib import Path
 
 from nisayon.engine.contact_rules import pin, require, same
@@ -14,11 +16,94 @@ from .compare import compare_clocks, counterfactuals, paired_records, study, sum
 from .handover import MODES
 from .packet import read
 from .plan import CASES, METHODS, grid
+from .propagation_review import next_release
 
 ROOT = Path(__file__).resolve().parents[3] / "docs/experiments/results"
 PACKET = ROOT / "command-delivery-2026-12-14"
 PRIOR = ROOT / "contact-transition-2026-12-14"
 INDEX = "0f06ec1c4329705cd6f9af333da62a04a6ed82b5b2c56be8997c5c4388443ed8"
+
+
+INSTALLED = "56c49917c31dd94b1c9219a920f99053128babf9c8e96b1fa9f9501c885b898a"
+INERTIAL = {
+    "propagation": "8822a759ab87dfa38638228cdf04558d8381f64effef2b9f3b2ba91a0472ecf1",
+    "neighbors": "2afe974d59c94bbc7a56907aa0525f3b8f9a9bc14361bb0745f5f8a6d9bdb827",
+}
+
+
+def installed(folder=PACKET):
+    """Check the two external repeats independently of the 158-trial decision."""
+
+    def index(name, expected):
+        raw = (folder / name).read_bytes()
+        same(hashlib.sha256(raw).hexdigest(), expected, "unexpected comparison pin")
+        return decode_json(raw)
+
+    def panel(name, sha):
+        signals = []
+
+        def capture(trial):
+            commands = [
+                [e["sensor"], e["source"], e["torque"], e["release"]] for e in trial["events"]
+            ]
+            signals.append(digest([commands, trial["states"], trial["trace"]["rows"]]))
+
+        report = read(folder / (name + ".nisayon.zip"), sha, observe=capture)
+        return report, signals
+
+    original = index("index.json", INDEX)
+    repeat = index("installed.json", INSTALLED)
+    cases = []
+    for phase in ("observation", "landing"):
+        old, first = panel(phase, original[phase]["sha256"])
+        new, second = panel("installed-" + phase, repeat[phase]["sha256"])
+        same(old["plan"], new["plan"], "changed repeat assignment")
+        same(first, second, "changed repeat trajectory")
+        require(len(first) == 8 and old["plan"]["phase"] == phase, "wrong repeat panel")
+        for left, right in zip(old["trials"], new["trials"], strict=True):
+            for key in ("request", "hashes", "task", "end"):
+                same(left[key], right[key], "different repeat result")
+            a, b = left[phase], right[phase]
+            for key in ("available_ns", "matches_prediction"):
+                same(a[key], b[key], "different prediction or allowance")
+            cases.append(
+                {
+                    "phase": phase,
+                    "tick": a["tick"],
+                    "update": a.get("update"),
+                    "defer": a.get("defer"),
+                    "budget_ns": a["available_ns"],
+                    "initial_ns": a["cost_ns"],
+                    "repeat_ns": b["cost_ns"],
+                    "fit_changed": a["fits"] != b["fits"],
+                    "initial": next_release(a),
+                    "repeat": next_release(b),
+                }
+            )
+    return cases
+
+
+def inertial(folder=PACKET, *, full=False):
+    result = {}
+    for phase, sha in INERTIAL.items():
+        panel = read(folder / (phase + ".nisayon.zip"), sha)
+        same(panel["plan"]["phase"], phase, "wrong inertial panel")
+        arms = {}
+        for op in ("stamp", "held", "current", "full"):
+            rows = [t for t in panel["trials"] if t["request"]["operation"] == op]
+            cases = [t["propagation"] for t in rows]
+            arms[op] = {
+                "outcomes": dict(Counter(r["outcome"] for r in cases)),
+                "missed_updates": [r["tick"] for r in cases if not r["fits"]],
+                "host_misses": sum(len(r["host_misses"]) for r in rows),
+                "matched_full": sum("filter" in r["matches"] for r in cases),
+                "noncompletions": [r["tick"] for r in cases if r["outcome"] != "supported"],
+            }
+            if full:
+                arms[op]["summary"] = summarize(rows)
+                arms[op]["cases"] = [r | {"if_charged": next_release(r)} for r in cases]
+        result[phase] = {"trials": len(panel["trials"]), "arms": arms}
+    return result
 
 
 def compare(folder, archives, prior=PRIOR):
@@ -226,13 +311,26 @@ def brief(report):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--full", action="store_true")
-    parser.add_argument("--archive", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--archive", type=Path)
+    mode.add_argument("--installed", action="store_true")
+    mode.add_argument("--inertial", action="store_true")
     parser.add_argument("--sha256")
     args = parser.parse_args()
     if bool(args.archive) != bool(args.sha256):
         parser.error("supply --archive and --sha256 together")
     try:
-        if args.archive:
+        if args.installed:
+            cases = installed()
+            changed = [c for c in cases if c["fit_changed"]]
+            result = {
+                "matched": len(cases),
+                "fit_changes": len(changed),
+                "cases": cases if args.full else changed,
+            }
+        elif args.inertial:
+            result = inertial(full=args.full)
+        elif args.archive:
             result = read(args.archive, pin(args.sha256))
             if not args.full:
                 result = {"phase": result["plan"]["phase"], **summarize(result["trials"])}

@@ -388,3 +388,207 @@ def test_edited_shadow_and_warm_start():
     ):
         with pytest.raises(ValueError):
             verify_switch(trial, proof | edit, pair, record)
+
+
+@pytest.mark.parametrize(
+    "case,block,index,reason",
+    [
+        ("bias", "fixed", 2, "issued torque disagrees"),
+        ("cone", "fixed", 2, "force cone differs"),
+        ("age", "handover", 0, "wrong sensor age"),
+        ("sensor", "carry", 8, "different endpoint signals"),
+        ("warm", "carry", 8, "inconsistent inputs"),
+        ("force", "landing", 0, "inconsistent inputs"),
+    ],
+)
+def test_resealed_archive_inconsistencies(tmp_path, case, block, index, reason):
+    import gzip
+
+    from examples.qualification.command_delivery.packet import SCHEMA, read
+    from examples.qualification.command_delivery.review import PACKET
+    from nisayon.engine.io import canonical_bytes, decode_json
+    from nisayon.qualification.bundle import _pack, _read_bundle, _sha
+
+    header, files, _ = _read_bundle(PACKET / f"{block}.nisayon.zip", schema=SCHEMA)
+    prefix = f"evidence/{index:02}."
+    key = prefix + "result.json.gz"
+    trial = decode_json(gzip.decompress(files[key]))
+    events = trial["events"]
+    if case == "bias":
+        # Preserve span and the maximum violation, change implied torque.
+        problem = events[332]["retry"]["problem"]
+        for name in ("lower", "upper"):
+            problem[name][-98] += 1.0
+    elif case == "cone":
+        events[332]["retry"]["problem"]["A"][-68][37] = -0.0
+    elif case == "age":
+        events[1]["age_at_edge_ns"] = 21_000_000
+    elif case == "sensor":
+        events[-1]["sensor"] = "d" * 64
+    elif case == "warm":
+        for name in ("before", "selected"):
+            trial["switch"][name][0] += 0.75
+    else:
+        tick = decode_json(files[prefix + "start.json"])["late"]
+        trial["landing"][str(tick + 1)]["force"] += 0.5
+
+    files[key] = gzip.compress(canonical_bytes(trial), mtime=0)
+    header["files"][key] = {"bytes": len(files[key]), "sha256": _sha(files[key])}
+    raw = _pack({"bundle.json": canonical_bytes(header), **files})
+    altered = tmp_path / f"{case}.nisayon.zip"
+    altered.write_bytes(raw)
+    with pytest.raises(ValueError, match=reason):
+        read(altered, _sha(raw), folder=PACKET)
+
+
+def test_recomputed_residual_cannot_cross_acceptance_threshold(late):
+    from examples.qualification.command_delivery.audit import audit
+
+    req, trial = late(1)
+    event = trial["events"][-1]
+    retry = event["retry"]
+    # A braking bound just beyond the 1e-3 tolerance. The two normalized
+    # values are close numerically, but the recorded acceptance is wrong.
+    if retry["first"][34] < retry["second"][34]:
+        retry["problem"]["upper"][-1] = retry["second"][34] - 0.00100000005
+    else:
+        retry["problem"]["lower"][-1] = retry["second"][34] + 0.00100000005
+    event["normalized"] = 1.0
+    with pytest.raises(ValueError, match="secondary residual"):
+        audit(req, trial)
+
+
+def test_installed_update_costs_and_next_edge():
+    from examples.qualification.command_delivery.propagation_review import next_release
+    from examples.qualification.command_delivery.review import installed
+
+    rows = installed()
+    assert len(rows) == 16
+    (changed,) = [row for row in rows if row["fit_changed"]]
+    assert changed["tick"] == 175 and changed["update"]
+    assert changed["initial"]["slack_ns"] == 127_458
+    assert changed["repeat"] == {
+        "slack_ns": -144_541,
+        "skip_forces_third_refusal": True,
+        "pending_budget_ns": 19_855_459,
+    }
+    for excess in (-1, 0, 1, 20_000_000, 20_000_001):
+        row = dict(available_ns=655667, cost_ns=655667 + excess, fits=excess <= 0)
+        result = next_release(row)
+        assert result["skip_forces_third_refusal"] == (excess > 0)
+        assert result["pending_budget_ns"] == max(0, 20_000_000 - max(0, excess))
+        with pytest.raises(ValueError):
+            next_release(row | {"fits": not row["fits"]})
+
+
+def test_held_and_current_inertial_inputs_are_not_interchangeable():
+    import gzip
+
+    from examples.qualification.command_delivery.packet import SCHEMA
+    from examples.qualification.command_delivery.propagation_review import _prediction, _sample
+    from examples.qualification.command_delivery.review import PACKET
+    from nisayon.engine.io import decode_json
+    from nisayon.qualification.bundle import _read_bundle
+
+    _, files, _ = _read_bundle(PACKET / "propagation.nisayon.zip", schema=SCHEMA)
+    trial = decode_json(gzip.decompress(files["evidence/11.result.json.gz"]))
+    p = trial["propagation"]
+    _prediction(p["before"], p["after"], p["previous"])
+    with pytest.raises(ValueError, match="prediction"):
+        _prediction(p["before"], p["after"], p["current"])
+    p["after"]["R"][0][1] += 1e-5
+    with pytest.raises(ValueError, match="prediction"):
+        _prediction(p["before"], p["after"], p["previous"])
+    p["current"]["gyro"][0] += 0.01
+    with pytest.raises(ValueError, match="input differs"):
+        _sample(p["current"], trial["events"][176], 176)
+
+
+def test_two_inertial_panels_preserve_distinct_questions():
+    from examples.qualification.command_delivery.review import inertial
+
+    result = inertial(full=True)
+    assert [x["trials"] for x in result.values()] == [16, 32]
+    original = result["propagation"]["arms"]
+    assert original["stamp"]["noncompletions"] == [175]
+    for arm in ("current", "held"):
+        assert original[arm]["outcomes"] == {"supported": 4}
+        assert original[arm]["matched_full"] == 0
+        assert not original[arm]["missed_updates"]
+    assert original["full"]["missed_updates"] == [175]
+    for arm in result["neighbors"]["arms"].values():
+        assert sorted(x["tick"] for x in arm["cases"]) == [71, 73, 174, 176, 199, 201, 377, 379]
+
+
+def test_exact_retry_witnesses():
+    """Independent rational arithmetic on externally pinned, published fixtures only."""
+    import gzip
+    import hashlib
+    import io
+    import zipfile
+    from fractions import Fraction
+
+    from examples.qualification.command_delivery.review import INDEX, INERTIAL, INSTALLED, PACKET
+    from nisayon.engine.io import decode_json
+
+    pins = dict(INERTIAL)
+    for index, sha, prefix in [("index", INDEX, ""), ("installed", INSTALLED, "installed-")]:
+        raw = (PACKET / f"{index}.json").read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == sha
+        pins.update({prefix + k: v["sha256"] for k, v in decode_json(raw).items()})
+
+    checked = issued = rows = 0
+    worst = Fraction(0)
+    smallest, largest = None, Fraction(0)
+    for name, sha in pins.items():
+        raw = (PACKET / f"{name}.nisayon.zip").read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == sha
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            for key in archive.namelist():
+                if not key.endswith(".result.json.gz"):
+                    continue
+                trial = decode_json(gzip.decompress(archive.read(key)))
+                for event in trial["events"]:
+                    if event["retry"] is None:
+                        continue
+                    checked += 1
+                    before, after, error, n = _exact_retry(event, trial["limits"])
+                    rows += n
+                    assert before > 1
+                    assert (after <= 1) == (event["normalized"] <= 1)
+                    smallest = before if smallest is None else min(smallest, before)
+                    largest = max(largest, after)
+                    if event["source"] is not None:
+                        issued += 1
+                        worst = max(worst, error)
+    assert checked > issued > 0 and worst <= Fraction(1, 10**10)
+    print(checked, issued, rows, float(smallest), float(largest), float(worst))
+
+
+def _exact_retry(event, limits):
+    from fractions import Fraction as q
+
+    retry = event["retry"]
+    problem = retry["problem"]
+    points = [list(map(q, retry[name])) for name in ("first", "second")]
+    errors = [q(0), q(0)]
+    largest = q(0)
+    n = len(problem["A"])
+    for i, row in enumerate(problem["A"]):
+        lo, hi = problem["lower"][i], q(problem["upper"][i])
+        if lo is not None:
+            lo = q(lo)
+        terms = [(j, q(a)) for j, a in enumerate(row) if a]
+        for k, x in enumerate(points):
+            value = sum((a * x[j] for j, a in terms), q(0))
+            excess = max(0, value - hi, lo - value if lo is not None else 0)
+            errors[k] = max(errors[k], excess * (100 if n - 69 <= i < n - 29 else 1000))
+        if n - 98 <= i < n - 69 and event["source"] is not None:
+            joint = i + 98 - n
+            limit = q(limits[joint])
+            assert abs(hi - lo - 2 * limit) <= q(1, 10**10)
+            # Use the upper bound alone to recover bias, independent of the
+            # reader's midpoint expression. 'value' is for the second point.
+            torque = max(-limit, min(limit, value + limit - hi))
+            largest = max(largest, abs(q(event["torque"][joint]) - torque))
+    return *errors, largest, 2 * n
