@@ -1,5 +1,14 @@
 # Research source and releases
 
+## A shared command setting · 14 December 2026
+
+Source candidate 0.3.0rc3 adds the [threshold path and proof readers](../examples/qualification/lift_threshold/README.md).
+The package can check a single interval, the primary Lift study or the
+three-reset conflict. The full five-part comparison uses the published
+example alongside the package. The [retained evidence](experiments/results/lift-threshold-2026-12-14/README.md)
+concerns simulator inputs. The existing qualification verdicts, release
+assets and site are unchanged.
+
 ## Planar reference review · 14 December 2026
 
 Source candidate 0.3.0rc2 adds [planar block review](../examples/qualification/planar_reference/README.md)

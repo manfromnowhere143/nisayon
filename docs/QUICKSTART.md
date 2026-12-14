@@ -20,7 +20,16 @@ the release's retained installation check uses 3.12. The immutable
 also remains available. Current-source extensions follow the release walkthrough;
 the wheel does not contain those newer commands.
 
-## Check one calibration assumption from 0.3.0rc2 source
+## Check a learned policy change from 0.3.0rc3 source
+
+Run `uv run --frozen python -m examples.qualification.lift_threshold.check`
+at the root. Each pair of three simulated lifts has a working setting.
+The [installed reader](../examples/qualification/lift_threshold/README.md)
+can check why no single setting works for all three without the
+simulator or the policy. [Inspect the original test](experiments/results/lift-threshold-2026-12-14/README.md)
+before transferring that conclusion to another sender.
+
+## Check one calibration assumption introduced in 0.3.0rc2
 
 The [planar walkthrough](../examples/qualification/planar_reference/README.md)
 checks an image where every pair of residuals can fit but the entire

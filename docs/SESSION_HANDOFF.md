@@ -1,3 +1,15 @@
+# One setting across several lifts · 14 December 2026
+
+Run `uv run --frozen python -m examples.qualification.lift_threshold.check`.
+The [study](experiments/results/lift-threshold-2026-12-14/README.md)
+starts with a setting that failed on the next 32 resets. Follow the
+whole-range exclusion through to the three-reset conflict. A setting
+exists for each pair but none works for all three. The [recipient
+check](../examples/qualification/lift_threshold/README.md) uses four
+linked archives and no producer. These resets are exposed. Keep the
+failed result and avoid reusing them for fresh confirmation. The
+separate actuator intake still awaits an authorized external record.
+
 # A shared planar reference · 14 December 2026
 
 Run `uv run --frozen python -m examples.qualification.planar_reference.study`.

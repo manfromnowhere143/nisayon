@@ -6,6 +6,14 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [Lift sender](../examples/qualification/lift_threshold/README.md)
+in source candidate 0.3.0rc3 can recover the exact interval of
+thresholds consistent with a recorded sequence of commands. A setting
+chosen on three resets saved 307 updates on a subsequent 32 but delayed
+six completions. [Three resets suffice](experiments/results/lift-threshold-2026-12-14/README.md)
+to disprove a shared setting, even though every pair has a solution.
+Both computations agreed. All conditions are now exposed.
+
 The [planar reference reader](../examples/qualification/planar_reference/README.md)
 in source candidate 0.3.0rc2 tests a full block under one bounded
 translation. A separate exact monitor agreed on all 96

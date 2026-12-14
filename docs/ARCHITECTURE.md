@@ -1,5 +1,28 @@
 # Architecture
 
+## Which changes preserve a closed-loop path?
+
+The [Lift sender](../src/nisayon/engine/action_regions.py) computes
+one interval of thresholds per observed sequence. It sends on reset
+and after each hold. Otherwise it compares the new seven-component
+proposal with the last vector the receiver received. A repeated
+input still advances the controller, simulator and recurrent policy.
+
+The [primary reader](../src/nisayon/engine/lift_regions.py) reconstructs
+thresholds and task outcomes from the rows. It checks common prefixes
+and direct endpoint trajectories. The [interval check](../src/nisayon/engine/threshold_cover.py)
+verifies coverage and a lower bound on the number of retained paths
+required. The [recipient](../src/nisayon/engine/lift_conflict.py)
+checks a conflict without rerunning the optimizer. The
+[three-reset figure](experiments/results/lift-threshold-2026-12-14/conflict.svg)
+shows which obligation rules out each part of the range.
+
+This inference requires a deterministic reset, identical exogenous
+inputs and no other effect of the parameter. Beyond the first changed
+send the [native adapter](../examples/qualification/lift_threshold/native.py)
+recomputes the future from reset. This offline path leaves deployment
+unresolved.
+
 ## Receipt and the next available release
 
 The [two-process G1 route](../examples/qualification/actuator_receipt/README.md)

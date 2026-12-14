@@ -4,6 +4,13 @@
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
+Use [the Lift threshold example](../examples/qualification/lift_threshold/README.md)
+in 0.3.0rc3 to find which settings reproduce a recorded sequence of
+updates under the stated deterministic assumptions. A second reader
+[checks a conflict across resets](experiments/results/lift-threshold-2026-12-14/README.md)
+from the commanded inputs and observed heights. Changing the sender,
+model or reset changes the question.
+
 Use [planar review](../examples/qualification/planar_reference/README.md)
 in 0.3.0rc2 to test whether a single uncertain translation can explain a
 block of readings. A recipient can check the result from the pinned input

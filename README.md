@@ -26,6 +26,10 @@ it occurred inside a single command. I can now ask [which reading
 would settle the decision](#which-reading-would-settle-it) and how
 accurately it must be timed.
 
+I also tested a deliberate hold. [Can one setting reduce updates across
+every lift?](#can-one-setting-work-on-every-reset) Three simulated resets
+show how separate pairs can pass even when no common setting works.
+
 In a [MuJoCo experiment](#when-the-reference-moves), three successive
 proposals brought a slider closer to its target. Only the first two stayed
 within the original speed allowance. A reviewer can
@@ -469,6 +473,34 @@ six exceptions came from two locations repeated across three models.
 [Inspect the two locations and the whole-image check](docs/experiments/results/planar-reference-2026-12-14/README.md#would-one-unreliable-reading-explain-it).
 I kept the fits fixed. A change to a raw detection would require a refit.
 
+## Can one setting work on every reset?
+
+I wanted a simulated Panda to send fewer commands without losing a
+lift, finishing later or using more updates on any reset. The policy
+still runs every 50 ms. When the new command is close to the last one,
+the receiver can repeat the previous input once.
+
+On three development resets, the best fixed threshold used **107 updates**
+and finished all three lifts. On 32 further resets it saved 307 updates
+over sending every command. Both runs completed 31 lifts in 1,392 policy
+calls. Those totals concealed six slower completions.
+
+Was it just the threshold I chose? I found three resets where **each
+pair has a setting that works, yet no single setting works for all
+three**. Even giving up the limit on delay within the three-second task
+leaves the conflict intact.
+
+![Three pairwise settings each miss a different requirement. The failure intervals cover the entire threshold range, including exactly 2.](docs/experiments/results/lift-threshold-2026-12-14/conflict.svg)
+
+The middle column shows why. Repeating two commands changes the motion
+enough to require three more policy calls. The lift takes **44 updates
+against a limit of 43**. The [full proof](docs/experiments/results/lift-threshold-2026-12-14/README.md)
+checks the intervals between the displayed settings. An ordinary
+script agreed. This measures commanded updates in simulation. Network
+savings and physical behavior remain unmeasured.
+
+[Review the evidence without the policy or simulator](examples/qualification/lift_threshold/README.md)
+
 ## When the reference moves
 
 The conveyor example tests two changes together. The slider tests a
@@ -556,6 +588,7 @@ the learned-policy experiments and the next cumulative-learning test.
 
 | Question | Start here |
 |---|---|
+| Can every pair pass without a shared setting? | [Run the Lift proof](examples/qualification/lift_threshold/README.md) or [inspect the three resets](docs/experiments/results/lift-threshold-2026-12-14/README.md). |
 | Which earlier checks can a writer reuse? | [Follow a verified history](docs/ARCHITECTURE.md#what-a-session-can-reuse) and [inspect the 18 timed campaigns](docs/experiments/results/verified-prefix-2026-12-14/README.md). |
 | Did the changed robot finish the next operation? | [Read the G1 campaign](docs/experiments/results/contact-transition-2026-12-14/README.md) and [recompute from signals](#review-the-contact-change). |
 | How did the second controller stay accepted through three later proposals? | [Follow the accepted history](examples/qualification/succession/README.md#use-the-library) and [recompute the decisions](#review-the-controller-sequence). |
@@ -569,6 +602,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · which settings can a failed run rule out?**
+The [0.3.0rc3 source candidate](examples/qualification/lift_threshold/README.md)
+checks a [conflict across three lifts](#can-one-setting-work-on-every-reset)
+without running a search. The full review compares 488 simulated
+episodes with a separate interval calculation.
 
 **14 December · one reference across many readings.**
 The [0.3.0rc2 source candidate](examples/qualification/planar_reference/README.md)

@@ -5,6 +5,15 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Test one setting across three resets
+
+From the current root, run
+`uv run --frozen python -m examples.qualification.lift_threshold.check`.
+For a shorter review, use the [installed conflict reader](../examples/qualification/lift_threshold/README.md).
+It checks why a setting for each pair does not yield one setting for
+all three. The full comparison also checks costs, assignments and the
+[failed 32-reset transfer](experiments/results/lift-threshold-2026-12-14/README.md).
+
 ## Decide what the recorded drive can establish
 
 The [installed example](../examples/qualification/g1_observation/README.md)

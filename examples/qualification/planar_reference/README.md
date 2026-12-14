@@ -33,11 +33,12 @@ accepts a physical deployment.
 
 ## Use the installed reader
 
-The package metadata identifies source candidate 0.3.0rc2. It adds
-this review to the earlier 0.3.0rc1 drive reader. The hosted v0.2.0
-wheel predates both operations. Build in a fresh checkout or use
-the [installation record](../../../docs/experiments/results/planar-reference-2026-12-14/INSTALL.md)
-for the exact tested source and digest. From the root run
+For these exact 0.3.0rc2 commands, use a fresh checkout of the
+[recorded revision](https://github.com/manfromnowhere143/nisayon/tree/a28d10767cd1e2d5f159cddb334eafc0156b6b58).
+The [installation record](../../../docs/experiments/results/planar-reference-2026-12-14/INSTALL.md)
+binds that build. Current source [builds 0.3.0rc3](../lift_threshold/README.md)
+and retains planar review. The hosted v0.2.0 wheel predates both.
+From the pinned checkout run
 
 ```sh
 D=docs/experiments/results/planar-reference-2026-12-14
