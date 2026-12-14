@@ -109,16 +109,35 @@ def retained_observations() -> tuple[set[int], dict[str, set[int]]]:
     return observed, confirmations
 
 
-def declared_suites() -> dict[str, dict[str, set[int]]]:
-    """Every committed frozen suite: its assigned confirmation seeds per case."""
+def declared_suites(root: Path = RESULTS) -> dict[str, dict[str, set[int]]]:
+    """Include nested panels. A leaf directory alone does not identify a suite."""
     suites: dict[str, dict[str, set[int]]] = {}
-    for path in sorted(RESULTS.glob("*/frozen-suite.json")):
+    for path in sorted(root.rglob("frozen-suite.json")):
         suite = json.loads(path.read_text())
-        suites[path.parent.name] = {
-            case_id: {int(seed) for seed in seeds}
-            for case_id, seeds in (suite.get("condition_seeds") or {}).items()
-        }
+        name = path.parent.relative_to(root).as_posix()
+        cases = {}
+        for case_id, seeds in suite["condition_seeds"].items():
+            assert seeds and all(type(s) is int for s in seeds)
+            assert len(seeds) == len(set(seeds)), f"{name}/{case_id}: repeated assignment"
+            cases[case_id] = set(seeds)
+        assert cases, f"{name}: missing assignment"
+        suites[name] = cases
     return suites
+
+
+def test_nested_suites_keep_distinct_paths_and_reject_duplicate_assignments(tmp_path):
+    for name, seed in (("old", 1), ("first/A", 2), ("second/A", 3)):
+        path = tmp_path / name / "frozen-suite.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"condition_seeds": {"trial": [seed]}}))
+    assert declared_suites(tmp_path) == {
+        "old": {"trial": {1}},
+        "first/A": {"trial": {2}},
+        "second/A": {"trial": {3}},
+    }
+    path.write_text(json.dumps({"condition_seeds": {"trial": [3, 3]}}))
+    with pytest.raises(AssertionError, match="repeated assignment"):
+        declared_suites(tmp_path)
 
 
 @pytest.mark.skipif(not LEDGER.is_file(), reason="consumed-conditions ledger absent")
@@ -159,7 +178,9 @@ def test_consumed_seeds_reconcile_per_declared_suite():
     suites = declared_suites()
     assert suites, "no committed frozen suite"
     seen: dict[int, str] = {}
-    unexecuted: set[int] = set()
+    # The original audit only reads its own legacy decision records.
+    # Other development panels have separate checks of actual execution.
+    outside_audit: set[int] = set()
     executed_cases = 0
     for suite_id, cases in suites.items():
         for case_id, seeds in cases.items():
@@ -174,10 +195,10 @@ def test_consumed_seeds_reconcile_per_declared_suite():
                 )
             else:
                 assert not (seeds & mine), f"{suite_id}/{case_id}: partially observed seeds"
-                unexecuted |= seeds
+                outside_audit |= seeds
     assert executed_cases >= 1
-    assert not (unexecuted & observed), sorted(unexecuted & observed)[:10]
-    assert assigned - mine == unexecuted, (
-        sorted(assigned - mine - unexecuted)[:10],
-        sorted(unexecuted - (assigned - mine))[:10],
+    assert not (outside_audit & observed), sorted(outside_audit & observed)[:10]
+    assert assigned - mine == outside_audit, (
+        sorted(assigned - mine - outside_audit)[:10],
+        sorted(outside_audit - (assigned - mine))[:10],
     )

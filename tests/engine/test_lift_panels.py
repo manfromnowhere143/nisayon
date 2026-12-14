@@ -184,3 +184,33 @@ def test_wrong_external_pin_and_wrong_trial_identity():
     _, table, _ = lp.training(ROOT, A)
     with pytest.raises(ValueError, match="terminal|incomplete"):
         lp.assess(data, "B", A, lp.fit(table))
+
+
+def test_development_index_binds_exactly_the_observed_panel_seeds():
+    from nisayon.engine.conditions import HISTORY_PATH, consumed_history
+
+    entries = decode_json((panels.ROOT / HISTORY_PATH).read_bytes())["entries"]
+    namespace = "panda-lift:" + lp.POLICY_SHA256
+    consumed = consumed_history(panels.ROOT, namespace)
+    for panel, pin in (
+        ("A", A),
+        ("B", "ba85fdcc504ab7ff1e9325cc78e104d1ee9808a85874c6a82055057139e723be"),
+    ):
+        frozen = panels.enrollment(panel)
+        (entry,) = [
+            e
+            for e in entries
+            if e["evidence"]["path"] == frozen.relative_to(panels.ROOT).as_posix()
+        ]
+        files, _ = lp.load(ROOT / (panel + ".nisayon.zip"), pin)
+        assert files["evidence/frozen.json"] == frozen.read_bytes()
+        assert (
+            entry["namespace"] == namespace
+            and entry["status"] == "assigned_development_all_spent_including_unused"
+        )
+        assert entry["evidence"]["sha256"] == file_digest(frozen)
+        observed = sorted(
+            decode_json(raw)["seed"] for name, raw in files.items() if name.endswith("-always.json")
+        )
+        assert observed == entry["seeds"] == sorted(lp.seeds(panel))
+        assert set(observed) <= set(consumed["seeds"])
