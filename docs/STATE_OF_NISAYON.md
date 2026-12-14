@@ -11,8 +11,11 @@ extends the timer from input handoff through a separate process.
 The task finished on eight of eight ordinary resets, with three late
 validations. On one imposed workload a later delay prevented recovery
 even with instantaneous acknowledgment. The [reader](../examples/qualification/actuator_receipt/README.md)
-checks 28 simulations and a separate installed pair. Target timing,
-independent fallback during an outage and hardware delivery remain open.
+checks 28 simulations and a separate installed pair. In a [further run](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+and its installed repeat, a serial receiver missed two of three fallback
+deadlines. Inline preparation and a second receiver met all three with
+an available input stream. Both tasks stayed unresolved. Target timing,
+independent physical sensing and hardware delivery remain open.
 
 The [command study](experiments/results/command-delivery-2026-12-14/README.md)
 checks whether a correction can reach the next actuator interval and

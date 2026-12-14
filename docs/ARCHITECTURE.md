@@ -51,6 +51,47 @@ checks release order, inputs, response identity, occupied slots and
 the original task obligations. The previous command archives retain
 their original policy-return clock.
 
+## Which input reaches the fallback?
+
+In the [outage run](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+the sensor driver and the last admitted torque stayed available.
+I held the proposal for release 529. The serial receiver waited for
+it before it could read the next input. Two paths could still read the
+new velocity. Each used the same bounded rule as the original supervisor.
+
+```mermaid
+sequenceDiagram
+    accTitle: Three fallback opportunities during a missing proposal
+    accDescr: The driver prepares a fallback inline at releases 529, 530 and 531. A separate receiver sees all three inputs. The serial receiver prepares only 529 in time. It waits for the withheld proposal before seeing 530 and 531.
+    participant S as Input driver
+    participant R as Serial receiver
+    participant B as Separate receiver
+    S->>S: Compute inline for 529
+    S->>R: 529 · velocity and last torque
+    R->>R: Prepare fallback for 529
+    S->>B: Same input
+    B-->>S: Fallback for 529
+    Note over S,R: Proposal withheld beyond all three edges
+    loop 530 and 531
+        S->>S: Compute inline with new velocity
+        S->>B: New velocity and last torque
+        B-->>S: Current fallback
+        Note over R: Waiting for 529
+    end
+    S->>R: Deliver withheld proposal
+    R-->>S: Return receipt for 529
+    S->>R: Drain queued inputs in order
+    Note over S,R: Both later preparations missed their edges
+```
+
+For this comparison, the driver computes inline at every release,
+including 529. The [reader](../examples/qualification/actuator_receipt/availability.py)
+charges late sensor arrival against the original edge. The command
+returned to the simulation always comes from the original supervisor.
+The measured paths are checked for availability and agreement. The
+third refusal ends the episode. A process that also loses sensor access
+would need separate evidence.
+
 ## A command has a deadline and an observation has a history
 
 The [G1 experiment](../examples/qualification/command_delivery/README.md)

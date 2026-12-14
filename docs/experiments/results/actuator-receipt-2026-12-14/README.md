@@ -168,6 +168,15 @@ availability, the device latch, bus timing, recovery on hardware, a
 future failure rate or a reduction in complete owner cost. No method
 is promoted. Human effort, physical costs and model charges are unknown.
 
+## Can the fallback still see the robot?
+
+I [blocked one proposal](OUTAGE.md) while the simulated sensor stream
+continued. The receiver prepared one of three fallbacks in time.
+Calculating at the sensor input and running a separate process each
+covered all three. The [source run and installed repeat](OUTAGE.md#what-happened-on-the-running-clock)
+both stopped at the third refusal. Review these two additional
+trajectories with `uv run --frozen python -m examples.qualification.actuator_receipt.review --outage`.
+
 ## Installed repeat
 
 A wheel from source ran both [smoke conditions](installed.nisayon.zip)

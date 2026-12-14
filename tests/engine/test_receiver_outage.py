@@ -55,19 +55,20 @@ def test_absolute_edge_charges_late_sensor_arrival(outage, extra, missed):
 
 
 @pytest.mark.parametrize(
-    "fault",
+    "fault,message",
     [
-        "stale",
-        "clock",
-        "command",
-        "peer",
-        "omission",
-        "deadline",
-        "cpu",
-        "verdict",
+        ("unchanged", None),
+        ("stale", "wrong live input"),
+        ("clock", "integer outside contract"),
+        ("command", "changed proposal"),
+        ("peer", "distinct processes required"),
+        ("omission", "incomplete outage"),
+        ("deadline", "integer outside contract"),
+        ("cpu", "integer outside contract"),
+        ("verdict", "assessment differs from recomputation"),
     ],
 )
-def test_rehashed_outage_still_checks_semantics(outage, tmp_path, fault):
+def test_rehashed_outage_still_checks_semantics(outage, tmp_path, fault, message):
     index, source = outage
     payload = dict(source)
     record = decode_json(gzip.decompress(payload[RESULT]))
@@ -87,7 +88,7 @@ def test_rehashed_outage_still_checks_semantics(outage, tmp_path, fault):
         record["rows"][1]["serial"]["submitted"] = record["rows"][1]["ready"]
     elif fault == "cpu":
         record["spans"][-1][3] += 100_000_000
-    else:
+    elif fault == "verdict":
         saved = decode_json(payload["assessment.json"])
         saved["trials"][0]["task"]["outcome"] = "supported"
         payload["assessment.json"] = canonical_bytes(saved)
@@ -99,5 +100,19 @@ def test_rehashed_outage_still_checks_semantics(outage, tmp_path, fault):
     data = _pack({"bundle.json": canonical_bytes(index), **payload})
     target = tmp_path / "candidate.nisayon.zip"
     target.write_bytes(data)
-    with pytest.raises(ValueError):
-        review.read(target, _sha(data))
+    if message is None:
+        assert review.read(target, _sha(data))["trials"][0]["task"]["outcome"] == "unresolved"
+    else:
+        with pytest.raises(ValueError, match=message):
+            review.read(target, _sha(data))
+
+
+def test_reviewer_pairs_two_distinct_captures(monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["review", "--outage", "--full"])
+    assert review.main() == 0
+    first, second = decode_json(capsys.readouterr().out.encode())
+    assert first["plan"]["run_id"] != second["plan"]["run_id"]
+    a, b = first["trials"][0], second["trials"][0]
+    assert a["hashes"] == b["hashes"]
+    assert a["outage"]["missed_edges"] == b["outage"]["missed_edges"]
+    assert a["profile"]["last"] != b["profile"]["last"]

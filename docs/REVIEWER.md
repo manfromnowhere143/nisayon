@@ -17,6 +17,12 @@ only two of four timing interventions reach the full 800. Inspect the
 The optional `comparison` command checks the installed pair separately
 and tests the clock premise on the original records.
 
+Use `uv run --frozen python -m examples.qualification.actuator_receipt.review --outage`
+for the [blocked proposal](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md).
+Compare `serial` with `serial_seen`. The receiver prepared one fallback
+in time but the caller learned about it too late. The task stayed
+unresolved in both the source run and the installed repeat.
+
 ## Check a missed command
 
 Run `uv run --frozen python -m examples.qualification.command_delivery.review`

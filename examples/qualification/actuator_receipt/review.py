@@ -29,6 +29,7 @@ PINS = {
     "boundary": "b621794e5fee1c01cc6acd60466a076a671ce4e0acec0af894b4ddc50234d46b",
 }
 OUTAGE_PIN = "59ec88f5ab3dc860de61a1853ef8a9efa71e656ad5850ed478232b0e5cf7cf3a"
+OUTAGE_INSTALLED = "b72c75bc465a91f76bed80fd31142ed185ff0b04c42b2646c4821d489c41ac6f"
 SOURCES = {
     "driver": "15786b2b3a59e2e6be532b8e490c0c71d6ea517fc2be8d75c50b2124a686a62c",
     "route": "e13293ad24074253b638295b3a2e558a18bb73ead0fa925b5ce3c73e9ef3034e",
@@ -243,16 +244,25 @@ def main():
         else {FOLDER / (name + ".nisayon.zip"): v for name, v in PINS.items()}
     )
     if args.outage:
-        paths = {FOLDER / "outage.nisayon.zip": OUTAGE_PIN}
+        paths = {
+            FOLDER / "outage.nisayon.zip": OUTAGE_PIN,
+            FOLDER / "outage-installed.nisayon.zip": OUTAGE_INSTALLED,
+        }
     try:
         require(paths, "missing study pins")
         results = [read(path, key) for path, key in paths.items()]
         if not args.archive:
             same(
                 [a["plan"]["phase"] for a in results],
-                ["outage"] if args.outage else list(PINS),
+                ["outage", "outage"] if args.outage else list(PINS),
                 "wrong frame",
             )
+        if args.outage:
+            source, installed = results
+            require(source["plan"]["run_id"] != installed["plan"]["run_id"], "repeated capture")
+            first, second = (a["trials"][0] for a in results)
+            for key in ("task", "hashes"):
+                same(first[key], second[key], "different installed trajectory")
         print(
             json.dumps(
                 results if args.full else list(map(summarize, results)), indent=2, allow_nan=False

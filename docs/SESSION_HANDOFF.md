@@ -1,3 +1,20 @@
+# G1 fallback inputs during a blocked proposal · 14 December 2026
+
+Run `uv run --frozen python -m examples.qualification.actuator_receipt.review --outage`.
+The [source and installed runs](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+reproduced the 180 g guard stop. Preparing a fallback in the serial
+receiver missed 530 and 531. Inline and separate preparation met all
+three deadlines with a live sensor driver. The extra process supplied
+no additional timely fallback. Reusing the first input changed all 29
+torques twice. The comparison does not establish physical actuation.
+
+At 529 the two new calls took 2.499 and 3.053 ms. The old 54.054 ms
+call used no secondary solve and has no corresponding thread CPU clock.
+Its cause remains unknown. Keep the controller unchanged. Next obtain
+target evidence of capture, admission, fallback availability and the
+device latch through an independently observed sender outage. Preserve
+the exposed histories and the separate supervised pad pilot.
+
 # G1 receiver timing and the next release · 14 December 2026
 
 Run `uv run --frozen python -m examples.qualification.actuator_receipt.review`

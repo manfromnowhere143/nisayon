@@ -214,7 +214,8 @@
         "g1-ecrts-deadlines",
         "g1-lossy-networks",
         "g1-adaptive-misses",
-        "receipt-interval-stoc"
+        "receipt-interval-stoc",
+        "outage-thread-time"
       ],
       "comparative_evidence": [
         "Existing temporal_clocks is explicitly unit-rate; new physical fit leaves its historical semantics unchanged.",
@@ -223,7 +224,8 @@
         "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee.",
         "A pending job retains the original command edge. On one observed interruption 3,006,584 ns remained for a 3,047,000 ns call.",
         "An update can occupy the next release even after its own command was skipped. The installed repeat crosses that edge by 144541 ns. The pending budget is conditional on zero further overhead.",
-        "On one host the causal interval crossed 20 ms eleven times. At an assumed 100 ppm, one prior exchange resolved ten, two resolved all eleven. Full history tied the shorter check."
+        "On one host the causal interval crossed 20 ms eleven times. At an assumed 100 ppm, one prior exchange resolved ten, two resolved all eleven. Full history tied the shorter check.",
+        "Charging arrival against the original edge put serial preparation outside two deadlines in both runs. Preparation and reply differ at the first release."
       ],
       "selected_technique": "Exact set-membership affine fit from independently bounded shared-event markers; no extrapolation outside calibration span.",
       "selection_rationale": "Retains all feasible offset/rate pairs, refuses contradictions and avoids epoch-scale float rounding. It is an offline fallback, not a substitute for supported hardware synchronization.",
@@ -275,6 +277,11 @@
           "status": "bounded_local_receiver_reviewed",
           "reference": "docs/experiments/results/actuator-receipt-2026-12-14/verification.json",
           "scope": "Local process receipts, matched imposed service traces and an installed repeat in G1 simulation. No target timing or hardware result."
+        },
+        {
+          "status": "bounded_outage_comparison",
+          "reference": "docs/experiments/results/actuator-receipt-2026-12-14/outage.json",
+          "scope": "Two exposed G1 integrations on one host. One deliberately withheld proposal with continuing sensor supply in each. No physical actuation or target runtime guarantee."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1206,7 +1213,8 @@
         "memory-provenance-cost",
         "memory-longmemos",
         "memory-aml-cycle2",
-        "receipt-ros2-lf"
+        "receipt-ros2-lf",
+        "outage-control-manager"
       ],
       "comparative_evidence": [
         "Existing strict JSON, pinned archives and source-bound handlers are implemented.",
@@ -1217,7 +1225,8 @@
         "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version.",
         "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee.",
         "Contribution memory compares nine primary sources through 3 December. Current layer verifies source-bound case/procedure records and prepares evidence for the existing investigator. 118 related deterministic tests pass; local 25-repeat warm verification median 2.21 ms. No task-level memory benchmark or prospective owner-value advantage is established. Sources and scope: docs/CONTRIBUTION_MEMORY.md.",
-        "Cold review reproduced all 28 G1 simulation records. Two installed repeats matched state and action hashes but recorded two additional late validations."
+        "Cold review reproduced all 28 G1 simulation records. Two installed repeats matched state and action hashes but recorded two additional late validations.",
+        "The installed repeat matched the applied torques, state hashes and all three deadline classifications. CPU times changed."
       ],
       "selected_technique": "Keep the existing append-only qualification evidence and exact-source reproducers; add physical acquisition/calibration metadata and failure prefixes. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Replacing a proven archive format would add migration risk without fixing measurement validity. Environment identity and raw provenance stay separate. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1289,6 +1298,11 @@
           "status": "bounded_local_receiver_reviewed",
           "reference": "docs/experiments/results/actuator-receipt-2026-12-14/verification.json",
           "scope": "Local process receipts, matched imposed service traces and an installed repeat in G1 simulation. No target timing or hardware result."
+        },
+        {
+          "status": "bounded_outage_comparison",
+          "reference": "docs/experiments/results/actuator-receipt-2026-12-14/outage.json",
+          "scope": "Two exposed G1 integrations on one host. One deliberately withheld proposal with continuing sensor supply in each. No physical actuation or target runtime guarantee."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1476,7 +1490,8 @@
         "memory-aml-cycle2",
         "g1-ecrts-deadlines",
         "g1-lossy-networks",
-        "receipt-interval-stoc"
+        "receipt-interval-stoc",
+        "outage-control-manager"
       ],
       "comparative_evidence": [
         "NV-03 retains a fabricated-measurement counterexample inside its trusted-runner boundary.",
@@ -1492,7 +1507,8 @@
         "Contribution memory compares nine primary sources through 3 December. Current layer verifies source-bound case/procedure records and prepares evidence for the existing investigator. 118 related deterministic tests pass; local 25-repeat warm verification median 2.21 ms. No task-level memory benchmark or prospective owner-value advantage is established. Sources and scope: docs/CONTRIBUTION_MEMORY.md.",
         "A separate base installation reproduced the 158-trial report without native dependencies. All 16 repeated trajectories matched. One timing classification changed.",
         "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy.",
-        "Receiver timestamps are bound to command, input, release and epoch. Retrospective intervals never authorize a physical command."
+        "Receiver timestamps are bound to command, input, release and epoch. Retrospective intervals never authorize a physical command.",
+        "Eight altered archives with fresh checksums failed review. Contact, sensor and host clock measurements remain trusted."
       ],
       "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance. Numerics04: Freeze capture source at entry, verify complete assignments and every retained solution, and publish the captured QP corpus with exact byte checks. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises. The excluded first capture exposed late source hashing. Entry-time copies, exact command reconstruction and independent result readback preserve a checkable record without claiming execution authenticity. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1589,6 +1605,11 @@
           "status": "bounded_local_receiver_reviewed",
           "reference": "docs/experiments/results/actuator-receipt-2026-12-14/verification.json",
           "scope": "Local process receipts, matched imposed service traces and an installed repeat in G1 simulation. No target timing or hardware result."
+        },
+        {
+          "status": "bounded_outage_comparison",
+          "reference": "docs/experiments/results/actuator-receipt-2026-12-14/outage.json",
+          "scope": "Two exposed G1 integrations on one host. One deliberately withheld proposal with continuing sensor supply in each. No physical actuation or target runtime guarantee."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1623,7 +1644,8 @@
         "Retriever synchronized event domain: reject nonpositive timestamps, distinct unset state, ROS clock-source initialization, or superdense tags; bounded comparison in retriever-sync-2026-12-06/decisions.json",
         "Existing source search and append-only notes with bounded explicit selection",
         "Learned utility retrieval and curated playbooks (Jetriever/ACE); automatic harness search (Meta-Harness)",
-        "Layered memory/consolidation and independently evaluated relevant/noisy streams (Anthropic/AgentCL/AML)"
+        "Layered memory/consolidation and independently evaluated relevant/noisy streams (Anthropic/AgentCL/AML)",
+        "Serial backup, direct sensor-side calculation or a separate process with its own input feed"
       ],
       "verified_supporting_literature": [
         "ros-control",
@@ -1662,7 +1684,8 @@
         "memory-aml-cycle2",
         "g1-ecrts-deadlines",
         "g1-lossy-networks",
-        "receipt-ros2-lf"
+        "receipt-ros2-lf",
+        "outage-async-control"
       ],
       "comparative_evidence": [
         "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
@@ -1678,7 +1701,8 @@
         "Contribution memory compares nine primary sources through 3 December. Current layer verifies source-bound case/procedure records and prepares evidence for the existing investigator. 118 related deterministic tests pass; local 25-repeat warm verification median 2.21 ms. No task-level memory benchmark or prospective owner-value advantage is established. Sources and scope: docs/CONTRIBUTION_MEMORY.md.",
         "Keeping a pending input completed six of seven exposed continuations with new measured job durations after intervention. Skipping completed three. The histories share inputs.",
         "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy.",
-        "A controller retry recovered one job. Full workload accounting removed one apparent completion. The next attempt depended on freeing the sender by 40 ms."
+        "A controller retry recovered one job. Full workload accounting removed one apparent completion. The next attempt depended on freeing the sender by 40 ms.",
+        "Inline preparation and a separate receiver each met three of three edges twice. One serial receiver met only the first. The task remained unresolved."
       ],
       "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1774,6 +1798,11 @@
           "status": "bounded_local_receiver_reviewed",
           "reference": "docs/experiments/results/actuator-receipt-2026-12-14/verification.json",
           "scope": "Local process receipts, matched imposed service traces and an installed repeat in G1 simulation. No target timing or hardware result."
+        },
+        {
+          "status": "bounded_outage_comparison",
+          "reference": "docs/experiments/results/actuator-receipt-2026-12-14/outage.json",
+          "scope": "Two exposed G1 integrations on one host. One deliberately withheld proposal with continuing sensor supply in each. No physical actuation or target runtime guarantee."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1790,7 +1819,7 @@
         "Measured job time excludes physical capture and actuator transport. The contact study cannot qualify either.",
         "A prepared backup in a logical slot does not establish its availability during an actual outage."
       ],
-      "next_qualification": "Qualify the receiver and fallback under independent sender outages with shared workloads and calibrated clocks."
+      "next_qualification": "Observe sensor availability and actual command latch through a stalled policy on the intended runtime. Prefer inline calculation when the input service remains available."
     },
     {
       "id": "S25",
@@ -1836,7 +1865,8 @@
         "memory-aml-cycle2",
         "g1-ecrts-deadlines",
         "g1-lossy-networks",
-        "receipt-ecrts-age"
+        "receipt-ecrts-age",
+        "outage-thread-time"
       ],
       "comparative_evidence": [
         "10,000-row, seven-column parser median 0.0922730415 s versus 0.2875505 s with equal outcomes.",
@@ -1848,7 +1878,8 @@
         "6 December LeRobot continuation: original 3/7 versus candidate 7/7 regressions; all four constructed source fixtures pass corrected native consumption, with matching PyAV/TorchCodec observations and three detected equal-count MP4 substitutions. Not physical or owner-value evidence.",
         "Contribution memory compares nine primary sources through 3 December. Current layer verifies source-bound case/procedure records and prepares evidence for the existing investigator. 118 related deterministic tests pass; local 25-repeat warm verification median 2.21 ms. No task-level memory benchmark or prospective owner-value advantage is established. Sources and scope: docs/CONTRIBUTION_MEMORY.md.",
         "On this M1 Pro the same estimator update took 528,209 and 800,208 ns with 655,667 ns available. The imposed trajectory reproduced while timing eligibility changed.",
-        "A local policy took 16.78 ms while end-to-end validation took 24.83 ms. Three ordinary misses were already visible at dispatch."
+        "A local policy took 16.78 ms while end-to-end validation took 24.83 ms. Three ordinary misses were already visible at dispatch.",
+        "Release 529 took 2.499 and 3.053 ms on two instrumented calls. Neither reproduced the historical 54.054 ms interval. No secondary solve occurred at 529."
       ],
       "selected_technique": "Use the measured CPU exact parser and affine estimator on the available M1 Pro/16 GiB; keep learned inference backends optional and isolated. Numerics04: Use the measured arm64 CPU configurations for this small sequential QP study; keep GPU and native workspace-reuse alternatives as separate comparisons. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "These scalar validation workloads do not justify GPU transfer/compilation or loss of binary64 support. Choose a learned backend using the real model and capture workload. Dense PIQP median setup-and-solve cost is 0.892 ms on M1 Pro. CUDA-only cuPIQP cannot execute on this host, and large/batched published gains do not rank this workload. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1920,6 +1951,11 @@
           "status": "bounded_local_receiver_reviewed",
           "reference": "docs/experiments/results/actuator-receipt-2026-12-14/verification.json",
           "scope": "Local process receipts, matched imposed service traces and an installed repeat in G1 simulation. No target timing or hardware result."
+        },
+        {
+          "status": "bounded_outage_comparison",
+          "reference": "docs/experiments/results/actuator-receipt-2026-12-14/outage.json",
+          "scope": "Two exposed G1 integrations on one host. One deliberately withheld proposal with continuing sensor supply in each. No physical actuation or target runtime guarantee."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1933,7 +1969,7 @@
         "Measured job time excludes physical capture and actuator transport. The contact study cannot qualify either.",
         "A prepared backup in a logical slot does not establish its availability during an actual outage."
       ],
-      "next_qualification": "Trace dispatch, policy time, validation and physical handoff on target. Profile the 54.05 ms policy call before proposing a faster path."
+      "next_qualification": "Trace policy CPU, dispatch, fallback, validation and latch on the intended runtime. The earlier 54.05 ms sample has no thread clock. Preserve new long calls with scheduling evidence."
     }
   ],
   "assessed_on": "2026-12-14"

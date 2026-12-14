@@ -370,8 +370,14 @@ run leaves the rest of the task unresolved.
 
 The one nanosecond tests the rule in simulation. The [local measurement](docs/experiments/results/actuator-receipt-2026-12-14/WORKLOAD.md)
 put the sender more than 22 ms beyond that boundary. Even an immediate
-reply after validation would have been too late. The next measurement
-needs the intended controller, sensor and delivery path.
+reply after validation would have been too late.
+
+**Could the fallback still see the robot?** I [withheld the proposal](docs/experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+and kept the sensor stream running. The receiving process prepared one
+fallback in time. While it waited, it missed the next two. Computing
+directly at the sensor input met all three deadlines, as did a separate
+process. Both runs ended at the third refusal. Access to a current
+observation preserved the fallback. It could not finish the task.
 
 [Recompute the 28 simulations](#review-receiver-timing) · [Check the timing evidence](examples/qualification/actuator_receipt/README.md)
 
@@ -1026,6 +1032,14 @@ The [comparison](examples/qualification/actuator_receipt/README.md)
 also checks the installed repeat and how much timing history each
 ambiguous receipt needed.
 
+```sh
+uv run --frozen python -m examples.qualification.actuator_receipt.review --outage
+```
+
+This checks the [blocked receiver](docs/experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+and its installed repeat. The `missed_edges` field distinguishes a
+prepared fallback from the reply visible to the caller.
+
 ### Review command timing and controller memory
 
 ```sh
@@ -1155,9 +1169,9 @@ For the G1, the [remaining time](docs/experiments/results/command-delivery-2026-
 after one late job covered the filter update once and fell short on a repeat.
 The [receiver study](docs/experiments/results/actuator-receipt-2026-12-14/README.md)
 locates another limit. I would measure capture, dispatch, validation,
-latch and return on the target, including the time to prepare a fallback
-while the sender is occupied. That would tell me whether a change to
-processing or transport can recover the next release.
+latch and return on the target. The [local outage](docs/experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+kept sensing available. The next test needs an independently observed
+input and actuator latch while the sender cannot make progress.
 
 The [session comparison](docs/experiments/results/verified-prefix-2026-12-14/README.md) reduced
 repeated computation on one machine. The remaining question is whether

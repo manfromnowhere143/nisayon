@@ -1,5 +1,15 @@
 # Engineering progress
 
+## 14 December · the input to the fallback
+
+I [withheld one proposal](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+in the 180 g simulation. The serial receiver prepared one fallback
+in time. It waited while the next two inputs arrived. I compared a
+second process with the same calculation directly at the sensor input.
+Both paths met all three deadlines in the source run and the installed
+repeat. The task still stopped. The next test
+needs evidence that the input stream itself survives the interruption.
+
 ## 14 December · a second deadline
 
 I followed a command beyond the controller. In one ordinary G1 run

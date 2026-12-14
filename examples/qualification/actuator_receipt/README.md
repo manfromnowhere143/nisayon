@@ -107,3 +107,32 @@ bounded proposal. It does not recompute the controller's optimization.
 The [audit](audit.py) independently checks matching bytes, timing and
 the original G1 predicates. The [schedule reader](schedule_review.py)
 checks the charged histories without importing the producer.
+
+## Block a proposal
+
+Use the [native setup above](#execute-a-local-pair). The outage test
+also requires the pinned smoke, stall and workload archives. Use a new
+output directory for each acquisition.
+
+```sh
+"$PY" -m "$LAB.outage" "$OUT/outage"
+"$PY" -m "$LAB.export" "$OUT/outage" "$OUT/outage.nisayon.zip" > "$OUT/outage.json"
+PIN="$("$PY" -c 'import json,sys;print(json.load(open(sys.argv[1]))["sha256"])' "$OUT/outage.json")"
+uv run --frozen python -m "$LAB.review" --archive "$OUT/outage.nisayon.zip" --sha256 "$PIN"
+```
+
+For the [retained comparison](../../../docs/experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+use the base environment alone.
+
+```sh
+uv run --frozen python -m examples.qualification.actuator_receipt.review --outage
+```
+
+Read the source run first and the installed repeat second. In
+`missed_edges`, `serial` and `separate` concern preparation in the
+receiving process. The corresponding `_seen` entries require a reply
+back at the caller. The inline computation runs on the sensor input.
+All three use fixed deadlines. The 180 g trajectory finishes unresolved.
+Every run remains development evidence. Live host measurements can vary.
+The [probe](outage.py) needs POSIX sockets, child processes and the
+Python thread CPU clock. It has no hardware output.

@@ -21,6 +21,11 @@ The [two-process example](../examples/qualification/actuator_receipt/README.md)
 checks both the output chosen and the next release that could start.
 A socket receipt cannot establish a physical actuator response.
 
+The [outage check](../examples/qualification/actuator_receipt/README.md#block-a-proposal)
+compares a serial receiver, a separate process and direct calculation
+on a live simulated sensor stream. It keeps each release deadline fixed
+when a new reading arrives late.
+
 ## Review a command deadline
 
 Use [CommandClock and PendingClock](../examples/qualification/command_delivery/README.md#use-the-command-clocks)

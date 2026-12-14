@@ -1,0 +1,283 @@
+{
+  "question": "Was the bounded fallback available during a missing proposal?",
+  "scope": "Exposed 180 g reset. One new native integration and one installed repeat. Shared local monotonic clock. The simulated supervisor supplied the actual torques. No physical lapse or target timing measurement.",
+  "parent": "eef463dbd36cd1dcc5c9345ec194896ea6a94296",
+  "decision": "4e550e150c5e953286aa40413853b4b0303531bb",
+  "read": "uv run --frozen python -m examples.qualification.actuator_receipt.review --outage --full",
+  "recipe": "../../../../examples/qualification/actuator_receipt/README.md#block-a-proposal",
+  "host": "macOS 14.4 arm64, Apple M1 Pro, CPython 3.12.13, one BLAS thread",
+  "dependencies": {
+    "adapter": "11d6db1892250de13c04b9abd7879e8e46bc54017b9d49a0d6542901d889515d",
+    "brain": "1737e55552679a243ab2f19f52539c147f3fe8fed91280bb0710dd6f843e0620",
+    "mujoco": "3.3.2",
+    "numpy": "1.26.4",
+    "osqp": "1.0.4",
+    "platform": "macOS-14.4-arm64-arm-64bit",
+    "python": "3.12.13",
+    "scipy": "1.13.1",
+    "piqp": "0.8.1"
+  },
+  "wheel": {
+    "source": "eef463dbd36cd1dcc5c9345ec194896ea6a94296",
+    "sha256": "8cfb9f3c2e4728cce8b5b20aca610368d9ebb08dba1c9ae893cfeba97cc9f336",
+    "scope": "Local build of public source, no SDK change during this follow-up. Example and locked native dependencies supplied separately."
+  },
+  "cost": "Shell time encloses acquisition. Acquisition encloses setup and trial. Trial includes supervisor, controller and communication. Do not add these times. Peer CPU is separate. Human effort, device costs and model charges unknown.",
+  "captures": [
+    {
+      "archive": "outage.nisayon.zip",
+      "source": "86ae82aca78cd3ad915726f1036cb6a83f166e86",
+      "attempt": "0791666f2398356bff56b7ffc93dafcd03a1c75678f0dbd228d1ab9ef372f31a",
+      "shell_wall_s": 6.54,
+      "acquisition_ns": 6120628542,
+      "native_cost": {
+        "cpu_ns": 5041863000,
+        "guard_ticks": 16,
+        "host_misses": 0,
+        "inspect_ns": 0,
+        "park_ns": 0,
+        "setup_ns": 782863833,
+        "task_ns": 4470120583,
+        "terminal_repeats": 3,
+        "total_ns": 5252984416
+      },
+      "peer_processes": {
+        "wall_ns": 5421707625,
+        "setup_ns": 121619791,
+        "peers": {
+          "80c450d4bdbc51c27f3f713beffe674a0d4b09980999f5c7942a7c8ae2b308a9": {
+            "count": 532,
+            "cpu_ns": 121771000,
+            "pid": 10832
+          },
+          "b57c8984a6a1df26a437c7f18613967856cc08e73007b883d4c9f7543101ad68": {
+            "count": 532,
+            "cpu_ns": 142533000,
+            "pid": 10831
+          }
+        }
+      },
+      "profile": {
+        "calls": 529,
+        "last": {
+          "release": 529,
+          "wall_ns": 2499291,
+          "thread_ns": 2492167
+        },
+        "longest": {
+          "release": 347,
+          "wall_ns": 11572375,
+          "thread_ns": 10893875
+        },
+        "elapsed_ns": 1740638581,
+        "thread_ns": 1724760617,
+        "over_period": []
+      },
+      "window": {
+        "proposal_withheld_ns": 67848959,
+        "observations": [
+          {
+            "release": 528,
+            "arrival_ns": 0,
+            "inline_ns": 9208,
+            "serial_ns": 260250,
+            "serial_seen_ns": 3250875,
+            "separate_ns": 219667,
+            "separate_seen_ns": 276417
+          },
+          {
+            "release": 529,
+            "arrival_ns": 0,
+            "inline_ns": 9584,
+            "serial_ns": 230959,
+            "serial_seen_ns": 68284750,
+            "separate_ns": 199667,
+            "separate_seen_ns": 253959
+          },
+          {
+            "release": 530,
+            "arrival_ns": 3059542,
+            "inline_ns": 3083125,
+            "serial_ns": 48432250,
+            "serial_seen_ns": 48515209,
+            "separate_ns": 3344042,
+            "separate_seen_ns": 3420334
+          },
+          {
+            "release": 531,
+            "arrival_ns": 2807584,
+            "inline_ns": 2839000,
+            "serial_ns": 28637459,
+            "serial_seen_ns": 28695042,
+            "separate_ns": 3116209,
+            "separate_seen_ns": 3195417
+          }
+        ],
+        "missed_edges": {
+          "inline": [],
+          "serial": [
+            530,
+            531
+          ],
+          "serial_seen": [
+            529,
+            530,
+            531
+          ],
+          "separate": [],
+          "separate_seen": []
+        },
+        "stale_velocity_changed_axes": [
+          29,
+          29
+        ]
+      },
+      "peak_abs_stale_delta_Nm": [
+        0.024945414544749134,
+        0.33185350810891184
+      ],
+      "sha256": "59ec88f5ab3dc860de61a1853ef8a9efa71e656ad5850ed478232b0e5cf7cf3a",
+      "bytes": 322467,
+      "export_ns": 850857208,
+      "review_ns": 805711875
+    },
+    {
+      "archive": "outage-installed.nisayon.zip",
+      "source": "141255fac6099bc1385494d7d41b20a4461867d5",
+      "attempt": "0e3837a543f08d80fe0b2f3fa7c9c81601135f255db0690277d398a95261bf2e",
+      "shell_wall_s": 21.3,
+      "acquisition_ns": 6252724417,
+      "native_cost": {
+        "cpu_ns": 5041145000,
+        "guard_ticks": 16,
+        "host_misses": 0,
+        "inspect_ns": 0,
+        "park_ns": 0,
+        "setup_ns": 758260333,
+        "task_ns": 4475093833,
+        "terminal_repeats": 3,
+        "total_ns": 5233354166
+      },
+      "peer_processes": {
+        "wall_ns": 5509329375,
+        "setup_ns": 226087875,
+        "peers": {
+          "dff3dc23356cdb242ebbcd0337190f58d5407cedb5906ca65347ac6301cb932c": {
+            "count": 532,
+            "cpu_ns": 165143000,
+            "pid": 16984
+          },
+          "ed52a55dc85adf9bd5298663a229ea6df194e377a73e04d1229170c9f4b8cdcb": {
+            "count": 532,
+            "cpu_ns": 196035000,
+            "pid": 16954
+          }
+        }
+      },
+      "profile": {
+        "calls": 529,
+        "last": {
+          "release": 529,
+          "wall_ns": 3053125,
+          "thread_ns": 3041500
+        },
+        "longest": {
+          "release": 374,
+          "wall_ns": 11022167,
+          "thread_ns": 10852208
+        },
+        "elapsed_ns": 1734800350,
+        "thread_ns": 1721949469,
+        "over_period": []
+      },
+      "window": {
+        "proposal_withheld_ns": 67822958,
+        "observations": [
+          {
+            "release": 528,
+            "arrival_ns": 0,
+            "inline_ns": 9375,
+            "serial_ns": 268541,
+            "serial_seen_ns": 3384666,
+            "separate_ns": 266916,
+            "separate_seen_ns": 327083
+          },
+          {
+            "release": 529,
+            "arrival_ns": 0,
+            "inline_ns": 16041,
+            "serial_ns": 270458,
+            "serial_seen_ns": 68129041,
+            "separate_ns": 294791,
+            "separate_seen_ns": 367541
+          },
+          {
+            "release": 530,
+            "arrival_ns": 2877750,
+            "inline_ns": 2903625,
+            "serial_ns": 48241875,
+            "serial_seen_ns": 48292375,
+            "separate_ns": 3170333,
+            "separate_seen_ns": 3261291
+          },
+          {
+            "release": 531,
+            "arrival_ns": 2862833,
+            "inline_ns": 2893125,
+            "serial_ns": 28405333,
+            "serial_seen_ns": 28468125,
+            "separate_ns": 3171083,
+            "separate_seen_ns": 3269666
+          }
+        ],
+        "missed_edges": {
+          "inline": [],
+          "serial": [
+            530,
+            531
+          ],
+          "serial_seen": [
+            529,
+            530,
+            531
+          ],
+          "separate": [],
+          "separate_seen": []
+        },
+        "stale_velocity_changed_axes": [
+          29,
+          29
+        ]
+      },
+      "peak_abs_stale_delta_Nm": [
+        0.024945414544749134,
+        0.33185350810891184
+      ],
+      "sha256": "b72c75bc465a91f76bed80fd31142ed185ff0b04c42b2646c4821d489c41ac6f",
+      "bytes": 322309,
+      "export_ns": 825968916,
+      "review_ns": 806889917
+    }
+  ],
+  "reader_without_producer": true,
+  "combined_report_sha256": "420e261af1449ae62d24304893ea633db4b995cd8865fc942bfa91940bcff2f5",
+  "historical_report_sha256": "f9b055c5bf8b47dc5def3fdce62eeb0589bafb3f810e00fde6441d77c804a965",
+  "historical_clock_comparison_sha256": "6b866a77436bcae5104a723af484ddfa7c03ca463ad54eb5a9c96631e2e4af48",
+  "matched_task": "unresolved at 532 intervals, three consecutive refusals. Source and installed matched original workload/3.",
+  "checks": {
+    "focused": 128,
+    "mutated_archives": 8,
+    "edge_controls": 2,
+    "source_files_per_archive": 11,
+    "raw_members_per_archive": 4,
+    "invalid_pin_exit": 1,
+    "incompatible_options_exit": 2,
+    "final_outage_tests": 13,
+    "register_tests": 25,
+    "positive_repacked_control": true,
+    "scope": "The initial 128 focused cases included 11 outage tests. The final 13 outage tests require each rejection reason, a valid repack and review of the installed pair. Counts overlap."
+  },
+  "fresh_confirmation": false,
+  "hardware": false,
+  "controller_promoted": false
+}
