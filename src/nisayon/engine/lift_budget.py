@@ -299,7 +299,7 @@ def review(folder: Path, *, expected_sha256: str):
             "wrong budget archive or amendment",
         )
         saved = decode_json(files.pop("assessment.json"))
-        binding = decode_json(files.pop("parent.json"))
+        binding = decode_json(files.pop("evidence/parent.json"))
         parent = binding["sha256"]
         _same(binding, {"sha256": parent}, "unexpected parent fields")
         result = assess(folder, files, parent)

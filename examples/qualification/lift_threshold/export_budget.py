@@ -17,7 +17,7 @@ def main():
     args = p.parse_args()
     data = inputs(args.source.resolve())
     report = lb.assess(args.folder, data, args.parent_sha256)
-    data["parent.json"] = canonical_bytes({"sha256": args.parent_sha256})
+    data["evidence/parent.json"] = canonical_bytes({"sha256": args.parent_sha256})
     path = args.folder / "quota.nisayon.zip"
     with path.open("xb") as f:
         f.write(archive(data, report, lb.CHALLENGE, lb.SCHEMA))

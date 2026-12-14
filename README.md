@@ -508,6 +508,23 @@ apply to this simulated panel and a hypothetical error in normalized
 command units. I checked both sides of the second bound with 71 direct
 runs, including the controls.
 
+I then froze a rule learned on 32 new resets and tried it on another
+32. It sent **67 fewer updates**, completed 31 lifts against 30 for
+always sending, and delayed no lift both completed. I rejected it.
+The one remaining miss was also part of the task.
+
+Could a better choice have saved it? On that reset, alternating
+commands lifted the cube in 47 calls. On a nearby reset, alternation
+took 44 calls where only 43 were allowed. If the copied coordinate
+can be wrong by **20387/8388608** normalized units (about 0.00243), those two
+resets can give the same reading. Among the five settings tested,
+they require incompatible choices. The [two-pair calculation](docs/experiments/results/lift-sender-2026-12-14/README.md)
+shows exactly when a second violation becomes unavoidable. I derived
+it after the test. These are simulated lifts and an imposed error
+model.
+
+![The first two pairs that require opposite choices. At the first midpoint one violation becomes unavoidable, and at the second midpoint two do.](docs/experiments/results/lift-sender-2026-12-14/pairs.svg)
+
 [Review the evidence without the policy or simulator](examples/qualification/lift_threshold/README.md)
 
 ## When the reference moves
@@ -611,6 +628,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · what survives the next resets?**
+The [0.3.0rc4 source candidate](docs/experiments/results/lift-sender-2026-12-14/README.md)
+checks a frozen rule on the next 32 simulated lifts. The same reader
+separates a wrong choice from an observation that could never decide
+between two required actions. The v0.2.0 release predates this path.
 
 **14 December · which settings can a failed run rule out?**
 The [0.3.0rc3 source candidate](examples/qualification/lift_threshold/README.md)
