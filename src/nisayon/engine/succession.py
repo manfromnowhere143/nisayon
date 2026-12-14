@@ -12,6 +12,7 @@ import re
 import tempfile
 import time
 import uuid
+from copy import deepcopy
 from pathlib import Path
 
 from nisayon.qualification.bundle import MAX_FILE_BYTES, MAX_PAYLOAD_BYTES, _pack, _sha
@@ -62,8 +63,72 @@ def _receipts(root):
     return files
 
 
-def _open(root):
-    ledger = replay(_receipts(root))
+class CampaignSession(os.PathLike):
+    """Use in place of a campaign path to reuse a verified prefix in this process.
+
+    Keep one handle per local store. Every call still reads the numbered files.
+    An independent checkpoint is still needed to reject a valid older history.
+    Start a new handle for cold replay. Export always verifies the full history.
+    """
+
+    def __init__(self, directory):
+        self._directory = Path(directory).absolute()
+        self.__verified = None
+
+    def __fspath__(self):
+        return os.fspath(self._directory)
+
+    def __str__(self):
+        return os.fspath(self)
+
+    def __reduce__(self):
+        # Never deserialize a claim to have verified earlier evidence.
+        return type(self), (self._directory,)
+
+    def _read(self, root):
+        files = _receipts(root)
+        saved = self.__verified
+        if saved is not None:
+            pid, prefix, state = saved
+            if (
+                pid == os.getpid()
+                and len(prefix) <= len(files) <= 4094
+                and all(files.get(name) == data for name, data in prefix.items())
+            ):
+                # Revalidate the root even on a hit. Its dependencies include
+                # the current evaluator, decoder, requirements and archive reader.
+                replay({"0000.json": files["0000.json"]})
+                if len(files) == len(prefix):
+                    return deepcopy(state)
+                # Keep the pinned v1 reader intact. Only the envelope checks
+                # for new events are repeated here. Ledger owns all semantics.
+                ledger = deepcopy(state)
+                for i in range(len(prefix), len(files)):
+                    data = files.get(f"{i:04d}.json")
+                    if data is None:
+                        raise ValueError("missing or unexpected receipt")
+                    event = decode_json(data)
+                    if data != canonical_bytes(event) + b"\n":
+                        raise ValueError("receipt encoding")
+                    ledger.consume(event)
+                self.__verified = (pid, files, deepcopy(ledger))
+                return ledger
+
+        # A changed prefix may represent another valid history. Apply exactly
+        # the ordinary reader and let the caller's pin decide applicability.
+        ledger = replay(files)
+        self.__verified = (os.getpid(), files, deepcopy(ledger))
+        return ledger
+
+
+def _read(root, directory):
+    if type(directory) is CampaignSession:
+        return directory._read(root)
+    return replay(_receipts(root))
+
+
+def _open(root, directory):
+    ledger = _read(root, directory)
     same(slider_native.bindings(), ledger.plan["bindings"], "runtime or producer changed")
     return ledger
 
@@ -105,7 +170,7 @@ def create_campaign(directory, baseline, *, panels, known_mm_s):
 
 def inspect_campaign(directory, *, since=None):
     """Read a committed prefix without execution. An optional older pin must be ancestral."""
-    ledger = replay(_receipts(_store(directory)))
+    ledger = _read(_store(directory), directory)
     if since is not None and since not in ledger.history:
         raise ValueError("expected checkpoint missing from ancestry")
     return ledger.report()
@@ -121,7 +186,7 @@ def enroll(directory, candidate, *, expected_checkpoint, expected_parent):
         "config": digest(candidate),
     }
     with _attempt(root, "enroll", request) as attempt:
-        ledger = _open(root)
+        ledger = _open(root, directory)
         if ledger.tip != expected_checkpoint or ledger.head != expected_parent:
             # Historical retries identify the original receipt, never a new stage.
             for stage in [*ledger.stages, ledger.stage]:
@@ -170,7 +235,7 @@ def resume(directory, enrollment, *, max_trials=None, since=None):
     with _attempt(
         root, "resume", {"enrollment": enrollment, "limit": max_trials, "since": since}
     ) as attempt:
-        ledger = _open(root)
+        ledger = _open(root, directory)
         if since is not None and since not in ledger.history:
             raise DeclarationConflict("expected checkpoint missing from ancestry")
         if enrollment is None or ledger.enrollment != enrollment:
@@ -193,7 +258,7 @@ def resume(directory, enrollment, *, max_trials=None, since=None):
             _append(root, ledger, "result", _run_trial(ledger))
             completed += 1
         # Derive promotion from the actual committed evidence, never an in-memory vote.
-        verified = _open(root)
+        verified = _open(root, directory)
         same(verified.tip, ledger.tip, "receipt history changed during execution")
         _append(root, verified, "decision", verified.decision())
         return verified.report()
