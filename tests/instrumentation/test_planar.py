@@ -4,22 +4,14 @@ from copy import deepcopy
 from fractions import Fraction
 from hashlib import sha256
 from itertools import combinations, permutations, product
-from pathlib import Path
 from random import Random
 
 import pytest
 
+from examples.qualification.planar_reference import conventional
 from nisayon.engine.io import canonical_bytes, decode_json, digest
 from nisayon.instrumentation import _disks, planar
 from nisayon.instrumentation.__main__ import main
-
-
-@pytest.fixture
-def conventional(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2]))
-    from examples.qualification.planar_reference import conventional
-
-    return conventional
 
 
 def packet(points, shared=6, tolerance=5, local=None):
@@ -102,7 +94,7 @@ def test_one_missing_trial_cannot_hide_a_conflict_or_supply_support():
     assert audit(block)["status"] == "unresolved"
 
 
-def test_equality_and_realizable_are_distinct(conventional):
+def test_equality_and_realizable_are_distinct():
     # Maximum over all translations and local errors is exactly seven.
     assert audit(packet([(3, 4)], 1, 7, [1]))["status"] == "within_declared_bounds"
     # Same vector, only the best-case error is within the limit.
@@ -125,7 +117,7 @@ def test_rounding_cannot_hide_a_strict_excess():
     assert audit(packet([(-h, 0), (h, 0)], h, h))["status"] == "unresolved"
 
 
-def test_all_small_triples_against_circle_intersections(conventional):
+def test_all_small_triples_against_circle_intersections():
     # 1,140 triples, including coincident centers and point disks.
     family = [(*c, r) for c, r in product([(0, 0), (1, 0), (2, 0), (0, 2), (2, 2)], range(4))]
     for selected in combinations(family, 3):
@@ -134,7 +126,7 @@ def test_all_small_triples_against_circle_intersections(conventional):
         assert cert["feasible"] == conventional.intersection(selected)[1]
 
 
-def test_exact_small_heterogeneous_blocks_and_relaxation(conventional):
+def test_exact_small_heterogeneous_blocks_and_relaxation():
     generator = Random(149)
     for _ in range(220):
         n = generator.randrange(1, 11)
@@ -322,7 +314,7 @@ def test_positive_and_negative_equal_power_centers():
     assert r["unrestricted"]["minimum_power"]["numerator"] == 0
 
 
-def test_retained_three_corner_conflict_and_measured_boundary(conventional):
+def test_retained_three_corner_conflict_and_measured_boundary():
     from examples.qualification.planar_reference.sensitivity import thresholds
     from examples.qualification.planar_reference.study import RESULTS
 
