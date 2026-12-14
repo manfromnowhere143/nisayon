@@ -64,11 +64,15 @@ def _context(identity):
         {"python", "platform", "implementation", "machine", "boundary", "packages"},
     )
     _require(isinstance(deps["packages"], list), "missing package identities")
+    for field in ("python", "platform", "implementation", "machine", "boundary"):
+        _require(isinstance(deps[field], str) and deps[field].strip(), "missing runtime identity")
     packages = {}
     for row in deps["packages"]:
         fields(row, {"name", "version", "installed_record_sha256"})
         k = row["name"]
         _require(isinstance(k, str) and k not in packages, "invalid package record")
+        _pin(row["installed_record_sha256"])
+        _require(isinstance(row["version"], str) and row["version"], "missing package version")
         packages[k] = row["version"]
     for k, v in {
         "mujoco": "3.2.7",

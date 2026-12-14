@@ -5,6 +5,7 @@ the engine's closed intervals. This script has the same path assumptions.
 It does not validate archive provenance or call any simulator.
 """
 
+import itertools
 import struct
 
 
@@ -77,16 +78,17 @@ def primary(records):
     return len(starts), len(choices), min(choices, default=None)
 
 
-def exclusion(records):
+def exclusion(records, extra=(), *, allow_delay=False):
     """Cover each connected component by a shortest chain of overlapping intervals."""
     baseline = {r["seed"]: trace(r) for r in records if r["mode"] == "always"}
     bad = {}
-    for r in records:
+    for r, prefix in itertools.chain(((r, "") for r in records), ((r, "delay-") for r in extra)):
         if r["mode"] in ("always", "endpoint"):
             continue
         a = trace(r)
-        if not _admissible(a, baseline[r["seed"]]):
-            name = str(r["order"]) if r["mode"] == "cover" else f"{r['seed']}-{r['mode']}"
+        b = baseline[r["seed"]]
+        if not a[2] or a[4] > b[4] or (not allow_delay and a[3] > b[3]):
+            name = prefix + str(r["order"]) if r["mode"] == "cover" else f"{r['seed']}-{r['mode']}"
             bad[name] = (_float(a[0]), _float(a[1] - 1))
 
     gaps = []
