@@ -1,3 +1,3 @@
 """Nisayon's local engineering tools. Product experiments are a separate layer."""
 
-__version__ = "0.3.0rc1"
+__version__ = "0.3.0rc2"

@@ -141,7 +141,8 @@ uses declared checks. [Captured measurements](docs/engineering/PHYSICAL_INTERFAC
 can supply inputs when their validity conditions hold. The serving study
 reconstructs its assigned inputs using a protocol-specific reader. The
 [camera comparison](experiments/camera_calibration01/README.md) retains image
-fits and pose hypotheses with metric qualification unresolved. The
+fits and pose hypotheses with metric qualification unresolved. I used
+those fits to ask [whether one offset can explain every reading](#can-one-offset-explain-every-reading). The
 [predictive analysis](docs/EDPI_PREDICTIVE.md) bounds loss and regret on
 supplied scenarios. Its integration with a predictor remains proposed.
 The browser exposes selected records for inspection. Native episode capture,
@@ -438,6 +439,30 @@ required timing and coverage.
 
 [Inspect the clock boundary and all 11 additional simulations](docs/experiments/results/g1-observation-2026-12-14/README.md)
 
+## Can one offset explain every reading?
+
+If a reference is slightly misplaced, its error affects every reading
+made against it. How much of a failure could that explain?
+
+I returned to the [camera images](experiments/camera_calibration01/README.md)
+and kept the original fits. At a half-pixel limit, considering each corner
+separately ruled out 12 of 39 image and model combinations. Requiring
+one translation for the entire image ruled out 27. **Checking pairs gave
+the same answers** at both limits I had chosen.
+
+I then checked where the simpler rule stops working. In the example below,
+every pair of the 54 corners admits a translation at 0.54 pixels.
+Corners 44, 13 and 20 together rule out any single translation.
+
+![Three possible offset regions overlap in pairs but have no common point.](docs/experiments/results/planar-reference-2026-12-14/translation.svg)
+
+The [reader](examples/qualification/planar_reference/README.md) returns
+the three readings and a proof another engineer can check without
+running the search. The [study](docs/experiments/results/planar-reference-2026-12-14/README.md) explains
+why the result can change with just 0.016 pixels of additional local
+uncertainty. These are pixel residuals. The experiment leaves physical
+placement accuracy open.
+
 ## When the reference moves
 
 The conveyor example tests two changes together. The slider tests a
@@ -538,6 +563,11 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · one reference across many readings.**
+The [0.3.0rc2 source candidate](examples/qualification/planar_reference/README.md)
+adds a [checkable planar measurement decision](#can-one-offset-explain-every-reading).
+An ordinary disk intersection calculation agreed on all 96 comparisons.
 
 **14 December · how precisely must the drive be observed?**
 I added a [portable observation review](examples/qualification/g1_observation/README.md)

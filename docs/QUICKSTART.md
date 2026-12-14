@@ -20,7 +20,14 @@ the release's retained installation check uses 3.12. The immutable
 also remains available. Current-source extensions follow the release walkthrough;
 the wheel does not contain those newer commands.
 
-## Try applied-drive review from 0.3.0rc1 source
+## Check one calibration assumption from 0.3.0rc2 source
+
+The [planar walkthrough](../examples/qualification/planar_reference/README.md)
+checks an image where every pair of residuals can fit but the entire
+block cannot. The supplied proof returns `violated` and exits 1 as
+expected. Review runs offline without a camera or simulator.
+
+## Try applied-drive review introduced in 0.3.0rc1
 
 The [six-record walkthrough](../examples/qualification/g1_observation/README.md)
 builds the candidate, installs it outside Git and checks a simulated

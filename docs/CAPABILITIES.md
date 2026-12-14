@@ -4,6 +4,11 @@
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
+Use [planar review](../examples/qualification/planar_reference/README.md)
+in 0.3.0rc2 to test whether a single uncertain translation can explain a
+block of readings. A recipient can check the result from the pinned input
+and a short proof. The caller supplies the measurement model and bounds.
+
 To [review a measured drive record](../examples/qualification/g1_observation/README.md),
 use `nisayon.instrumentation.drive` from 0.3.0rc1. A pinned portable
 packet keeps the captured bytes, clock contract and context-specific

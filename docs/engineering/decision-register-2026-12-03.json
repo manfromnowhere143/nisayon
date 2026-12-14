@@ -314,7 +314,7 @@
     {
       "id": "S06",
       "subsystem": "Camera calibration and physical metrology",
-      "reviewed_on": "2026-12-05",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "Traceable calibration target and distortion-aware geometric calibration",
         "GeoCalib learned/geometric single-image inference",
@@ -326,7 +326,9 @@
         "VeriCalib structured precision/detectability for LiDAR-camera acceptance",
         "SyncHeC joint hand-eye and temporal fitting; noncommercial source license",
         "Calibration Wizard guided acquisition and conventional full recalibration",
-        "MEMS-HEC pooled multi-scale hand-eye estimation with observability and conditional optimality checks"
+        "MEMS-HEC pooled multi-scale hand-eye estimation with observability and conditional optimality checks",
+        "Exact circle intersections and a pairwise overlap check on the same bounded readings",
+        "Sampled pose sets and calibrated keypoint sets for richer pose problems"
       ],
       "verified_supporting_literature": [
         "gum",
@@ -353,7 +355,13 @@
         "calibration-3d-targets",
         "wideangle-evaluation",
         "teso-pending",
-        "mems-hec-2026"
+        "mems-hec-2026",
+        "planar-weighted",
+        "planar-guard",
+        "planar-disk",
+        "planar-closure",
+        "planar-purse",
+        "planar-cgal"
       ],
       "comparative_evidence": [
         "GeoCalib provides CPU inference; LiteCalib v1 is dated 26 November 2026.",
@@ -362,17 +370,26 @@
         "CameraCalibration01: 13 assigned public images, 12 detections, 27 fits, 216 audited planar validation hypotheses. OpenCV 4.14/5.0 and mrcal rational projections agree; spline fits better in training but worse on held-out images in this configuration.",
         "All successful central fits preserve projection under a common 1.02 scale change. Missing independent metric references leave all 27 metric verdicts unresolved.",
         "Direct prior art includes calibration acceptance, active capture and task/ray-space metrics. No originality or global superiority claim.",
-        "5 December bounded refresh: MEMS-HEC Table III separates pooled-model gains from solver certification; an appropriately initialized local solver matches its reported errors. Exact-data observability and numerical optimality do not establish physical measurement validity. No backend promoted."
+        "5 December bounded refresh: MEMS-HEC Table III separates pooled-model gains from solver certification; an appropriately initialized local solver matches its reported errors. Exact-data observability and numerical optimality do not establish physical measurement validity. No backend promoted.",
+        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks."
       ],
-      "selected_technique": "Task-specific calibration qualification through existing evidence interfaces. Compare Brown/rational geometric fits and mrcal uncertainty/flexible models; use independently measured scale/workspace/timing references. Learned models remain replaceable candidates.",
-      "selection_rationale": "Local development comparison supports an executable modest baseline and reveals overfitting/scale ambiguity; it does not select Braude optics or qualify a physical camera. Preserve modern learned/generic alternatives for the actual lens and task distribution.",
+      "selected_technique": "Task-specific calibration qualification through existing evidence interfaces. Compare Brown/rational geometric fits and mrcal uncertainty/flexible models; use independently measured scale/workspace/timing references. Learned models remain replaceable candidates. For a fixed planar frame use rational power distances with directly checkable support weights.",
+      "selection_rationale": "Local development comparison supports an executable modest baseline and reveals overfitting/scale ambiguity; it does not select Braude optics or qualify a physical camera. Preserve modern learned/generic alternatives for the actual lens and task distribution. The support gives a lower bound an offline reader can verify without invoking the search.",
       "implementation_status": "retained_implementation",
       "implementation_paths": [
         "src/nisayon/instrumentation/measurement.py",
         "src/nisayon/instrumentation/repeatability.py",
         "experiments/camera_calibration01/geometry.py",
         "experiments/camera_calibration01/backends.py",
-        "experiments/camera_calibration01/verify.py"
+        "experiments/camera_calibration01/verify.py",
+        "src/nisayon/instrumentation/_disks.py",
+        "src/nisayon/instrumentation/planar.py",
+        "src/nisayon/instrumentation/__main__.py",
+        "tests/instrumentation/test_planar.py",
+        "examples/qualification/planar_reference/conventional.py",
+        "examples/qualification/planar_reference/sensitivity.py",
+        "examples/qualification/planar_reference/study.py",
+        "examples/qualification/planar_reference/witness.py"
       ],
       "verification_results": [
         {
@@ -394,6 +411,11 @@
           "status": "passed_bounded_software_controls",
           "reference": "experiments/camera_calibration01/evidence/camera-controls.xml",
           "scope": "34 constructed and retained-packet controls; physical-reference validity remains a premise."
+        },
+        {
+          "status": "bounded_planar_reference",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/README.md",
+          "scope": "Retained camera projections and constructed geometry tests. Shared translation, finite hard bounds and image-plane units only."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -404,7 +426,8 @@
         "Braude camera/lens/settings and independent metric references remain unverified; public sample images are not Braude evidence.",
         "OpenCV 5.1 wheel incompatible with host; mrcal 2.5.3 not built. Tested mrcal wheel uses explicit headless GUI exclusion. Learned, generic noncentral and hand-eye methods not executed.",
         "Fixed common detections with no outlier rejection do not benchmark the strongest complete acquisition/filtering pipelines. No statistical significance or population ranking from 12 images.",
-        "MEMS-HEC author implementation, uncertain kinematics, acquisition cost and task-specific physical comparison remain unverified. Roadmap review retains actual-camera and independent-reference gates."
+        "MEMS-HEC author implementation, uncertain kinematics, acquisition cost and task-specific physical comparison remain unverified. Roadmap review retains actual-camera and independent-reference gates.",
+        "The assumed shared translation and local bounds require measurement. No physical camera control, independent evaluation or owner cost comparison."
       ],
       "next_qualification": "Specify actual gripper-relative measurand, camera/optics/clock and target uncertainty; compare competent methods on fresh independently measured workspace checks, then test selective requalification against full requalification for one declared change."
     },
@@ -929,11 +952,13 @@
     {
       "id": "S17",
       "subsystem": "Uncertainty quantification",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "GUM covariance propagation / Monte Carlo for nonlinear measurements",
         "Bounded interval/set-membership inference",
-        "Conformal calibration and time-uniform statistical intervals"
+        "Conformal calibration and time-uniform statistical intervals",
+        "Exact circle intersections and a pairwise overlap check on the same bounded readings",
+        "Sampled pose sets and calibrated keypoint sets for richer pose problems"
       ],
       "verified_supporting_literature": [
         "gum",
@@ -945,23 +970,38 @@
         "edpi-world-models-lie",
         "nist-measurement-control",
         "gum-introduction",
-        "gum-amendment-2026"
+        "gum-amendment-2026",
+        "planar-weighted",
+        "planar-guard",
+        "planar-disk",
+        "planar-closure",
+        "planar-purse",
+        "planar-cgal"
       ],
       "comparative_evidence": [
         "New clock fit retains feasible rate/offset sets; measured-limit checks use exact represented endpoint comparisons.",
         "GUM nonlinear propagation and modern conformal alternatives require distributions/calibration data not supplied here.",
         "Conformal assumptions and source/theorem gaps were inspected. Conditional finite bounds explicitly retain unestablished coverage; no hardware confidence bound is inferred.",
-        "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs."
+        "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs.",
+        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks."
       ],
-      "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate.",
-      "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them.",
+      "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate. For a fixed planar frame use rational power distances with directly checkable support weights.",
+      "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them. The support gives a lower bound an offline reader can verify without invoking the search.",
       "implementation_status": "software_verified",
       "implementation_paths": [
         "src/nisayon/instrumentation/clocks.py",
         "src/nisayon/instrumentation/measurement.py",
         "src/nisayon/qualification/measurements.py",
         "src/nisayon/engine/predictive.py",
-        "src/nisayon/instrumentation/repeatability.py"
+        "src/nisayon/instrumentation/repeatability.py",
+        "src/nisayon/instrumentation/_disks.py",
+        "src/nisayon/instrumentation/planar.py",
+        "src/nisayon/instrumentation/__main__.py",
+        "tests/instrumentation/test_planar.py",
+        "examples/qualification/planar_reference/conventional.py",
+        "examples/qualification/planar_reference/sensitivity.py",
+        "examples/qualification/planar_reference/study.py",
+        "examples/qualification/planar_reference/witness.py"
       ],
       "verification_results": [
         {
@@ -978,6 +1018,11 @@
           "status": "passed_bounded_software_controls",
           "reference": "work/research/frontier-qualification-2026-12-03/instrumentation-final.xml",
           "scope": "Constructed interval and missingness controls only; no physical calibration or population guarantee."
+        },
+        {
+          "status": "bounded_planar_reference",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/README.md",
+          "scope": "Retained camera projections and constructed geometry tests. Shared translation, finite hard bounds and image-plane units only."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -985,7 +1030,8 @@
         "Supplied bounds are not proven physical bounds or automatically 95% intervals.",
         "Unmodelled correlations or misspecified calibration invalidate their interpretation.",
         "Predictive extension is gated: finite scenario coverage, numerical admission, nominal regressions, fresh confirmation and independent owner value remain unresolved.",
-        "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open."
+        "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open.",
+        "The assumed shared translation and local bounds require measurement. No physical camera control, independent evaluation or owner cost comparison."
       ],
       "next_qualification": "Build a measured uncertainty budget; validate coverage on withheld references and document distributional assumptions separately."
     },
@@ -1368,7 +1414,9 @@
         "MPS/MLX reduced precision where task-qualified",
         "OSQP original/tighter settings at 1.0.4 and 1.1.3",
         "PIQP 0.8.1 dense, ProxQP 0.8.4 dense, DAQP 0.11.2, Clarabel 0.11.1",
-        "ODYN v2, cuPIQP v1 and Warm-IP v1 with implementation/hardware gates"
+        "ODYN v2, cuPIQP v1 and Warm-IP v1 with implementation/hardware gates",
+        "Exact circle intersections and a pairwise overlap check on the same bounded readings",
+        "Sampled pose sets and calibrated keypoint sets for richer pose problems"
       ],
       "verified_supporting_literature": [
         "decimal",
@@ -1394,7 +1442,13 @@
         "receipt-ecrts-age",
         "latch-moments",
         "latch-resolution",
-        "drive-balance"
+        "drive-balance",
+        "planar-weighted",
+        "planar-guard",
+        "planar-disk",
+        "planar-closure",
+        "planar-purse",
+        "planar-cgal"
       ],
       "comparative_evidence": [
         "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
@@ -1408,10 +1462,11 @@
         "At release 529 the policy alone took 54.05 ms. Even an instantaneous return after 59.46 ms validation could not free the sender by the second subsequent release.",
         "The two falls share an exact moment triple with separate completions. The integrated quantities are actuator contributions under the specified transmission, excluding contact forces.",
         "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim.",
-        "All 110 simulated coordinate balances matched to integer micronewton metres with zero additional applied loads. The time and model are shared."
+        "All 110 simulated coordinate balances matched to integer micronewton metres with zero additional applied loads. The time and model are shared.",
+        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks."
       ],
-      "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification.",
-      "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates.",
+      "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification. For a fixed planar frame use rational power distances with directly checkable support weights.",
+      "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates. The support gives a lower bound an offline reader can verify without invoking the search.",
       "implementation_status": "software_verified",
       "implementation_paths": [
         "src/nisayon/instrumentation/rtde.py",
@@ -1426,7 +1481,15 @@
         "src/nisayon/engine/pending_delivery.py",
         "examples/qualification/command_delivery",
         "src/nisayon/engine/actuator_receipt.py",
-        "examples/qualification/actuator_receipt"
+        "examples/qualification/actuator_receipt",
+        "src/nisayon/instrumentation/_disks.py",
+        "src/nisayon/instrumentation/planar.py",
+        "src/nisayon/instrumentation/__main__.py",
+        "tests/instrumentation/test_planar.py",
+        "examples/qualification/planar_reference/conventional.py",
+        "examples/qualification/planar_reference/sensitivity.py",
+        "examples/qualification/planar_reference/study.py",
+        "examples/qualification/planar_reference/witness.py"
       ],
       "verification_results": [
         {
@@ -1483,6 +1546,11 @@
           "status": "bounded_drive_observation",
           "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
           "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
+        },
+        {
+          "status": "bounded_planar_reference",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/README.md",
+          "scope": "Retained camera projections and constructed geometry tests. Shared translation, finite hard bounds and image-plane units only."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1493,7 +1561,8 @@
         "Finite observed bounds do not establish measurement repeatability in the population, a stable independent reference, acquisition completeness or pad-effect causality. Physical qualification remains open.",
         "Full solver substitution begins at initialization; it does not isolate a terminal rejected QP. New solver-induced states can invalidate captured-problem applicability. Hardware real time, objective adequacy and independent owner value remain unqualified.",
         "Measured job time excludes physical capture and actuator transport. The contact study cannot qualify either.",
-        "A prepared backup in a logical slot does not establish its availability during an actual outage."
+        "A prepared backup in a logical slot does not establish its availability during an actual outage.",
+        "The assumed shared translation and local bounds require measurement. No physical camera control, independent evaluation or owner cost comparison."
       ],
       "next_qualification": "Compare selective retry and the original controller under one measured target-runtime delivery contract before reserving new confirmation."
     },

@@ -1,3 +1,15 @@
+# A shared planar reference · 14 December 2026
+
+Run `uv run --frozen python -m examples.qualification.planar_reference.study`.
+The [proof reader](../examples/qualification/planar_reference/README.md)
+checks whether one bounded translation can fit a whole block. Read the
+[primary comparison and subsequent sensitivity check](experiments/results/planar-reference-2026-12-14/README.md)
+together. Pairwise checking tied at the two planned limits. At other
+limits three observations can be necessary. Use the existing evidence
+before proposing another comparison. A physical claim still requires
+authorized captures, independent positions and justified bounds.
+Keep the separate actuator intake paused until eligible evidence arrives.
+
 # What can a drive observation establish? · 14 December 2026
 
 Run `uv run --frozen python -m examples.qualification.g1_observation.compare`.

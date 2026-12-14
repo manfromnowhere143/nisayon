@@ -389,6 +389,17 @@ automatic consolidation and prospective learning benefit remain unqualified.
 **Design v0.1 · 17 September 2026; implementation status updated 13 December
 2026.** The general product architecture remains proposed.
 
+### A shared measurement reference
+
+The [planar reader](../examples/qualification/planar_reference/README.md)
+takes original signed residuals and a pinned assignment. A reference
+offset is shared within one block. Each reading has its own bounded
+local error. One path computes rational support weights. A second path
+checks those weights against all readings, including coverage, without
+running the search. The [diagram and derivation](experiments/results/planar-reference-2026-12-14/README.md)
+show why checking measurements or pairs alone can miss a conflict.
+The physical calibration and task decision remain external.
+
 The [camera comparison](../experiments/camera_calibration01/README.md) adds an
 isolated research path for geometric fitting, withheld pose checks, conditional
 uncertainty and source-bound review. It preserves failed detections and keeps

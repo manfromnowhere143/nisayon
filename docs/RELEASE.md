@@ -1,5 +1,13 @@
 # Research source and releases
 
+## Planar reference review · 14 December 2026
+
+Source candidate 0.3.0rc2 adds [planar block review](../examples/qualification/planar_reference/README.md)
+and a search-free proof check to the existing offline instrumentation command.
+Its [retained image comparison](experiments/results/planar-reference-2026-12-14/README.md)
+has no physical deployment verdict. Version 0.3.0rc1 remains reproducible
+from its original pin. The v0.2.0 hosted release remains unchanged.
+
 ## Applied drive review · 14 December 2026
 
 The [source candidate](../examples/qualification/g1_observation/README.md)

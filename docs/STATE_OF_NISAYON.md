@@ -6,8 +6,14 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [planar reference reader](../examples/qualification/planar_reference/README.md)
+in source candidate 0.3.0rc2 tests a full block under one bounded
+translation. A separate exact monitor agreed on all 96
+[camera comparisons](experiments/results/planar-reference-2026-12-14/README.md).
+The readings are in pixels. No physical accuracy or cost benefit follows.
+
 The [drive observation example](../examples/qualification/g1_observation/README.md)
-in 0.3.0rc1 accepts a pinned measurement contract and capture. It can
+introduced in 0.3.0rc1 accepts a pinned measurement contract and capture. It can
 return opposed histories and identify a separating measurement, or
 explain why timing, missing labels or partial drive prevent a decision.
 The [clock comparison](experiments/results/g1-observation-2026-12-14/README.md)
