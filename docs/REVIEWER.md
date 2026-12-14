@@ -5,6 +5,15 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Start with an unfamiliar packet
+
+Run `nisayon review FILE --identify` from the [current installation](reviews/sdk-discovery-2026-12-14/README.md).
+Look for the reader, scope, companion files and checkpoint requirement.
+Use the digest supplied separately by the sender for reassessment.
+A successful review of a study can reproduce a rejection. Inspect the
+study result before interpreting the exit code. To see that distinction
+in software, [run the clamp example](QUICKSTART.md#run-a-change-that-fails-confirmation).
+
 ## Test a rule on the next lifts
 
 Run the [three-packet check](experiments/results/lift-sender-2026-12-14/README.md#review)
@@ -166,10 +175,9 @@ guarantee. Without `--out`, temporary results are removed after checking.
 
 For an installation from the published wheel, use the immutable
 [v0.2.0 quickstart](https://github.com/manfromnowhere143/nisayon/blob/v0.2.0/docs/QUICKSTART.md).
-The package metadata on current source still says 0.2.0, but later commands and
-archive contracts are not all in that wheel. Record a source commit, not merely
-the version string. Use the CLI reader from the producing revision for this proof;
-direct import of its archive into the published browser is not qualified here.
+The current source candidate is 0.3.0rc5. Keep the source commit and
+wheel digest with the version string. Use the CLI reader from the
+producing revision for this proof. Browser compatibility is separate.
 
 ## Read the decision
 

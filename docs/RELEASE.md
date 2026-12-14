@@ -1,5 +1,15 @@
 # Research source and releases
 
+## Installed discovery and evidence review · 14 December 2026
+
+[0.3.0rc5](reviews/sdk-discovery-2026-12-14/README.md) is a source
+candidate. It adds format-aware review, an installed confirmation case,
+typed qualification and review interfaces, version reporting and
+installation diagnostics. Evaluator help and synthetic controls run
+without NumPy. The numerical controls require the records extra.
+Keep the hosted v0.2.0 prerelease and its installation instructions
+separate. These checks establish no general availability or hardware result.
+
 ## Checking the next lifts · 14 December 2026
 
 Source candidate 0.3.0rc4 adds [frozen panel and quota review](experiments/results/lift-sender-2026-12-14/README.md#review).

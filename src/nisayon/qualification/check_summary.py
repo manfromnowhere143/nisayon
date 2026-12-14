@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nisayon.engine.io import decode_json, digest
+from nisayon.engine.io import digest
 
+from ._records import decode_record
 from .applicability import DependencyModel, _sha
 from .bundle import _read_bundle
 from .check_bundle import SCHEMA, _inspect_captured
@@ -33,11 +34,11 @@ def summarize_check_bundle(path: Path, *, expected_sha256: str) -> dict:
     prefix = "evidence/" + assessment["execution_path"] + "/"
     # These are the same captured bytes reconstructed by _inspect_captured;
     # never reopen the source archive or resolve its original host paths.
-    report = decode_json(files[prefix + "execution.json"])
-    model = DependencyModel.from_dict(decode_json(files[prefix + "model.json"]))
+    report = decode_record(files[prefix + "execution.json"])
+    model = DependencyModel.from_dict(decode_record(files[prefix + "model.json"]))
     declaration = model.record()
-    plan = decode_json(files[prefix + "applicability.json"])
-    prior = decode_json(files[prefix + "previous.json"])
+    plan = decode_record(files[prefix + "applicability.json"])
+    prior = decode_record(files[prefix + "previous.json"])
     attempts = {row["check"]: row for row in report["attempts"]}
     state = report["state"]
     checks = []

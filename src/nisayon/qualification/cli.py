@@ -7,7 +7,8 @@ import json
 import sys
 from pathlib import Path
 
-from nisayon.engine.io import decode_json, write_json
+from nisayon import __version__
+from nisayon.engine.io import write_json
 
 from . import (
     CaseSpec,
@@ -32,6 +33,7 @@ from . import (
     run_plan,
     summarize_check_bundle,
 )
+from ._records import decode_record
 from .change import inspect_change, qualify_change
 from .example import create_example
 from .native_execution import reassess_native_execution
@@ -87,18 +89,31 @@ def qualification_command(args: argparse.Namespace) -> tuple[dict, int]:
     return result, {"adopt": 0, "reject": 1, "unresolved": 3}[result["software_decision"]]
 
 
-def parser() -> argparse.ArgumentParser:
+def parser(*, descriptions: dict[str, str] | None = None) -> argparse.ArgumentParser:
     app = argparse.ArgumentParser(
         prog="nisayon-qualify",
         description="Qualify a declared native software change in an explicit owner project.",
+        epilog="For other packet formats use 'nisayon review'. Find current examples with 'nisayon discover'.",
     )
+    app.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = app.add_subparsers(dest="command", required=True)
+
+    def command(name: str, *, help: str) -> argparse.ArgumentParser:
+        if descriptions is not None:
+            descriptions[name] = help
+        return commands.add_parser(name, help=help)
+
     add_qualification_arguments(
-        commands.add_parser("qualify", help="Freeze, execute and export one declared software case")
+        command("qualify", help="Freeze, execute and export one declared software case")
     )
-    example = commands.add_parser("example", help="Copy the runnable example into a new directory")
+    example = command("example", help="Copy the normalization example into a new directory")
     example.add_argument("directory", type=Path)
-    planning = commands.add_parser("plan", help="Freeze identities without running owner code")
+    example.add_argument(
+        "--clamp",
+        action="store_true",
+        help="Include a correction that fails the separate confirmation input",
+    )
+    planning = command("plan", help="Freeze identities without running owner code")
     planning.add_argument("case", type=Path)
     planning.add_argument("--project", type=Path, required=True)
     planning.add_argument("--out", type=Path, required=True, help="New execution directory")
@@ -106,62 +121,59 @@ def parser() -> argparse.ArgumentParser:
     planning.add_argument("--python", type=Path)
     planning.add_argument("--timeout", type=float, default=10)
     planning.add_argument("--total-seconds", type=float, default=120)
-    execution = commands.add_parser("run", help="Execute the exact frozen plan once")
+    execution = command("run", help="Execute the exact frozen plan once")
     execution.add_argument("plan", type=Path)
-    inspection = commands.add_parser("inspect", help="Assess retained bytes without running code")
+    inspection = command("inspect", help="Assess retained bytes without running code")
     inspection.add_argument("store", type=Path)
     inspection.add_argument("--plan-sha256", help="Externally retained assigned plan identity")
-    reuse = commands.add_parser("reuse", help="Check what prior evidence can support after change")
+    reuse = command("reuse", help="Check what prior evidence can support after change")
     reuse.add_argument("store", type=Path)
     reuse.add_argument("plan", type=Path)
-    applicability = commands.add_parser(
-        "applicability", help="Explain checks required by an explicitly reviewed dependency model"
+    applicability = command(
+        "applicability",
+        help="Identify which observations to reuse and checks to rerun under a reviewed dependency model",
     )
     applicability.add_argument("model", type=Path)
     applicability.add_argument("previous", type=Path)
     applicability.add_argument("inputs", type=Path, help="Proposed input identity mapping")
     applicability.add_argument("--evidence-root", type=Path, required=True)
-    export = commands.add_parser("export", help="Package a store for local read-only review")
+    export = command("export", help="Package a store for local read-only review")
     export.add_argument("store", type=Path)
     export.add_argument("--out", type=Path, required=True, help="New portable review file")
-    review = commands.add_parser(
-        "review", help="Verify a portable file and recompute its assessment"
-    )
+    review = command("review", help="Verify a portable file and recompute its assessment")
     review.add_argument("bundle", type=Path)
     review.add_argument("--plan-sha256", help="Externally retained assigned plan identity")
     review.add_argument("--sha256", help="Externally retained archive SHA-256")
-    change_review = commands.add_parser(
+    change_review = command(
         "review-change", help="Recompute a two-stage qualification receipt without executing code"
     )
     change_review.add_argument("directory", type=Path)
-    checks_review = commands.add_parser(
+    checks_review = command(
         "review-checks", help="Reconstruct local check execution records without calling handlers"
     )
     checks_review.add_argument("directory", type=Path)
     checks_review.add_argument("--evidence-root", type=Path, required=True)
-    checks_export = commands.add_parser(
-        "export-checks", help="Export one check execution and its dependencies"
-    )
+    checks_export = command("export-checks", help="Export one check execution and its dependencies")
     checks_export.add_argument("directory", type=Path)
     checks_export.add_argument("--evidence-root", type=Path, required=True)
     checks_export.add_argument("--out", type=Path, required=True)
-    checks_bundle = commands.add_parser(
+    checks_bundle = command(
         "review-check-bundle", help="Reconstruct portable check records without native execution"
     )
     checks_bundle.add_argument("bundle", type=Path)
-    checks_summary = commands.add_parser(
+    checks_summary = command(
         "summarize-check-bundle",
         help="Project a pinned check packet without executing or accepting its claims",
     )
     checks_summary.add_argument("bundle", type=Path)
     checks_summary.add_argument("--sha256", required=True, help="Expected archive SHA-256")
-    explanation = commands.add_parser(
+    explanation = command(
         "explain-check-bundle",
         help="Explain recorded dependency selection and attempts from a pinned check packet",
     )
     explanation.add_argument("bundle", type=Path)
     explanation.add_argument("--sha256", required=True, help="Expected archive SHA-256")
-    measurements = commands.add_parser(
+    measurements = command(
         "review-check-measurements",
         help="Recompute a recorded measured relation from a pinned check packet",
     )
@@ -170,7 +182,7 @@ def parser() -> argparse.ArgumentParser:
     measurements.add_argument("--contract-input", required=True)
     measurements.add_argument("--observation-check", required=True)
     measurements.add_argument("--assessment-check", required=True)
-    checks_import = commands.add_parser(
+    checks_import = command(
         "import-check-bundle",
         help="Admit pinned check evidence into a new directory without execution",
     )
@@ -179,9 +191,7 @@ def parser() -> argparse.ArgumentParser:
     checks_import.add_argument(
         "--out", type=Path, required=True, help="New private evidence directory"
     )
-    native = commands.add_parser(
-        "native-task", help="Reconstruct paired N100-format retained task records"
-    )
+    native = command("native-task", help="Reconstruct paired N100-format retained task records")
     native.add_argument("protocol", type=Path)
     native.add_argument("--reference", type=Path, required=True)
     native.add_argument("--candidate", type=Path, required=True)
@@ -190,16 +200,16 @@ def parser() -> argparse.ArgumentParser:
     native.add_argument(
         "--previous", type=Path, help="Prior state.json within the same evidence root"
     )
-    native_review = commands.add_parser(
+    native_review = command(
         "review-native-task", help="Recompute task semantics from an exported check bundle"
     )
     native_review.add_argument("bundle", type=Path)
-    measurement = commands.add_parser(
+    measurement = command(
         "review-native-measurement",
         help="Recompute captured object-On measurements with optional MuJoCo",
     )
     measurement.add_argument("directory", type=Path)
-    execution = commands.add_parser(
+    execution = command(
         "review-native-execution", help="Replay captured native physics and measured completion"
     )
     execution.add_argument("directory", type=Path)
@@ -212,7 +222,7 @@ def main() -> None:
         if args.command == "qualify":
             result, code = qualification_command(args)
         elif args.command == "example":
-            result = create_example(args.directory)
+            result = create_example(args.directory, clamp=args.clamp)
             code = 0
         elif args.command == "plan":
             context = ExecutionContext.from_project(
@@ -310,7 +320,7 @@ def main() -> None:
             result = plan_applicability(
                 DependencyModel.read(args.model),
                 EvidenceState.read(args.previous),
-                decode_json(args.inputs.read_bytes()),
+                decode_record(args.inputs.read_bytes()),
                 evidence_root=args.evidence_root,
             )
             code = 0 if result["status"] == "planned" else 3

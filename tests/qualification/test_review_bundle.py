@@ -27,6 +27,7 @@ from nisayon.qualification import (
     run_plan,
 )
 from nisayon.qualification import bundle as transport
+from nisayon.review import review
 
 from .test_native_qualification import execute
 
@@ -154,6 +155,13 @@ def test_real_outcomes_survive_deterministic_read_only_transport(
     assert result["assessment"]["execution_validity"] == baseline["execution_validity"]
     assert result["deployment_decision"] == "unresolved"
     assert result["assessment"]["costs"] == baseline["costs"]
+    routed = review(first, expected_sha256=transport._sha(first.read_bytes()))
+    assert routed["result"] == result
+    assert routed["software_decision"] == baseline["software_decision"]
+    assert (
+        routed["exit_code"]
+        == {"adopt": 0, "reject": 1, "unresolved": 3}[baseline["software_decision"]]
+    )
 
 
 def test_original_numeric_bytes_and_unknown_costs_survive(sample):
@@ -183,6 +191,9 @@ def test_rehashed_saved_claim_cannot_override_reassessment(sample, tmp_path, fie
     result = inspect_bundle(output)
     assert result["integrity"] == "verified"
     assert result["review_status"] == "assessment_mismatch"
+    routed = review(output, expected_sha256=transport._sha(output.read_bytes()))
+    assert routed["differing_fields"] == [field]
+    assert routed["software_decision"] == "unresolved" and routed["exit_code"] == 3
     assert result["software_decision"] == "unresolved"
     assert result["deployment_decision"] == "unresolved"
     assert result["assessment"]["software_decision"] == "adopt"

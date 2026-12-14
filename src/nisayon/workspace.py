@@ -24,6 +24,10 @@ def git(root: Path, *args: str) -> str:
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
+class WorkspaceMissing(ValueError):
+    """No workspace marker. A conflicting identity remains a hard error."""
+
+
 def project_root(path: str | Path | None = None) -> Path:
     start = Path(path or Path.cwd()).resolve()
     for candidate in (start, *start.parents):
@@ -38,7 +42,7 @@ def project_root(path: str | Path | None = None) -> Path:
             return candidate
         if (candidate / ".git").exists():
             break
-    raise ValueError(f"Not a Nisayon workspace: {start}")
+    raise WorkspaceMissing(f"Not a Nisayon workspace: {start}")
 
 
 def local_path(root: Path, relative: str) -> Path:

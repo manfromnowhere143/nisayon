@@ -4,6 +4,14 @@
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
+Run `nisayon discover` from the [0.3.0rc5 source build](reviews/sdk-discovery-2026-12-14/README.md).
+Search with `nisayon discover lift` or `nisayon discover reuse`. Each
+entry includes a command and the required installation or source data.
+The [confirmation example](QUICKSTART.md#run-a-change-that-fails-confirmation)
+runs in the base package. The Python interfaces `nisayon.qualification`
+and `nisayon.review` ship typing markers. Reader availability depends
+on the format, implementation identity and retained evidence.
+
 Use [the frozen Lift sender study](experiments/results/lift-sender-2026-12-14/README.md)
 in 0.3.0rc4 to check what a rule chosen on one set of resets did on
 another. The installed reader separates failures at the exact input

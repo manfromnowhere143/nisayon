@@ -28,3 +28,25 @@ def test_example_refuses_an_existing_directory(tmp_path):
         create_example(tmp_path)
     assert list(tmp_path.iterdir()) == [marker]
     assert marker.read_text() == "owner data"
+
+
+def test_clamp_fails_only_on_the_separate_input(tmp_path):
+    from nisayon.qualification import inspect_change, qualify_change
+
+    owner = tmp_path / "owner"
+    receipt = create_example(owner, clamp=True)
+    assert receipt["files"] == ["case.json", "confirmation.json", "policy.py"]
+    out = tmp_path / "review"
+    report = qualify_change(
+        CaseSpec.read(owner / "case.json"),
+        CaseSpec.read(owner / "confirmation.json"),
+        project=owner,
+        output=out,
+        condition_store=tmp_path / "store",
+    )
+    assert report["stages"] == {"investigation": "adopt", "confirmation": "reject"}
+    owner.rename(tmp_path / "moved")
+    review = inspect_change(out)
+    assert review["software_decision"] == "reject"
+    assert review["deployment_decision"] == "unresolved"
+    assert review["new_native_attempts"] == 9

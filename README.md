@@ -12,6 +12,12 @@ executes bounded experiments, tests a frozen correction on fresh conditions and
 retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
+**Try the [Python SDK and CLI](docs/QUICKSTART.md) from source.**
+With Python 3.12 and uv, run `uv run --frozen nisayon discover confirmation`
+in this checkout. The [developer preview](docs/reviews/sdk-discovery-2026-12-14/README.md)
+includes an example that passes the initial checks and fails confirmation.
+The hosted v0.2.0 prerelease covers an earlier set of commands.
+
 The central question is **what must we check again after each change?**
 In a [G1 tray task](#what-happens-after-the-tray-is-down), I tested whether
 a change that improved lift also left the hands ready for the next operation.
@@ -628,6 +634,14 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · can another engineer check the decision?**
+In the [0.3.0rc5 source candidate](docs/reviews/sdk-discovery-2026-12-14/README.md),
+`nisayon review` identifies the packet, checks the supplied digest and
+selects the reader. It tells you when a study needs its own source
+or a separately retained checkpoint. I kept the earlier slider reader
+intact after a change to two shared files prevented it from reading
+the original campaigns. [Try a rejected change](docs/QUICKSTART.md#run-a-change-that-fails-confirmation).
 
 **14 December · what survives the next resets?**
 The [0.3.0rc4 source candidate](docs/experiments/results/lift-sender-2026-12-14/README.md)

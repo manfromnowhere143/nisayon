@@ -7,20 +7,36 @@ import json
 import sys
 from pathlib import Path
 
+from nisayon import __version__
+
 from . import records, runs, workspace
 
 
 def parser() -> argparse.ArgumentParser:
     from .qualification.cli import add_qualification_arguments
 
-    app = argparse.ArgumentParser(prog="nisayon", description="Nisayon engineering workspace")
+    app = argparse.ArgumentParser(
+        prog="nisayon",
+        description="Qualify a change, find an example or review retained evidence.",
+        epilog="Use 'nisayon-qualify --help' for individual qualification steps. Workspace commands require a checkout.",
+    )
+    app.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = app.add_subparsers(dest="command", required=True)
     add_qualification_arguments(
         sub.add_parser("qualify", help="Execute and retain a declared owner software qualification")
     )
+    from .review._cli import add_arguments
+
+    add_arguments(sub)
     for name in ["start", "status", "map", "doctor"]:
         command = sub.add_parser(name)
         command.add_argument("--json", action="store_true")
+        if name == "doctor":
+            command.add_argument(
+                "--installed",
+                action="store_true",
+                help="Check the installed distribution outside a workspace",
+            )
         if name == "start":
             command.add_argument(
                 "--focus", default="", help="Find retained research handoffs by subject keywords"
@@ -101,7 +117,19 @@ def main() -> None:
         portable_read = args.command == "verify-lift-transfer" or (
             args.command == "external-decision" and args.external_command == "inspect"
         )
-        root = None if portable_read or args.command == "qualify" else workspace.project_root()
+        if args.command in {"discover", "review"}:
+            from .review._cli import run as review_command
+
+            raise SystemExit(review_command(args))
+        if args.command == "doctor":
+            root = None
+            if not args.installed:
+                try:
+                    root = workspace.project_root()
+                except workspace.WorkspaceMissing:
+                    pass
+        else:
+            root = None if portable_read or args.command == "qualify" else workspace.project_root()
         exit_code = 0
         match args.command:
             case "qualify":
@@ -148,7 +176,9 @@ def main() -> None:
             case "map":
                 result = workspace.project_map(root)
             case "doctor":
-                result = workspace.doctor(root)
+                from .review._cli import installed
+
+                result = workspace.doctor(root) if root is not None else installed()
                 exit_code = 0 if result["ok"] else 1
             case "search":
                 result = workspace.search(root, args.query, args.limit)

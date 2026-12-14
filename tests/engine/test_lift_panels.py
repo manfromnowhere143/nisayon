@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from examples.qualification.lift_threshold import locked, panels, run
+from nisayon import __version__
 from nisayon.engine import lift_budget as lb
 from nisayon.engine import lift_panels as lp
 from nisayon.engine.io import canonical_bytes, decode_json, file_digest
@@ -16,7 +17,40 @@ LOCK = "338f0300b8ad72f50bf8c14f6bda66bae266cf88605420fde0db9ad82aebaba9"
 A = "2dad5fbda42f008f2be0a55df031bb1c4dad015a9449b42918d770d738afef09"
 
 
-def test_distinct_seeds_and_sealed_rule():
+def test_current_writer_cannot_impersonate_the_sealed_runtime():
+    with pytest.raises(ValueError, match="differ from lock"):
+        locked.verify(LOCK)
+
+
+@pytest.fixture
+def original_layout(tmp_path_factory, monkeypatch):
+    """Exercise the real historical lock without changing the current producer."""
+    before = locked.ROOT
+    root = tmp_path_factory.mktemp("sender-rc4").resolve()
+    lock = locked.B / "lock.json"
+    assert file_digest(lock) == LOCK
+    manifest = decode_json(lock.read_bytes())
+    for name in [*manifest, lock.relative_to(before)]:
+        data = (before / name).read_bytes()
+        if name == "uv.lock":
+            data = data.replace(
+                f'name = "nisayon-workspace"\nversion = "{__version__}"'.encode(),
+                b'name = "nisayon-workspace"\nversion = "0.3.0rc4"',
+            )
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    for module in (locked, panels):
+        monkeypatch.setattr(module, "ROOT", root)
+        monkeypatch.setattr(module, "HERE", root / module.HERE.relative_to(before))
+        monkeypatch.setattr(
+            module, "__file__", str(root / Path(module.__file__).relative_to(before))
+        )
+    monkeypatch.setattr(locked, "B", locked.HERE / "B")
+    assert locked._manifest() == manifest
+
+
+def test_distinct_seeds_and_sealed_rule(original_layout):
     frozen, rule = locked.verify(LOCK)
     assert lp.seeds("A") != lp.seeds("B")
     assert len(set(lp.seeds("A") + lp.seeds("B") + list(range(220000, 220032)))) == 96
@@ -25,7 +59,7 @@ def test_distinct_seeds_and_sealed_rule():
     assert rule == lb._rule(decode_json((locked.B / "rule.json").read_bytes())["selector"])
 
 
-def test_lock_mandatory_before_trial_and_bytes_protected(monkeypatch, tmp_path):
+def test_lock_mandatory_before_trial_and_bytes_protected(monkeypatch, tmp_path, original_layout):
     with pytest.raises(ValueError, match="externally retained"):
         panels.execute("B", tmp_path, None, False)
     assert not list(tmp_path.iterdir())

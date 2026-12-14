@@ -4,6 +4,21 @@ The task is to send fewer updates without losing any lift or making
 one later or more expensive in sends. Three exposed resets suffice
 to show why separate pair tests can mislead. [Read the evidence](../../../docs/experiments/results/lift-threshold-2026-12-14/README.md).
 
+## Check a packet with the installed SDK
+
+The [0.3.0rc5 source build](../../../docs/reviews/sdk-discovery-2026-12-14/README.md)
+includes the direct observation reader. The following commands use
+retained evidence. To repeat the original panel producer, use the
+[0.3.0rc4 revision](https://github.com/manfromnowhere143/nisayon/tree/54036627079d6c429a36c77fc464086c84d40b7d).
+Its writer checks the exact dependency lock.
+
+```sh
+D=docs/experiments/results/lift-threshold-2026-12-14
+uv run --frozen nisayon review "$D/observation.nisayon.zip" \
+  --sha256 cd8ad0d072a398195e8f611555d0db11fb81119feb271c85b80ae4921bf2512e \
+  --reading 0.2 --error 0.04
+```
+
 ## Check a rule frozen before the next lifts
 
 Use the [0.3.0rc4 installation and results](../../../docs/experiments/results/lift-sender-2026-12-14/README.md)
@@ -111,7 +126,8 @@ witnesses use different thresholds.
 
 ### Send the bounded observation check to another reader
 
-The two scripts are source examples separate from the installed SDK.
+This copying procedure uses the historical 0.3.0rc3 checkout and its
+matching wheel. Current source calls the installed direct reader above.
 From the source root, with `T`, `D` and `P` from the wheel instructions,
 copy them and the single additional packet to the empty recipient
 directory. Use a trusted pin from outside the packet.

@@ -1,5 +1,11 @@
 # Review a qualification without its native environment
 
+From 0.3.0rc5 source, use [packet identification](reviews/sdk-discovery-2026-12-14/README.md)
+before choosing a reader. `nisayon review FILE --identify` checks the
+transport and lists required inputs. `nisayon review FILE --sha256 SHA256`
+requests a review with an external pin. A check execution can require
+the exact checker implementation. Earlier commands remain available.
+
 Two existing record families have separate readers. Native software comparisons
 use `export` and `review` below. Reviewed dependency-check executions use
 `export-checks`, `review-check-bundle` and, in current source, `import-check-bundle`.

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from nisayon.engine.io import canonical_bytes, decode_json
 
+from ._records import decode_record
 from .applicability import DependencyModel, EvidenceState, _artifact_bytes
 from .applicability import _sha as _validate_sha256
 from .bundle import (
@@ -58,8 +59,8 @@ def _dependency_present(root: Path, name: str) -> bool:
 def _collect(root: Path, execution: Path) -> dict[str, bytes]:
     prefix = _name(execution.relative_to(root).as_posix())
     files = {prefix + "/" + name: data for name, data in _snapshot(execution).items()}
-    model = DependencyModel.from_dict(decode_json(files[prefix + "/model.json"]))
-    prior = EvidenceState.from_dict(decode_json(files[prefix + "/previous.json"]))
+    model = DependencyModel.from_dict(decode_record(files[prefix + "/model.json"]))
+    prior = EvidenceState.from_dict(decode_record(files[prefix + "/previous.json"]))
     dependencies = [row["artifact"] for row in prior.record()["checks"].values()]
     if model.record()["review"] is not None:
         dependencies.append(model.record()["review"]["artifact"])
@@ -82,7 +83,7 @@ def _collect(root: Path, execution: Path) -> dict[str, bytes]:
 def _review(root: Path, execution_path: str) -> dict:
     execution = root / _name(execution_path)
     model = DependencyModel.from_dict(
-        decode_json(_artifact_bytes(root, execution_path + "/model.json"))
+        decode_record(_artifact_bytes(root, execution_path + "/model.json"))
     )
     result = inspect_checks(evidence_root=root, output=execution)
     return {

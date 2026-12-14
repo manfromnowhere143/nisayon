@@ -15,6 +15,7 @@ from pathlib import Path
 
 from nisayon.engine.io import canonical_bytes, decode_json, digest, file_digest, write_json
 
+from ._records import decode_record
 from .context import environment_record, project_file
 from .models import READ_POLICY
 from .reads import OwnerReadWitness
@@ -92,10 +93,10 @@ def observe(request: dict) -> dict:
     ]
     loaded = {}
     for imported in tuple(sys.modules.values()):
-        filename = getattr(imported, "__file__", None)
-        if not filename:
+        module_file = getattr(imported, "__file__", None)
+        if not module_file:
             continue
-        path = Path(filename).resolve()
+        path = Path(module_file).resolve()
         if path.is_relative_to(root) and path.is_file():
             relative = str(path.relative_to(root))
             if relative in before or not any(path.is_relative_to(lib) for lib in libraries):
@@ -119,7 +120,7 @@ def observe(request: dict) -> dict:
 def main() -> None:
     request_path, output_path = (Path(item) for item in sys.argv[1:3])
     try:
-        request = decode_json(request_path.read_bytes())
+        request = decode_record(request_path.read_bytes())
         result = observe(request)
         write_json(output_path, result)
     except Exception:

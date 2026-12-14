@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from nisayon.engine.io import canonical_bytes, decode_json, digest
+from nisayon.engine.io import canonical_bytes, digest
 
+from ._records import decode_record
 from .applicability import DependencyModel, _sha
 from .bundle import _read_bundle
 from .check_bundle import SCHEMA, _inspect_captured
@@ -38,7 +39,7 @@ def reassess_check_measurements(
         raise ValueError("measurement_bundle_review_mismatch: saved record review differs")
     reviewed = checked["assessment"]
     prefix = "evidence/" + reviewed["execution_path"] + "/"
-    declaration = DependencyModel.from_dict(decode_json(files[prefix + "model.json"])).record()
+    declaration = DependencyModel.from_dict(decode_record(files[prefix + "model.json"])).record()
     observation = declaration["checks"].get(observation_check)
     scoring = declaration["checks"].get(assessment_check)
     contract = declaration["inputs"].get(contract_input)
@@ -55,7 +56,7 @@ def reassess_check_measurements(
             "measurement_binding_unsupported: require direct observation/scoring inputs"
         )
 
-    report = decode_json(files[prefix + "execution.json"])
+    report = decode_record(files[prefix + "execution.json"])
     state = report["state"]
     result = {
         "schema": "nisayon.qualification.check_measurement_review.v1",
@@ -94,7 +95,7 @@ def reassess_check_measurements(
     artifacts = reviewed["review"]["artifacts"]
     pair = fields(artifacts[observation_check], {"reference", "candidate"})
     measurement_contract = MeasurementContract.from_dict(
-        decode_json(files[prefix + "inputs/" + contract_input])
+        decode_record(files[prefix + "inputs/" + contract_input])
     )
     reassessed = assess_measurements(measurement_contract, pair["reference"], pair["candidate"])
     saved = artifacts[assessment_check]

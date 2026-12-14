@@ -154,7 +154,9 @@ def execute_checks(
         if implementation_input not in _closure(declaration, spec["depends_on"]):
             raise ValueError(f"Check does not depend on its implementation: {key}")
     shared_files = {Path(path).absolute() for path in implementation_files}
-    scoped_files, scoped_symbols, assignments = {}, {}, {}
+    scoped_files: dict[str, set[Path]] = {}
+    scoped_symbols: dict[str, dict[str, dict[str, str]]] = {}
+    assignments = {}
     if check_implementations is not None and (
         not isinstance(check_implementations, dict) or set(check_implementations) != set(handlers)
     ):
@@ -418,7 +420,7 @@ def execute_checks(
 
 def _check_seconds(value: object) -> None:
     try:
-        valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+        valid = (type(value) is int or type(value) is float) and math.isfinite(value) and value >= 0
     except OverflowError:
         valid = False
     if not valid:
@@ -450,6 +452,10 @@ def _verify_execution_costs(report: dict) -> None:
     # float serialization/summation roundoff, not a shorter enclosing interval.
     if nested - wall > max(1e-9, wall * 1e-12):
         raise ValueError("Nested check costs exceed recorded workflow time")
+
+
+class CheckerSourceMismatch(ValueError):
+    """The stored check plan requires another SDK implementation."""
 
 
 def inspect_checks(*, evidence_root: Path, output: Path) -> dict:
@@ -560,7 +566,7 @@ def inspect_checks(*, evidence_root: Path, output: Path) -> dict:
             raise ValueError("Frozen input bytes changed")
     saved_plan = read("applicability.json")
     if isinstance(saved_plan, dict) and saved_plan.get("planner_tool") != tool_identity():
-        raise ValueError(
+        raise CheckerSourceMismatch(
             "checker_source_mismatch: review with the recorded SDK implementation "
             "or execute a new qualification; historical evidence cannot be upgraded"
         )

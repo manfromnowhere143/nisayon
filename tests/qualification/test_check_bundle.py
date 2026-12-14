@@ -9,6 +9,8 @@ from nisayon.engine.io import canonical_bytes
 from nisayon.qualification import EvidenceState, export_checks, inspect_check_bundle
 from nisayon.qualification.bundle import _pack, _read_bundle, _sha
 from nisayon.qualification.check_bundle import SCHEMA
+from nisayon.review import identify
+from nisayon.review import review as route_packet
 
 from .test_checks import case as case  # noqa: F401
 from .test_checks import change, run
@@ -47,6 +49,16 @@ def test_relocatable_review_without_original_owner_or_handlers(case):
     assert reviewed["assessment"]["review"]["artifacts"]["review"]["decision"] == "supported"
     assert reviewed["deployment_decision"] == "unresolved"
     assert result["publication"] == "local_file_only"
+
+
+def test_fresh_check_packet_matches_its_installed_reader(case):
+    run(case)
+    path, _ = export(case)
+    identity = identify(path)
+    assert identity["recorded_checker_matches"] is True
+    receipt = route_packet(path, expected_sha256=_sha(path.read_bytes()))
+    assert receipt["result"] == inspect_check_bundle(path)
+    assert receipt["exit_code"] == 0 and receipt["software_decision"] is None
 
 
 def test_reused_upstream_receipts_are_included(case):

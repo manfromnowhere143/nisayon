@@ -14,7 +14,7 @@ from .models import CaseSpec, fields
 def _normalized(value: object, depth: int = 0) -> object:
     if depth > 64:
         raise ValueError("Condition input nesting exceeds 64 levels")
-    if type(value) in (int, float):
+    if type(value) is int or type(value) is float:
         number = Fraction(value)
         # Conservatively treat 1 and 1.0, and signed zeros, as the same condition.
         # Never round large integers through float to obtain an identity.

@@ -139,6 +139,13 @@ On another machine, add `~/.local/bin` to the shell PATH if needed. The launcher
 resolves its repository from the installed script, so the checkout can live at
 a different path. Moving it requires reinstalling the symlinks deliberately.
 
+The local launcher preserves paths relative to the caller for
+`nisayon review`, `qualify`, `verify-lift-transfer` and `external-decision inspect`.
+These commands and `discover` use the selected interpreter in isolated
+mode. Workspace operations and MCP still start in the selected root.
+Use absolute paths for scripts that previously depended on a change of
+directory.
+
 ## Instrument checks
 
 The frontend is included in current source with its lockfile and retained public

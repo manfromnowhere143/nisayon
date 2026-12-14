@@ -13,6 +13,7 @@ from pathlib import Path
 
 from nisayon.engine.io import canonical_bytes, decode_json, digest
 
+from ._records import decode_record
 from .context import project_file, tool_identity
 from .models import fields, identifier, label, relative_file
 
@@ -174,7 +175,7 @@ class DependencyModel:
         return cls(path.read_bytes())
 
     def record(self) -> dict:
-        return decode_json(self._bytes)
+        return decode_record(self._bytes)
 
     @property
     def sha256(self) -> str:
@@ -218,7 +219,7 @@ class EvidenceState:
         return cls(path.read_bytes())
 
     def record(self) -> dict:
-        return decode_json(self._bytes)
+        return decode_record(self._bytes)
 
     @property
     def sha256(self) -> str:
@@ -342,7 +343,7 @@ def plan_applicability(
         key for key in proposed_inputs if proposed_inputs[key] != old["inputs"].get(key)
     )
     issues = _receipt_issues(model, old, evidence_root) if same_model else {}
-    checks = {}
+    checks: dict[str, dict] = {}
     for key in _order(value):
         check = value["checks"][key]
         reasons = []

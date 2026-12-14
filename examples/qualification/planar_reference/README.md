@@ -36,7 +36,7 @@ accepts a physical deployment.
 For these exact 0.3.0rc2 commands, use a fresh checkout of the
 [recorded revision](https://github.com/manfromnowhere143/nisayon/tree/a28d10767cd1e2d5f159cddb334eafc0156b6b58).
 The [installation record](../../../docs/experiments/results/planar-reference-2026-12-14/INSTALL.md)
-binds that build. Current source [builds 0.3.0rc3](../lift_threshold/README.md)
+binds that build. Current source [builds 0.3.0rc5](../../../docs/reviews/sdk-discovery-2026-12-14/README.md)
 and retains planar review. The hosted v0.2.0 wheel predates both.
 From the pinned checkout run
 

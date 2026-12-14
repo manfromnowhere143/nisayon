@@ -8,11 +8,14 @@ from fractions import Fraction
 
 from nisayon.engine.io import canonical_bytes, decode_json, digest
 
+from ._records import decode_record
 from .models import fields, identifier, label
 
 
 def _number(value: object) -> Fraction:
-    if type(value) not in (int, float) or (type(value) is float and not math.isfinite(value)):
+    if (type(value) is not int and type(value) is not float) or (
+        type(value) is float and not math.isfinite(value)
+    ):
         raise ValueError("Measurements require finite numbers, without boolean coercion")
     if type(value) is int and value.bit_length() > 16384:
         raise ValueError("Measurement integer exceeds the supported bound")
@@ -67,7 +70,7 @@ class MeasurementContract:
         return cls(canonical_bytes(value))
 
     def record(self) -> dict:
-        return decode_json(self._bytes)
+        return decode_record(self._bytes)
 
 
 def assess_measurements(contract: MeasurementContract, reference: dict, candidate: dict) -> dict:
@@ -114,6 +117,7 @@ def assess_measurements(contract: MeasurementContract, reference: dict, candidat
             for condition in metric["conditions"]:
                 ref, cand = pair[0][condition], pair[1][condition]
                 relation = metric["relation"]
+                passed: bool | None
                 if relation == "identity":
                     # Canonical JSON is intentionally type-sensitive (1 differs from 1.0).
                     passed = canonical_bytes(ref) == canonical_bytes(cand)

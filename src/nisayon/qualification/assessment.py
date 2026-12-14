@@ -8,10 +8,17 @@ from pathlib import Path
 
 from nisayon.engine.io import canonical_bytes, decode_json, digest, file_digest
 
+from ._records import decode_record
 from .compare import difference
 from .context import project_file, tool_identity
 from .execution_contract import verify_receipt
-from .models import LEGACY_PLAN_SCHEMA, Assessment, CaseSpec, ExperimentPlan, RunEvidence
+from .models import (
+    LEGACY_PLAN_SCHEMA,
+    Assessment,
+    CaseSpec,
+    ExperimentPlan,
+    RunEvidence,
+)
 from .reads import check_read_witness
 
 
@@ -38,7 +45,7 @@ def _verify_manifest(root: Path, plan: ExperimentPlan) -> dict | None:
     if not manifest_path.exists() and not seal_path.exists():
         return None
     manifest_bytes = _read_bytes(root, "manifest.json")
-    manifest, seal = decode_json(manifest_bytes), _read(root, "seal.json")
+    manifest, seal = decode_record(manifest_bytes), _read(root, "seal.json")
     if (
         seal["schema"] != "nisayon.qualification.seal.v1"
         or seal["plan_sha256"] != plan.sha256
@@ -189,7 +196,7 @@ def _observations(root: Path, plan: dict, expected: dict) -> tuple[dict, list[st
 
 def assess_change(case: CaseSpec, evidence: RunEvidence) -> Assessment:
     """A complete software decision remains conditional on the declared oracle and population."""
-    result = {
+    result: dict = {
         "schema": "nisayon.qualification.assessment.v1",
         "case_sha256": case.sha256,
         "plan_sha256": evidence.plan_sha256,

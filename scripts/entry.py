@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Global CLI/MCP entry; honor a Nisayon cwd, otherwise enter the canonical root."""
+"""Select the workspace runtime while keeping portable arguments caller-relative."""
 
 import os
 import sys
@@ -17,5 +17,14 @@ python = root / ".venv/bin/python"
 if not python.exists():
     raise SystemExit(f"Run uv sync --frozen in {root}")
 module = "nisayon.mcp_server" if Path(sys.argv[0]).name == "nisayon-mcp" else "nisayon.cli"
-os.chdir(root)
-os.execv(str(python), [str(python), "-m", module, *sys.argv[1:]])
+# Preserve the caller's path semantics without importing Python modules from
+# an unrelated owner directory. Workspace commands and MCP retain their root.
+args = sys.argv[1:]
+portable = module == "nisayon.cli" and (
+    args[:1] in (["review"], ["qualify"], ["verify-lift-transfer"], ["discover"])
+    or args[:2] == ["external-decision", "inspect"]
+)
+if not portable:
+    os.chdir(root)
+options = ["-I"] if portable else []
+os.execv(str(python), [str(python), *options, "-m", module, *args])

@@ -16,7 +16,7 @@ OUTCOMES = ("success", "failure", "unclear", "unmeasured", "invalid")
 
 
 def _probability(value: object) -> int | float:
-    if type(value) not in (int, float) or not 0 <= value <= 1:
+    if (type(value) is not int and type(value) is not float) or not 0 <= value <= 1:
         raise ValueError("Probabilities must be finite numbers in [0, 1], without booleans")
     return value
 
@@ -94,7 +94,7 @@ def _completion_bounds(matrix: dict, threshold: float) -> dict:
         for decision, count in decisions.items():
             if not count:
                 continue
-            choices = (decision,)
+            choices: tuple[str, ...] = (decision,)
             if decision == "unmeasured":
                 choices = ("accepted",) if threshold == 0 else ("accepted", "rejected")
             groups.append((count, set(product(labels, choices))))

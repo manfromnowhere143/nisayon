@@ -5,8 +5,9 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from nisayon.engine.io import decode_json, digest
+from nisayon.engine.io import digest
 
+from ._records import decode_record
 from .applicability import DependencyModel, EvidenceState, _sha
 from .bundle import _read_bundle
 from .check_bundle import SCHEMA, _inspect_captured
@@ -55,12 +56,12 @@ def explain_check_bundle(path: Path, *, expected_sha256: str) -> dict:
         )
     assessment = reviewed["assessment"]
     prefix = "evidence/" + assessment["execution_path"] + "/"
-    model = DependencyModel.from_dict(decode_json(files[prefix + "model.json"]))
+    model = DependencyModel.from_dict(decode_record(files[prefix + "model.json"]))
     declaration = model.record()
-    prior = EvidenceState.from_dict(decode_json(files[prefix + "previous.json"])).record()
+    prior = EvidenceState.from_dict(decode_record(files[prefix + "previous.json"])).record()
     plan_bytes = files[prefix + "applicability.json"]
-    plan = decode_json(plan_bytes)
-    report = decode_json(files[prefix + "execution.json"])
+    plan = decode_record(plan_bytes)
+    report = decode_record(files[prefix + "execution.json"])
     state = report["state"]
     attempts = {row["check"]: row for row in report["attempts"]}
     checks = []

@@ -9,8 +9,9 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from nisayon.engine.io import decode_json, file_digest
+from nisayon.engine.io import file_digest
 
+from ._records import decode_record
 from .models import positive, relative_file
 
 ENVIRONMENT_SCRIPT = """
@@ -37,7 +38,7 @@ result = {
 
 def environment_record() -> dict:
     """Installed package records, not verification of every installed binary."""
-    namespace = {}
+    namespace: dict = {}
     exec(ENVIRONMENT_SCRIPT, namespace)
     return namespace["result"]
 
@@ -127,7 +128,7 @@ class ExecutionContext:
             raise ValueError(
                 f"Could not identify the native Python environment: {error}"
             ) from error
-        native = decode_json(environment.stdout)
+        native = decode_record(environment.stdout)
         if not (3, 12) <= tuple(native["version_info"][:2]) < (3, 14):
             raise ValueError("The native adapter currently supports Python 3.12 and 3.13")
         return {

@@ -1,3 +1,13 @@
+# Installed packet review · 14 December 2026
+
+Start with the [0.3.0rc5 source candidate](reviews/sdk-discovery-2026-12-14/README.md)
+and [confirmation example](QUICKSTART.md#run-a-change-that-fails-confirmation).
+Use `nisayon discover` and `nisayon review FILE --identify` outside a
+checkout. Preserve the slider reader and its byte-pinned dependencies.
+The earlier Lift assignments are consumed. Keep the hosted prerelease
+separate. An independent owner incident and measured actuator reference
+remain external requirements.
+
 # Two panels of simulated lifts · 14 December 2026
 
 Review [the frozen sender experiment](experiments/results/lift-sender-2026-12-14/README.md)

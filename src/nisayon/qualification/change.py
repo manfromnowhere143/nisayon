@@ -199,11 +199,12 @@ def inspect_change(directory: str | Path) -> dict:
         if bundles[stage] is None:
             continue
         review = _bundle(root, bundles[stage])
-        expected = (
-            previous["plan_sha256"]
-            if stage == "investigation" and action == "reuse"
-            else plans[stage].sha256
-        )
+        if stage == "investigation" and action == "reuse":
+            if previous is None:
+                raise ValueError("Reuse requires reviewed evidence")
+            expected = previous["plan_sha256"]
+        else:
+            expected = plans[stage].sha256
         if review["plan_sha256"] != expected:
             raise ValueError("Stage evidence belongs to a different frozen plan")
         if stage == "investigation" and action == "reuse" and bundles[stage] != protocol["prior"]:
@@ -335,13 +336,17 @@ def qualify_change(
         protocol_sha256=digest(protocol),
     )
     write_json(destination / "reservations.json", reservations)
-    bundles, reviews, errors = dict.fromkeys(STAGES), {}, {}
+    bundles: dict[str, dict | None] = dict.fromkeys(STAGES)
+    reviews: dict[str, dict] = {}
+    errors: dict[str, str] = {}
     for stage in STAGES:
         if stage == "confirmation":
             first = _decision(protocol, reviews, errors)
             if first["stages"]["investigation"] != "adopt" or errors:
                 break
         if stage == "investigation" and action == "reuse":
+            if prior_review is None or prior is None:
+                raise ValueError("Reuse requires reviewed evidence")
             bundles[stage], reviews[stage] = prior, prior_review
             continue
         try:

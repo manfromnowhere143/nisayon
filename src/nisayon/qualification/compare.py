@@ -12,8 +12,8 @@ def difference(reference: object, candidate: object, contract: dict, path: str =
     """Compare observations, not physical adequacy or the truth of an oracle."""
     if (
         contract["kind"] == "numerical"
-        and type(reference) in (int, float)
-        and type(candidate) in (int, float)
+        and (type(reference) is int or type(reference) is float)
+        and (type(candidate) is int or type(candidate) is float)
     ):
         try:
             atol, rtol = contract.get("atol", 0), contract.get("rtol", 0)

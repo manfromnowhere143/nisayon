@@ -3,8 +3,46 @@
 The exposed normalization example requires no model download, simulator or GPU.
 It checks a local software relation and leaves deployment unresolved.
 
+## Run a change that fails confirmation
+
+Use the **0.3.0rc5 developer preview from source** for this example.
+The [v0.2.0 prerelease](#install-v020) predates it. Start at the
+repository root with uv, Python 3.12 and unused output paths.
+
+```sh
+uv sync --frozen --no-dev --python 3.12
+.venv/bin/nisayon --version
+.venv/bin/nisayon doctor --installed
+.venv/bin/nisayon discover confirmation
+.venv/bin/nisayon-qualify example clamp-owner --clamp
+.venv/bin/nisayon qualify clamp-owner/case.json --project clamp-owner \
+  --confirmation clamp-owner/confirmation.json --condition-store clamp-conditions \
+  --out clamp-run
+```
+
+Expect **exit 1** on the last command. The candidate clips each
+normalized value at 2. Both initial probes fit. On the separate
+input `[40, 0, 10]`, the first output should be 3. The saved stages
+read `adopt`, then `reject`. These are exposed software inputs.
+Deployment remains unresolved.
+
+Review the whole decision with `.venv/bin/nisayon-qualify review-change clamp-run`.
+That command also returns 1. To review just one stage, retain its
+`stage_reviews.confirmation.bundle_sha256` separately and substitute it
+for `SHA256` below. Identification alone supplies no trusted digest.
+
+```sh
+.venv/bin/nisayon review clamp-run/confirmation.nisayon.zip --identify
+.venv/bin/nisayon review clamp-run/confirmation.nisayon.zip --sha256 SHA256
+```
+
+For an installed Python example, the compatibility table and a pinned
+[archive replay](reviews/sdk-discovery-2026-12-14/README.md), use the
+same source candidate. An archived study can require additional files
+or a particular checker. The default example remains unchanged.
+
 For the current checkout, see the [decision diagram](REVIEWER.md#read-the-decision)
-and [installed-wheel procedure](reviews/sdk-cli-publication-2026-12-13/README.md).
+and [installed-wheel procedure](reviews/sdk-discovery-2026-12-14/README.md).
 For a finite inspection after a change, the
 [audit example](../examples/qualification/sequential_audit/README.md) includes
 an interrupted review, a pinned continuation and a separate reader.
@@ -277,7 +315,7 @@ does not supply an independent adjudicator or confer deployment authorization.
 ## Compose reuse and confirmation (current source)
 
 The engine can freeze two stages together. Create `source-owner-project/confirmation.json`
-explicitly; the generated example does not supply confirmation inputs. Supply a second `CaseSpec`
+explicitly when using the default example. Only the optional `--clamp` demonstration includes them. Supply a second `CaseSpec`
 with the same question, targets, declared files, premises and comparison rule,
 but distinct inputs and their justified expected outputs. The case and probe
 IDs may differ. The engine refuses a relaxed confirmation criterion or input

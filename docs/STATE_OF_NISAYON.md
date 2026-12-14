@@ -6,6 +6,14 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [current SDK and CLI](reviews/sdk-discovery-2026-12-14/README.md)
+identify retained packets, show compatibility requirements and replay
+supported decisions. The [frozen sender test](experiments/results/lift-sender-2026-12-14/README.md)
+reached 31 of 32 simulated lifts and failed the absolute requirement.
+The simpler fixed event trigger had fewer violations at equal quota.
+The [clamp example](QUICKSTART.md#run-a-change-that-fails-confirmation)
+lets another engineer reproduce a separate software rejection.
+
 The [Lift sender](../examples/qualification/lift_threshold/README.md)
 in source candidate 0.3.0rc3 can recover the exact interval of
 thresholds consistent with a recorded sequence of commands. A setting
@@ -98,7 +106,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 
 | Workstream | Implemented or observed | Evidence | Next gate |
 | --- | --- | --- | --- |
-| Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md), [installed CLI checks](reviews/sdk-cli-publication-2026-12-13/README.md) | Independently owned consequential decision, matched competent workflow and complete costs |
+| Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md), [installed CLI checks](reviews/sdk-discovery-2026-12-14/README.md) | Independently owned consequential decision, matched competent workflow and complete costs |
 | Successive controller changes | Two changes advanced, two failed and one was unresolved. The last accepted controller passed final confirmation. | [Slider campaign](experiments/results/succession-2026-12-13/README.md), [378 overlapping panels](experiments/results/succession-2026-12-13/PANELS.md) and [18 timed runs](experiments/results/verified-prefix-2026-12-14/README.md) | Measure restart frequency, review and complete workflow costs on an independently owned change |
 | When to stop an inspection | Five methods agree on 16 authored cases. Both sequential implementations use 247 labels. A separate eight-episode case reverses the early verdict | [Inspection study](experiments/results/sequential-audit-2026-12-13/README.md), [counterexample](experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes) | Require a forced decision for exact agreement. Statistical stopping requires an accepted error budget and valid random order |
 | Evidence after two changes | Six authored cases, 24 decisions per arm; same decisions and observation counts for existing SDK, dependency baseline and full rerun. Eight finite joint-evidence controls use the existing engine | [Combined checks](experiments/results/compound-change-2026-12-13/README.md), [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md) | No new selector justified; independent calibrated measurement and complete owner costs remain open |

@@ -1,5 +1,30 @@
 # Architecture
 
+## How a recipient checks a packet
+
+The [installed review API](../src/nisayon/review/__init__.py) captures
+the file once. A bounded hint selects a known schema. The existing
+transport then checks the whole captured archive against that schema
+and the member index. Only a fixed local reader can interpret the data.
+
+```mermaid
+flowchart TD
+    A["Received packet"] --> B["Check the captured bytes and member index"]
+    B -->|Identify| C["Show format, scope and requirements"]
+    B -->|Review| D{"External digest and required inputs match?"}
+    D -->|No| E["Explain the missing evidence or incompatibility"]
+    D -->|Yes| F["Run the installed reader on the captured copy"]
+    F --> G["Recompute the bounded result"]
+    G --> H["Return the decision or retain the disagreement"]
+```
+
+A campaign requires its external checkpoint. Linked Lift archives
+require the earlier files identified by their receipts. The checker
+reconstructs a check execution only under its recorded implementation.
+The [compatibility exercise](reviews/sdk-discovery-2026-12-14/README.md)
+keeps these requirements distinct from integrity, task success and
+deployment acceptance.
+
 ## Which changes preserve a closed-loop path?
 
 The [Lift sender](../src/nisayon/engine/action_regions.py) computes

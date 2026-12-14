@@ -9,7 +9,8 @@ controller, assigned fault, trial number or expected answer.
 ## Install the source candidate
 
 Use Python 3.12 or 3.13 and uv. Start at the root of this source revision.
-The project distribution is `nisayon-workspace` 0.3.0rc1. The tagged
+The current distribution is `nisayon-workspace` 0.3.0rc5.
+The original study used 0.3.0rc1. The tagged
 v0.2.0 wheel predates this example. The [study](../../../docs/experiments/results/g1-observation-2026-12-14/README.md)
 describes the two trusted inputs and the limits of this development set.
 Check the [wheel identity and receipts](../../../docs/experiments/results/g1-observation-2026-12-14/INSTALL.md)

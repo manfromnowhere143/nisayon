@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from nisayon.engine.io import canonical_bytes, decode_json
 
+from ._records import decode_record
 from .measurements import MeasurementContract, assess_measurements
 from .models import fields, identifier, label
 
@@ -42,17 +43,20 @@ def _require(condition: bool, reason: str) -> None:
 
 
 def _integer(value: object, name: str, low: int = 0, high: int = 100_000) -> int:
-    _require(type(value) is int and low <= value <= high, f"{name}:invalid_integer")
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f"{name}:invalid_integer")
     return value
 
 
 def _boolean(value: object, name: str) -> bool:
-    _require(type(value) is bool, f"{name}:boolean_required")
+    if type(value) is not bool:
+        raise ValueError(f"{name}:boolean_required")
     return value
 
 
 def _vector(value: object, size: int, name: str) -> list:
-    _require(isinstance(value, list) and len(value) == size, f"{name}:dimension_mismatch")
+    if not isinstance(value, list) or len(value) != size:
+        raise ValueError(f"{name}:dimension_mismatch")
     for item in value:
         _require(type(item) in (int, float), f"{name}:number_required")
         try:
@@ -63,10 +67,12 @@ def _vector(value: object, size: int, name: str) -> list:
 
 
 def _sha(value: object) -> str:
-    _require(
-        isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value),
-        "invalid_sha256",
-    )
+    if (
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(c not in "0123456789abcdef" for c in value)
+    ):
+        raise ValueError("invalid_sha256")
     return value
 
 
@@ -157,7 +163,7 @@ class NativeTaskProtocol:
         return cls(canonical_bytes(value))
 
     def record(self) -> dict:
-        return decode_json(self._bytes)
+        return decode_record(self._bytes)
 
     @property
     def sha256(self) -> str:
@@ -187,9 +193,7 @@ def task_measurement_contract(protocol: NativeTaskProtocol) -> MeasurementContra
 def _rows(raw: bytes, name: str, maximum: int) -> list[dict]:
     lines = raw.splitlines()
     _require(1 <= len(lines) <= maximum, f"{name}:row_count")
-    rows = [decode_json(line) for line in lines]
-    _require(all(isinstance(row, dict) for row in rows), f"{name}:object_required")
-    return rows
+    return [decode_record(line, f"{name}:object_required") for line in lines]
 
 
 def _observe_role(value: dict, raw: dict[str, bytes]) -> dict:
@@ -257,7 +261,7 @@ def _observe_role(value: dict, raw: dict[str, bytes]) -> dict:
     steps = _rows(raw["steps"], "steps", min(n * environment["max_steps"], 100_000))
     histories = _rows(raw["history"], "history", len(steps))
     _require(len(histories) == len(steps), "policy_history_coverage")
-    episodes = [[] for _ in range(n)]
+    episodes: list[list[dict]] = [[] for _ in range(n)]
     previous_episode = 0
     for ordinal, (row, history) in enumerate(zip(steps, histories, strict=True), 1):
         fields(
@@ -289,7 +293,7 @@ def _observe_role(value: dict, raw: dict[str, bytes]) -> dict:
         _integer(history["history_frames"], "history_frames")
         _integer(history["queued_actions"], "queued_actions")
         group.append(row)
-    summary = decode_json(raw["summary"])
+    summary = decode_record(raw["summary"], "summary_task_coverage")
     _require(
         isinstance(summary, dict)
         and isinstance(summary.get("per_task"), list)
@@ -342,12 +346,12 @@ def _observe_role(value: dict, raw: dict[str, bytes]) -> dict:
     _require(
         isinstance(policy["settings"], dict) and bool(policy["settings"]), "policy_settings_missing"
     )
-    weights = decode_json(raw["weights"])
+    weights = decode_record(raw["weights"])
     _require(
         weights["status"] == "all_resident_values_match_checkpoint_cast",
         "weights_record_incomplete",
     )
-    invocation = decode_json(raw["invocation"])
+    invocation = decode_record(raw["invocation"])
     _require(
         isinstance(invocation["argv"], list)
         and all(isinstance(arg, str) for arg in invocation["argv"]),
@@ -363,7 +367,7 @@ def _observe_role(value: dict, raw: dict[str, bytes]) -> dict:
         and invocation["settling_steps"] == environment["settling_steps"],
         "invocation_settling_mismatch",
     )
-    execution = decode_json(raw["execution"])
+    execution = decode_record(raw["execution"])
     _require(execution["status"] == "completed_native_evaluation", "native_execution_incomplete")
     _vector([execution["seconds"]], 1, "native_elapsed")
     _require(execution["seconds"] >= 0, "negative_native_elapsed")
@@ -449,7 +453,7 @@ def assess_native_task(
         "schema": "nisayon.qualification.native_task_assessment.v1",
         "protocol_sha256": protocol.sha256,
         "status": "invalid" if errors else "valid_retained_records",
-        "verdict": "unresolved" if errors else measurement["verdict"],
+        "verdict": "unresolved" if measurement is None else measurement["verdict"],
         "recorded_outcome": "unresolved"
         if errors
         else "observed_regression"

@@ -13,12 +13,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .a1_pilot_assessor import assess_file as assess_a1_packet
-from .a1_pilot_assessor import render as render_a1_packet
-from .a1_runtime_assessor import assess_file as assess_a1_runtime
-from .a1_runtime_assessor import render as render_a1_runtime
+from nisayon import __version__
+
 from .controls import run_controls
-from .conventional_normalizer import diagnose_file as diagnose_normalizer
 from .conventional_population import diagnose_file as diagnose_population
 from .decision import evaluate_bundle
 from .external import (
@@ -31,12 +28,6 @@ from .external import (
 from .first_case import read_document, replay_control, write_document
 from .fixtures import SCENARIOS, scenario, synthetic_trace_digests, write_scenario
 from .ledger import evaluation_ledger
-from .normalizer_controls import render_normalizer_controls, run_normalizer_controls
-from .normalizer_reference import assess_case_file as assess_normalizer_file
-from .normalizer_reference import coverage as normalizer_coverage
-from .normalizer_reference import render as render_normalizer
-from .normalizer_store import assess_store as assess_normalizer_store
-from .normalizer_store import render as render_normalizer_store
 from .package import check_package, render_package
 from .population_controls import render_population_controls, run_population_controls
 from .population_reference import assess_case_file
@@ -59,6 +50,7 @@ def parser() -> argparse.ArgumentParser:
     app = argparse.ArgumentParser(
         prog="python -m nisayon.evaluation", description="Nisayon evaluator"
     )
+    app.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = app.add_subparsers(dest="command", required=True)
     evaluate = sub.add_parser(
         "evaluate",
@@ -368,6 +360,25 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    try:
+        return _execute(args)
+    except ModuleNotFoundError as error:
+        if error.name not in {"numpy", "h5py"}:
+            raise
+        print(
+            json.dumps(
+                {
+                    "error": "This operation requires the records extra.",
+                    "missing": error.name,
+                    "profile": "records",
+                }
+            ),
+            file=sys.stderr,
+        )
+        return 2
+
+
+def _execute(args: argparse.Namespace) -> int:
     match args.command:
         case "evaluate":
             digests = frozenset() if args.no_synthetic_guard else synthetic_trace_digests()
@@ -587,6 +598,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0 if summary["all_ok"] else 1
         case "normalizer":
+            from .normalizer_reference import assess_case_file as assess_normalizer_file
+            from .normalizer_reference import render as render_normalizer
+
             try:
                 assessment = assess_normalizer_file(args.case, args.root, args.producer)
             except (FileNotFoundError, Malformed) as error:
@@ -604,6 +618,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         case "normalizer-conventional":
+            from .conventional_normalizer import diagnose_file as diagnose_normalizer
+
             try:
                 record = diagnose_normalizer(
                     args.case,
@@ -629,6 +645,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         case "normalizer-controls":
+            from .normalizer_controls import render_normalizer_controls, run_normalizer_controls
+
             summary = run_normalizer_controls(args.out)
             if args.summary is not None:
                 args.summary.parent.mkdir(parents=True, exist_ok=True)
@@ -642,6 +660,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0 if summary["passed"] == summary["cases_evaluated"] else 1
         case "normalizer-coverage":
+            from .normalizer_reference import coverage as normalizer_coverage
+
             try:
                 case_document = load_json(args.case)
                 if not isinstance(case_document, dict):
@@ -656,6 +676,9 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(report, indent=2))
             return 0
         case "a1-assess":
+            from .a1_pilot_assessor import assess_file as assess_a1_packet
+            from .a1_pilot_assessor import render as render_a1_packet
+
             try:
                 report = assess_a1_packet(args.store, args.reference, args.dataset, args.out)
             except (FileNotFoundError, Malformed) as error:
@@ -668,6 +691,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         case "a1-runtime-assess":
+            from .a1_runtime_assessor import assess_file as assess_a1_runtime
+            from .a1_runtime_assessor import render as render_a1_runtime
+
             try:
                 report = assess_a1_runtime(
                     args.store,
@@ -688,6 +714,9 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         case "normalizer-store":
+            from .normalizer_store import assess_store as assess_normalizer_store
+            from .normalizer_store import render as render_normalizer_store
+
             try:
                 assessment = assess_normalizer_store(args.store, packet=args.packet)
             except (FileNotFoundError, Malformed) as error:

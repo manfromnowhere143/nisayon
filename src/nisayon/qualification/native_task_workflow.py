@@ -7,6 +7,7 @@ from pathlib import Path
 from nisayon.engine.io import canonical_bytes, decode_json, file_digest, write_json
 
 from . import native_tasks
+from ._records import decode_record, require_record
 from .applicability import DependencyModel, EvidenceState
 from .bundle import _name, _read_bundle
 from .check_bundle import SCHEMA as BUNDLE_SCHEMA
@@ -16,7 +17,7 @@ from .native_tasks import FILES, NativeTaskProtocol, assess_native_task, task_me
 
 
 def _assess(context: CheckContext) -> dict:
-    protocol = NativeTaskProtocol.from_dict(context.input("protocol"))
+    protocol = NativeTaskProtocol.from_dict(require_record(context.input("protocol")))
     if canonical_bytes(context.input("scoring")) != canonical_bytes(
         task_measurement_contract(protocol).record()
     ):
@@ -89,7 +90,7 @@ def run_native_task(
     if out.exists():
         raise FileExistsError(out)
     protocol_bytes = _read(protocol_path.absolute())
-    protocol = NativeTaskProtocol.from_dict(decode_json(protocol_bytes))
+    protocol = NativeTaskProtocol.from_dict(decode_record(protocol_bytes))
     out.mkdir(parents=True, exist_ok=False)
     write_json(out / "scoring.json", task_measurement_contract(protocol).record())
     value = _definition()
@@ -117,7 +118,7 @@ def run_native_task(
         },
     }
     model = DependencyModel.from_dict(value)
-    inputs = {"protocol": protocol_path, "scoring": out / "scoring.json"}
+    inputs: dict[str, Path | None] = {"protocol": protocol_path, "scoring": out / "scoring.json"}
     for role, folder in (("reference", reference), ("candidate", candidate)):
         inputs.update({f"{role}_{key}": folder / filename for key, filename in FILES.items()})
     execution = execute_checks(
@@ -169,10 +170,10 @@ def reassess_native_task_bundle(path: Path) -> dict:
     )
     if not required <= files.keys():
         raise ValueError("Native bundle input or reconstruction coverage is incomplete")
-    model = DependencyModel.from_dict(decode_json(files[prefix + "/model.json"]))
+    model = DependencyModel.from_dict(decode_record(files[prefix + "/model.json"]))
     if model.definition_sha256 != DependencyModel.from_dict(_definition()).definition_sha256:
         raise ValueError("Not a supported native task dependency model")
-    protocol = NativeTaskProtocol.from_dict(decode_json(files[prefix + "/inputs/protocol"]))
+    protocol = NativeTaskProtocol.from_dict(decode_record(files[prefix + "/inputs/protocol"]))
     if canonical_bytes(decode_json(files[prefix + "/inputs/scoring"])) != canonical_bytes(
         task_measurement_contract(protocol).record()
     ):

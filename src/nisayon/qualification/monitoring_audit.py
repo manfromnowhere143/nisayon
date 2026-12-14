@@ -56,7 +56,7 @@ def _fraction(value: Fraction) -> dict:
 
 
 def _confidence(value: object) -> Fraction:
-    if type(value) not in (float, int) or not 0 < value < 1:
+    if (type(value) is not int and type(value) is not float) or not 0 < value < 1:
         raise ValueError("Confidence must be finite and strictly between zero and one")
     return Fraction(str(value))
 
@@ -312,7 +312,8 @@ def assess_monitoring_audit(plan: dict, adjudications: list[dict]) -> dict:
     tail = (1 - _confidence(plan["confidence"])) / (2 * H)
     invalid = sum(c["invalid"] for c in counts.values())
     unknown = sum(c["unclear"] + c["unmeasured"] for c in counts.values())
-    intervals, estimates, strata = {}, {}, {}
+    intervals, strata = {}, {}
+    estimates: dict[str, Fraction] = {}
     for key, N in populations.items():
         n, c = plan["sample_sizes"][key], counts[key]
         k, missing = c["failure"], c["unclear"] + c["unmeasured"]
@@ -323,16 +324,15 @@ def assess_monitoring_audit(plan: dict, adjudications: list[dict]) -> dict:
                 _failure_interval(N, n, k, tail)[0],
                 _failure_interval(N, n, k + missing, tail)[1],
             )
-            estimates[key] = Fraction(N * k, n) if not unknown else None
+            if not unknown:
+                estimates[key] = Fraction(N * k, n)
         strata[key] = {
             "population": N,
             "assigned": n,
             "reference_counts": c,
             "inclusion_probability": _fraction(Fraction(n, N)) if N else None,
             "failure_count_interval": list(intervals[key]) if key in intervals else None,
-            "estimated_failure_total": _fraction(estimates[key])
-            if estimates.get(key) is not None
-            else None,
+            "estimated_failure_total": _fraction(estimates[key]) if key in estimates else None,
         }
     metrics = None if invalid else _metrics(populations, intervals)
     point = None
