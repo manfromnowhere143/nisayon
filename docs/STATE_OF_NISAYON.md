@@ -6,6 +6,14 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [actuation study](experiments/results/g1-latch-2026-12-14/README.md)
+extends the G1 record into the simulated joints. The same requested torque
+and three identical drive summaries allowed opposite tray outcomes.
+One pair disagreed at all three local resolutions. Neither pair disagreed
+at the neighboring intervals. These sixty integrations share exposed
+histories. They establish a limitation of the coarse record within that
+model. Physical drive response and target execution remain open.
+
 The [receiver study](experiments/results/actuator-receipt-2026-12-14/README.md)
 extends the timer from input handoff through a separate process.
 The task finished on eight of eight ordinary resets, with three late

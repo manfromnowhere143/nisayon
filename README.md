@@ -20,6 +20,9 @@ Fresh confirmation stopped with the tray still attached. That led to a
 cannot issue a command in time, which observations should it keep?
 Following one command [through the receiver](#when-can-the-robot-try-again)
 exposed a second deadline. The sender must also be free to try again.
+I then followed the command [into the simulated joints](#what-reached-the-joints).
+The same loss of drive produced different outcomes depending on when
+it occurred inside a single command.
 In a [MuJoCo experiment](#when-the-reference-moves), three successive
 proposals brought a slider closer to its target. Only the first two stayed
 within the original speed allowance. A reviewer can
@@ -381,6 +384,32 @@ observation preserved the fallback. It could not finish the task.
 
 [Recompute the 28 simulations](#review-receiver-timing) · [Check the timing evidence](examples/qualification/actuator_receipt/README.md)
 
+## What reached the joints?
+
+The receiver had checked the command. The simulator still held the
+requested torque. I interrupted the drive to all 29 joints for 10 ms
+inside one 20 ms interval and recorded what the joints received.
+
+I paired interruptions so that the lost time, its center and its spread
+matched exactly. In the first pair below, the longest interruption
+also lasted 6 ms in both runs. **One robot fell. The other set down
+the tray, withdrew both hands and completed the inspection.**
+
+![Four interruptions under the same held command. Trials 15 and 16 disagree at all three local integration steps. Trials 17 and 18 disagree only at 2 ms.](docs/experiments/results/g1-latch-2026-12-14/drive.svg)
+
+I tried to make that result disappear. Moving the interruptions one
+command earlier or later gave eight completions. Keeping them in place
+and halving the integration step removed the second split. At a quarter
+step the first pair still disagreed. The time of the fall moved.
+
+That changes what I would record. For this binary fault, eight ordered
+bits preserve the entire interruption between two known powered ends.
+A receipt and even the three exact summaries can leave the task
+unresolved. The result concerns a [simulated G1 with imposed timing](docs/experiments/results/g1-latch-2026-12-14/README.md).
+I have no corresponding measurement from a physical drive.
+
+[Review all 60 runs](#review-actual-simulated-drive) · [Try the measurement rule](examples/qualification/g1_latch/README.md)
+
 ## When the reference moves
 
 The conveyor example tests two changes together. The slider tests a
@@ -481,6 +510,13 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · one command, two outcomes.** I checked all nine pairs
+that shared three timing summaries in two simulated tray histories.
+The [actuation study](docs/experiments/results/g1-latch-2026-12-14/README.md)
+retains both falls, the installed repeats and the finer integration
+that removed one of the differences. The reader can leave a task
+unresolved when one wrong observation would reverse its verdict.
 
 **14 December · a deadline for the next attempt.**
 I added [receiver timing and a separate reader](docs/experiments/results/actuator-receipt-2026-12-14/README.md).
@@ -1040,6 +1076,19 @@ This checks the [blocked receiver](docs/experiments/results/actuator-receipt-202
 and its installed repeat. The `missed_edges` field distinguishes a
 prepared fallback from the reply visible to the caller.
 
+### Review actual simulated drive
+
+```sh
+uv run --frozen python -m examples.qualification.g1_latch.review
+uv run --frozen python -m examples.qualification.g1_latch.measurement
+```
+
+The first command reconstructs four [G1 evidence packets](docs/experiments/results/g1-latch-2026-12-14/README.md)
+without MuJoCo. Check the opposed outcomes at interval 333, the
+differences in retry time and the two finer integrations. The second
+enumerates which observations distinguish the permitted histories
+when one reading is missing or wrong.
+
 ### Review command timing and controller memory
 
 ```sh
@@ -1172,6 +1221,10 @@ locates another limit. I would measure capture, dispatch, validation,
 latch and return on the target. The [local outage](docs/experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
 kept sensing available. The next test needs an independently observed
 input and actuator latch while the sender cannot make progress.
+The [drive comparison](docs/experiments/results/g1-latch-2026-12-14/README.md)
+adds a measurement requirement. Where the actuator can lose part of a
+hold, establish how the record distinguishes that loss from a command
+that remained in memory.
 
 The [session comparison](docs/experiments/results/verified-prefix-2026-12-14/README.md) reduced
 repeated computation on one machine. The remaining question is whether

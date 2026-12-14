@@ -92,6 +92,40 @@ The measured paths are checked for availability and agreement. The
 third refusal ends the episode. A process that also loses sensor access
 would need separate evidence.
 
+## From the held command to the simulated drive
+
+The [actuation adapter](../examples/qualification/g1_latch/README.md)
+checks one G1 transmission. The controller sees the normal sensor stream.
+The fault assignment reaches only the simulator. I can therefore compare
+a request, the torque that actually entered integration and the next
+observation on their own clocks.
+
+```mermaid
+flowchart TB
+    accTitle: From a held command to an observed drive history
+    accDescr: The command and the hidden loss pattern enter MuJoCo separately. Future sensing comes from the new state. A reader checks the ordered force history and the task from retained measurements. Partial observations may still admit conflicting outcomes.
+    C["Held command<br/>29 requested torques"] --> M
+    D["Loss schedule<br/>hidden from the controller"] --> M
+    M["MuJoCo integration<br/>Local refinement at 333"] --> S["New state and next observation"]
+    S --> P["Policy at the next release"]
+    M --> F["Ordered joint drive<br/>with step times"]
+    S --> T["Task signals<br/>through parking and inspection"]
+    F --> R["Check command, drive and timing"]
+    T --> E["Recompute obligations"]
+    R --> A["Match possible histories to checked outcomes"]
+    E --> A
+    A --> Q["Common decision or unresolved"]
+```
+
+The [reader](../examples/qualification/g1_latch/review.py) binds
+each run to the preceding command history, the task and the assigned
+service trace. It checks the smaller integrations in the resolution
+comparison individually. For incomplete observations,
+[review_actuation](../src/nisayon/engine/actuation.py) retains every
+compatible binary history. The caller must establish which outcome
+table applies. No result from one numerical resolution supplies a
+missing label at another.
+
 ## A command has a deadline and an observation has a history
 
 The [G1 experiment](../examples/qualification/command_delivery/README.md)

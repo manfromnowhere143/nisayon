@@ -1,3 +1,18 @@
+# G1 drive during one held command · 14 December 2026
+
+Run `uv run --frozen python -m examples.qualification.g1_latch.review`.
+The [60 runs](experiments/results/g1-latch-2026-12-14/README.md)
+include two opposed pairs in the 220 g history. Both repeated from
+the installed copy. Only trials 15 and 16 still disagreed with a finer
+step inside interval 333. Both intact controls completed. At 332 and
+334 all eight interventions completed.
+
+Keep this numerical qualification attached to the claim. Next measure
+whether the intended runtime can independently distinguish a retained
+command from missing drive during the hold. Establish clock alignment,
+sample loss and shared failure modes before interpreting a partial log.
+The physical pad pilot is separate. No held-out confirmation was opened.
+
 # G1 fallback inputs during a blocked proposal · 14 December 2026
 
 Run `uv run --frozen python -m examples.qualification.actuator_receipt.review --outage`.

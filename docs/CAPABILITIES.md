@@ -19,6 +19,12 @@ You can supply a verified shared clock or a relative rate envelope.
 A missing receipt or an interval crossing the deadline stays unresolved.
 The [two-process example](../examples/qualification/actuator_receipt/README.md)
 checks both the output chosen and the next release that could start.
+The [G1 actuation comparison](../examples/qualification/g1_latch/README.md)
+checks per-step generalized actuator force against a held command.
+The engine can enumerate compatible binary loss histories over up to
+ten equal steps, with optional exact moments and a bound on incorrect
+readings. An incomplete or divided outcome table stays unresolved.
+
 A socket receipt cannot establish a physical actuator response.
 
 The [outage check](../examples/qualification/actuator_receipt/README.md#block-a-proposal)

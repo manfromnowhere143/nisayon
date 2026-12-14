@@ -23,6 +23,15 @@ Compare `serial` with `serial_seen`. The receiver prepared one fallback
 in time but the caller learned about it too late. The task stayed
 unresolved in both the source run and the installed repeat.
 
+## Check which drive reached the simulated joints
+
+Run `uv run --frozen python -m examples.qualification.g1_latch.review`.
+Compare trials 15 through 18 in `retry` with the four installed repeats
+and the eight neighboring controls. In `resolution`, each row starts
+with an intact control. The first pair still disagrees at both finer
+steps. The [review route](../examples/qualification/g1_latch/README.md)
+also shows what happens if a single loss reading is inverted.
+
 ## Check a missed command
 
 Run `uv run --frozen python -m examples.qualification.command_delivery.review`

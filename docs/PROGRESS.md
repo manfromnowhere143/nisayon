@@ -1,5 +1,15 @@
 # Engineering progress
 
+## 14 December · inside the command interval
+
+I [recorded the simulated drive](experiments/results/g1-latch-2026-12-14/README.md)
+at every integration step. Two pairs of interruptions led to opposite
+decisions despite identical time moments within each pair. The installed
+repeat reproduced the four outcomes. Refining the disputed interval
+preserved one difference and removed the other. Moving the interruption
+one interval in either direction removed both. All tests used exposed
+conditions and imposed service times.
+
 ## 14 December · the input to the fallback
 
 I [withheld one proposal](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
