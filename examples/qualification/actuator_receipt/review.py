@@ -13,6 +13,7 @@ from nisayon.engine.io import canonical_bytes, decode_json, digest
 from nisayon.qualification.bundle import MAX_FILE_BYTES, MAX_PAYLOAD_BYTES, _read_bundle
 from nisayon.qualification.models import fields
 
+from . import workload
 from .audit import audit
 from .plan import PERIOD, SCHEMA, plan
 
@@ -72,18 +73,26 @@ def derive(payload):
         return decode_json(data)
 
     spec = fetch("plan")
-    check_sources(spec["bindings"], **SOURCES)
-    same(
-        spec,
-        plan(spec["phase"], spec["bindings"], spec["run_id"]),
-        "different timing contract or frame",
-    )
+    if spec["phase"] == "workload":
+        check_sources(
+            spec["bindings"],
+            driver="947cb9ce69c555aceeebc15a6342c42b2905566c4bd609d87bb1bd32814056d1",
+        )
+        frames = workload.histories(FOLDER, PINS)
+        expected = workload.manifest(spec["bindings"], spec["run_id"], frames)
+    else:
+        check_sources(spec["bindings"], **SOURCES)
+        expected = plan(spec["phase"], spec["bindings"], spec["run_id"])
+    same(spec, expected, "different timing contract or frame")
     records = []
     reference = None
     for i, slot in enumerate(spec["assignments"]):
         request = fetch(f"{i:02}.start")
         same(request, {"plan": digest(spec), "index": i, **slot}, "unassigned attempt")
         result = fetch(f"{i:02}.result")
+        if spec["phase"] == "workload":
+            records.append(workload.verify(request, result, frames[slot["origin"]]))
+            continue
         report = audit(request, result)
         target = slot["target"]
         if target is not None:
@@ -98,7 +107,10 @@ def derive(payload):
         records.append(report)
     cost = fields(fetch("cost"), {"elapsed_ns"})
     total = integer(cost["elapsed_ns"], 1, 10**15)
-    require(sum(r["process"]["wall_ns"] for r in records) <= total, "overlapping trials")
+    charge = sum(
+        r["process"]["wall_ns"] if "process" in r else r["cost"]["total_ns"] for r in records
+    )
+    require(charge <= total, "overlapping trials")
     require(not remaining, "unassigned evidence")
     return {"plan": spec, "elapsed_ns": total, "trials": records, "confirmation": "not_opened"}
 
@@ -116,6 +128,21 @@ def read(path, expected):
 
 def summarize(report):
     records = report["trials"]
+    if report["plan"]["phase"] == "workload":
+        return {
+            "phase": "workload",
+            "trials": len(records),
+            "confirmation": report["confirmation"],
+            "reintegrated": [
+                [
+                    r["request"]["origin"],
+                    r["request"]["gate"],
+                    r["task"]["ticks"],
+                    r["task"]["outcome"],
+                ]
+                for r in records
+            ],
+        }
     return {
         "phase": report["plan"]["phase"],
         "trials": len(records),
