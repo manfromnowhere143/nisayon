@@ -1,3 +1,27 @@
+# G1 receiver timing and the next release · 14 December 2026
+
+Run `uv run --frozen python -m examples.qualification.actuator_receipt.review`
+and `uv run --frozen python -m examples.qualification.actuator_receipt.comparison`.
+The [receiver study](experiments/results/actuator-receipt-2026-12-14/README.md)
+covers 28 simulations and two separate installed repeats. All eight
+ordinary tasks finished. Three validations exceeded 20 ms. One policy
+took 16.783 ms and reached a checked result at 24.835 ms.
+
+A later 62.93 ms wait removed an apparent recovery on the 180 g history.
+Even instantaneous return after validation lost the next two releases.
+With imposed 40 ms occupation the robot used release 531 and finished.
+One nanosecond later the run stopped. The [comparison](experiments/results/actuator-receipt-2026-12-14/CLOCKS.md)
+also found that two prior exchanges sufficed for every ambiguous local
+receipt under a 100 ppm sensitivity assumption.
+
+Next instrument dispatch, validation, latch, backup availability and
+sender release on the intended runtime. Determine where the policy spent
+54.05 ms on the exposed loss at 529 before proposing an intervention.
+Use a common workload to compare skip, pending and bounded observation
+processing. Keep the device clock relation unresolved without calibration.
+No new admission, fresh confirmation or hardware operation. The supervised
+pad measurement pilot remains separate.
+
 # G1 command timing and controller memory · 14 December 2026
 
 Start with `uv run --frozen python -m examples.qualification.command_delivery.review --full`.

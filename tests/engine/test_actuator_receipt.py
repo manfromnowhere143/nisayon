@@ -203,3 +203,39 @@ def test_pinned_external_receipt(captured):
 
     with pytest.raises(ValueError, match="external checkpoint"):
         read(FOLDER / "smoke.nisayon.zip", "0" * 64)
+
+
+def test_only_prior_exchanges_may_resolve_current_window(captured):
+    from examples.qualification.actuator_receipt.comparison import windows
+
+    jobs = [job(0, 0, 2, 4, 90), job(1, 10, 13, 18, 100), job(2, 20, 22, 30, 110)]
+
+    # The test uses the published 20 ms threshold, so scale these stamps.
+    def rescale(item):
+        return replace(
+            item,
+            release_ns=item.release_ns * 4_000_000,
+            sent_ns=item.sent_ns * 4_000_000,
+            reply_ns=item.reply_ns * 4_000_000,
+            receipt=replace(
+                item.receipt, validated_ns=(item.receipt.validated_ns - 87) * 4_000_000
+            ),
+        )
+
+    report = windows(list(map(rescale, jobs)))
+    assert [row["status"] for row in report["windows"]] == ["unresolved", "unresolved", "within"]
+
+
+def test_complete_pinned_boundary_pair(captured):
+    from examples.qualification.actuator_receipt.review import FOLDER, PINS, read
+
+    frame = read(FOLDER / "boundary.nisayon.zip", PINS["boundary"])
+    controls = frame["trials"]
+    assert [r["task"]["outcome"] for r in controls] == [
+        "unresolved",
+        "unresolved",
+        "supported",
+        "supported",
+    ]
+    assert 531 in controls[1]["skips"] and 531 not in controls[2]["skips"]
+    assert all(529 in r["discarded"] for r in controls[:3])

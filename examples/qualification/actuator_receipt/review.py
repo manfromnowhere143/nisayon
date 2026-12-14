@@ -5,6 +5,7 @@ import gzip
 import io
 import json
 import sys
+import zlib
 from pathlib import Path
 
 from examples.qualification.command_delivery.audit import check_prefix, check_sources
@@ -218,6 +219,7 @@ def main():
         OverflowError,
         EOFError,
         gzip.BadGzipFile,
+        zlib.error,
     ) as exc:
         print("Invalid receipt evidence", exc, file=sys.stderr)
         return 1

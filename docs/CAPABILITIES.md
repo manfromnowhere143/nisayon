@@ -11,6 +11,16 @@ The [inspection example](../examples/qualification/sequential_audit/README.md)
 uses existing checks. It compares exhaustive review, stopping once the answer
 is forced and stopping under an explicit statistical error budget.
 
+## Bound command receipt and sender availability
+
+[review_receipts](../src/nisayon/engine/actuator_receipt.py) uses
+paired identities and dispatch and reply times to bound validation.
+You can supply a verified shared clock or a relative rate envelope.
+A missing receipt or an interval crossing the deadline stays unresolved.
+The [two-process example](../examples/qualification/actuator_receipt/README.md)
+checks both the output chosen and the next release that could start.
+A socket receipt cannot establish a physical actuator response.
+
 ## Review a command deadline
 
 Use [CommandClock and PendingClock](../examples/qualification/command_delivery/README.md#use-the-command-clocks)

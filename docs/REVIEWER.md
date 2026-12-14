@@ -5,6 +5,18 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Check when a sender could try again
+
+Run `uv run --frozen python -m examples.qualification.actuator_receipt.review`.
+The [receiver example](../examples/qualification/actuator_receipt/README.md)
+checks five archives without the native code. In `natural`, compare
+eight completed tasks with three late validations. In `workload`,
+compare the 180 g history at 314 and 532 intervals. In `boundary`,
+only two of four timing interventions reach the full 800. Inspect the
+[control at release 531](experiments/results/actuator-receipt-2026-12-14/README.md#the-recovery-window).
+The optional `comparison` command checks the installed pair separately
+and tests the clock premise on the original records.
+
 ## Check a missed command
 
 Run `uv run --frozen python -m examples.qualification.command_delivery.review`

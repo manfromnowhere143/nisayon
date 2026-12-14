@@ -1,0 +1,196 @@
+{
+  "status": "local software and simulation only",
+  "source_parent": "966f428aad65d5bb9a9c407517de6f129bb2c3a2",
+  "reader": "uv run --frozen python -m examples.qualification.actuator_receipt.review --full",
+  "comparison": "uv run --frozen python -m examples.qualification.actuator_receipt.comparison",
+  "report_sha256": "f9b055c5bf8b47dc5def3fdce62eeb0589bafb3f810e00fde6441d77c804a965",
+  "comparison_sha256": "6b866a77436bcae5104a723af484ddfa7c03ca463ad54eb5a9c96631e2e4af48",
+  "historical_command_report_sha256": "db92967bfb498d1ab4cced293c0c520d0920cd51213d28ba1284bf3886088dac",
+  "historical_trials": 158,
+  "historical_report_unchanged": true,
+  "host": "macOS 14.4 arm64, Apple M1 Pro, CPython 3.12.13",
+  "frames": [
+    {
+      "phase": "smoke",
+      "trials": 2,
+      "tasks": [
+        "unresolved",
+        "supported"
+      ],
+      "jobs": 1132,
+      "all_validations_on_time": false,
+      "backup_available_when_needed": true,
+      "skipped": 1,
+      "policy_disagrees": 1,
+      "receiver_late": 1,
+      "reply_late": 2,
+      "backup_late": 0,
+      "needed_backup_late": 0,
+      "bracket_unknown": 2,
+      "bounded_unknown": 0,
+      "confirmation": "not_opened"
+    },
+    {
+      "phase": "natural",
+      "trials": 8,
+      "tasks": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "jobs": 6397,
+      "all_validations_on_time": false,
+      "backup_available_when_needed": true,
+      "skipped": 3,
+      "policy_disagrees": 1,
+      "receiver_late": 3,
+      "reply_late": 3,
+      "backup_late": 0,
+      "needed_backup_late": 0,
+      "bracket_unknown": 0,
+      "bounded_unknown": 0,
+      "confirmation": "not_opened"
+    },
+    {
+      "phase": "stall",
+      "trials": 8,
+      "tasks": [
+        "unresolved",
+        "unresolved",
+        "supported",
+        "unresolved",
+        "unresolved",
+        "unresolved",
+        "unresolved",
+        "supported"
+      ],
+      "jobs": 3539,
+      "all_validations_on_time": false,
+      "backup_available_when_needed": true,
+      "skipped": 2,
+      "policy_disagrees": 5,
+      "receiver_late": 7,
+      "reply_late": 11,
+      "backup_late": 0,
+      "needed_backup_late": 0,
+      "bracket_unknown": 9,
+      "bounded_unknown": 0,
+      "confirmation": "not_opened"
+    },
+    {
+      "phase": "workload",
+      "trials": 6,
+      "confirmation": "not_opened",
+      "reintegrated": [
+        [
+          "smoke/1",
+          "reply",
+          333,
+          "unresolved"
+        ],
+        [
+          "smoke/1",
+          "receiver",
+          800,
+          "supported"
+        ],
+        [
+          "stall/2",
+          "reply",
+          314,
+          "unresolved"
+        ],
+        [
+          "stall/2",
+          "receiver",
+          532,
+          "unresolved"
+        ],
+        [
+          "stall/7",
+          "reply",
+          333,
+          "unresolved"
+        ],
+        [
+          "stall/7",
+          "receiver",
+          800,
+          "supported"
+        ]
+      ]
+    },
+    {
+      "phase": "boundary",
+      "trials": 4,
+      "confirmation": "not_opened",
+      "reintegrated": [
+        [
+          "no_return",
+          "receiver",
+          532,
+          "unresolved"
+        ],
+        [
+          "beyond",
+          "receiver",
+          532,
+          "unresolved"
+        ],
+        [
+          "edge",
+          "receiver",
+          800,
+          "supported"
+        ],
+        [
+          "timely",
+          "receiver",
+          800,
+          "supported"
+        ]
+      ]
+    }
+  ],
+  "installed": {
+    "wheel": "local source build, no registry release",
+    "locked_requirements_with_hashes": true,
+    "separate_base_reader": true,
+    "producer_imports_unavailable": true,
+    "equal_full_report": true,
+    "installed_repeat_task_and_state_action_hashes_equal": [
+      true,
+      true
+    ],
+    "additional_late_validations": [
+      29,
+      636
+    ],
+    "wrong_external_pin_exit": 1
+  },
+  "enumerated_interval_cases": 3000,
+  "commands": {
+    "affected": "python -m pytest tests/engine/test_actuator_receipt.py tests/engine/test_command_delivery.py tests/engine/test_contact*.py",
+    "native": "make check-native",
+    "base": "make check-base"
+  },
+  "affected": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 106
+  },
+  "native": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 282
+  },
+  "scope": "Checks overlap. The base gate ran before two final timing regressions were added. The focused gate includes both. No hosted CI, hardware, external timing bound or fresh confirmation.",
+  "base": "pending"
+}

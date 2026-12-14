@@ -1,5 +1,56 @@
 # Architecture
 
+## Receipt and the next available release
+
+The [two-process G1 route](../examples/qualification/actuator_receipt/README.md)
+measures from a latched input in software. The controller sends an
+observation identity and the data needed for temporary continuation.
+A separate local process prepares that continuation and checks the
+command. It returns the release identity, command digest and timestamps.
+The simulator uses these durations to schedule commands on its own
+20 ms grid. It does not run in lockstep with wall time.
+
+```mermaid
+sequenceDiagram
+    accTitle: A timely receipt can leave the sender busy
+    accDescr: The receiver prepares a temporary torque while the controller computes. It binds and checks the command. Validation can finish before the command deadline while the reply arrives after it. A synchronous sender still loses its next release.
+    participant S as Sender
+    participant R as Receiver
+    participant W as Simulation
+    S->>R: Release k · sample and fallback inputs
+    par Compute
+        S->>S: Estimate, solve and guard
+    and Prepare
+        R->>R: Compute temporary torque
+    end
+    S->>R: Bound proposal for k
+    R->>R: Validate bytes and record time
+    R-->>S: Return matching receipt
+    Note over S,R: Sender stays occupied through reply
+    S->>W: Apply the declared timing rule
+    alt Eligible at the edge
+        W->>W: Latch torque and fixture decision
+    else Late, refused or busy
+        W->>W: Use temporary torque and count refusal
+    end
+    W->>W: Integrate and sample again, or end at the limit
+```
+
+The receiver rule checks validation time. The conservative alternative
+requires a checked reply too. Both skip releases the sender cannot
+start. In the [matched runs](experiments/results/actuator-receipt-2026-12-14/WORKLOAD.md)
+only service durations transfer. The simulator recomputes motion,
+observations, policy state and decisions.
+
+[review_receipts](../src/nisayon/engine/actuator_receipt.py) reconstructs
+time intervals under a declared clock relation. An interval crossing
+the deadline remains unresolved. Later evidence can narrow an earlier
+interval for review. Neither that reconstruction nor a matching digest
+establishes motor application. The [reader](../examples/qualification/actuator_receipt/audit.py)
+checks release order, inputs, response identity, occupied slots and
+the original task obligations. The previous command archives retain
+their original policy-return clock.
+
 ## A command has a deadline and an observation has a history
 
 The [G1 experiment](../examples/qualification/command_delivery/README.md)

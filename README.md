@@ -18,6 +18,8 @@ a change that improved lift also left the hands ready for the next operation.
 Fresh confirmation stopped with the tray still attached. That led to a
 [second question](#what-survives-a-missed-command). When the robot
 cannot issue a command in time, which observations should it keep?
+Following one command [through the receiver](#when-can-the-robot-try-again)
+exposed a second deadline. The sender must also be free to try again.
 In a [MuJoCo experiment](#when-the-reference-moves), three successive
 proposals brought a slider closer to its target. Only the first two stayed
 within the original speed allowance. A reviewer can
@@ -336,7 +338,34 @@ the simulated motion.
 The [158 original trials](docs/experiments/results/command-delivery-2026-12-14/README.md) include imposed
 timing tests and separate measurements of host computation. No method
 met the full timing and task requirements. I kept fresh confirmation
-closed. The next test needs end-to-end timing on the intended runtime.
+closed.
+
+## When can the robot try again?
+
+I measured a command that took **16.78 ms** inside the policy and
+**24.83 ms** to reach a checked result in a second process. The deadline
+was 20 ms. The robot still finished the simulated tray task.
+
+That difference matters in both directions. A timely return from the
+controller can precede a late delivery. A late reply can also describe
+a command the receiver had already checked in time. I kept the sender
+occupied until its reply in both cases.
+
+![The 180 g simulation lost two commands. A sender free at 40 ms used the next observation and finished. One nanosecond later the third refusal ended the run.](docs/experiments/results/actuator-receipt-2026-12-14/recovery.svg)
+
+In this [controlled pair](docs/experiments/results/actuator-receipt-2026-12-14/README.md#the-recovery-window)
+I held every other service time fixed. At exactly 40 ms the robot
+could use the observation at release 531. It set the tray down,
+withdrew both hands and reached inspection height. One nanosecond
+later the supervisor had to refuse a third command. The shorter
+run leaves the rest of the task unresolved.
+
+The one nanosecond tests the rule in simulation. The [local measurement](docs/experiments/results/actuator-receipt-2026-12-14/WORKLOAD.md)
+put the sender more than 22 ms beyond that boundary. Even an immediate
+reply after validation would have been too late. The next measurement
+needs the intended controller, sensor and delivery path.
+
+[Recompute the 28 simulations](#review-receiver-timing) · [Check the timing evidence](examples/qualification/actuator_receipt/README.md)
 
 ## When the reference moves
 
@@ -438,6 +467,13 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · a deadline for the next attempt.**
+I added [receiver timing and a separate reader](docs/experiments/results/actuator-receipt-2026-12-14/README.md).
+All eight ordinary runs completed. Three commands reached validation
+late. When I charged the entire recorded workload, a later delay
+overturned one apparent recovery. The [installed repeat](docs/experiments/results/actuator-receipt-2026-12-14/README.md#installed-repeat)
+matched both trajectories and recorded two additional misses.
 
 **14 December · one observation can change what happens after a missed command.**
 I added [two command clocks and an independent review](examples/qualification/command_delivery/README.md).
@@ -969,6 +1005,19 @@ describes its pinned inputs, output manifest, deterministic pair iterator and
 recovery checks. Statistical consumption is retrospective: the exposed records
 do not establish the sampling assumptions of a new decision contract.
 
+### Review receiver timing
+
+```sh
+uv run --frozen python -m examples.qualification.actuator_receipt.review
+```
+
+The [five archives](docs/experiments/results/actuator-receipt-2026-12-14/README.md)
+separate measured process timing, imposed delays and regenerated
+trajectories. Read `tasks` alongside `all_validations_on_time`.
+The [comparison](examples/qualification/actuator_receipt/README.md)
+also checks the installed repeat and how much timing history each
+ambiguous receipt needed.
+
 ### Review command timing and controller memory
 
 ```sh
@@ -1093,9 +1142,11 @@ as new confirmation.
 
 For the G1, the [remaining time](docs/experiments/results/command-delivery-2026-12-14/README.md#same-torques-different-next-action)
 after one late job covered the filter update once and fell short on a repeat.
-I would measure the full path from sensing to actuator handoff on the
-target runtime before deciding whether to spend that interval on a
-command, a state update or neither.
+The [receiver study](docs/experiments/results/actuator-receipt-2026-12-14/README.md)
+locates another limit. I would measure capture, dispatch, validation,
+latch and return on the target, including the time to prepare a fallback
+while the sender is occupied. That would tell me whether a change to
+processing or transport can recover the next release.
 
 The [session comparison](docs/experiments/results/verified-prefix-2026-12-14/README.md) reduced
 repeated computation on one machine. The remaining question is whether
