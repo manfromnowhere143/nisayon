@@ -96,6 +96,22 @@ cross until a later study has its own design and authorization.
 | `status` | `observed`, `missing`, `unmeasured`, `occluded`, `sensor_invalid`, `out_of_distribution` or `abstained`. Use null coordinates for unavailable observations and retain an attempted-acquisition record |
 | `setdown` | `observed` only for the declared supported outcome, otherwise `failed` or `unknown` |
 
+Use one capture digest per reading, including the standard. For a shared
+recording, hash a per-reading manifest with the recording digest, stream
+and exact time span or frame range. Exclude the trial label from that
+identity. Use the declared order for the gauge and the installation
+trials. Several trials on a single mount may cite one installation record.
+A reinstallation requires a new record even if the nominal configuration
+is unchanged. Include material in the configuration digest. A changed
+material cannot cite an original, sham or restored configuration.
+
+I tested this with synthetic records. The initial reader counted one
+capture twice under different trial names and accepted reversed gauge
+order. The [regression tests](../../../tests/engine/test_contact_packet.py)
+now exercise both cases, a shared record across mounts and a mislabeled
+material. Distinct digests cannot prove distinct events or detect every
+overlap between selected frames.
+
 Every adverse or missing attempt stays in the denominator. Preserve raw
 artifacts outside this public example. The reader checks supplied identities,
 order, intervals and setdown declarations. It cannot authenticate the raw

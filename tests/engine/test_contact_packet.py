@@ -128,3 +128,58 @@ def test_mismatched_installation(pilot):
     obs["installations"][0]["installation_id"] = "other"
     with pytest.raises(ValueError, match="installation"):
         inspect(plan, obs)
+
+
+@pytest.mark.parametrize("pair", [(0, 1), (1, 2), (2, 4), (3, 4)])
+def test_one_capture_does_not_count_as_two_readings(pilot, pair):
+    from examples.qualification.pad_pilot.review import inspect
+
+    plan, obs = pilot
+    readings = [obs["reference"], *obs["gauge"], *(r["reading"] for r in obs["installations"])]
+    original, duplicate = pair
+    readings[duplicate]["raw_sha256"] = readings[original]["raw_sha256"]
+    with pytest.raises(ValueError, match="capture"):
+        inspect(plan, obs)
+
+
+def test_gauge_reordering_does_not_complete_the_plan(pilot):
+    from examples.qualification.pad_pilot.review import inspect
+
+    plan, obs = pilot
+    obs["gauge"].reverse()
+    report = inspect(plan, obs)
+    assert report["status"] == "unresolved"
+    assert "complete gauge order" in report["missing"]
+
+
+def test_mounted_blocks_need_distinct_installation_records(pilot):
+    from examples.qualification.pad_pilot.review import inspect
+
+    plan, obs = pilot
+    # A sham and restoration can share nominal configuration with the original.
+    for i, condition in enumerate(("sham", "changed", "restored"), 1):
+        block = copy.deepcopy(plan["installation_plan"][0])
+        trial = "op" + str(i)
+        block.update(installation_id=condition, trial_ids=[trial], condition=condition)
+        if condition == "changed":
+            block["configuration_sha256"] = "9" * 64
+        plan["installation_plan"].append(block)
+        attempt = copy.deepcopy(obs["installations"][0])
+        attempt.update(
+            installation_id=condition,
+            configuration_sha256=block["configuration_sha256"],
+            record_sha256=digest(["mount", i]),
+        )
+        attempt["reading"].update(trial_id=trial, raw_sha256=digest(["sample", i]))
+        obs["installations"].append(attempt)
+    obs["plan_sha256"] = digest(plan)
+    assert inspect(plan, obs)["status"] == "records_complete"
+    mislabeled = copy.deepcopy(plan)
+    mislabeled["installation_plan"][2]["configuration_sha256"] = plan["installation_plan"][0][
+        "configuration_sha256"
+    ]
+    with pytest.raises(ValueError, match="same configuration"):
+        inspect(mislabeled, dict(obs, plan_sha256=digest(mislabeled)))
+    obs["installations"][-1]["record_sha256"] = obs["installations"][0]["record_sha256"]
+    with pytest.raises(ValueError, match="installation record"):
+        inspect(plan, obs)

@@ -51,9 +51,11 @@ def _ids(items):
     return items
 
 
-def _reading(row, error):
+def _reading(row, error, captures):
     fields(row, {"trial_id", "status", "raw_sha256", "before_um", "after_um"})
     _sha(row["raw_sha256"])
+    _need(row["raw_sha256"] not in captures, "capture reused for another reading")
+    captures.add(row["raw_sha256"])
     before, after = row["before_um"], row["after_um"]
     if row["status"] in STATUSES:
         _need(before is None and after is None, "unavailable measurement with position")
@@ -144,8 +146,9 @@ def inspect(plan, observations):
         "reference": dict(ref, **standard, status="observed"),
         "attempts": [],
     }
+    captures = {standard["raw_sha256"]}
     for row in observations["gauge"]:
-        lo, hi = _reading(row, error)
+        lo, hi = _reading(row, error, captures)
         packet["attempts"].append(
             {
                 "trial_id": row["trial_id"],
@@ -157,22 +160,31 @@ def inspect(plan, observations):
         )
     audit = audit_repeatability(canonical_bytes(packet))
     out["gauge"] = audit
+    if [row["trial_id"] for row in observations["gauge"]] != ids:
+        missing.append("complete gauge order")
     _need(audit["status"] != "invalid", "invalid gauge evidence")
     if audit["status"] != "within_declared_bounds" or 2 * error >= limits["meaningful_change_um"]:
         missing.append("gauge and discrimination bound")
     order = plan["installation_plan"]
     planned = {}
     blocks = set()
+    configurations = {}
     for block in order:
         fields(block, {"installation_id", "condition", "trial_ids", "configuration_sha256"})
         name = block["installation_id"]
         _need(
-            name
+            type(name) is str
+            and name.strip()
             and name not in blocks
             and block["condition"] in ("unchanged", "sham", "changed", "restored"),
             "installation plan",
         )
         _sha(block["configuration_sha256"])
+        changed = block["condition"] == "changed"
+        _need(
+            configurations.setdefault(block["configuration_sha256"], changed) == changed,
+            "same configuration for changed and original material",
+        )
         blocks.add(name)
         for trial in _ids(block["trial_ids"]):
             _need(trial not in planned and trial not in ids, "trial identity reused")
@@ -188,6 +200,7 @@ def inspect(plan, observations):
     seen = set()
     unchanged = []
     actual_order = []
+    installations = {}
     for attempt in observations["installations"]:
         fields(
             attempt,
@@ -208,13 +221,18 @@ def inspect(plan, observations):
             all(attempt[k] == block[k] for k in ("installation_id", "configuration_sha256")),
             "installation mismatch",
         )
-        _sha(attempt["record_sha256"])
+        record = attempt["record_sha256"]
+        _sha(record)
+        _need(
+            installations.setdefault(record, block["installation_id"]) == block["installation_id"],
+            "installation record reused across mounts",
+        )
         _need(
             attempt["wear_and_carryover"]
             and attempt["setdown"] in ("observed", "failed", "unknown"),
             "missing history",
         )
-        lo, hi = _reading(obs, error)
+        lo, hi = _reading(obs, error, captures)
         seen.add(trial)
         actual_order.append(trial)
         out["measurements"].append(
