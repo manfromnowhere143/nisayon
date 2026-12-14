@@ -71,6 +71,48 @@ with the recorded commands. It leaves missing observations unknown.
 Both checks depend on the declared simulator and honest capture. The
 software SDK continues to assess software obligations separately.
 
+## What a session can reuse
+
+The [writer](../src/nisayon/engine/succession.py) accepts a directory or
+a `CampaignSession` bound to one directory. Both use the same lock for
+enrollment and execution. The session holds one private, verified sequence
+of file names and bytes and the state derived from it. A recheck starts by
+reading every numbered receipt, including rejected and interrupted work.
+
+```mermaid
+flowchart TB
+    accTitle: Verify the history before reusing earlier work
+    accDescr: Every open reads all receipts. A session with matching bytes rechecks the contract and processes later receipts. A cold or changed history receives full replay. Writes check the bound runtime and expected history. Export always replays the whole store and verifies the archive.
+    A["Hold the writer lock<br/>Read every receipt"]:::record --> B{"Same process and<br/>identical earlier bytes?"}:::contract
+    B -->|Yes| C["Recheck the root<br/>Process every new receipt"]:::execution
+    B -->|No or plain path| D["Replay the full history"]:::execution
+    C --> E["Check writer bindings<br/>and required history"]:::contract
+    D --> E
+    E -->|Match| F["Continue the write"]:::record
+    E -->|Mismatch| G["Refuse the write"]:::gate
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
+```
+
+For a deterministic reader, processing an unchanged prefix and then the
+remaining records gives the same state as processing the whole sequence.
+The session rechecks the first record against current requirements and
+reader dependencies. Each new record passes the same canonical encoding
+and transition checks. A bad suffix never replaces the verified state.
+A private copy separates returned results from later decisions. The writer
+reads committed results again before promotion. Export always replays the
+complete store and verifies the ZIP before publication.
+
+A cold process starts over. Sending a handle to another process transfers
+only the path. A shorter or different valid history can still be read.
+Supply an external checkpoint to detect a rollback or a switch to a
+[second valid history](experiments/results/verified-prefix-2026-12-14/README.md#two-valid-endings).
+The accepted parent alone cannot do that. This assumes a stable evaluator
+in a trusted process and cooperating local writers. The session still
+uses memory and file reads proportional to the committed history.
+
 ## Earlier inspection and review
 
 The [13 December review](engineering/ENGINE_REVIEW_2026-12-13.md#architecture-decision)

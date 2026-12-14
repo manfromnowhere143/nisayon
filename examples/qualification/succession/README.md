@@ -65,7 +65,7 @@ from pathlib import Path
 from nisayon.engine import succession
 from nisayon.engine.succession_review import review_campaign
 
-store = Path("example-slider")
+store = succession.CampaignSession(Path("example-slider"))
 root = {"kp": 120, "kd": 10, "hold_ms": 1}
 candidate = {"kp": 140, "kd": 10, "hold_ms": 1}
 report = succession.create_campaign(
@@ -110,6 +110,34 @@ enrolled trial attempt and omits queue and rejected API-call diagnostics.
 A partial prefix can be reviewed but cannot supply the missing decision.
 A failed initial reservation has no admitted baseline. Preserve the failed
 directory and its spent conditions. Never reuse its directory as a fresh store.
+
+## Reuse a verified history
+
+Keep the same `CampaignSession` for each call on a single local store.
+Passing a plain directory replays the history on every open. The session
+compares every earlier receipt byte for byte. It rechecks the contract,
+applies the evaluator to new records and returns an isolated report.
+Discarding the handle or restarting costs a full replay. The store and
+archive format are unchanged.
+
+Always keep the latest checkpoint separately. Passing `since` requires
+ancestry. Enrollment checks the current checkpoint and accepted parent,
+with exact historical retries returning the recorded identity. Export
+and portable review require the exact checkpoint. These distinctions
+matter when [two histories end on the same controller](../../../docs/experiments/results/verified-prefix-2026-12-14/README.md#two-valid-endings).
+
+The contract includes the writer source. Historical archives remain readable
+and old stores can be inspected and exported. Continue an existing store
+with the exact writer and native environment that created it. Start a new
+store for a new source revision. Repeating a published reset is development
+work even when the store itself has never seen it.
+
+Recompute the [session measurements](../../../docs/experiments/results/verified-prefix-2026-12-14/README.md)
+from a checkout without a simulator.
+
+```sh
+uv run --frozen python examples/qualification/succession/review_prefix.py
+```
 
 ## Exact scope
 

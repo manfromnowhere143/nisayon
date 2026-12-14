@@ -10,7 +10,9 @@ The laboratory makes those distinctions inspectable.
 now runs one finite MuJoCo task with an immutable reference, a current parent,
 whole-trial restart and portable decision review. Two changes advanced, two
 failed protection and one remained unresolved. Fixed-stream decisions matched
-all comparators. Cumulative learning and owner value remain open.
+all comparators. A [local session](experiments/results/verified-prefix-2026-12-14/README.md)
+reduced median campaign time from 4.922 to 2.310 s with the same 63 trials.
+Cumulative learning and owner value remain open.
 
 This map reconciles the retained work across the engine, model-integration,
 laboratory, Ricci and measurement workstreams. The dated
@@ -22,7 +24,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Workstream | Implemented or observed | Evidence | Next gate |
 | --- | --- | --- | --- |
 | Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md), [installed CLI checks](reviews/sdk-cli-publication-2026-12-13/README.md) | Independently owned consequential decision, matched competent workflow and complete costs |
-| Successive controller changes | Two changes advanced, two failed and one was unresolved. The last accepted controller passed final confirmation. | [Slider campaign](experiments/results/succession-2026-12-13/README.md), [378 overlapping panels](experiments/results/succession-2026-12-13/PANELS.md) | Reduce the cost of rechecking history while preserving the same decisions, recovery and detection of missing records |
+| Successive controller changes | Two changes advanced, two failed and one was unresolved. The last accepted controller passed final confirmation. | [Slider campaign](experiments/results/succession-2026-12-13/README.md), [378 overlapping panels](experiments/results/succession-2026-12-13/PANELS.md) and [18 timed runs](experiments/results/verified-prefix-2026-12-14/README.md) | Measure restart frequency, review and complete workflow costs on an independently owned change |
 | When to stop an inspection | Five methods agree on 16 authored cases. Both sequential implementations use 247 labels. A separate eight-episode case reverses the early verdict | [Inspection study](experiments/results/sequential-audit-2026-12-13/README.md), [counterexample](experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes) | Require a forced decision for exact agreement. Statistical stopping requires an accepted error budget and valid random order |
 | Evidence after two changes | Six authored cases, 24 decisions per arm; same decisions and observation counts for existing SDK, dependency baseline and full rerun. Eight finite joint-evidence controls use the existing engine | [Combined checks](experiments/results/compound-change-2026-12-13/README.md), [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md) | No new selector justified; independent calibrated measurement and complete owner costs remain open |
 | Execution receipts | New v3 plans bind completion to the declared command; optional external plan/archive pins; historical v1/v2 review retained | [Command boundary](NATIVE_QUALIFICATION.md), [November verification](experiments/results/progress-2026-12-03/README.md#execution-and-laboratory-reconciliation) | A consistent artifact cannot establish an honest producer or independently measured physical truth |

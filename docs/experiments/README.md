@@ -1,5 +1,10 @@
 # Experiments
 
+The [14 December writer comparison](results/verified-prefix-2026-12-14/README.md)
+checks which work can be reused during a campaign. It includes 18 complete
+archives and a separate test where an omitted observation changes a
+rejection to an unresolved result while the accepted controller stays fixed.
+
 The [13 December slider campaign](results/succession-2026-12-13/README.md)
 holds the original speed allowance fixed while the accepted controller
 changes. Follow [one interrupted run](results/succession-2026-12-13/study/live.json)

@@ -1,3 +1,17 @@
+# Rechecking an evolving campaign · 14 December 2026
+
+Start with `uv run --frozen python examples/qualification/succession/review_prefix.py`.
+The [comparison](experiments/results/verified-prefix-2026-12-14/README.md)
+repeats the exposed fixed sequence. The [session](../examples/qualification/succession/README.md#reuse-a-verified-history)
+reduced median elapsed time from 4.922 to 2.310 s on one machine. It
+retains the whole verified prefix in memory. It never skips a rollout.
+The two valid histories require separate checkpoints despite identical
+accepted parents. Continue historical stores with their original writer.
+
+The next comparison needs observed restart patterns, an independently owned
+change and complete workflow costs. No physical, learning or owner advantage
+follows from the local timing result.
+
 # Successive qualification on a guided slider · 13 December 2026
 
 [Run or inspect a campaign](../examples/qualification/succession/README.md).

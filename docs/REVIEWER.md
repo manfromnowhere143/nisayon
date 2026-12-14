@@ -23,6 +23,14 @@ recorded 64 attempts, including one interrupted trial. The
 [installed reader check](experiments/results/succession-2026-12-13/verification/portable.json)
 also refused a different checkpoint.
 
+For the [writer comparison](experiments/results/verified-prefix-2026-12-14/README.md),
+run `uv run --frozen python examples/qualification/succession/review_prefix.py`.
+It checks 18 retained archives against the original fixed measurements.
+Look for `attempts` of 1,134 and `missing` of 18. The timing criterion
+uses the recorded counters and clocks. Only another execution can measure
+your machine. [Cross the two checkpoints](experiments/results/verified-prefix-2026-12-14/README.md#two-valid-endings)
+to see why the accepted parent alone is insufficient.
+
 Two further checks answer different questions. The
 [command replay](../examples/qualification/succession/README.md#recompute-the-saved-study)
 compares recorded outputs with a new solve of the declared model. The

@@ -57,9 +57,10 @@ are separate releases.
 
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
-count. The retained comparisons have **not established that advantage**. The
-next proof is an independently owned consequential change, followed by an
-untouched case using the frozen procedure.
+count. A [writer session](#what-the-experiments-found) cut the cost of
+rechecking a simulated campaign. **The complete advantage over a competent
+workflow remains open.** The next proof needs an independently owned
+consequential change, followed by an untouched case using the frozen procedure.
 
 [Run the reviewer proof](docs/REVIEWER.md) · [SDK walkthrough](docs/QUICKSTART.md) ·
 [Available capabilities](docs/CAPABILITIES.md) ·
@@ -272,6 +273,33 @@ decisions stand.
 [Inspect the evidence and costs](docs/experiments/results/succession-2026-12-13/README.md) ·
 [Follow the recovery protocol](docs/ARCHITECTURE.md#a-persistent-requirement-across-changes)
 
+### What the accepted controller leaves out
+
+I [copied a stopped campaign](docs/experiments/results/verified-prefix-2026-12-14/README.md#two-valid-endings)
+with one trial left in a proposal. I ran that trial in both copies and
+withheld the final position in one. Both histories kept the same controller
+and confirmed it on the last panel. Only one recorded a rejection.
+
+```mermaid
+flowchart TB
+    accTitle: The same accepted controller can have two different histories
+    accDescr: After five identical trials of one proposal, a controlled copy of the store withheld the last position. One history rejected the proposal. The other left it unresolved. Both confirmed the same earlier controller. Their checkpoints differ.
+    A["One proposal<br/>Five shared trials"]:::record
+    A --> B["Last position available<br/><b>Rejected</b>"]:::gate
+    A --> C["Last position missing<br/><b>Unresolved</b>"]:::contract
+    B --> D["Parent confirmed<br/>Checkpoint c3318dbb…"]:::execution
+    C --> E["Parent confirmed<br/>Checkpoint 210220b4…"]:::execution
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
+```
+
+Both archives contain 59 receipts. The reader refused each archive when
+I supplied the other checkpoint. If I had kept only the controller, I
+would have lost the distinction between a measured failure and an
+incomplete test. Keep the [checkpoint](docs/experiments/results/verified-prefix-2026-12-14/fork/control.json) outside the store.
+
 ## Inspect the work
 
 The review path follows the claim from implementation to evidence. Current
@@ -294,6 +322,7 @@ the learned-policy experiments and the next cumulative-learning test.
 
 | Question | Start here |
 |---|---|
+| Which earlier checks can a writer reuse? | [Follow a verified history](docs/ARCHITECTURE.md#what-a-session-can-reuse) and [inspect the 18 timed campaigns](docs/experiments/results/verified-prefix-2026-12-14/README.md). |
 | How did the second controller stay accepted through three later proposals? | [Follow the accepted history](examples/qualification/succession/README.md#use-the-library) and [recompute the decisions](#review-the-controller-sequence). |
 | Did the candidate fail, or was the input invalid? | [SDK and CLI decision path](docs/REVIEWER.md#read-the-decision) and [installed-wheel checks](docs/reviews/sdk-cli-publication-2026-12-13/README.md). |
 | When can the next inspection stop? | [Replay a saved review](examples/qualification/sequential_audit/README.md#use-one-plan) or examine [the exact risk of an early decision](docs/experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes). |
@@ -301,10 +330,18 @@ the learned-policy experiments and the next cumulative-learning test.
 | What makes a correction acceptable? | [Fresh-confirmation obligation](docs/evaluation/CONFIRMATION_OBLIGATION.md), [assessment code](src/nisayon/evaluation/confirmation.py) and [failure paths](tests/evaluation/). |
 | What did the comparisons actually show? | [Results below](#what-the-experiments-found), [complete experiment index](docs/experiments/README.md), and each result's protocol, retained failures and reproduction commands. |
 | Can this checkout reproduce the software checks? | [Development setup](docs/DEVELOPMENT.md), [locked dependencies](uv.lock) and [Linux/macOS checks](.github/workflows/ci.yml). Optional-stack and private-store skips remain explicit. |
-| What checks support the published source? | [Campaign tests and skips](docs/experiments/results/succession-2026-12-13/verification/gates.json), [installed reader](docs/experiments/results/succession-2026-12-13/verification/portable.json), [camera study checks](experiments/camera_calibration01/README.md#verification-and-limits), [numerical/control results](experiments/ricci_numerics04/RESULTS.md), [3 December source and diagram reconciliation](docs/experiments/results/progress-2026-12-03/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
+| What checks support the published source? | [Session tests and installed review](docs/experiments/results/verified-prefix-2026-12-14/verification.json), [campaign tests and skips](docs/experiments/results/succession-2026-12-13/verification/gates.json), [installed reader](docs/experiments/results/succession-2026-12-13/verification/portable.json), [camera study checks](experiments/camera_calibration01/README.md#verification-and-limits), [numerical/control results](experiments/ricci_numerics04/RESULTS.md), [3 December source and diagram reconciliation](docs/experiments/results/progress-2026-12-03/README.md), and [earlier clean-clone checks](docs/experiments/results/main-refresh-2026-10-16/README.md). |
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December — spend less time rechecking the same evidence.**
+I traced the cost of opening a campaign to repeated decoding and scoring
+of earlier trials. A [local session](examples/qualification/succession/README.md#reuse-a-verified-history)
+now compares their bytes and checks every new receipt. The same 63-trial
+sequence took **2.310 s instead of 4.922 s** at the median. All 18 archives
+reproduced the original readings and decisions. Every run still executed
+all 63 trials. [Results and limits](docs/experiments/results/verified-prefix-2026-12-14/README.md).
 
 **13 December — keep the original requirement through successive changes.**
 The [new campaign](examples/qualification/succession/README.md) binds each proposal to the
@@ -564,6 +601,22 @@ accepted controller. In a separate live run it retained 64 attempts for
 63 assignments, including the interrupted trial. These are single-machine
 timings. Human effort and complete owner costs remain unknown.
 
+**How much of that cost came from verifying the same work again?** I ran a
+[second comparison](docs/experiments/results/verified-prefix-2026-12-14/README.md) with the same recovery, export and
+review obligations in every arm. Each method ran once in every ordering
+of the three methods. These medians belong to that comparison alone.
+
+| Verification strategy | Trajectories scored per run, counting repeats | Wall time | Peak memory |
+|---|---:|---:|---:|
+| Replay on every open | 882 | 4.922 s | 110.2 MiB |
+| Reuse within one call | 693 | 4.099 s | 107.4 MiB |
+| Reuse across the campaign | 315 | 2.310 s | 116.3 MiB |
+
+The session reduced median wall time by **53.1%**. It held more in memory.
+The writer still read every committed byte, and the portable reviewer
+recomputed the whole history. The earlier conventional script remains faster
+in the recorded runs. It did not provide the same recovery guarantees.
+
 Two earlier comparisons measured diagnostic procedures on different tasks.
 Both retained failed, invalid, unsupported and unresolved assignments.
 
@@ -819,6 +872,16 @@ run a new CPU campaign, resume a stage and export a review archive.
 The [pair analysis](docs/experiments/results/succession-2026-12-13/PANELS.md#reproduce)
 checks all 378 choices of conditions for each proposal.
 
+To check the session comparison, read the same trajectories through both
+evaluators and recompute the timing table from the retained measurements.
+
+```sh
+uv run --frozen python examples/qualification/succession/review_prefix.py
+```
+
+The [two histories](docs/experiments/results/verified-prefix-2026-12-14/README.md#two-valid-endings) have
+separate checkpoints and their own review command.
+
 ### Distinguish a declared correction choice
 
 This example needs only Python's standard library. From the prepared checkout,
@@ -886,11 +949,12 @@ as new confirmation.
 
 ## What would justify the next experiment
 
-The slider study exposed a specific cost. Each time the writer opens the
-campaign it verifies the committed history again. Can it avoid repeated checks
-and still catch a missing rejection, a stale parent and an interrupted
-promotion? The [crash and replay controls](docs/experiments/results/succession-2026-12-13/README.md#challenge-the-measurements-and-the-commit)
-give an incremental implementation the same failures to survive.
+The [session comparison](docs/experiments/results/verified-prefix-2026-12-14/README.md) reduced
+repeated computation on one machine. The remaining question is whether
+that matters in someone else’s workflow. I would measure how often a real
+campaign changes processes, how much time goes into execution and recovery,
+and how much a reviewer spends reconstructing the decision. A restart
+requires one full replay while preserving every recorded obligation.
 
 The scripted comparison exposed a fixed selector that already knew its remedy.
 Replacing it with a live model gave both arms a more direct procedure, but the

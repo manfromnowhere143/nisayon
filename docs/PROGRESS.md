@@ -1,5 +1,20 @@
 # Engineering progress
 
+## 14 December · what a writer can reuse
+
+The earlier conventional script was faster. I measured where the persistent
+writer spent its time and found that replaying 143 receipts took 296 ms at
+the median. Reading and comparing their bytes took 4 ms. I kept the byte
+check, retained the derived state in one process and repeated the fixed
+sequence in all six orders of three strategies. The [session](experiments/results/verified-prefix-2026-12-14/README.md)
+cut median time from 4.922 s to 2.310 s with all decisions unchanged.
+It still executed all 63 trials and used more memory.
+
+I also constructed [two histories](experiments/results/verified-prefix-2026-12-14/README.md#two-valid-endings)
+with the same accepted parent and final confirmation. One contained a
+rejection, the other a missing measurement. Each archive refused the
+other checkpoint. Keeping the controller alone would lose that distinction.
+
 ## 13 December · what survives a succession of changes
 
 I tested whether a controller could get closer to the target with every
