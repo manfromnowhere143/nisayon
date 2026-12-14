@@ -83,10 +83,7 @@ def verify_switch(trial, proof, pair, record):
             ),
         }
         if record["hashes"] == ref["trace"]["hashes"]:
-            same(trial["trace"]["rows"], ref["trace"]["rows"], "different endpoint readings")
-            for key in ("end", "plane", "native_task", "soles"):
-                same(trial["trace"][key], ref["trace"][key], "different endpoint condition")
-            same(trial["states"], ref["states"], "different endpoint states")
+            require(same_trajectory(trial, ref), "different endpoint signals")
             matching.append(name)
     if req["other_updated"] == warm:
         require(("beyond" if warm else "skip") in matching, "unreproduced control")
@@ -147,7 +144,7 @@ def verify_observation(trial, proof, pair, record):
 
 def same_trajectory(trial, expected):
     def signals(trace):
-        return [(e["sensor"], e["torque"], e["release"]) for e in trace["events"]]
+        return [(e["sensor"], e["source"], e["torque"], e["release"]) for e in trace["events"]]
 
     return (
         trial["states"] == expected["states"]
@@ -256,3 +253,20 @@ def verify_landing(trial, proof, pair, record):
         "ticks": record["task"]["ticks"],
         "violations": record["task"]["violations"],
     }
+
+
+def common_inputs(phase, proof, tick):
+    """Quantities observed before the choice or unaffected by the intervention."""
+    if phase == "carry":
+        return [proof["before"], proof["after"]]
+    if phase == "observation":
+        return proof["before"]
+    if phase == "propagation":
+        return [proof["before"], proof["previous"], proof["current"]]
+    if phase == "landing":
+        # Restoring landing memory changes neither the filter nor the input
+        # before the first different command can reach the plant.
+        return [proof[str(tick)]] + [
+            [proof[str(k)][field] for field in ("force", "reliable")] for k in (tick + 1, tick + 2)
+        ]
+    raise ValueError("unknown state intervention")

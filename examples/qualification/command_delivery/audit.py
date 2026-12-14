@@ -53,6 +53,69 @@ def _vector(xs):
     return xs
 
 
+def _retry_rows(problem, proof, cone, event):
+    """Check the fixed controller layout and connect a retry to its issued torque."""
+    a, lo, hi = (problem[k] for k in ("A", "lower", "upper"))
+    n = len(a)
+    require(n in (104, 110, 116) and len(lo) == len(hi) == n, "wrong constraint layout")
+    for row in [*a, proof["first"], proof["second"]]:
+        require(
+            isinstance(row, list)
+            and len(row) == 59
+            and all(type(x) is float and math.isfinite(x) for x in row),
+            "invalid retry coefficients or point",
+        )
+    for lower, upper in zip(lo, hi, strict=True):
+        require(
+            type(upper) is float
+            and math.isfinite(upper)
+            and (lower is None or type(lower) is float and math.isfinite(lower) and lower <= upper),
+            "invalid retry bounds",
+        )
+    # Stance and unactuated dynamics are equalities. Actuated dynamics
+    # precede the 40 force rows and 29 acceleration rows.
+    same(lo[:-98], hi[:-98], "missing dynamics equality")
+    issued = event["source"] is not None
+    torque = _vector(event["torque"])
+    for j, limit in enumerate(LIMITS):
+        k = j - 98
+        require(lo[k] is not None and abs(hi[k] - lo[k] - 2 * limit) <= 1e-10, "torque span")
+        if issued:
+            # l = -L - bias, u = L - bias. The supervisor clips only
+            # after the controller's unscaled checks on the returned point.
+            raw = math.sumprod(a[k], proof["second"]) - (hi[k] + lo[k]) / 2
+            require(math.isfinite(raw) and abs(raw) <= limit + 1e-3, "retry torque limit")
+            expected = min(limit, max(-limit, raw))
+            require(abs(expected - torque[j]) <= 1e-10, "issued torque disagrees with retry")
+        axis = [0.0] * 59
+        axis[6 + j] = 1.0
+        k = j - 29
+        require(
+            a[k] == axis and lo[k] is not None and -150 <= lo[k] <= hi[k] <= 150,
+            "invalid braking row",
+        )
+
+    loaded = []
+    for point in range(8):
+        k = 5 * point - 69
+        z = 37 + 3 * point
+        normal = [0.0] * 59
+        normal[z] = 1.0
+        require(a[k] == normal and lo[k] == 0 and hi[k] in (0, 450), "normal force row")
+        loaded.append(hi[k] == 450)
+        for offset in range(4):
+            row = [0.0] * 59
+            row[z - 2 + offset // 2] = 1.0 if offset % 2 else -1.0
+            row[z] = -cone
+            i = k + 1 + offset
+            require(a[i] == row and lo[i] is None and hi[i] == 0, "force cone differs from recipe")
+    require(
+        len(set(loaded[:4])) == len(set(loaded[4:])) == 1
+        and n == 104 + 6 * (int(loaded[0]) + int(loaded[4])),
+        "inconsistent stance rows",
+    )
+
+
 def _solver(event, slot, repeats):
     status, ok, solved = event["status"], event["ok"], event["solver"]
     require(type(status) is str and type(ok) is bool and type(solved) is bool, "solver fields")
@@ -85,15 +148,20 @@ def _solver(event, slot, repeats):
     pin(problem["q"])
     if problem["warm"] is not None:
         pin(problem["warm"])
+    _retry_rows(problem, proof, slot["recipe"]["cone_milli"] / 1000, event)
     before, after = (normalized(problem, proof[k]) for k in ("first", "second"))
     require(
         proof["status"] in SOLVED
+        and type(proof["first_violation"]) is float
+        and proof["first_violation"] > 1
         and before > 1
         and math.isclose(before, proof["first_violation"], abs_tol=1e-7, rel_tol=1e-8),
         "wrong primary refusal",
     )
     require(
-        error is not None and math.isclose(after, error, abs_tol=1e-7, rel_tol=1e-8),
+        error is not None
+        and (after <= 1) == (error <= 1)
+        and math.isclose(after, error, abs_tol=1e-7, rel_tol=1e-8),
         "wrong secondary residual",
     )
     integer(proof["second_ns"], 1, event["policy_ns"])
@@ -140,7 +208,9 @@ def handover_clock(request, events):
         if i == 0:
             same(job["age_at_edge_ns"], None, "startup packet")
         else:
-            integer(job["age_at_edge_ns"], PERIOD, 2 * PERIOD)
+            # The pinned transducer emits every 2 ms with exactly 4 ms
+            # latency and no dropout. This is the last sample at release.
+            same(job["age_at_edge_ns"], PERIOD + 4_000_000, "wrong sensor age at edge")
         if i > k and state != "busy":
             if mode.startswith("timed"):
                 expected = job["policy_ns"]
@@ -301,5 +371,9 @@ def check_prefix(original, candidate, until):
         a, b = original["events"][i], candidate["events"][i]
         same(a["sensor"], b["sensor"], "sensor prefix changed")
         if i < until:
-            same([a["torque"], a["release"]], [b["torque"], b["release"]], "applied prefix changed")
+            same(
+                [a["source"], a["torque"], a["release"]],
+                [b["source"], b["torque"], b["release"]],
+                "applied prefix changed",
+            )
     return count

@@ -18,10 +18,11 @@ from nisayon.qualification.bundle import (
 )
 from nisayon.qualification.models import fields
 
-from . import carry, handover, landing, observation, window
+from . import carry, handover, landing, observation, propagation, window
 from .audit import audit, check_prefix, check_sources
 from .plan import PROTOCOL, plan
-from .state_review import verify_landing, verify_observation, verify_switch
+from .propagation_review import verify_propagation
+from .state_review import common_inputs, verify_landing, verify_observation, verify_switch
 
 SCHEMA = PROTOCOL["schema"]
 
@@ -34,8 +35,13 @@ DRIVERS = {
         "3cee1ccde7f6e9fca6289cd73a5875c7e2daa124cb77d96c7655415264d98cd6",
     ),
     "landing": (landing, "a116389650b54607d887701d828edec4f35bb28ffd6941d99b99fbd604bdd181"),
+    "propagation": (
+        propagation,
+        "1b98cfbc3af8dc49a051c599f41b1f332a231a568917edda85d5af99c132a198",
+    ),
 }
 INTERVENTIONS = {
+    "propagation": ("propagation", verify_propagation),
     "carry": ("switch", verify_switch),
     "observation": ("observation", verify_observation),
     "landing": ("landing", verify_landing),
@@ -114,7 +120,10 @@ def derive(payload, folder=window.FOLDER, observe=None):
             proof = result.pop(field)
         record = audit(request, result)
         if phase in INTERVENTIONS:
-            record[field] = verify(result, proof, cases[slot["origin"], slot["late"]], record)
+            key = (slot["origin"], slot["late"])
+            record[field] = verify(result, proof, cases[key], record)
+            shared = common_inputs(phase, proof, slot["late"])
+            same(group.setdefault(key, shared), shared, "inconsistent inputs across paired arms")
         if phase == "window":
             window.verify(histories[slot["case"], slot["method"]], result, record)
         if phase == "handover":
