@@ -361,7 +361,9 @@
         "planar-disk",
         "planar-closure",
         "planar-purse",
-        "planar-cgal"
+        "planar-cgal",
+        "planar-opencv5",
+        "planar-violations"
       ],
       "comparative_evidence": [
         "GeoCalib provides CPU inference; LiteCalib v1 is dated 26 November 2026.",
@@ -371,7 +373,8 @@
         "All successful central fits preserve projection under a common 1.02 scale change. Missing independent metric references leave all 27 metric verdicts unresolved.",
         "Direct prior art includes calibration acceptance, active capture and task/ray-space metrics. No originality or global superiority claim.",
         "5 December bounded refresh: MEMS-HEC Table III separates pooled-model gains from solver certification; an appropriately initialized local solver matches its reported errors. Exact-data observability and numerical optimality do not establish physical measurement validity. No backend promoted.",
-        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks."
+        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks.",
+        "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission."
       ],
       "selected_technique": "Task-specific calibration qualification through existing evidence interfaces. Compare Brown/rational geometric fits and mrcal uncertainty/flexible models; use independently measured scale/workspace/timing references. Learned models remain replaceable candidates. For a fixed planar frame use rational power distances with directly checkable support weights.",
       "selection_rationale": "Local development comparison supports an executable modest baseline and reveals overfitting/scale ambiguity; it does not select Braude optics or qualify a physical camera. Preserve modern learned/generic alternatives for the actual lens and task distribution. The support gives a lower bound an offline reader can verify without invoking the search.",
@@ -389,7 +392,10 @@
         "examples/qualification/planar_reference/conventional.py",
         "examples/qualification/planar_reference/sensitivity.py",
         "examples/qualification/planar_reference/study.py",
-        "examples/qualification/planar_reference/witness.py"
+        "examples/qualification/planar_reference/witness.py",
+        "examples/qualification/planar_reference/contamination.py",
+        "examples/qualification/planar_reference/opencv_check.py",
+        "examples/qualification/planar_reference/recipient_check.py"
       ],
       "verification_results": [
         {
@@ -416,6 +422,16 @@
           "status": "bounded_planar_reference",
           "reference": "docs/experiments/results/planar-reference-2026-12-14/README.md",
           "scope": "Retained camera projections and constructed geometry tests. Shared translation, finite hard bounds and image-plane units only."
+        },
+        {
+          "status": "executed_opencv5_numeric_control",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/opencv.json",
+          "scope": "Uniform local uncertainty, retained coordinates, macOS arm64. Float radius alone changes some borderline answers."
+        },
+        {
+          "status": "observed_single_group_sensitivity",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/contamination.json",
+          "scope": "One unrestricted residual per image or one exposure per pooled fold with fits held fixed. No detector attribution."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -976,14 +992,17 @@
         "planar-disk",
         "planar-closure",
         "planar-purse",
-        "planar-cgal"
+        "planar-cgal",
+        "planar-opencv5",
+        "planar-violations"
       ],
       "comparative_evidence": [
         "New clock fit retains feasible rate/offset sets; measured-limit checks use exact represented endpoint comparisons.",
         "GUM nonlinear propagation and modern conformal alternatives require distributions/calibration data not supplied here.",
         "Conformal assumptions and source/theorem gaps were inspected. Conditional finite bounds explicitly retain unestablished coverage; no hardware confidence bound is inferred.",
         "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs.",
-        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks."
+        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks.",
+        "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission."
       ],
       "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate. For a fixed planar frame use rational power distances with directly checkable support weights.",
       "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them. The support gives a lower bound an offline reader can verify without invoking the search.",
@@ -1001,7 +1020,10 @@
         "examples/qualification/planar_reference/conventional.py",
         "examples/qualification/planar_reference/sensitivity.py",
         "examples/qualification/planar_reference/study.py",
-        "examples/qualification/planar_reference/witness.py"
+        "examples/qualification/planar_reference/witness.py",
+        "examples/qualification/planar_reference/contamination.py",
+        "examples/qualification/planar_reference/opencv_check.py",
+        "examples/qualification/planar_reference/recipient_check.py"
       ],
       "verification_results": [
         {
@@ -1023,6 +1045,16 @@
           "status": "bounded_planar_reference",
           "reference": "docs/experiments/results/planar-reference-2026-12-14/README.md",
           "scope": "Retained camera projections and constructed geometry tests. Shared translation, finite hard bounds and image-plane units only."
+        },
+        {
+          "status": "executed_opencv5_numeric_control",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/opencv.json",
+          "scope": "Uniform local uncertainty, retained coordinates, macOS arm64. Float radius alone changes some borderline answers."
+        },
+        {
+          "status": "observed_single_group_sensitivity",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/contamination.json",
+          "scope": "One unrestricted residual per image or one exposure per pooled fold with fits held fixed. No detector attribution."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1448,7 +1480,9 @@
         "planar-disk",
         "planar-closure",
         "planar-purse",
-        "planar-cgal"
+        "planar-cgal",
+        "planar-opencv5",
+        "planar-violations"
       ],
       "comparative_evidence": [
         "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
@@ -1463,7 +1497,8 @@
         "The two falls share an exact moment triple with separate completions. The integrated quantities are actuator contributions under the specified transmission, excluding contact forces.",
         "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim.",
         "All 110 simulated coordinate balances matched to integer micronewton metres with zero additional applied loads. The time and model are shared.",
-        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks."
+        "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks.",
+        "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission."
       ],
       "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification. For a fixed planar frame use rational power distances with directly checkable support weights.",
       "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates. The support gives a lower bound an offline reader can verify without invoking the search.",
@@ -1489,7 +1524,10 @@
         "examples/qualification/planar_reference/conventional.py",
         "examples/qualification/planar_reference/sensitivity.py",
         "examples/qualification/planar_reference/study.py",
-        "examples/qualification/planar_reference/witness.py"
+        "examples/qualification/planar_reference/witness.py",
+        "examples/qualification/planar_reference/contamination.py",
+        "examples/qualification/planar_reference/opencv_check.py",
+        "examples/qualification/planar_reference/recipient_check.py"
       ],
       "verification_results": [
         {
@@ -1551,6 +1589,16 @@
           "status": "bounded_planar_reference",
           "reference": "docs/experiments/results/planar-reference-2026-12-14/README.md",
           "scope": "Retained camera projections and constructed geometry tests. Shared translation, finite hard bounds and image-plane units only."
+        },
+        {
+          "status": "executed_opencv5_numeric_control",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/opencv.json",
+          "scope": "Uniform local uncertainty, retained coordinates, macOS arm64. Float radius alone changes some borderline answers."
+        },
+        {
+          "status": "observed_single_group_sensitivity",
+          "reference": "docs/experiments/results/planar-reference-2026-12-14/contamination.json",
+          "scope": "One unrestricted residual per image or one exposure per pooled fold with fits held fixed. No detector attribution."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",

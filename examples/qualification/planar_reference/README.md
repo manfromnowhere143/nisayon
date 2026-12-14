@@ -43,7 +43,7 @@ for the exact tested source and digest. From the root run
 D=docs/experiments/results/planar-reference-2026-12-14
 T=$(mktemp -d)
 uv build --wheel --out-dir "$T/dist"
-uv export --frozen --no-dev --no-emit-project --format requirements-txt --output-file "$T/runtime.txt" > /dev/null
+uv export --no-header --frozen --no-dev --no-emit-project --format requirements-txt --output-file "$T/runtime.txt" > /dev/null
 W="$T/dist/nisayon_workspace-0.3.0rc2-py3-none-any.whl"
 openssl dgst -sha256 "$W"
 ```
@@ -137,6 +137,7 @@ against the published results. They never run a robot or fit a camera.
 uv run --frozen python -m examples.qualification.planar_reference.study
 uv run --frozen python -m examples.qualification.planar_reference.sensitivity
 uv run --frozen python -m examples.qualification.planar_reference.witness
+uv run --frozen python -m examples.qualification.planar_reference.contamination
 uv run --frozen pytest tests/instrumentation/test_planar.py
 ```
 
@@ -145,3 +146,24 @@ and timing. The witness writes the illustrated packet and figure.
 The sensitivity calculation accepts a new output file. Absolute
 timings vary. The [original license and image provenance](../../../experiments/camera_calibration01/THIRD_PARTY.md)
 remain in force.
+
+## Optional OpenCV check
+
+The separate OpenCV 5 lock is needed only for the
+[numerical comparison](../../../docs/experiments/results/planar-reference-2026-12-14/README.md#what-a-standard-circle-routine-can-settle).
+From the source root, use an empty output directory and a separate
+environment for the pinned build. I ran this on macOS arm64.
+
+```sh
+T=$(mktemp -d)
+uv run --frozen python -m examples.qualification.planar_reference.study --out "$T/cases"
+UV_PROJECT_ENVIRONMENT="$T/opencv" uv sync --project experiments/camera_calibration01/opencv5 --frozen
+"$T/opencv/bin/python" -I examples/qualification/planar_reference/opencv_check.py \
+  "$T/cases" docs/experiments/results/planar-reference-2026-12-14
+```
+
+This checks the regenerated input digests, compares 45 nonempty blocks
+and checks the stored results. Three empty blocks remain unavailable.
+The float results can depend on the library build and platform. To
+retain a different build's output, add `--out "$T/opencv.json"` and
+compare it with the [original observations](../../../docs/experiments/results/planar-reference-2026-12-14/opencv.json).

@@ -363,3 +363,24 @@ def test_block_order_and_resource_limits():
     assert audit(block)["bounded"] == result["bounded"]
     with pytest.raises(ValueError, match="512 planned"):
         audit(packet([*points, (0, 0)]))
+
+
+def test_single_omissions_do_not_turn_missing_readings_into_support():
+    from examples.qualification.planar_reference.contamination import examine
+    from examples.qualification.planar_reference.study import RESULTS
+
+    review = examine()
+    assert review == decode_json((RESULTS / "contamination.json").read_bytes())
+    # Three fitted models reuse the same two individual source locations.
+    exceptions = [
+        case["single_omission"]["permits_fit"]
+        for case in review["blocks"]["image"].values()
+        if case["single_omission"] and case["single_omission"]["permits_fit"]
+    ]
+    assert sorted(exceptions) == [["left12_44"]] * 3 + [["left14_36"]] * 3
+    assert review["summary"]["fold"]["still_impossible"] == 9
+    assert review["illustration"]["single_omission"]["permits_fit"] == [
+        "left12_13",
+        "left12_20",
+        "left12_44",
+    ]

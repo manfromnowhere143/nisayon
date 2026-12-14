@@ -463,6 +463,12 @@ why the result can change with just 0.016 pixels of additional local
 uncertainty. These are pixel residuals. The experiment leaves physical
 placement accuracy open.
 
+I also checked whether a single unreliable corner could explain the
+half-pixel conflicts. **21 of 27 survived every single omission.** The
+six exceptions came from two locations repeated across three models.
+[Inspect the two locations and the whole-image check](docs/experiments/results/planar-reference-2026-12-14/README.md#would-one-unreliable-reading-explain-it).
+I kept the fits fixed. A change to a raw detection would require a refit.
+
 ## When the reference moves
 
 The conveyor example tests two changes together. The slider tests a

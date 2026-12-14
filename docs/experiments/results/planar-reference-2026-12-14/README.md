@@ -99,6 +99,83 @@ algorithm checks the boundary and its predecessor directly. The
 interval calculation concerns observed readings. Missing trials
 still prevent a guarantee.
 
+## Would one unreliable reading explain it?
+
+I [fixed a follow-up question](CONTAMINATION.md) after seeing the main
+results. At 0.5 pixels I let one reported residual in each violated
+image be arbitrary. In each violated fold I let one entire observed
+image be arbitrary instead. The fitted models and poses stayed fixed.
+I retained all original decisions and missing readings.
+
+| Unit allowed to be arbitrary | Original violations | Still impossible for every choice | Remaining readings can fit for some choice |
+| --- | ---: | ---: | ---: |
+| One corner per image | 27 | 21 | 6 |
+| One observed image per fold | 9 | 9 | 0 |
+
+The six exceptions reduce to **two locations**. For each of the three
+models the only candidate in `left12.jpg` is corner 44. In
+`left14.jpg` it is corner 36. The three models share the detections.
+Counting this as six independent indications of detector error would
+be a mistake. I would inspect those two locations first.
+
+The illustrated 0.54 pixel case is more fragile. Removing **any one**
+of 44, 13 or 20 permits a fit to the remaining 53 readings. No other
+single removal does. The other corners alone cannot identify a bad
+reading. In every such case the omitted value is unknown, so the full
+block remains unqualified.
+
+The proof gives a short way to check every possible omission. A
+positive weighted lower bound still holds if all its supporting
+readings remain. Only groups touching that support need a new solve.
+I checked [all 1,458 corner and 36 image omissions](contamination.json)
+by conventional disk intersection. Rechecking just the 66 corner
+and 22 image omissions touching a support identified the same
+possibilities. These are counts of geometry checks on stored records.
+A conventional implementation could also use small supports.
+[Geometric optimization with violated constraints](https://link.springer.com/content/pdf/10.1007/BF02570713.pdf)
+is established work. This check allows at most one arbitrary group,
+with no search for an actual faulty sensor.
+
+A corrupt raw corner could affect the pose fit and move **all** the
+projected points. These calculations pertain to supplied residuals.
+Testing a detector correction would require recomputing the affected
+fits and projections. No exposure was relabeled or discarded.
+
+## What a standard circle routine can settle
+
+I made one further check after the comparison. For the 45 nonempty
+blocks with uniform local radii, I used OpenCV 5.0.0 to propose a
+center. I supplied each set of coordinates twice as binary32 numbers,
+once in pixels and once in millionths of a pixel. Every returned center
+was inside the shared bound. I compared the first feasible tolerance
+on the original integer grid, including the one-unit rounding allowance.
+
+| Method | Lower than exact | Equal | Higher than exact |
+| --- | ---: | ---: | ---: |
+| Returned radius in pixels | 0 | 0 | 45 |
+| Returned radius in millionths | 2 | 43 | 0 |
+| Recheck the pixel center against the original readings | 0 | 45 | 0 |
+| Recheck the scaled center against the original readings | 0 | 45 | 0 |
+
+**Neither planned decision limit changed.** The pixel radii raised the
+cutoff by 99 or 100 millionths of a pixel. The [OpenCV implementation](https://github.com/opencv/opencv/blob/40738fb16ceddb5fb3fea747585f7ce6abb0605b/modules/geometry/src/shapedescr.cpp#L47-L231)
+uses floats and adds a fixed `1e-4f` in input units when constructing
+radii. At the other scale, 30 returned circles fell short of enclosing
+at least one exact coordinate at their returned center. Two cutoffs
+moved down by one grid unit. These were Brown 4 fold 0 and Rational 8
+on `left13.jpg` in fold 2. The [individual records](opencv.json) include
+all 48 assignments, with three empty blocks.
+
+For this restricted problem I would try the ordinary center first.
+Recomputing its maximum squared distance to the integer coordinates
+with exact arithmetic recovered every observed cutoff at both scales.
+A center inside the reference bound that fits all readings establishes
+a possible fit. Failure at that center alone cannot exclude every
+other center. The lower bound in the proof resolves that question.
+Unequal local radii and a binding reference constraint also change
+the optimization. This numerical comparison uses exposed inputs on
+one platform. It measures no camera's physical resolution.
+
 ## How to check a decision
 
 Write the actual error as `v_i − b + e_i`. The vector `b` is common
