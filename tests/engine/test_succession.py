@@ -168,8 +168,13 @@ def test_rejected_baseline_is_not_a_parent(tmp_path, plant):
     "fault,verdict",
     [("warning", "invalid"), ("raised", "invalid"), ("nan", "invalid"), ("lost", "unresolved")],
 )
-def test_spent_observation_cannot_turn_into_a_retry(tmp_path, monkeypatch, plant, fault, verdict):
+@pytest.mark.parametrize("session", [False, True])
+def test_spent_observation_cannot_turn_into_a_retry(
+    tmp_path, monkeypatch, plant, fault, verdict, session
+):
     path = tmp_path / "campaign"
+    if session:
+        path = api.CampaignSession(path)
     before = run(path, create(path), BASE)
     original = slider_native.execute
 
@@ -194,8 +199,11 @@ def test_spent_observation_cannot_turn_into_a_retry(tmp_path, monkeypatch, plant
     assert not stage["advance"]
 
 
-def test_sibling_writers_and_reconfirmation(tmp_path, plant):
+@pytest.mark.parametrize("session", [False, True])
+def test_sibling_writers_and_reconfirmation(tmp_path, plant, session):
     path = tmp_path / "campaign"
+    if session:
+        path = api.CampaignSession(path)
     base = run(path, create(path), BASE)
     command = """
 import json,sys
@@ -234,8 +242,11 @@ except DeclarationConflict:
     assert final["stages"][-1]["artifacts"]["parent"] == BASE
 
 
-def test_changed_environment_requires_new_assessment(tmp_path, plant, monkeypatch):
+@pytest.mark.parametrize("session", [False, True])
+def test_changed_environment_requires_new_assessment(tmp_path, plant, monkeypatch, session):
     path = tmp_path / "c"
+    if session:
+        path = api.CampaignSession(path)
     key = propose(path, create(path), BASE)
     binding = slider_native.bindings()
     binding["source"]["orchestrator"] = "a" * 64
