@@ -1,0 +1,193 @@
+diff --git a/src/lerobot/scripts/convert_dataset_v21_to_v30.py b/src/lerobot/scripts/convert_dataset_v21_to_v30.py
+index 813dc70..556adfa 100644
+--- a/src/lerobot/scripts/convert_dataset_v21_to_v30.py
++++ b/src/lerobot/scripts/convert_dataset_v21_to_v30.py
+@@ -573,6 +573,24 @@ def _shard_dir(root: Path, shard_id: int) -> Path:
+     return root.parent / f"{root.name}_v30_shard{shard_id:03d}"
+ 
+ 
++def _validate_shard_selection(num_shards: int, shard_id: int | None = None) -> None:
++    if num_shards < 1:
++        raise ValueError("num_shards must be positive")
++    if shard_id is not None and not 0 <= shard_id < num_shards:
++        raise ValueError(f"shard_id must be in [0, {num_shards}), got {shard_id}")
++
++
++def _shard_range(num_episodes: int, shard_id: int, num_shards: int) -> range:
++    # Check the last worker before any worker replaces its directory.
++    chunk_size = (num_episodes + num_shards - 1) // num_shards
++    if (num_shards - 1) * chunk_size >= num_episodes:
++        raise ValueError(
++            f"Shard {num_shards - 1} of {num_shards} has no episodes (dataset has {num_episodes})."
++        )
++    start = shard_id * chunk_size
++    return range(start, min(num_episodes, start + chunk_size))
++
++
+ def convert_dataset_shard(
+     root: Path,
+     shard_id: int,
+@@ -585,13 +603,10 @@ def convert_dataset_shard(
+     Each worker writes its own directory plus a manifest so that the pooling
+     step can renumber the files globally without touching the workers again.
+     """
+-    ep_paths = sorted((root / "data").glob("*/*.parquet"))
+-    num_episodes = len(ep_paths)
+-    chunk_size = (num_episodes + num_shards - 1) // num_shards
+-    start = shard_id * chunk_size
+-    end = min(num_episodes, start + chunk_size)
+-    if start >= num_episodes:
+-        raise ValueError(f"Shard {shard_id} of {num_shards} has no episodes (dataset has {num_episodes}).")
++    _validate_shard_selection(num_shards, shard_id)
++    num_episodes = sum(1 for _ in (root / "data").glob("*/*.parquet"))
++    assigned = _shard_range(num_episodes, shard_id, num_shards)
++    start, end = assigned.start, assigned.stop
+ 
+     shard_dir = _shard_dir(root, shard_id)
+     if shard_dir.is_dir():
+@@ -635,13 +650,31 @@ def pool_shards(
+     video_file_size_in_mb: int,
+ ) -> None:
+     """Merge the per-shard directories into the final v3.0 layout."""
++    _validate_shard_selection(num_shards)
++    num_episodes = load_info(root).total_episodes
+     manifests = []
+     for shard_id in range(num_shards):
+         shard_dir = _shard_dir(root, shard_id)
+         manifest_path = shard_dir / SHARD_MANIFEST
+         if not manifest_path.exists():
+             raise FileNotFoundError(f"Missing shard manifest: {manifest_path}")
+-        manifests.append((shard_dir, json.loads(manifest_path.read_text(encoding="utf-8"))))
++        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
++        # Files are copied in directory order, but metadata is sorted by episode.
++        # Validate the assignment before touching an existing output directory.
++        expected = _shard_range(num_episodes, shard_id, num_shards)
++        episodes = manifest["episodes_metadata"]
++        if (
++            manifest["shard_id"] != shard_id
++            or manifest["num_shards"] != num_shards
++            or manifest["episode_start"] != expected.start
++            or manifest["episode_end"] != expected.stop
++            or len(episodes) != len(expected)
++            or any(ep["episode_index"] != i for i, ep in enumerate(episodes, start=expected.start))
++        ):
++            raise ValueError(
++                f"Unexpected shard manifest for worker {shard_id} of {num_shards}: {manifest_path}"
++            )
++        manifests.append((shard_dir, manifest))
+ 
+     if new_root.is_dir():
+         shutil.rmtree(new_root)
+@@ -785,8 +818,15 @@ def convert_dataset_sharded(
+     - ``--shard-id K`` converts a single worker shard (no pooling, no push).
+     - ``--pool-only`` merges the per-shard directories into the final v3.0 tree
+       (and pushes when requested), assuming every worker shard already exists.
+-    - Neither flag runs every shard sequentially in-process and then pools.
++    - With neither flag, run all workers sequentially and then pool.
++
++    Use a fresh workspace for each source revision. Workers replace their own
++    directories. Pooling copies the files, so allow space for both trees.
+     """
++    _validate_shard_selection(num_shards, shard_id)
++    if pool_only and shard_id is not None:
++        raise ValueError("shard_id and pool_only are mutually exclusive")
++
+     if data_file_size_in_mb is None:
+         data_file_size_in_mb = DEFAULT_DATA_FILE_SIZE_IN_MB
+     if video_file_size_in_mb is None:
+@@ -860,21 +900,25 @@ if __name__ == "__main__":
+         help="Number of episode shards. When > 1, the conversion runs one worker per shard and then "
+         "pools the shards into the final v3.0 layout.",
+     )
+-    parser.add_argument(
++    mode = parser.add_mutually_exclusive_group()
++    mode.add_argument(
+         "--shard-id",
+         type=int,
+         default=None,
+         help="Convert only this worker shard (0-indexed) and stop, without pooling or pushing. "
+-        "Use together with --num-shards to fan the shards out across machines.",
++        "Use with --num-shards. Rerunning a worker replaces its shard directory.",
+     )
+-    parser.add_argument(
++    mode.add_argument(
+         "--pool-only",
+         action="store_true",
+         help="Merge the per-shard directories (and push, when requested) without running the workers. "
+-        "Use after every --shard-id worker has finished.",
++        "Wait for all workers on the same source revision. Use a fresh workspace and allow disk space "
++        "for both the shard directories and the pooled copy.",
+     )
+ 
+     args = parser.parse_args()
++    if args.num_shards < 1:
++        parser.error("--num-shards must be positive")
+     if args.num_shards > 1 or args.shard_id is not None or args.pool_only:
+         convert_dataset_sharded(**vars(args))
+     else:
+diff --git a/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py b/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py
+index 9ef5831..0f1be01 100644
+--- a/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py
++++ b/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py
+@@ -196,6 +196,61 @@ def _make_v21_dataset_again(tmp_path: Path) -> Path:
+     return root
+ 
+ 
++@pytest.mark.parametrize("fault", ["swapped", "count", "range", "order"])
++def test_pool_checks_worker_assignment_before_replacing_output(tmp_path: Path, fault: str) -> None:
++    root = tmp_path / "source"
++    _make_v21_dataset(root, num_episodes=5)
++    first, last = [convert_module.convert_dataset_shard(root, i, 2, 100, 100) for i in range(2)]
++    if fault == "swapped":
++        # Simulate staging two intact worker directories in the wrong slots.
++        temp = first.rename(tmp_path / "temp")
++        last.rename(first)
++        temp.rename(last)
++    else:
++        path = last / convert_module.SHARD_MANIFEST
++        manifest = json.loads(path.read_text())
++        if fault == "count":
++            manifest["num_shards"] += 1
++        elif fault == "range":
++            manifest["episode_start"] -= 1
++        else:
++            manifest["episodes_metadata"].reverse()
++        path.write_text(json.dumps(manifest))
++
++    output = tmp_path / "pooled"
++    output.mkdir()
++    marker = output / "keep"
++    marker.touch()
++    with pytest.raises(ValueError, match="manifest"):
++        convert_module.pool_shards(root, output, 2, 100, 100)
++    assert list(output.iterdir()) == [marker]
++
++
++@pytest.mark.parametrize(
++    "options",
++    [{"shard_id": 0, "pool_only": True}, {"shard_id": -1}, {"num_shards": 0}, {"shard_id": 2}],
++)
++def test_invalid_worker_mode_fails_before_resolving_source(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, options: dict
++) -> None:
++    def unexpected_download(*args, **kwargs):
++        pytest.fail("invalid arguments must not start a download")
++
++    monkeypatch.setattr(convert_module, "snapshot_download", unexpected_download)
++    with pytest.raises(ValueError, match="shard"):
++        convert_module.convert_dataset_sharded(
++            repo_id="synthetic/smoke", root=tmp_path / "absent", push_to_hub=False, **options
++        )
++
++
++def test_empty_last_worker_fails_before_first_write(tmp_path: Path) -> None:
++    root = tmp_path / "source"
++    _make_v21_dataset(root, num_episodes=4)
++    with pytest.raises(ValueError, match="has no episodes"):
++        convert_module.convert_dataset_sharded("synthetic/smoke", root=root, num_shards=3, push_to_hub=False)
++    assert list(tmp_path.iterdir()) == [root]
++
++
+ def test_shard_with_no_episodes_raises(tmp_path: Path) -> None:
+     root = tmp_path / "dataset_v21"
+     _make_v21_dataset(root, num_episodes=4)

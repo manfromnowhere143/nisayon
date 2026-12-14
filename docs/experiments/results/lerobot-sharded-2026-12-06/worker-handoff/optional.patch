@@ -1,0 +1,75 @@
+diff --git a/src/lerobot/scripts/convert_dataset_v21_to_v30.py b/src/lerobot/scripts/convert_dataset_v21_to_v30.py
+index 556adfa..b7fadcc 100644
+--- a/src/lerobot/scripts/convert_dataset_v21_to_v30.py
++++ b/src/lerobot/scripts/convert_dataset_v21_to_v30.py
+@@ -581,14 +581,21 @@ def _validate_shard_selection(num_shards: int, shard_id: int | None = None) -> N
+ 
+ 
+ def _shard_range(num_episodes: int, shard_id: int, num_shards: int) -> range:
+-    # Check the last worker before any worker replaces its directory.
+-    chunk_size = (num_episodes + num_shards - 1) // num_shards
+-    if (num_shards - 1) * chunk_size >= num_episodes:
++    if num_shards > num_episodes:
+         raise ValueError(
+             f"Shard {num_shards - 1} of {num_shards} has no episodes (dataset has {num_episodes})."
+         )
+-    start = shard_id * chunk_size
+-    return range(start, min(num_episodes, start + chunk_size))
++
++    # Preserve every complete assignment already produced by the workers.
++    width = (num_episodes + num_shards - 1) // num_shards
++    if (num_shards - 1) * width < num_episodes:
++        start = shard_id * width
++        return range(start, min(num_episodes, start + width))
++
++    # Fixed-width chunks would leave at least one worker empty.
++    size, extra = divmod(num_episodes, num_shards)
++    start = shard_id * size + min(shard_id, extra)
++    return range(start, start + size + int(shard_id < extra))
+ 
+ 
+ def convert_dataset_shard(
+diff --git a/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py b/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py
+index 0f1be01..d4d3823 100644
+--- a/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py
++++ b/tests/scripts/test_convert_dataset_v21_to_v30_sharded.py
+@@ -243,11 +243,27 @@ def test_invalid_worker_mode_fails_before_resolving_source(
+         )
+ 
+ 
++@pytest.mark.parametrize(("count", "sizes"), [(4, [2, 1, 1]), (7, [3, 3, 1]), (11, [3, 2, 2, 2, 2])])
++def test_use_every_worker_without_changing_complete_assignments(
++    tmp_path: Path, count: int, sizes: list[int]
++) -> None:
++    root = tmp_path / "source"
++    _make_v21_dataset(root, num_episodes=count)
++    source = _read_data_frames(root)
++    output = tmp_path / "pooled"
++    _convert_sharded(root, output, len(sizes))
++    actual = _read_data_frames(output)
++    assert actual[["episode_index", "frame_index"]].equals(source[["episode_index", "frame_index"]])
++    assert (
++        _read_episodes(output)["data/file_index"].tolist() == np.repeat(np.arange(len(sizes)), sizes).tolist()
++    )
++
++
+ def test_empty_last_worker_fails_before_first_write(tmp_path: Path) -> None:
+     root = tmp_path / "source"
+     _make_v21_dataset(root, num_episodes=4)
+     with pytest.raises(ValueError, match="has no episodes"):
+-        convert_module.convert_dataset_sharded("synthetic/smoke", root=root, num_shards=3, push_to_hub=False)
++        convert_module.convert_dataset_sharded("synthetic/smoke", root=root, num_shards=5, push_to_hub=False)
+     assert list(tmp_path.iterdir()) == [root]
+ 
+ 
+@@ -257,8 +273,8 @@ def test_shard_with_no_episodes_raises(tmp_path: Path) -> None:
+     with pytest.raises(ValueError, match="has no episodes"):
+         convert_module.convert_dataset_shard(
+             root,
+-            shard_id=2,
+-            num_shards=3,
++            shard_id=4,
++            num_shards=5,
+             data_file_size_in_mb=DEFAULT_DATA_FILE_SIZE_IN_MB,
+             video_file_size_in_mb=DEFAULT_VIDEO_FILE_SIZE_IN_MB,
+         )
