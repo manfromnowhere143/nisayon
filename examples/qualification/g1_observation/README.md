@@ -12,6 +12,8 @@ Use Python 3.12 or 3.13 and uv. Start at the root of this source revision.
 The project distribution is `nisayon-workspace` 0.3.0rc1. The tagged
 v0.2.0 wheel predates this example. The [study](../../../docs/experiments/results/g1-observation-2026-12-14/README.md)
 describes the two trusted inputs and the limits of this development set.
+Check the [wheel identity and receipts](../../../docs/experiments/results/g1-observation-2026-12-14/INSTALL.md)
+for the verified build.
 
 ```sh
 T=$(mktemp -d)

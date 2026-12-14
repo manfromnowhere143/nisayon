@@ -1,0 +1,109 @@
+"""Cross-check the installed reader's advice by projecting exhaustive received words."""
+
+import json
+import sys
+from collections import Counter
+from itertools import combinations, product
+from pathlib import Path
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("This audit requires active assertions")
+    sys.path[:0] = [str(Path("unpacked").resolve()), sys.argv[1]]
+    from examples.qualification.g1_observation import extract
+    from examples.qualification.g1_observation.compare import arrangements
+    from nisayon.instrumentation import drive
+
+    assert Path(drive.__file__).is_relative_to(Path("unpacked").resolve())
+    fixture = json.loads(Path("unpacked/nisayon/instrumentation/drive_example.json").read_bytes())
+    spec = fixture["contract"]
+    frame = spec["labels"]["rows"]
+    template = fixture["captures"]["ambiguous"]
+    words = list(product((False, True), repeat=8))
+    schedules = [c for size in range(9) for c in combinations(range(8), size)]
+
+    def project(words, indices):
+        return {tuple(v[i] for i in indices) for v in words}
+
+    counts = Counter()
+    checks = 0
+    for pair in (15, 17):
+        A = frame[pair]["lost"]
+        B = frame[pair + 1]["lost"]
+        for k, v in zip(drive.MOMENTS, [len(A), sum(A), sum(i * i for i in A)], strict=True):
+            template["moments"][k]["value"] = v
+        template["origin"] = "synthetic"
+        for width in (0, 1000000, 1000001):
+            orders = arrangements(width, 100000)
+            spec["clock"] = extract.markers(width)
+            for errors in (0, 1):
+                spec["max_inversions"] = errors
+
+                def signatures(history, orders=orders, errors=errors):
+                    truth = {tuple(slot in history for slot in order) for order in orders}
+                    return [
+                        v
+                        for v in words
+                        if min(sum(a != b for a, b in zip(v, t, strict=True)) for t in truth)
+                        <= errors
+                    ]
+
+                X = signatures(A)
+                Y = signatures(B)
+                for i, bit in [(-1, None)] + list(product(range(8), (False, True))):
+                    for k, measurement in enumerate(template["samples"]):
+                        measurement["effort_uNm"] = (
+                            None if k != i else 0 if bit else spec["reference_uNm"]
+                        )
+                    a = [w for w in X if i < 0 or w[i] == bit]
+                    b = [w for w in Y if i < 0 or w[i] == bit]
+                    result = extract.assess(spec, template)
+                    expected = (
+                        "unresolved"
+                        if a and b
+                        else "invalid"
+                        if not a and not b
+                        else "rejected"
+                        if a
+                        else "supported"
+                    )
+                    assert result["outcome"] == expected
+                    counts[expected] += 1
+                    if not a or not b:
+                        continue
+                    p = result["same_clock"]
+                    common = set(a) & set(b)
+                    if common:
+                        assert (
+                            p["status"] == "indistinguishable"
+                            and tuple(p["common_loss_readings"]) in common
+                        )
+                        counts["overlap"] += 1
+                    else:
+                        candidates = []
+                        for c in schedules:
+                            if i in c:
+                                continue
+                            checks += 1
+                            if project(a, c).isdisjoint(project(b, c)):
+                                candidates.append(c)
+                        assert p["status"] == "separable" and p["additional_sample_ns"] == [
+                            extract.TIMES[j] for j in min(candidates, key=lambda t: (len(t), t))
+                        ]
+                        counts["separable"] += 1
+    print(
+        json.dumps(
+            {
+                "counts": dict(counts),
+                "subset_checks": checks,
+                "profiles": len(words),
+                "assignments": 204,
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

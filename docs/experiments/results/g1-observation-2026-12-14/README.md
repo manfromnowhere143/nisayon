@@ -14,6 +14,7 @@ of the specified slot model, clock and observation schedule. The
 timing uncertainty was constructed. No physical sensor was tested.
 
 [Install the reader](../../../../examples/qualification/g1_observation/README.md) ·
+[Check the candidate and costs](INSTALL.md) ·
 [Inspect the clock witnesses](comparison.json) ·
 [Review the acquisition design](DESIGN.md) ·
 [Open the supplementary packet](balance.nisayon.zip)

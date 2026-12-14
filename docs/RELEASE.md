@@ -8,6 +8,7 @@ It preserves the existing native qualification commands and the
 historical actuation reader. The [new study](experiments/results/g1-observation-2026-12-14/README.md)
 separates the source build from the published v0.2.0 assets. A stable
 release, hosted artifacts and site publication remain separate.
+[Inspect the 0.3.0rc1 build and compatibility checks](experiments/results/g1-observation-2026-12-14/INSTALL.md).
 
 ## Consumer identity and contribution follow-through · 6 December 2026
 
