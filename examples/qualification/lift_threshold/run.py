@@ -13,6 +13,23 @@ from nisayon.qualification.bundle import _pack, _snapshot
 
 
 def inputs(root):
+    # Enrolled runs use the same evidence layout as the original transfer.
+    # Never unlink a synchronization file or skip arbitrary hidden entries.
+    if (root / "declaration").is_dir():
+        from .review_transfer import collect
+
+        def capture():
+            lock = root / "declaration/.writer.lock"
+            if root.is_symlink() or any(p.is_symlink() for p in root.rglob("*")):
+                raise ValueError("unexpected link in enrolled evidence")
+            if lock.exists() and (not lock.is_file() or lock.stat().st_size):
+                raise ValueError("unexpected declaration lock")
+            return collect(root)
+
+        files = capture()
+        if files != capture():
+            raise ValueError("enrolled evidence changed during export")
+        return files
     return {"evidence/" + k: v for k, v in _snapshot(root).items()}
 
 
