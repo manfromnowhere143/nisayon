@@ -704,6 +704,10 @@ The author adopted the corrections and requested a rerun: his `f8bb64e` passes
 all seven tests with zero skips and the same native-reader fixtures. The
 [confirmation](https://github.com/huggingface/lerobot/pull/5627#issuecomment-7460486389)
 is delivered; maintainer acceptance and owner value remain open.
+On 14 December the [separate worker commands](docs/experiments/results/lerobot-sharded-2026-12-06/worker-handoff/README.md)
+preserved all tested rows with correct placement. Five other placements of
+three intact workers changed row order. The proposed check caught all five.
+A worker that read a different source still passed that check.
 The [contribution review](docs/contributions/review-2026-12-06.md) also records
 merged Retriever #3 and #23. Linfeng merged the follow-through after confirming
 the fix; its four files match the tested candidate and merged-main CI passes.

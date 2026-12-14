@@ -8,6 +8,16 @@ on 6 December; the [delivery receipt](delivery.json) records the readback.
 The author adopted all four corrections and the regressions in `f8bb64e` and
 requested a rerun. That rerun passes; maintainer acceptance and merge remain pending.
 
+## 14 December · Separate CLI workers
+
+[The worker handoff study](worker-handoff/README.md) checks the later
+`e246ebd` revision. Correct placement preserved every tested row. Exchanging
+two whole worker directories changed all 22 action windows in a two-camera
+example. The proposed check refused all five wrong placements of three
+workers before replacing output. One worker reading different camera data
+still passed the assignment check. The earlier results below retain their
+original source identities.
+
 ## Author-requested recheck
 
 At `f8bb64e5b689abe84fadbbd3149724f8dc318d7a`, the unchanged upstream suite
