@@ -69,3 +69,15 @@ and [redundancy under corrupted measurements](https://www.damtp.cam.ac.uk/user/h
 are established. I inspected the authors' output-set and support arguments.
 I use finite enumeration here. Neither external implementation nor its
 theorem about a different system is an evaluation of this controller.
+
+## Scope of the decision, added after acquisition
+
+The subsequent review request fixes the initial decision family at ten
+binary slots. I kept all eleven integrations. The eight partial losses
+test refusal of an unsupported observation. They add no binary task
+labels. I report the descriptive separation among the eleven force
+traces separately. The finite task comparison uses the original 19
+labels, including the second pair only at its original 2 ms setting.
+The check at 1,000,001 ns follows up the observed change at 1 ms.
+It was added after the planned four widths. All widths describe
+constructed timing uncertainty on exposed trajectories.

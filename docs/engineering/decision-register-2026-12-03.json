@@ -217,7 +217,9 @@
         "receipt-interval-stoc",
         "outage-thread-time",
         "latch-timing",
-        "latch-intersample"
+        "latch-intersample",
+        "drive-monitor",
+        "drive-diagnosis"
       ],
       "comparative_evidence": [
         "Existing temporal_clocks is explicitly unit-rate; new physical fit leaves its historical semantics unchanged.",
@@ -228,7 +230,8 @@
         "An update can occupy the next release even after its own command was skipped. The installed repeat crosses that edge by 144541 ns. The pending budget is conditional on zero further overhead.",
         "On one host the causal interval crossed 20 ms eleven times. At an assumed 100 ppm, one prior exchange resolved ten, two resolved all eleven. Full history tied the shorter check.",
         "Charging arrival against the original edge put serial preparation outside two deadlines in both runs. Preparation and reply differ at the first release.",
-        "The same 10 ms loss with the same first two time moments produced opposite task decisions at interval 333. All eight neighboring interventions completed."
+        "The same 10 ms loss with the same first two time moments produced opposite task decisions at interval 333. All eight neighboring interventions completed.",
+        "Two symmetric clock markers with 100 ppm drift admit one, two or 31 schedules for eight midpoints at half widths of 999999, 1000000 or 1000001 ns. Constructed errors only."
       ],
       "selected_technique": "Exact set-membership affine fit from independently bounded shared-event markers; no extrapolation outside calibration span.",
       "selection_rationale": "Retains all feasible offset/rate pairs, refuses contradictions and avoids epoch-scale float rounding. It is an offline fallback, not a substitute for supported hardware synchronization.",
@@ -290,6 +293,11 @@
           "status": "bounded_actuation_comparison",
           "reference": "docs/experiments/results/g1-latch-2026-12-14/neighbors.nisayon.zip",
           "scope": "Two exposed histories, every moment alias with powered endpoints, four repeats and eight adjacent controls. Simulated common loss only."
+        },
+        {
+          "status": "bounded_drive_observation",
+          "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
+          "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1224,7 +1232,9 @@
         "receipt-ros2-lf",
         "outage-control-manager",
         "latch-motor",
-        "latch-resolution"
+        "latch-resolution",
+        "drive-release",
+        "drive-policy"
       ],
       "comparative_evidence": [
         "Existing strict JSON, pinned archives and source-bound handlers are implemented.",
@@ -1238,7 +1248,8 @@
         "Cold review reproduced all 28 G1 simulation records. Two installed repeats matched state and action hashes but recorded two additional late validations.",
         "The installed repeat matched the applied torques, state hashes and all three deadline classifications. CPU times changed.",
         "Four installed repeats matched the drive, trajectory hashes and outcomes. The retry costs changed in each case. These are exposed conditions.",
-        "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim."
+        "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim.",
+        "Use a pinned contract and raw capture in the source release candidate. The 19 exposed simulations give no general policy value."
       ],
       "selected_technique": "Keep the existing append-only qualification evidence and exact-source reproducers; add physical acquisition/calibration metadata and failure prefixes. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Replacing a proven archive format would add migration risk without fixing measurement validity. Environment identity and raw provenance stay separate. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1325,6 +1336,11 @@
           "status": "local_resolution_check",
           "reference": "docs/experiments/results/g1-latch-2026-12-14/resolution.nisayon.zip",
           "scope": "Ten G1 runs. Refined only the disputed interval. Both finer comparisons used an intact control."
+        },
+        {
+          "status": "bounded_drive_observation",
+          "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
+          "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1377,7 +1393,8 @@
         "g1-lossy-networks",
         "receipt-ecrts-age",
         "latch-moments",
-        "latch-resolution"
+        "latch-resolution",
+        "drive-balance"
       ],
       "comparative_evidence": [
         "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
@@ -1390,7 +1407,8 @@
         "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy.",
         "At release 529 the policy alone took 54.05 ms. Even an instantaneous return after 59.46 ms validation could not free the sender by the second subsequent release.",
         "The two falls share an exact moment triple with separate completions. The integrated quantities are actuator contributions under the specified transmission, excluding contact forces.",
-        "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim."
+        "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim.",
+        "All 110 simulated coordinate balances matched to integer micronewton metres with zero additional applied loads. The time and model are shared."
       ],
       "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification.",
       "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates.",
@@ -1460,6 +1478,11 @@
           "status": "local_resolution_check",
           "reference": "docs/experiments/results/g1-latch-2026-12-14/resolution.nisayon.zip",
           "scope": "Ten G1 runs. Refined only the disputed interval. Both finer comparisons used an intact control."
+        },
+        {
+          "status": "bounded_drive_observation",
+          "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
+          "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1528,7 +1551,8 @@
         "g1-lossy-networks",
         "receipt-interval-stoc",
         "outage-control-manager",
-        "latch-distance"
+        "latch-distance",
+        "drive-confidence"
       ],
       "comparative_evidence": [
         "NV-03 retains a fabricated-measurement counterexample inside its trusted-runner boundary.",
@@ -1546,7 +1570,8 @@
         "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy.",
         "Receiver timestamps are bound to command, input, release and epoch. Retrospective intervals never authorize a physical command.",
         "Eight altered archives with fresh checksums failed review. Contact, sensor and host clock measurements remain trusted.",
-        "An inverted sample could select the other verdict. Six changes to repacked archives failed semantic review. A shared error in the exact sums remains outside the model."
+        "An inverted sample could select the other verdict. Six changes to repacked archives failed semantic review. A shared error in the exact sums remains outside the model.",
+        "An exact finite decision requires all compatible labels. Partial loss in eight trials remained outside the binary rule."
       ],
       "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance. Numerics04: Freeze capture source at entry, verify complete assignments and every retained solution, and publish the captured QP corpus with exact byte checks. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises. The excluded first capture exposed late source hashing. Entry-time copies, exact command reconstruction and independent result readback preserve a checkable record without claiming execution authenticity. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1653,6 +1678,11 @@
           "status": "bounded_actuation_comparison",
           "reference": "docs/experiments/results/g1-latch-2026-12-14/neighbors.nisayon.zip",
           "scope": "Two exposed histories, every moment alias with powered endpoints, four repeats and eight adjacent controls. Simulated common loss only."
+        },
+        {
+          "status": "bounded_drive_observation",
+          "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
+          "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1689,7 +1719,8 @@
         "Learned utility retrieval and curated playbooks (Jetriever/ACE); automatic harness search (Meta-Harness)",
         "Layered memory/consolidation and independently evaluated relevant/noisy streams (Anthropic/AgentCL/AML)",
         "Serial backup, direct sensor-side calculation or a separate process with its own input feed",
-        "Ordered actuator contribution, complete interruption mask, outage count or exact moments with measured loss bits"
+        "Ordered actuator contribution, complete interruption mask, outage count or exact moments with measured loss bits",
+        "Exact conventional set enumeration and an ordered raw trace under the same timing and actuator assumptions"
       ],
       "verified_supporting_literature": [
         "ros-control",
@@ -1730,7 +1761,9 @@
         "g1-lossy-networks",
         "receipt-ros2-lf",
         "outage-async-control",
-        "latch-cover"
+        "latch-cover",
+        "drive-sufficiency",
+        "drive-cache"
       ],
       "comparative_evidence": [
         "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
@@ -1748,7 +1781,8 @@
         "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy.",
         "A controller retry recovered one job. Full workload accounting removed one apparent completion. The next attempt depended on freeing the sender by 40 ms.",
         "Inline preparation and a separate receiver each met three of three edges twice. One serial receiver met only the first. The task remained unresolved.",
-        "A raw eight-bit mask is simpler for a new logger. With exact moments already available, samples at any one of steps 2, 3, 6 or 7 distinguish the nine remaining pairs with powered endpoints."
+        "A raw eight-bit mask is simpler for a new logger. With exact moments already available, samples at any one of steps 2, 3, 6 or 7 distinguish the nine remaining pairs with powered endpoints.",
+        "The ordered interior record and exact moments plus one synchronized slot both decided 19 of 19. The simple enumeration agreed with every decision and was faster on these inputs."
       ],
       "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1854,6 +1888,11 @@
           "status": "bounded_actuation_comparison",
           "reference": "docs/experiments/results/g1-latch-2026-12-14/neighbors.nisayon.zip",
           "scope": "Two exposed histories, every moment alias with powered endpoints, four repeats and eight adjacent controls. Simulated common loss only."
+        },
+        {
+          "status": "bounded_drive_observation",
+          "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
+          "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1870,7 +1909,7 @@
         "Measured job time excludes physical capture and actuator transport. The contact study cannot qualify either.",
         "A prepared backup in a logical slot does not establish its availability during an actual outage."
       ],
-      "next_qualification": "Establish sensor continuity and the link from drive measurement to actual application on the intended runtime. Keep partial effects unresolved until measured."
+      "next_qualification": "Check the actual applied-effort channel, time markers, missingness and shared failure domains against a distinct reference before accepting a target record."
     },
     {
       "id": "S25",
@@ -1919,7 +1958,8 @@
         "receipt-ecrts-age",
         "outage-thread-time",
         "latch-motor",
-        "latch-resolution"
+        "latch-resolution",
+        "drive-monitor"
       ],
       "comparative_evidence": [
         "10,000-row, seven-column parser median 0.0922730415 s versus 0.2875505 s with equal outcomes.",
@@ -1934,7 +1974,8 @@
         "A local policy took 16.78 ms while end-to-end validation took 24.83 ms. Three ordinary misses were already visible at dispatch.",
         "Release 529 took 2.499 and 3.053 ms on two instrumented calls. Neither reproduced the historical 54.054 ms interval. No secondary solve occurred at 529.",
         "Two host overruns across the initial 38 integrations and none in 12 installed runs. Imposed service schedules drive the simulation. No real-time inference.",
-        "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim."
+        "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim.",
+        "At 2 ms marker half width, one affine timebase reduced the set of possible histories compared to independent times. Neither rule decided a task in this frame."
       ],
       "selected_technique": "Use the measured CPU exact parser and affine estimator on the available M1 Pro/16 GiB; keep learned inference backends optional and isolated. Numerics04: Use the measured arm64 CPU configurations for this small sequential QP study; keep GPU and native workspace-reuse alternatives as separate comparisons. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "These scalar validation workloads do not justify GPU transfer/compilation or loss of binary64 support. Choose a learned backend using the real model and capture workload. Dense PIQP median setup-and-solve cost is 0.892 ms on M1 Pro. CUDA-only cuPIQP cannot execute on this host, and large/batched published gains do not rank this workload. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -2021,6 +2062,11 @@
           "status": "local_resolution_check",
           "reference": "docs/experiments/results/g1-latch-2026-12-14/resolution.nisayon.zip",
           "scope": "Ten G1 runs. Refined only the disputed interval. Both finer comparisons used an intact control."
+        },
+        {
+          "status": "bounded_drive_observation",
+          "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
+          "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",

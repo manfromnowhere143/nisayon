@@ -34,7 +34,7 @@ def _decisions(events, trace):
         yield "ready" if check <= PERIOD else "discard"
 
 
-def _applied(request, result):
+def _applied(request, result, partial_ppm):
     # Rebuild the complete integration stream. The simulator adapter records
     # changes in the actual drive, including switches within one hold.
     trial, runs = result["trial"], result["runs"]
@@ -73,7 +73,11 @@ def _applied(request, result):
                     missing.append(sub)
                 window.append([start, start + STEP, off, control, values])
             # Equality here is specific to the verified direct motors.
-            require(values == ([0.0] * 29 if off else control), "unmodeled actuation")
+            expected = [0.0] * 29 if off else control
+            if partial_ppm is not None and k == interval:
+                gain = 1 - partial_ppm[sub] / 1_000_000
+                expected = [v * gain for v in control]
+            require(values == expected, "unmodeled actuation")
             series.update(struct.pack("<qqB", start, start + STEP, off))
             series.update(command)
             series.update(previous)
@@ -108,7 +112,16 @@ def _check_resolution(request, result, application):
     application["fine_sha256"] = digest(fine)
 
 
-def verify(request, result, frame, parent):
+def verify(request, result, frame, parent, *, partial_ppm=None):
+    # The original reader supplies no loss profile and keeps the binary
+    # rule. Only the separately enrolled partial-drive comparison uses this.
+    if partial_ppm is not None:
+        require(
+            not request["disabled"] and len(partial_ppm) == N and any(partial_ppm),
+            "invalid partial intervention",
+        )
+        for amount in partial_ppm:
+            integer(amount, 0, 999_999)
     refined = "subdivisions" in request
     keys = {"trial", "count", "series", "dofs", "runs", "window"}
     fields(result, keys | {"fine"} if refined else keys)
@@ -117,7 +130,7 @@ def verify(request, result, frame, parent):
     k = request["interval"]
     require(k < len(events) <= 800, "did not reach assigned interval")
     report = _audit(request, trial, list(_decisions(events, frame[2])))
-    unchanged = not refined and not request["disabled"]
+    unchanged = not refined and not request["disabled"] and partial_ppm is None
     until = 799 if unchanged else k
     # Interval k is the first potentially changed integration. The sensor
     # and command at k were both produced before that integration.
@@ -130,7 +143,7 @@ def verify(request, result, frame, parent):
         same(trial["trace"]["rows"], parent["trace"]["rows"], "intact control signals changed")
         same(trial["trace"]["hashes"], parent["trace"]["hashes"], "intact control changed")
         same(report["task"]["outcome"], "supported", "intact control failed")
-    application = _applied(request, result)
+    application = _applied(request, result, partial_ppm)
     if refined:
         _check_resolution(request, result, application)
     return {
