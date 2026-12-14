@@ -8,18 +8,22 @@ from pathlib import Path
 from nisayon.engine.io import canonical_bytes, decode_json, digest, file_digest
 from nisayon.engine.lift_regions import _match, _measure
 
-from . import delay, exclusion
+from . import delay, exclusion, triple
 from .native import DESIGN, _episode, _identity, _write
 
 
 def run(root, phase, assets, delay_test=False):
     start, cpu = time.perf_counter_ns(), time.process_time_ns()
     protocol, pin = ("DELAY.md", delay.PLAN) if delay_test else ("EXCLUSION.md", exclusion.PLAN)
+    if phase == "triple":
+        if delay_test:
+            raise ValueError("the triple has a separate protocol")
+        protocol, pin = "TRIPLE.md", triple.PLAN
     if phase == "witness" and not delay_test:
         raise ValueError("the witness belongs to the delay study")
     if file_digest(DESIGN.with_name(protocol)) != pin:
         raise ValueError("changed question")
-    discover = phase == "discover"
+    discover = phase in ("discover", "triple")
     if discover:
         root.mkdir(parents=True)
     folder = root / phase
@@ -73,7 +77,13 @@ def run(root, phase, assets, delay_test=False):
             _match(reference, edge)
         return reference
 
-    if delay_test:
+    if phase == "triple":
+        result = {}
+        count = len(triple.CASES)
+        triple._history(DESIGN.parent, context)
+        for i, (t, seed) in enumerate(triple.CASES):
+            capture(i, i, seed, "direct", t)
+    elif delay_test:
         result, matched = delay.analyze(DESIGN.parent, context, acquire)
         count = result["acquired"]
         if phase == "witness":
@@ -108,7 +118,7 @@ def run(root, phase, assets, delay_test=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["discover", "edges", "witness"])
+    parser.add_argument("phase", choices=["discover", "edges", "witness", "triple"])
     parser.add_argument("--delay", action="store_true")
     parser.add_argument("root", type=Path)
     parser.add_argument("--assets", type=Path, required=True)
