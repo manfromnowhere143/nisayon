@@ -24,7 +24,7 @@ from .transfer import NAMESPACE
 HERE = DESIGN.parent.parent / "lift-sender-2026-12-14"
 
 
-def _adaptive(executor, seed, rule):
+def _adaptive(executor, seed, rule, factory=ThresholdSender, fixed_threshold=None):
     """Choose inside the control loop, before applying the first command."""
     from nisayon.engine.lift import candidate, execute_action, np, robosuite, torch
 
@@ -50,8 +50,10 @@ def _adaptive(executor, seed, rule):
             intention = executor.policy(ob=executor.policy_observation(ob))
             proposal = execute_action(intention, candidate("reference")).tolist()
             if gate is None:
-                threshold = lp.MENU[rule.choose(Fraction(proposal[0]))]
-                gate = ThresholdSender(threshold)
+                threshold = (
+                    fixed_threshold if rule is None else lp.MENU[rule.choose(Fraction(proposal[0]))]
+                )
+                gate = factory(threshold)
             sent, issued = gate.step(proposal)
             ob, _, _, _ = env.step(np.asarray(issued, dtype=np.float64))
             height = float(env.sim.data.body_xpos[env.cube_body_id][2])
@@ -143,12 +145,15 @@ def enroll(panel, folder, context):
     )
 
 
-def execute(panel, folder, assets, repeating):
+def execute(panel, folder, assets, repeating, lock=None):
+    if panel == "B" and not repeating:
+        from .locked import verify
+
+        verify(lock)
     FROZEN = enrollment(panel)
     SEEDS = lp.seeds(panel)
     frozen = json.loads(FROZEN.read_bytes())
     plan, rules = fixed(panel, frozen["original_context"])
-    ARMS = plan["arms"]
     if digest({k: frozen[k] for k in plan}) != digest(plan):
         raise ValueError("frozen study was changed")
     if repeating:
@@ -165,10 +170,16 @@ def execute(panel, folder, assets, repeating):
                 raise ValueError("retained reservation or history differs")
         if digest(records) != frozen["reservation_sha256"]:
             raise ValueError("reservation changed")
+    collect(folder, assets, FROZEN, frozen, rules, repeating)
+
+
+def collect(folder, assets, FROZEN, frozen, rules, repeating, *, budget=None):
+    SEEDS = frozen["condition_seeds"]["transfer"]
+    ARMS = frozen["arms"]
     assignment = {
         "suite_id": frozen["id"],
         "case_id": "transfer",
-        "arm": "observed_senders",
+        "arm": "observed_senders" if budget is None else "matched_budget",
         "frozen_inputs_sha256": file_digest(FROZEN),
     }
     declaration = folder / "declaration"
@@ -181,8 +192,8 @@ def execute(panel, folder, assets, repeating):
             if repeating
             else "prospective_execution",
             "candidate": {"configuration": ARMS, "configuration_sha256": digest(ARMS)},
-            "source": {"archive": plan["primary_sha256"], "writer": plan["writer_sha256"]},
-            "settings": {"protocol": lp.PLAN, "order": list(ARMS)},
+            "source": {"archive": frozen["primary_sha256"], "writer": frozen["writer_sha256"]},
+            "settings": {"protocol": frozen["protocol_sha256"], "order": list(ARMS)},
             "evidence": [{"path": "frozen.json", "sha256": file_digest(FROZEN)}],
             "disposition": "unresolved",
             "reason": "Evaluate the fixed finite comparison. No deployment claim.",
@@ -201,7 +212,7 @@ def execute(panel, folder, assets, repeating):
     identity = _identity(executor)
     context = _context(identity, sources=lp.INPUTS)
     _write(folder / "identity.json", identity)
-    if not repeating and context != frozen["original_context"]:
+    if (not repeating or budget is not None) and context != frozen["original_context"]:
         raise ValueError("native runtime or source changed")
     setup = time.perf_counter_ns() - begin
     order = 0
@@ -216,11 +227,12 @@ def execute(panel, folder, assets, repeating):
             before, pc = time.perf_counter_ns(), time.process_time_ns()
             _write(phase / (key + ".start.json"), item)
             try:
-                data = (
-                    _adaptive(executor, seed, rules[mode])
-                    if mode in rules
-                    else _episode(executor, seed, mode, t)
-                )
+                if budget is not None:
+                    data = budget(executor, seed, mode, rules.get(mode), t)
+                elif mode in rules:
+                    data = _adaptive(executor, seed, rules[mode])
+                else:
+                    data = _episode(executor, seed, mode, t)
             except Exception as exc:
                 _write(
                     phase / (key + ".error.json"),
@@ -277,6 +289,7 @@ def main():
     parser.add_argument("--assets", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--context")
+    parser.add_argument("--lock-sha256")
     args = parser.parse_args()
     folder = args.folder.resolve()
     if args.stage == "enroll":
@@ -288,7 +301,7 @@ def main():
             parser.error("need fresh output archive path")
         export(args.panel, folder, args.out)
     elif args.assets:
-        execute(args.panel, folder, args.assets, args.stage == "repeat")
+        execute(args.panel, folder, args.assets, args.stage == "repeat", args.lock_sha256)
     else:
         parser.error("need local assets")
 

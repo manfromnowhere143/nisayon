@@ -85,7 +85,7 @@ def _context(identity, *, sources=SOURCES):
     return digest(identity)
 
 
-def _measure(record):
+def _trajectory(record):
     """Rescore the complete post-step trajectory, including the native strict limit."""
     _pin(record["reset"])
     rows = record["rows"]
@@ -99,6 +99,12 @@ def _measure(record):
         reached = height > 0.8 + 0.04
         _require(not reached or n == len(rows), "path beyond first completion")
     _require(reached or len(rows) == 60, "incomplete episode cannot decide a setting")
+    return reached
+
+
+def _measure(record):
+    reached = _trajectory(record)
+    rows = record["rows"]
     threshold = record["threshold"]
     if record["mode"] in ("always", "alternate"):
         threshold = 0.0 if record["mode"] == "always" else 2.0
@@ -157,7 +163,7 @@ class _Study:
         self.starts[key] = start["process"]
         self.sequence[key] = 0
 
-    def episode(self, phase, name, seed, mode, t, *, select=None):
+    def episode(self, phase, name, seed, mode, t, *, select=None, measure=_measure):
         root = f"{phase}/{name}"
         assignment = dict(
             process=self.starts[phase],
@@ -183,7 +189,7 @@ class _Study:
         _same({k: r[k] for k in assignment}, assignment, "wrong trial identity")
         _require(_time(r["reset_ns"]) <= _time(r["wall_ns"]), "reset longer than trial")
         _time(r["cpu_ns"])
-        region, metrics = _measure(r)
+        region, metrics = measure(r)
         _require(r["reset"] == self.resets.setdefault(seed, r["reset"]), "changed sampled reset")
         self.records.append(r)
         return r, region, metrics
