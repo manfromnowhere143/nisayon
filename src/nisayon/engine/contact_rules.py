@@ -131,6 +131,7 @@ def _validate(trace, assignment):
     _number(trace["plane"], 0.1, 2)
     rows = trace["rows"]
     require(isinstance(rows, list) and 2 <= len(rows) <= 801, "invalid trajectory length")
+    require(all(isinstance(r, list) and len(r) == len(COLUMNS) for r in rows), "signal layout")
     same(rows[0][2], trace["plane"], "changed rest plane")
     require(trace["end"] in ("horizon", "fall", "guard"), "unknown stop")
     require(
@@ -175,7 +176,6 @@ def _validate(trace, assignment):
     )
     require(costs["terminal_repeats"] <= min(3, costs["guard_ticks"]), "guard count")
     for i, row in enumerate(rows):
-        require(isinstance(row, list) and len(row) == len(COLUMNS), "signal layout")
         for j, value in enumerate(row):
             if j in (4, 5, 6, 15):
                 require(type(value) is bool, "contact signal")

@@ -15,7 +15,7 @@ from nisayon.qualification.bundle import _pack, _sha
 from nisayon.qualification.conditions import reserve_conditions
 
 from .contact_review import BUNDLE, SCHEMA, History, inventory, replay, review
-from .contact_rules import ROOT, RULE, require, same
+from .contact_rules import ROOT, RULE, assess, require, same
 from .declarations import DeclarationConflict, _attempt, _write_once
 from .io import canonical_bytes, decode_json, digest
 from .succession import _receipts, _store
@@ -113,8 +113,23 @@ def resume(directory, producer, *, enrollment, expected_checkpoint, max_trials=N
             if acquired == max_trials:
                 return ledger.report()
             _append(root, ledger, "start", data)
-            result = producer.acquire(_copy(data))
-            same(producer.bindings(), ledger.plan["bindings"], "producer changed during trial")
+            # A reported failure is terminal for this slot. Only loss of a worker
+            # leaves an orphaned start eligible for one new whole acquisition.
+            reason = "producer_exception"
+            try:
+                result = producer.acquire(_copy(data))
+                reason = "invalid_measurement"
+                same(producer.bindings(), ledger.plan["bindings"], "producer changed during trial")
+                result = _copy(result)
+                assess(result, data)
+            except Exception as exc:
+                failure = {
+                    "start": digest(data),
+                    "reason": reason,
+                    "cause": digest([type(exc).__name__, str(exc)]),
+                }
+                _append(root, ledger, "failure", failure)
+                raise
             _append(root, ledger, "result", result)
             acquired += 1
         cold = replay(_receipts(root))

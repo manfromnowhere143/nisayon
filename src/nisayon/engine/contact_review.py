@@ -123,6 +123,8 @@ def decide(stage, results):
     if status != "supported":
         return {"outcome": status, "reason": "commissioning", "gain_m": []}
     role = stage["role"]
+    if any(r["status"] == "invalid" for r in results):
+        return {"outcome": "invalid", "reason": "acquisition_failed", "gain_m": []}
     if any(r["status"] != "measured" for r in results):
         return {"outcome": "unresolved", "reason": "interrupted", "gain_m": []}
     outcomes = {
@@ -216,10 +218,15 @@ class History:
         role = data["role"]
         observed = data["commission"]
         if _commission_gate(observed) != "supported":
+            previous = set(self.observed.get("possible_mu_milli", []))
+            if "mu_milli" in self.observed:
+                previous.add(self.observed["mu_milli"])
+            if "intended" in self.observed:
+                previous.add(self.observed["intended"]["mu_milli"])
             self.observed = {
                 "status": "commissioning_incomplete",
                 "possible_mu_milli": sorted(
-                    {data["against"]["mu_milli"], data["candidate"]["mu_milli"]}
+                    previous | {data["against"]["mu_milli"], data["candidate"]["mu_milli"]}
                 )
                 if observed["observation"] is None
                 else [observed["observation"]],
@@ -233,6 +240,10 @@ class History:
         if role == "confirm":
             cells = {"original": ROOT, "parent": data["against"], "joint": data["candidate"]}
         panel = self.plan["terminal" if role == "confirm" else "development"]
+        # Reserve room for a complete stage including a failed attempt per slot.
+        # A later enrollment must never strand a valid but unexportable prefix.
+        require(len(self.completed) + len(panel) * len(cells) <= 128, "campaign acquisition limit")
+        require(self.count + 4 * len(panel) * len(cells) + 2 <= 1000, "campaign receipt limit")
         self.pending = [
             {"cell": name, "recipe": value, "condition": condition}
             for condition in panel
@@ -335,6 +346,17 @@ class History:
                 self._record(entry["metrics"], entry["source"])
         elif kind == "result":
             self._finish(data, tip)
+        elif kind == "failure":
+            require(self.running is not None, "failure without start")
+            fields(data, {"start", "reason", "cause"})
+            same(data["start"], digest(self.running), "failure attempt mismatch")
+            require(
+                data["reason"] in ("producer_exception", "invalid_measurement"), "failure reason"
+            )
+            pin(data["cause"])
+            self.running = None
+            self._record(None, tip)
+            self.results[-1].update(status="invalid", failure=data)
         elif kind == "interrupted":
             require(self.running is not None, "missing start")
             same(data, {"start": digest(self.running)}, "wrong interrupted attempt")
