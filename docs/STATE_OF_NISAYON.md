@@ -6,6 +6,14 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [drive observation example](../examples/qualification/g1_observation/README.md)
+in 0.3.0rc1 accepts a pinned measurement contract and capture. It can
+return opposed histories and identify a separating measurement, or
+explain why timing, missing labels or partial drive prevent a decision.
+The [clock comparison](experiments/results/g1-observation-2026-12-14/README.md)
+uses 19 exposed binary trajectories. Eleven additional simulations
+test measurement agreement and the boundary of that binary model.
+
 The [actuation study](experiments/results/g1-latch-2026-12-14/README.md)
 extends the G1 record into the simulated joints. The same requested torque
 and three identical drive summaries allowed opposite tray outcomes.

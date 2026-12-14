@@ -5,6 +5,16 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Decide what the recorded drive can establish
+
+The [installed example](../examples/qualification/g1_observation/README.md)
+includes the same coarse record for two opposed outcomes, an ordered
+capture, a single distinguishing sample, a contradiction, partial
+drive and missing observations. The reviewer reconstructs every
+decision using the packet and a separately retained digest. Use
+the [source comparison](experiments/results/g1-observation-2026-12-14/README.md)
+to check the origin and applicability of the task labels.
+
 ## Check when a sender could try again
 
 Run `uv run --frozen python -m examples.qualification.actuator_receipt.review`.

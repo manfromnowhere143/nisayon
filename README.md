@@ -22,7 +22,10 @@ Following one command [through the receiver](#when-can-the-robot-try-again)
 exposed a second deadline. The sender must also be free to try again.
 I then followed the command [into the simulated joints](#what-reached-the-joints).
 The same loss of drive produced different outcomes depending on when
-it occurred inside a single command.
+it occurred inside a single command. I can now ask [which reading
+would settle the decision](#which-reading-would-settle-it) and how
+accurately it must be timed.
+
 In a [MuJoCo experiment](#when-the-reference-moves), three successive
 proposals brought a slider closer to its target. Only the first two stayed
 within the original speed allowance. A reviewer can
@@ -410,6 +413,31 @@ I have no corresponding measurement from a physical drive.
 
 [Review all 60 runs](#review-actual-simulated-drive) · [Try the measurement rule](examples/qualification/g1_latch/README.md)
 
+### Which reading would settle it?
+
+For the first pair, the answer was one reading **5 ms into the hold**.
+With the three exact summaries already available, zero drive there
+identified the fall. Powered drive identified the completion.
+
+Then I gave the observer an uncertain clock. At a marker uncertainty
+of ±1 ms, a reading stamped 5 ms could belong to the slot starting
+at 6 ms. Both histories could now explain the same reading.
+Could I use a different reading from the same recorder? **At 7 ms,
+yes.** Both slots that reading could reach carry power in one run
+and lose it in the other. Widen the marker bound by a nanosecond
+and allow the clock rate to vary within 100 parts per million.
+Even all eight readings can then agree across the two histories.
+The [installed reader](examples/qualification/g1_observation/README.md)
+returns the common record and the study shows how each clock fits it.
+
+For a new recorder I would keep the ordered readings. At exact timing
+they resolved all 19 simulated cases without the summaries. A simple
+enumeration reached the same decisions faster. The remaining test
+is whether an actual instrument measures applied effort with the
+required timing and coverage.
+
+[Inspect the clock boundary and all 11 additional simulations](docs/experiments/results/g1-observation-2026-12-14/README.md)
+
 ## When the reference moves
 
 The conveyor example tests two changes together. The slider tests a
@@ -510,6 +538,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · how precisely must the drive be observed?**
+I added a [portable observation review](examples/qualification/g1_observation/README.md)
+to the 0.3.0rc1 source candidate. It checks one clock against the whole
+record. Eight partial losses produced readings outside the binary model.
+The reader left all eight unresolved even though the simulated tasks finished.
 
 **14 December · one command, two outcomes.** I checked all nine pairs
 that shared three timing summaries in two simulated tray histories.
@@ -1088,6 +1122,14 @@ without MuJoCo. Check the opposed outcomes at interval 333, the
 differences in retry time and the two finer integrations. The second
 enumerates which observations distinguish the permitted histories
 when one reading is missing or wrong.
+
+For the [observation comparison](docs/experiments/results/g1-observation-2026-12-14/README.md)
+and the [installed six-record example](examples/qualification/g1_observation/README.md), run
+
+```sh
+uv run --frozen python -m examples.qualification.g1_observation.compare
+uv run --frozen python -m nisayon.instrumentation.drive example drive-records
+```
 
 ### Review command timing and controller memory
 

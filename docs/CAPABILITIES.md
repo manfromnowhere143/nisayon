@@ -4,6 +4,11 @@
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
+To [review a measured drive record](../examples/qualification/g1_observation/README.md),
+use `nisayon.instrumentation.drive` from 0.3.0rc1. A pinned portable
+packet keeps the captured bytes, clock contract and context-specific
+labels. This bounded offline decision gives no deployment approval.
+
 For automation, [read the qualification result](REVIEWER.md#read-the-decision)
 before acting on the exit code. The [installed-wheel checks](reviews/sdk-cli-publication-2026-12-13/README.md)
 exercise both commands, including malformed confirmation inputs.

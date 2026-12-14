@@ -11,6 +11,12 @@ finer integrations of that interval. A second apparent example did not.
 
 ![The two pairs and their outcomes at three local integration steps](drive.svg)
 
+I next asked [how accurately a reading must be timed](../g1-observation-2026-12-14/README.md)
+to distinguish these outcomes. That follow-up keeps this study's
+2 ms labels separate from both finer integrations. Its [installed
+reader](../../../../examples/qualification/g1_observation/README.md)
+can return the two histories when one record still fits both.
+
 ## Recompute the comparison
 
 From the source root, with Python 3.12 and uv, run

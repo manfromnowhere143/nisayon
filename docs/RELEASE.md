@@ -1,5 +1,14 @@
 # Research source and releases
 
+## Applied drive review · 14 December 2026
+
+The [source candidate](../examples/qualification/g1_observation/README.md)
+uses version 0.3.0rc1 for the distribution, lock and Python module.
+It preserves the existing native qualification commands and the
+historical actuation reader. The [new study](experiments/results/g1-observation-2026-12-14/README.md)
+separates the source build from the published v0.2.0 assets. A stable
+release, hosted artifacts and site publication remain separate.
+
 ## Consumer identity and contribution follow-through · 6 December 2026
 
 The [LeRobot qualification](experiments/results/lerobot-sharded-2026-12-06/README.md)

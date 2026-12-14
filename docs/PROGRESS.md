@@ -1,5 +1,15 @@
 # Engineering progress
 
+## 14 December · a clock for the observation
+
+I [compared two readers](experiments/results/g1-observation-2026-12-14/README.md)
+on a single hold in the G1 tray task. One timed sample complemented
+three exact summaries on all 19 development histories. At ±1 ms the
+same sample could no longer distinguish the first fall from a completion.
+The simpler reader matched the complete set of explanations. The
+[installed example](../examples/qualification/g1_observation/README.md)
+lets another engineer inspect that ambiguity without running MuJoCo.
+
 ## 14 December · inside the command interval
 
 I [recorded the simulated drive](experiments/results/g1-latch-2026-12-14/README.md)

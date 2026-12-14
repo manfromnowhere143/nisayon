@@ -20,6 +20,14 @@ the release's retained installation check uses 3.12. The immutable
 also remains available. Current-source extensions follow the release walkthrough;
 the wheel does not contain those newer commands.
 
+## Try applied-drive review from 0.3.0rc1 source
+
+The [six-record walkthrough](../examples/qualification/g1_observation/README.md)
+builds the candidate, installs it outside Git and checks a simulated
+tray task from pinned observations. It includes a contradiction and
+two histories that call for different decisions. No GPU or simulator
+is required for review. The v0.2.0 installation below predates this path.
+
 ## Install v0.2.0
 
 The [release](https://github.com/manfromnowhere143/nisayon/releases/tag/v0.2.0)

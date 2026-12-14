@@ -110,11 +110,15 @@ flowchart TB
     S --> P["Policy at the next release"]
     M --> F["Ordered joint drive<br/>with step times"]
     S --> T["Task signals<br/>through parking and inspection"]
-    F --> R["Check command, drive and timing"]
+    M --> B["Force balance<br/>same dynamics and timebase"]
+    F --> R["Applied effort at observed times"]
+    B --> R
+    K["Shared clock markers<br/>rate bound and jitter"] --> W
+    R --> W["Keep every joint alignment<br/>and compatible binary history"]
     T --> E["Recompute obligations"]
-    R --> A["Match possible histories to checked outcomes"]
+    W --> A["Match to labels in the same task context"]
     E --> A
-    A --> Q["Common decision or unresolved"]
+    A --> Q["All agree, mixed or missing labels,<br/>or no compatible history"]
 ```
 
 The [reader](../examples/qualification/g1_latch/review.py) binds
@@ -125,6 +129,16 @@ comparison individually. For incomplete observations,
 compatible binary history. The caller must establish which outcome
 table applies. No result from one numerical resolution supplies a
 missing label at another.
+
+The [observation reader](../src/nisayon/instrumentation/drive.py) binds
+the raw capture, time grid, reference motor and label table before
+checking one affine clock for the whole hold. Calibration supplies
+the feasible clock region. Each possible assignment of readings to
+slots restricts that same region. A task verdict needs a nonempty
+set of compatible histories, all with applicable labels that agree.
+The [comparison](experiments/results/g1-observation-2026-12-14/README.md)
+checks those assignments by a separate sweep. Its second signal
+shares the simulator's model and timebase with direct drive.
 
 ## A command has a deadline and an observation has a history
 

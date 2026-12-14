@@ -7,6 +7,7 @@ No interface establishes that its producer measured physical truth.
 | Boundary | Required information | Current implementation |
 | --- | --- | --- |
 | Captured numeric UR data | Immutable original space-delimited CSV; controller timestamp; required field list; expected period and tolerance | `audit_rtde_csv`; module CLI; original SHA-256; bounded refusal diagnostics |
+| Applied drive under one affine clock | Source-bound effort readings, calibrated markers, common binary slot model, applicable labels, explicit erasures and inversion allowance | [Offline drive review](../../examples/qualification/g1_observation/README.md) enumerates joint alignments and distinguishes ideal slot observations from readings available on the original clock. Hardware qualification is open. |
 | Clock calibration | Two distinct clock/session IDs; 2–64 shared-event markers; marker evidence identities; justified oscillator-rate bound | `Marker`, `fit_clock`, `ClockFit.map_interval` |
 | Scalar physical observation | Measurand, unit, coordinate frame, lower/upper bounds, method, raw and calibration identities, validity state | `BoundedObservation`, `compare_upper_bound` |
 | Planned measurement repetitions | Frozen trial IDs and configuration; bounded readings; stable reference; separately chosen error/spread limits | `audit_repeatability`; [contract and arithmetic](MEASUREMENT_REPEATABILITY.md); incomplete attempts remain unresolved |

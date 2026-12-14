@@ -1,3 +1,15 @@
+# What can a drive observation establish? · 14 December 2026
+
+Run `uv run --frozen python -m examples.qualification.g1_observation.compare`.
+The [source candidate](../examples/qualification/g1_observation/README.md)
+also exports one observation for review without the simulator.
+[Verified trajectories and timing controls](experiments/results/g1-observation-2026-12-14/README.md)
+leave a specific next question. Can a target capture distinguish the
+two application histories under a measured clock bound, with a reference
+that survives the reporting failure? Qualify that relationship before
+using real task labels. The owner comparison and the supervised pad
+study remain open. No reserved conditions were used.
+
 # G1 drive during one held command · 14 December 2026
 
 Run `uv run --frozen python -m examples.qualification.g1_latch.review`.
