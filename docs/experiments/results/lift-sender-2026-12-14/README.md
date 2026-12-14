@@ -87,6 +87,53 @@ rule and the robust rule each finished 31. Only one avoided a
 loss relative to the reference. Counting completed lifts alone
 would conceal the difference.
 
+### Which rule looked better on A?
+
+I calculated this comparison after B to separate fit from transfer.
+Each entry gives **violating resets / sends saved on conforming resets**.
+Each panel contains 32 resets. Failed rows earn no savings here.
+The exact numbers above include all actual sends.
+
+| Rule fitted on A | A exact | B exact | A bounded | B bounded |
+| --- | ---: | ---: | ---: | ---: |
+| Nearest | 1 / 450 | 9 / 367 | 20 / 39 | 18 / 64 |
+| Robust | 1 / 69 | 1 / 67 | 1 / 50 | 4 / 17 |
+
+Judged only at the exact readings on A, nearest saved more at the
+same violation count. On B it violated eight more resets than the
+robust rule. Bounded error also exposed a weakness in the robust
+rule. The best achievable violation count on B at that error was one.
+
+For A I selected from the complete direct trajectories already
+acquired for fitting. No fitted selector ran live on A. For B I also
+ran both selectors from reset. This comparison describes one change
+of panel. It cannot estimate the optimism of selecting the best of
+many noisy evaluations, a separate question studied in the
+[Agentic Robotics selection experiment](https://arxiv.org/html/2608.07555v1).
+
+To recompute all eight entries from the root, use the same installed
+reader as for the main report.
+
+```sh
+python - <<'PY'
+from fractions import Fraction
+from pathlib import Path
+from nisayon.engine import lift_panels as p
+root = Path("docs/experiments/results/lift-sender-2026-12-14")
+parent = "2dad5fbda42f008f2be0a55df031bb1c4dad015a9449b42918d770d738afef09"
+leaf = "ba85fdcc504ab7ff1e9325cc78e104d1ee9808a85874c6a82055057139e723be"
+p.review(root, expected_sha256=leaf)
+_, a, _ = p.training(root, parent)
+rules = p.fit(a)
+_, b, _ = p.assess(p.load(root/"B.nisayon.zip", leaf)[0], "B", parent, rules)
+for name in ("nearest", "robust"):
+    for table in (a, b):
+        for error in (Fraction(0), p.ERROR):
+            result = p.evaluate(table, rules[name], error)
+            print(name, "A" if table is a else "B", error, len(result.violations), result.saving)
+PY
+```
+
 ## A direct check without optimization
 
 ![The two exact breakpoints and the result at the declared error](pairs.svg)
