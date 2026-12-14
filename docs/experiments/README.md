@@ -1,5 +1,11 @@
 # Experiments
 
+The [G1 receiver study](results/actuator-receipt-2026-12-14/README.md)
+tests a command after policy return and tracks sender availability
+through acknowledgment. Its [reader](../../examples/qualification/actuator_receipt/README.md)
+rechecks 28 simulations and two more runs from an installed wheel.
+A later delay removed a completion that appeared under isolated timing.
+
 The [G1 command study](results/command-delivery-2026-12-14/README.md)
 follows two early stops through numerical recovery, missed deadlines and
 the state updates that change a later action. The [reader](../../examples/qualification/command_delivery/README.md)

@@ -1,5 +1,16 @@
 # Engineering progress
 
+## 14 December · a second deadline
+
+I followed a command beyond the controller. In one ordinary G1 run
+the policy took 16.78 ms and validation took 24.83 ms from handoff.
+The robot still finished. I also saw a timely validation followed
+by a late reply. In [matched simulations](experiments/results/actuator-receipt-2026-12-14/README.md#charge-every-release)
+using validation let the robot continue on three recorded schedules.
+Two finished, both on the same 220 g reset. On the 180 g reset a later
+delay exhausted the remaining refusals. The next correction must also
+leave enough time to start another job.
+
 ## 14 December · after a late command
 
 I traced two numerical stops to solutions outside the controller’s
