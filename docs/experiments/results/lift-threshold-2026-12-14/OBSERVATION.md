@@ -66,3 +66,37 @@ heights, simulation times and state stamps. A missing or disagreeing
 execution invalidates the certificate. Keep attempts and costs.
 Do not change the limit or choose a different variable after seeing
 results. Leave the preceding protocols and verdicts intact.
+
+## Setup amendment before the first new episode
+
+I first launched discovery with the separate wheel environment used
+for the earlier installation check. Process
+`2d8b223581814fc8a5eb86d5c57591a8` stopped during setup. The study's
+executor requested a Git identity outside a checkout. No trial
+started and no result was observed. Setup cost for that launch was
+unmeasured. The diagnostic log stays local, with SHA-256
+`3ae5293a773b54b1dbac74706da49e99415a00db35caeb5b4b7cfb316bd89e4c`.
+
+After restoring the editable source install, the workspace package
+record differed. The other 85 installed distribution records matched.
+I retain separate execution identities. The original [protocol](https://github.com/manfromnowhere143/nisayon/blob/1e200db430fc687c008912d9468597a79553c291/docs/experiments/results/lift-threshold-2026-12-14/OBSERVATION.md)
+still sets the question, search, discovery cap and endpoint checks.
+The old intervals now guide acquisition only. No old trial may decide
+the new boundary.
+
+In a third process, under the same installation as discovery, run
+all 32 always-send controls in seed order. Then use the direct sender
+at each successful block's common setting for each member, followed by
+the left edge of every interval chosen for the conflict cover. Deduplicate
+identical reset and setting requests in first-use order. Stop unresolved
+if more than 160 verification trials would be needed. Keep the discovery
+and endpoint budget separate. Require agreement with the corresponding
+proposed paths including reset, first coordinate, send bits, inputs,
+times, heights and stamps. A mismatch invalidates the transfer.
+
+A separate integer calculation must reconstruct both sides of the
+limit using only these direct checks and their contemporaneous
+controls. Verify the zero-threshold equivalence on all baselines,
+the common settings for every smaller block and complete exclusion
+on the conflicting block. Without that check report no exact limit.
+These are repeated exposed conditions, with no held-out estimate.
