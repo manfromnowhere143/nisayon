@@ -48,14 +48,14 @@ def _time(x):
     return x
 
 
-def _context(identity):
+def _context(identity, *, sources=SOURCES):
     expected = {
         "protocol": PROTOCOL,
         "policy": POLICY_SHA256,
         "policy_config": "53a888127ccc7279c2a9b9aa4daca4f30c20b8ced3b2bf699bf887a1a416018d",
         "environment": "a837074bd7ae0a0f167335c14816c607eaecd8a409faa29a7daba88bd48537aa",
         "torch": {"deterministic_algorithms": True, "threads": 1},
-        "sources": SOURCES,
+        "sources": sources,
     }
     fields(identity, {*expected, "dependencies"})
     _same({k: identity[k] for k in expected}, expected, "wrong protocol, policy or producer")
@@ -134,9 +134,9 @@ def _cost(rows):
 
 
 class _Study:
-    def __init__(self, files):
+    def __init__(self, files, *, sources=SOURCES):
         self.files = dict(files)
-        self.context = _context(self.take("identity.json"))
+        self.context = _context(self.take("identity.json"), sources=sources)
         self.starts = {}
         self.sequence = {}
         self.resets = {}
@@ -157,7 +157,7 @@ class _Study:
         self.starts[key] = start["process"]
         self.sequence[key] = 0
 
-    def episode(self, phase, name, seed, mode, t):
+    def episode(self, phase, name, seed, mode, t, *, select=None):
         root = f"{phase}/{name}"
         assignment = dict(
             process=self.starts[phase],
@@ -175,6 +175,11 @@ class _Study:
             {*assignment, "reset", "rows", "wall_ns", "cpu_ns", "reset_ns"}
             | ({"region"} if mode == "cover" else set()),
         )
+        if select is not None:
+            # The rule is assigned before reset. Its choice is determined by
+            # the first proposal and is only known after the start receipt.
+            _require(t is None, "choice cannot precede the observation")
+            assignment["threshold"] = select(r["rows"][0][0][0])
         _same({k: r[k] for k in assignment}, assignment, "wrong trial identity")
         _require(_time(r["reset_ns"]) <= _time(r["wall_ns"]), "reset longer than trial")
         _time(r["cpu_ns"])
