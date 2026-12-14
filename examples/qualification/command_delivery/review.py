@@ -1,0 +1,231 @@
+"""Reconstruct the G1 decision from public evidence, without simulation code."""
+
+import argparse
+import json
+import secrets
+from pathlib import Path
+
+from nisayon.engine.contact_rules import pin, require, same
+from nisayon.engine.io import decode_json, digest, file_digest
+
+from .compare import compare_clocks, counterfactuals, paired_records, study, summarize, terminal
+from .handover import MODES
+from .packet import read
+from .plan import METHODS, grid
+
+ROOT = Path(__file__).resolve().parents[3] / "docs/experiments/results"
+PACKET = ROOT / "command-delivery-2026-12-14"
+PRIOR = ROOT / "contact-transition-2026-12-14"
+INDEX = "53ec7c2aa8162abe8aeee7a7c8b67abeb718ffe662193944e93f668a417450e1"
+
+
+def compare(folder, archives, prior=PRIOR):
+    captures = {"fixed": [], "measured": []}
+    fixed, measured, challenge = (
+        read(
+            folder / (k + ".nisayon.zip"),
+            pin(archives[k]["sha256"]),
+            observe=(lambda trial, key=k: captures[key].append(paired_records(trial)))
+            if k in captures
+            else None,
+        )
+        for k in ("fixed", "measured", "challenge")
+    )
+    same(challenge["plan"]["phase"], "challenge", "wrong injected block")
+    same(challenge["plan"]["bindings"], fixed["plan"]["bindings"], "different challenge runtime")
+    result = study(fixed, measured, prior)
+    result["clocks"] = compare_clocks(fixed, measured, captures)
+    result["injections"] = counterfactuals(fixed, challenge)
+    result["challenge_cost"] = summarize(challenge["trials"])
+    return result
+
+
+def reserve(comparison, path):
+    from nisayon.engine.declarations import _write_once
+
+    require(comparison["winner"] is not None, "no eligible method")
+    panel = [{"mass_g": m, "seed": secrets.randbits(32)} for m in [160, 190, 210, 240]]
+    grid("confirm", winner=comparison["winner"], panel=panel)
+    _write_once(
+        path, {"selection": digest(comparison), "winner": comparison["winner"], "panel": panel}
+    )
+
+
+def recompute(folder=PACKET, expected=INDEX, prior=PRIOR):
+    same(file_digest(folder / "index.json"), pin(expected), "unexpected study pin")
+    archives = decode_json((folder / "index.json").read_bytes())
+    result = compare(folder, archives, prior)
+    wanted = {"fixed", "measured", "challenge", "window", "handover", "carry", "observation"}
+    if result["winner"]:
+        wanted.add("confirm")
+        report = read(folder / "confirm.nisayon.zip", archives["confirm"]["sha256"])
+        same(report["plan"]["phase"], "confirm", "wrong confirmation block")
+        result["confirmation"] = terminal(result, report)
+    else:
+        result["confirmation"] = "not_opened"
+    same(sorted(archives), sorted(wanted), "missing or extra evidence")
+    window = read(folder / "window.nisayon.zip", archives["window"]["sha256"])
+    same(window["plan"]["phase"], "window", "wrong stress study")
+    result["window"] = {}
+    for method in METHODS:
+        rows = [x for x in window["trials"] if x["request"]["method"] == method]
+        result["window"][method] = {
+            **summarize(rows),
+            "predicted_expiry": sum(r["test"] == "forced_expiry" for r in rows),
+            "cases": [
+                {
+                    "case": x["request"]["case"],
+                    "tick": x["request"]["stall"],
+                    "test": x["test"],
+                    "prior": x["request"]["prediction"]["prior_refusals"],
+                    "admitted_on_resume": x["first_available_admitted"],
+                    "task": x["task"]["outcome"],
+                    "end": x["end"],
+                    "ticks": x["task"]["ticks"],
+                    "violations": x["task"]["violations"],
+                }
+                for x in rows
+            ],
+        }
+    handover = read(folder / "handover.nisayon.zip", archives["handover"]["sha256"])
+    same(handover["plan"]["phase"], "handover", "wrong pending-input block")
+    result["pending"] = pending_report(handover)
+    cross = read(folder / "carry.nisayon.zip", archives["carry"]["sha256"])
+    same(cross["plan"]["phase"], "carry", "wrong state interventions")
+    result["carry"] = {
+        "summary": summarize(cross["trials"]),
+        "shadow_ns": sum(x["switch"]["shadow_ns"] for x in cross["trials"]),
+        "matrix": [x["switch"] for x in cross["trials"]],
+    }
+    reduced = read(folder / "observation.nisayon.zip", archives["observation"]["sha256"])
+    same(reduced["plan"]["phase"], "observation", "wrong estimator study")
+    result["observation"] = {
+        "summary": summarize(reduced["trials"]),
+        "cases": [x["observation"] for x in reduced["trials"]],
+    }
+    result["returned"] = (
+        sum(m["trials"] for group in result["arms"].values() for m in group.values())
+        + result["challenge_cost"]["trials"]
+        + len(window["trials"])
+        + len(handover["trials"])
+        + len(cross["trials"])
+        + len(reduced["trials"])
+        + (len(report["trials"]) if result["winner"] else 0)
+    )
+    return result
+
+
+def pending_report(report):
+    rows = report["trials"]
+    modes = {}
+    for name in MODES:
+        part = [r for r in rows if r["request"]["schedule"] == name]
+        require(len(part) == 7, "incomplete matched delays")
+        modes[name] = {
+            **summarize(part),
+            "held_ns": sum(x["wait_ns"] for x in part),
+            "max_age_ns": max(x["max_edge_age_ns"] for x in part),
+        }
+    cases = []
+    for i in range(0, len(rows), len(MODES)):
+        group = rows[i : i + len(MODES)]
+        witness = group[0]
+        one = witness["request"]
+        alternatives = {}
+        for row in group:
+            req = row["request"]
+            same(
+                [req["origin"], req["late"], row["room_ns"]],
+                [one["origin"], one["late"], witness["room_ns"]],
+                "unmatched interruption",
+            )
+            alternatives[req["schedule"]] = {
+                "state": row["first_state"],
+                "issued": row["first_issued"],
+                "observed_ns": row["first_policy_ns"],
+                "outcome": row["task"]["outcome"],
+                "ticks": row["task"]["ticks"],
+                "end": row["end"],
+                "violations": row["task"]["violations"],
+                "discarded_after_anchor": [t for t in row["discarded"] if t > req["late"]],
+                "skipped_after_anchor": [t for t in row["skips"] if t > req["late"]],
+            }
+        cases.append(
+            {
+                "origin": one["origin"],
+                "tick": one["late"],
+                "late_ns": one["prefix_ns"][-1],
+                "room_ns": witness["room_ns"],
+                "arms": alternatives,
+            }
+        )
+    return {"costs": modes, "cases": cases}
+
+
+def brief(report):
+    return {
+        "trials": report["returned"],
+        "filter_only": [x for x in report["observation"]["cases"] if x["update"]],
+        "state_cross": {
+            str(k): [row["outcome"] for row in report["carry"]["matrix"] if row["tick"] == k]
+            for k in sorted({x["tick"] for x in report["carry"]["matrix"]})
+        },
+        "state_order": ["earlier/earlier", "earlier/updated", "updated/earlier", "updated/updated"],
+        "pending": {name: v["outcomes"] for name, v in report["pending"]["costs"].items()},
+        "winner": report["winner"],
+        "confirmation": report["confirmation"],
+        "matched_overruns": {
+            m: {"outcomes": s["outcomes"], "forced_expiry": s["predicted_expiry"]}
+            for m, s in report["window"].items()
+        },
+        "arms": {
+            phase: {
+                name: {
+                    k: v
+                    for k, v in arm.items()
+                    if k
+                    in ("trials", "outcomes", "interventions", "peak_ns", "discarded", "skipped")
+                }
+                for name, arm in methods.items()
+            }
+            for phase, methods in report["arms"].items()
+        },
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--full", action="store_true")
+    parser.add_argument("--archive", type=Path)
+    parser.add_argument("--sha256")
+    args = parser.parse_args()
+    if bool(args.archive) != bool(args.sha256):
+        parser.error("supply --archive and --sha256 together")
+    try:
+        if args.archive:
+            result = read(args.archive, pin(args.sha256))
+            if not args.full:
+                result = {"phase": result["plan"]["phase"], **summarize(result["trials"])}
+        else:
+            result = recompute()
+            if not args.full:
+                result = brief(result)
+    except (
+        ValueError,
+        KeyError,
+        IndexError,
+        TypeError,
+        ArithmeticError,
+        EOFError,
+        AttributeError,
+    ) as exc:
+        print(json.dumps({"review": "invalid", "reason": str(exc)}))
+        return 1
+    except OSError as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

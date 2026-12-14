@@ -398,3 +398,53 @@ def verify_switch(trial, proof, pair, record):
         "ticks": record["task"]["ticks"],
         "violations": record["task"]["violations"],
     }
+
+
+def verify_observation(trial, proof, pair, record):
+    """Test the full-trajectory prediction independently of the time available."""
+    fields(proof, {"before", "after", "sensor", "update_ns"})
+    req = record["request"]
+    k = req["late"]
+    j = k + 1
+    update = req["filter_update"]
+    events = trial["events"]
+    check_prefix(pair["skip"], trial, j + 1)
+    check_prefix(pair["updated"], trial, j + 1)
+    require(events[j]["state"] == "busy" and events[j]["source"] is None, "not a skipped command")
+    same(proof["sensor"], events[j]["sensor"], "different observation")
+    accepted = next(e["torque"] for e in reversed(events[:k]) if e["source"] is not None)
+    for name, step in (("before", k), ("after", j)):
+        snapshot = fields(proof[name], {"last_packet", "filter_s", "warm", "accepted", "refusals"})
+        same(snapshot["last_packet"], step * 10 - 2, "wrong packet index")
+        at = j if name == "after" and update else k
+        same(snapshot["filter_s"], (at - 1) * 0.02 + 8 * 0.002, "wrong filter time")
+        same(snapshot["warm"], pair["updated"]["switch"]["before"], "solver point changed")
+        same(snapshot["refusals"], 2, "replaced supervisor memory")
+        same(snapshot["accepted"], accepted, "replaced accepted torque")
+    duration = integer(proof["update_ns"], 1, record["cost"]["total_ns"] - record["policy_ns"])
+    room = 2 * PERIOD - req["prefix_ns"][-1]
+    expected = pair["updated" if update else "skip"]
+
+    def signals(trace):
+        return [(e["sensor"], e["torque"], e["release"]) for e in trace["events"]]
+
+    match = (
+        trial["states"] == expected["states"]
+        and signals(trial) == signals(expected)
+        and all(
+            trial["trace"][key] == expected["trace"][key]
+            for key in ("rows", "end", "plane", "native_task", "hashes", "soles")
+        )
+    )
+    return {
+        "tick": k,
+        "update": update,
+        "matches_prediction": match,
+        "cost_ns": duration,
+        "available_ns": room,
+        "fits": duration <= room,
+        "outcome": record["task"]["outcome"],
+        "end": record["end"],
+        "ticks": record["task"]["ticks"],
+        "violations": record["task"]["violations"],
+    }
