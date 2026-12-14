@@ -295,3 +295,96 @@ def test_pending_age_and_earlier_delays_are_obligations():
         broken[index][key] = value
         with pytest.raises(ValueError):
             handover_clock(request, broken)
+
+
+def test_full_retained_decision_and_failed_prediction():
+    from examples.qualification.command_delivery.review import recompute
+
+    result = recompute()
+    assert result["returned"] == 158
+    assert result["winner"] is None and result["confirmation"] == "not_opened"
+    fixed, measured = (result["arms"][k] for k in ("fixed", "measured"))
+    assert [fixed[k]["interventions"] for k in ("immediate", "last")] == [22, 2]
+    assert measured["immediate"]["outcomes"] == {"supported": 7, "unresolved": 1}
+    misses = [m for pair in result["clocks"] for m in pair["misses"]]
+    assert len(misses) == 7 and not any(m["retry"] for m in misses)
+    modes = result["pending"]["costs"]
+    assert [
+        modes[k]["outcomes"]["supported"]
+        for k in ("skip", "edge", "beyond", "timed_skip", "timed_pending")
+    ] == [3, 7, 4, 3, 6]
+    assert sum(r["predicted_expiry"] for r in result["window"].values()) == 8
+    arms = [x for x in result["carry"]["matrix"] if x["tick"] == 175]
+    assert [x["end"] for x in arms] == ["fall", "fall", "horizon", "horizon"]
+    updates = [x for x in result["observation"]["cases"] if x["update"]]
+    assert [x["tick"] for x in updates if not x["matches_prediction"]] == [378]
+    cases = result["landing"]["cases"]
+    assert all(x["matches_prediction"] for x in cases)
+    assert [x["tick"] for x in cases if not x["fits"]] == [175, 175]
+    assert [x["first_confirmed_in_window"] for x in cases if x["tick"] == 378] == [380, 379]
+
+
+def test_bad_study_pin_and_exposed_seed_even_if_mass_changes():
+    from examples.qualification.command_delivery.plan import CASES
+    from examples.qualification.command_delivery.review import distinct_seeds, recompute
+
+    with pytest.raises(ValueError, match="unexpected study pin"):
+        recompute(expected="0" * 64)
+    with pytest.raises(ValueError, match="previously used reset seed"):
+        distinct_seeds([{"mass_g": 160, "seed": CASES[0]["condition"]["seed"]}])
+
+
+def test_observation_is_separate_from_observed_support():
+    from examples.qualification.command_delivery.state_review import _advance, _snapshot
+
+    previous = {"delay": 1.58, "count": 2, "confirmed": False}
+    current = {
+        "count": 3,
+        "confirmed": True,
+        "anchor": [0.1, 0.1, 0.0],
+        "phase": 379 * 0.02 - 1.58,
+        "reliable": True,
+        "force": 20.001,
+        "tick": 3788,
+        "delay": 1.58,
+    }
+    _advance(previous, _snapshot(current, 379), 379, False)
+    for change in (
+        dict(reliable=False),
+        dict(force=20.0),
+        dict(tick=3778),
+        dict(anchor=None),
+        dict(phase=0.0),
+        dict(delay=1.59),
+    ):
+        with pytest.raises(ValueError):
+            _advance(previous, _snapshot(current | change, 379), 379, False)
+    with pytest.raises(ValueError):
+        _advance(previous, current, 379, True)
+
+
+def test_edited_shadow_and_warm_start():
+    import gzip
+
+    from examples.qualification.command_delivery import audit, carry, review
+    from examples.qualification.command_delivery.packet import SCHEMA
+    from examples.qualification.command_delivery.state_review import verify_switch
+    from nisayon.engine.io import decode_json
+    from nisayon.qualification.bundle import _read_bundle
+
+    _, files, _ = _read_bundle(review.PACKET / "carry.nisayon.zip", schema=SCHEMA)
+    req = decode_json(files["evidence/09.start.json"])
+    trial = decode_json(gzip.decompress(files["evidence/09.result.json.gz"]))
+    proof = trial.pop("switch")
+    pair = carry.reference(review.PACKET)[req["origin"], req["late"]]
+    record = audit.audit(req, trial)
+    assert verify_switch(trial, proof, pair, record)["matches"] == ["skip"]
+    for edit in (
+        {"selected": proof["before"]},
+        {"commands": "0" * 64},
+        {"sensors": "a" * 64},
+        {"selected_tick": 1758},
+        {"shadow_ns": record["cost"]["total_ns"]},
+    ):
+        with pytest.raises(ValueError):
+            verify_switch(trial, proof | edit, pair, record)

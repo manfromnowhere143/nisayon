@@ -18,11 +18,28 @@ from nisayon.qualification.bundle import (
 )
 from nisayon.qualification.models import fields
 
-from . import carry, handover, observation, window
-from .audit import audit, check_prefix, check_sources, verify_observation, verify_switch
+from . import carry, handover, landing, observation, window
+from .audit import audit, check_prefix, check_sources
 from .plan import PROTOCOL, plan
+from .state_review import verify_landing, verify_observation, verify_switch
 
 SCHEMA = PROTOCOL["schema"]
+
+# Each follow-up binds its own driver and the preceding schedule sources.
+DRIVERS = {
+    "handover": (handover, "dee45d88b0ae2b41fb2d1fd15bb6e03e9c32aa2ad85d2b8884e71e06a6a1c12f"),
+    "carry": (carry, "f4562ef8d64da6530d599c94a50cac7d427b1351397ee387e79aef13efbb43f0"),
+    "observation": (
+        observation,
+        "3cee1ccde7f6e9fca6289cd73a5875c7e2daa124cb77d96c7655415264d98cd6",
+    ),
+    "landing": (landing, "a116389650b54607d887701d828edec4f35bb28ffd6941d99b99fbd604bdd181"),
+}
+INTERVENTIONS = {
+    "carry": ("switch", verify_switch),
+    "observation": ("observation", verify_observation),
+    "landing": ("landing", verify_landing),
+}
 
 
 def derive(payload, folder=window.FOLDER, observe=None):
@@ -49,36 +66,17 @@ def derive(payload, folder=window.FOLDER, observe=None):
 
     spec = fetch("plan")
     phase = spec["phase"]
-    if phase == "observation":
+    if phase in DRIVERS:
         bindings = spec["bindings"]
-        check_sources(
-            bindings,
-            driver="3cee1ccde7f6e9fca6289cd73a5875c7e2daa124cb77d96c7655415264d98cd6",
-            carry="f4562ef8d64da6530d599c94a50cac7d427b1351397ee387e79aef13efbb43f0",
-            pending="022b31a516f9645403e566991ca9e5725019add17c9e24c5dc4d8f6c66a04374",
-            handover="dee45d88b0ae2b41fb2d1fd15bb6e03e9c32aa2ad85d2b8884e71e06a6a1c12f",
-        )
-        cases = observation.reference(folder)
-        same(spec, observation.manifest(bindings, cases), "changed observation study")
-    elif phase == "carry":
-        bindings = spec["bindings"]
-        check_sources(
-            bindings,
-            driver="f4562ef8d64da6530d599c94a50cac7d427b1351397ee387e79aef13efbb43f0",
-            pending="022b31a516f9645403e566991ca9e5725019add17c9e24c5dc4d8f6c66a04374",
-            handover="dee45d88b0ae2b41fb2d1fd15bb6e03e9c32aa2ad85d2b8884e71e06a6a1c12f",
-        )
-        cases = carry.reference(folder)
-        same(spec, carry.manifest(bindings, cases), "changed state crossover")
-    elif phase == "handover":
-        bindings = spec["bindings"]
-        check_sources(
-            bindings,
-            driver="dee45d88b0ae2b41fb2d1fd15bb6e03e9c32aa2ad85d2b8884e71e06a6a1c12f",
-            pending="022b31a516f9645403e566991ca9e5725019add17c9e24c5dc4d8f6c66a04374",
-        )
-        cases = handover.reference(folder)
-        same(spec, handover.manifest(bindings, cases), "historical service input changed")
+        sources = {"pending": "022b31a516f9645403e566991ca9e5725019add17c9e24c5dc4d8f6c66a04374"}
+        driver, sha = DRIVERS[phase]
+        for name, (_, prior_sha) in DRIVERS.items():
+            if name == phase:
+                break
+            sources[name] = prior_sha
+        check_sources(bindings, driver=sha, **sources)
+        cases = driver.reference(folder)
+        same(spec, driver.manifest(bindings, cases), "historical inputs or intervention changed")
     elif phase == "window":
         bindings = spec["bindings"]
         check_sources(
@@ -111,19 +109,12 @@ def derive(payload, folder=window.FOLDER, observe=None):
             request, {"plan": digest(spec), "index": i, **slot}, "unassigned trial or changed order"
         )
         result = fetch(f"{i:02}.result")
-        if phase == "carry":
-            proof = result.pop("switch")
-        if phase == "observation":
-            proof = result.pop("observation")
+        if phase in INTERVENTIONS:
+            field, verify = INTERVENTIONS[phase]
+            proof = result.pop(field)
         record = audit(request, result)
-        if phase == "observation":
-            record["observation"] = verify_observation(
-                result, proof, cases[slot["origin"], slot["late"]], record
-            )
-        if phase == "carry":
-            record["switch"] = verify_switch(
-                result, proof, cases[slot["origin"], slot["late"]], record
-            )
+        if phase in INTERVENTIONS:
+            record[field] = verify(result, proof, cases[slot["origin"], slot["late"]], record)
         if phase == "window":
             window.verify(histories[slot["case"], slot["method"]], result, record)
         if phase == "handover":

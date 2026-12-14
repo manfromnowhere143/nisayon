@@ -1,8 +1,10 @@
 """Reconstruct the G1 decision from public evidence, without simulation code."""
 
 import argparse
+import gzip
 import json
 import secrets
+import zlib
 from pathlib import Path
 
 from nisayon.engine.contact_rules import pin, require, same
@@ -11,12 +13,12 @@ from nisayon.engine.io import decode_json, digest, file_digest
 from .compare import compare_clocks, counterfactuals, paired_records, study, summarize, terminal
 from .handover import MODES
 from .packet import read
-from .plan import METHODS, grid
+from .plan import CASES, METHODS, grid
 
 ROOT = Path(__file__).resolve().parents[3] / "docs/experiments/results"
 PACKET = ROOT / "command-delivery-2026-12-14"
 PRIOR = ROOT / "contact-transition-2026-12-14"
-INDEX = "53ec7c2aa8162abe8aeee7a7c8b67abeb718ffe662193944e93f668a417450e1"
+INDEX = "0f06ec1c4329705cd6f9af333da62a04a6ed82b5b2c56be8997c5c4388443ed8"
 
 
 def compare(folder, archives, prior=PRIOR):
@@ -40,11 +42,17 @@ def compare(folder, archives, prior=PRIOR):
     return result
 
 
+def distinct_seeds(panel):
+    exposed = {case["condition"]["seed"] for case in CASES}
+    require(exposed.isdisjoint({case["seed"] for case in panel}), "previously used reset seed")
+
+
 def reserve(comparison, path):
     from nisayon.engine.declarations import _write_once
 
     require(comparison["winner"] is not None, "no eligible method")
     panel = [{"mass_g": m, "seed": secrets.randbits(32)} for m in [160, 190, 210, 240]]
+    distinct_seeds(panel)
     grid("confirm", winner=comparison["winner"], panel=panel)
     _write_once(
         path, {"selection": digest(comparison), "winner": comparison["winner"], "panel": panel}
@@ -55,11 +63,21 @@ def recompute(folder=PACKET, expected=INDEX, prior=PRIOR):
     same(file_digest(folder / "index.json"), pin(expected), "unexpected study pin")
     archives = decode_json((folder / "index.json").read_bytes())
     result = compare(folder, archives, prior)
-    wanted = {"fixed", "measured", "challenge", "window", "handover", "carry", "observation"}
+    wanted = {
+        "fixed",
+        "measured",
+        "challenge",
+        "window",
+        "handover",
+        "carry",
+        "observation",
+        "landing",
+    }
     if result["winner"]:
         wanted.add("confirm")
         report = read(folder / "confirm.nisayon.zip", archives["confirm"]["sha256"])
         same(report["plan"]["phase"], "confirm", "wrong confirmation block")
+        distinct_seeds(report["plan"]["panel"])
         result["confirmation"] = terminal(result, report)
     else:
         result["confirmation"] = "not_opened"
@@ -103,6 +121,12 @@ def recompute(folder=PACKET, expected=INDEX, prior=PRIOR):
         "summary": summarize(reduced["trials"]),
         "cases": [x["observation"] for x in reduced["trials"]],
     }
+    phase = read(folder / "landing.nisayon.zip", archives["landing"]["sha256"])
+    same(phase["plan"]["phase"], "landing", "wrong landing study")
+    result["landing"] = {
+        "summary": summarize(phase["trials"]),
+        "cases": [x["landing"] for x in phase["trials"]],
+    }
     result["returned"] = (
         sum(m["trials"] for group in result["arms"].values() for m in group.values())
         + result["challenge_cost"]["trials"]
@@ -110,6 +134,7 @@ def recompute(folder=PACKET, expected=INDEX, prior=PRIOR):
         + len(handover["trials"])
         + len(cross["trials"])
         + len(reduced["trials"])
+        + len(phase["trials"])
         + (len(report["trials"]) if result["winner"] else 0)
     )
     return result
@@ -165,6 +190,11 @@ def pending_report(report):
 def brief(report):
     return {
         "trials": report["returned"],
+        "landing": {
+            "trajectory_matches": sum(x["matches_prediction"] for x in report["landing"]["cases"]),
+            "attempts": len(report["landing"]["cases"]),
+            "overruns": sum(not x["fits"] for x in report["landing"]["cases"]),
+        },
         "filter_only": [x for x in report["observation"]["cases"] if x["update"]],
         "state_cross": {
             str(k): [row["outcome"] for row in report["carry"]["matrix"] if row["tick"] == k]
@@ -217,6 +247,8 @@ def main():
         TypeError,
         ArithmeticError,
         EOFError,
+        gzip.BadGzipFile,
+        zlib.error,
         AttributeError,
     ) as exc:
         print(json.dumps({"review": "invalid", "reason": str(exc)}))
