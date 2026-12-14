@@ -18,13 +18,14 @@ from nisayon.qualification.bundle import (
 )
 from nisayon.qualification.models import fields
 
-from .audit import audit, check_prefix, check_sources
+from . import window
+from .audit import SOURCES, audit, check_prefix, check_sources
 from .plan import PROTOCOL, plan
 
 SCHEMA = PROTOCOL["schema"]
 
 
-def derive(payload):
+def derive(payload, folder=window.FOLDER):
     used = set()
     expanded = 0
 
@@ -47,19 +48,30 @@ def derive(payload):
         return decode_json(data)
 
     spec = fetch("plan")
-    check_sources(spec["bindings"])
     phase = spec["phase"]
-    same(
-        spec,
-        plan(
-            phase,
-            spec["bindings"],
-            winner=spec["winner"],
-            panel=spec["panel"],
-            selection=spec["selection"],
-        ),
-        "contract or assignment changed",
-    )
+    if phase == "window":
+        bindings = spec["bindings"]
+        same(
+            bindings["driver"],
+            "b0b09212497232259d8fd97e0c609e3b1018b4d58519d360328a29d9ad66804d",
+            "different window driver",
+        )
+        check_sources({**bindings, "driver": SOURCES["driver"]})
+        histories = window.reference(folder)
+        same(spec, window.manifest(bindings, histories), "schedule or prediction changed")
+    else:
+        check_sources(spec["bindings"])
+        same(
+            spec,
+            plan(
+                phase,
+                spec["bindings"],
+                winner=spec["winner"],
+                panel=spec["panel"],
+                selection=spec["selection"],
+            ),
+            "contract or assignment changed",
+        )
     if phase == "confirm":
         require(spec["winner"] in ("last", "immediate", "dense"), "unqualified terminal solver")
     cost = fields(fetch("cost"), {"elapsed_ns"})
@@ -73,6 +85,8 @@ def derive(payload):
         )
         result = fetch(f"{i:02}.result")
         record = audit(request, result)
+        if phase == "window":
+            window.verify(histories[slot["case"], slot["method"]], result, record)
         trials.append(record)
         if phase in ("fixed", "smoke"):
             group[slot["method"]] = (record, result)
@@ -111,11 +125,11 @@ def derive(payload):
     return {"plan": spec, "elapsed_ns": elapsed, "trials": trials}
 
 
-def read(path, expected):
+def read(path, expected, *, folder=None):
     index, payload, actual = _read_bundle(Path(path), schema=SCHEMA)
     same(actual, expected, "wrong archive pin")
     saved = payload.pop("assessment.json")
-    report = derive(payload)
+    report = derive(payload, Path(path).parent if folder is None else folder)
     same(digest(report["plan"]), index["plan_sha256"], "wrong plan pin")
     require(canonical_bytes(report) == saved, "review differs from saved report")
     return report
@@ -136,7 +150,7 @@ def export(folder, path):
             files[key + ".gz"] = gzip.compress(raw, compresslevel=2, mtime=0)
         else:
             files[key] = raw
-    report = derive(files)
+    report = derive(files, path.parent)
     files["assessment.json"] = canonical_bytes(report)
     index = {
         "schema": SCHEMA,
@@ -153,7 +167,7 @@ def export(folder, path):
             stream.flush()
             os.fsync(stream.fileno())
         middle = time.perf_counter_ns()
-        read(temporary, pin)
+        read(temporary, pin, folder=path.parent)
         os.link(temporary, path)
     return {
         "sha256": pin,
