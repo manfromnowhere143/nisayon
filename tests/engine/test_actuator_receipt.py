@@ -111,3 +111,95 @@ def test_no_clock_repair():
             review_receipts([first], 20, max_drift_ppb=drift)
     with pytest.raises(ValueError):
         review_receipts([first], 20, max_drift_ppb=0, shared_clock=True)
+
+
+@pytest.fixture
+def captured(monkeypatch):
+    import gzip
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2]))
+    from examples.qualification.actuator_receipt.review import FOLDER, PINS, SCHEMA
+    from nisayon.engine.io import decode_json
+    from nisayon.qualification.bundle import _read_bundle
+
+    _, payload, sha = _read_bundle(FOLDER / "smoke.nisayon.zip", schema=SCHEMA)
+    assert sha == PINS["smoke"]
+    return decode_json(payload["evidence/01.start.json"]), decode_json(
+        gzip.decompress(payload["evidence/01.result.json.gz"])
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "receipt",
+        "torque",
+        "sender",
+        "input",
+        "busy",
+        "duration",
+        "fallback",
+        "charge",
+        "late",
+        "session",
+        "age",
+        "order",
+    ],
+)
+def test_rederive_native_decisions_even_after_rehash(captured, fault):
+    from examples.qualification.actuator_receipt.audit import audit
+    from nisayon.engine.io import digest
+
+    request, result = captured
+    rows = result["rows"]
+    row = rows[332]
+    event = result["trial"]["events"][332]
+    job = row["job"]
+    ack = row["ack"]
+    if fault == "receipt":
+        ack["tick"] = 331
+    elif fault == "torque":
+        job["proposal"]["torque"][0] += 0.01
+        job["key"] = ack["command"] = digest(job["proposal"])
+    elif fault == "sender":
+        result["cost"]["sender"] = result["cost"]["receiver"]
+    elif fault == "input":
+        row["ingress"]["sensor"] = rows[331]["ingress"]["sensor"]
+    elif fault == "busy":
+        rows[333]["job"] = job
+    elif fault == "duration":
+        event["duration_ns"] = event["policy_ns"]
+    elif fault == "fallback":
+        rows[333]["ack"]["backup"][4] += 0.01
+    elif fault == "charge":
+        del rows[333]
+    elif fault == "late":
+        ack["validated"] = row["ingress"]["start"] + 20_000_001
+    elif fault == "session":
+        request["index"] = 0
+    elif fault == "age":
+        row["ingress"]["sample"][1] -= 2_000_000
+    else:
+        job["sent"] = ack["validated"] + 1
+    with pytest.raises(ValueError):
+        audit(request, result)
+
+
+def test_actual_early_validation_does_not_free_sender(captured):
+    from examples.qualification.actuator_receipt.audit import audit
+
+    request, result = captured
+    evidence = audit(request, result)
+    assert evidence["skips"] == [333]
+    assert evidence["retries"][0]["issued"]
+    assert evidence["timing"]["bracket_unknown"] == [332]
+    assert evidence["timing"]["bounded_unknown"] == []
+    assert evidence["task"]["outcome"] == "supported"
+
+
+def test_pinned_external_receipt(captured):
+    from examples.qualification.actuator_receipt.review import FOLDER, read
+
+    with pytest.raises(ValueError, match="external checkpoint"):
+        read(FOLDER / "smoke.nisayon.zip", "0" * 64)
