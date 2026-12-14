@@ -435,3 +435,49 @@ def review(path, *, expected_checkpoint, expected_campaign=None):
         return ledger.report()
     except (TypeError, KeyError, IndexError, OverflowError, AttributeError) as exc:
         raise ValueError("invalid G1 review input") from exc
+
+
+def main():
+    """Return zero for a verified transport and recomputation, regardless of task verdict."""
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--campaign")
+    parser.add_argument("--full", action="store_true")
+    args = parser.parse_args()
+    try:
+        result = review(
+            args.archive, expected_checkpoint=args.checkpoint, expected_campaign=args.campaign
+        )
+    except ValueError as exc:
+        print(json.dumps({"review": "invalid", "reason": str(exc)}))
+        return 1
+    except OSError as exc:
+        parser.error(str(exc))
+    if not args.full:
+        short = {
+            k: result[k]
+            for k in (
+                "campaign",
+                "checkpoint",
+                "accepted_development",
+                "confirmation",
+                "last_observation",
+                "hardware",
+                "active",
+                "in_flight",
+            )
+        }
+        short["verdicts"] = [s["outcome"] for s in result["stages"]]
+        short["returned"] = len(result["completed"])
+        short["interrupted"] = len(result["interrupted"])
+        result = short
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

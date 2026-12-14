@@ -1,6 +1,6 @@
 """Exposed proposal grid. Keep all designs in force if their measurements disappoint."""
 
-from nisayon.engine.contact_rules import ROOT
+from nisayon.engine.contact_rules import ROOT, same
 
 DEVELOPMENT = [{"seed": 11, "mass_g": 150}, {"seed": 23, "mass_g": 250}]
 TERMINAL = [{"seed": 51071, "mass_g": 180}, {"seed": 51083, "mass_g": 220}]
@@ -76,3 +76,34 @@ def refinement_grid():
         for slot in diagnostic_grid()[:5]
         if slot["name"] in ("joint", "software")
     ]
+
+
+def schedule():
+    for stage, (role, config, inspection) in enumerate(grid()):
+        if inspection not in ("ready", "slow"):
+            continue
+        cells = (
+            {"parent": ROOT}
+            if role == "root"
+            else {
+                "parent": ROOT,
+                "material_only": dict(ROOT, mu_milli=config["mu_milli"]),
+                "controller_only": dict(config, mu_milli=ROOT["mu_milli"]),
+                "joint": config,
+            }
+        )
+        for condition in DEVELOPMENT:
+            for name, artifact in cells.items():
+                yield dict(stage=stage, cell=name, recipe=artifact, condition=condition)
+
+
+def winner(report):
+    """Development selection never reads a confirmation sample."""
+    stages = report["stages"]
+    same([(s["role"], s["candidate"], s["mode"]) for s in stages], grid(), "different screen")
+    options = [
+        (min(s["gain_m"]), -s["candidate"]["mu_milli"], s["candidate"])
+        for s in stages[1:6]
+        if s["outcome"] == "supported" and s["candidate"]["mu_milli"] != 600
+    ]
+    return max(options)[2] if options else None

@@ -4,30 +4,11 @@ import time
 import uuid
 from pathlib import Path
 
-from nisayon.engine.contact_rules import BRAIN, ROOT, RULE, assess, require, same
+from nisayon.engine.contact_rules import BRAIN, RULE, assess, require, same
 from nisayon.engine.declarations import _attempt, _write_once
 from nisayon.engine.io import decode_json, digest
 
-from .design import DEVELOPMENT, grid
-
-
-def schedule():
-    for stage, (role, config, inspection) in enumerate(grid()):
-        if inspection not in ("ready", "slow"):
-            continue
-        cells = (
-            {"parent": ROOT}
-            if role == "root"
-            else {
-                "parent": ROOT,
-                "material_only": dict(ROOT, mu_milli=config["mu_milli"]),
-                "controller_only": dict(config, mu_milli=ROOT["mu_milli"]),
-                "joint": config,
-            }
-        )
-        for condition in DEVELOPMENT:
-            for name, artifact in cells.items():
-                yield dict(stage=stage, cell=name, recipe=artifact, condition=condition)
+from .design import grid, schedule
 
 
 def execute(directory, mode, producer):

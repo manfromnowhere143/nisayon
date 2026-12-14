@@ -13,8 +13,7 @@ from nisayon.engine.contact_rules import BRAIN, RULE, assess, require, same
 from nisayon.engine.io import canonical_bytes, decode_json, digest, file_digest
 from nisayon.qualification.bundle import _pack, _read_bundle, _sha
 
-from .design import grid
-from .ordinary import schedule
+from .design import grid, schedule
 
 SCHEMA = "nisayon.g1.conventional.v1"
 

@@ -11,19 +11,7 @@ from nisayon.engine.declarations import _write_once
 from nisayon.engine.io import decode_json
 
 from . import native
-from .design import DEVELOPMENT, TERMINAL, grid
-
-
-def winner(report):
-    """Development selection never reads a confirmation sample."""
-    stages = report["stages"]
-    same([(s["role"], s["candidate"], s["mode"]) for s in stages], grid(), "different screen")
-    options = [
-        (min(s["gain_m"]), -s["candidate"]["mu_milli"], s["candidate"])
-        for s in stages[1:6]
-        if s["outcome"] == "supported" and s["candidate"]["mu_milli"] != 600
-    ]
-    return max(options)[2] if options else None
+from .design import DEVELOPMENT, TERMINAL, grid, winner
 
 
 def submit(store, state, role, candidate, mode="ready"):
