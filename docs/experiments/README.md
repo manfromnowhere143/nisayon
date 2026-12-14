@@ -1,5 +1,11 @@
 # Experiments
 
+The [14 December G1 comparison](results/contact-transition-2026-12-14/README.md)
+crosses sole contact and controller changes, then measures parking and
+inspection without resetting the simulation. Its selected pair gained lift
+and stayed unresolved on confirmation. The [reader](../../examples/qualification/contact_transition/README.md)
+also checks a station reference change, a worker loss and solver timing.
+
 The [14 December writer comparison](results/verified-prefix-2026-12-14/README.md)
 checks which work can be reused during a campaign. It includes 18 complete
 archives and a separate test where an omitted observation changes a

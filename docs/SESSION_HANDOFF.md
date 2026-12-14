@@ -1,3 +1,23 @@
+# Contact change, service and the station reference · 14 December 2026
+
+Start with `uv run --frozen python -m examples.qualification.contact_transition.review`.
+Read the [decision and results](experiments/results/contact-transition-2026-12-14/README.md)
+and [native instructions](../examples/qualification/contact_transition/README.md).
+At 0.35 the two isolated changes completed both development resets and
+the combination fell twice. The live 0.50 change advanced in development.
+The next proposal fell. Confirmation of the retained pair stopped at tick
+333 on one of two reserved conditions. Do not treat its acceptance as a
+restored physical state. All recorded conditions are now exposed.
+
+One additional solve restored two simulated continuations under a fixed
+clock but both calls exceeded 20 ms. The bounded alternative exhausted
+its iteration limit. A replacement must meet residual and delivery checks
+together before new confirmation. A separate station study found a
+failed frozen policy even as the best available measurement radius rose.
+Both dispatch rules passed the next panel. The [pad intake](../examples/qualification/pad_pilot/README.md)
+is blank and awaits an independently qualified instrument. No hardware
+or owner-value decision has been earned.
+
 # Rechecking an evolving campaign · 14 December 2026
 
 Start with `uv run --frozen python examples/qualification/succession/review_prefix.py`.

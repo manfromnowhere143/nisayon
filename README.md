@@ -13,6 +13,9 @@ retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
 The central question is **what must we check again after each change?**
+In a [G1 tray task](#what-happens-after-the-tray-is-down), I tested whether
+a change that improved lift also left the hands ready for the next operation.
+Fresh confirmation stopped with the tray still attached.
 In a [MuJoCo experiment](#when-the-reference-moves), three successive
 proposals brought a slider closer to its target. Only the first two stayed
 within the original speed allowance. A reviewer can
@@ -34,7 +37,7 @@ Three execution paths answer different questions.
 
 | Path | What runs | What the result can establish |
 | --- | --- | --- |
-| Closed-loop task experiments | A frozen policy in CPU robosuite/MuJoCo or a sequence of feedback changes on a guided MuJoCo slider | Task outcomes on the assigned conditions and, for the slider, which changes preserved the original requirements |
+| Closed-loop task experiments | CPU Lift, a guided slider and a G1 tray task with changed contact and control | Task outcomes on assigned conditions, accepted changes, and the last observed state under each contract |
 | Native software qualification | Source-bound reference, control and candidate functions; captured calls and owner-file reads | The declared software obligation in the recorded environment |
 | Declared dependency checks | Input acquisition, check selection, partial reuse, scoring and required confirmation | Applicability and a scoped decision under an explicitly reviewed dependency model |
 
@@ -97,9 +100,9 @@ complete-cost headroom are still missing.
 ```mermaid
 flowchart TB
     accTitle: From a proposed change to a scoped decision
-    accDescr: The engineer supplies the change and the acceptance rule. Closed-loop tasks, native software and declared checks retain separate evidence. The slider reader protects the original requirement while tracking the accepted parent. Software review and declared continuation have their own limits.
+    accDescr: The engineer supplies the change and the acceptance rule. Closed-loop tasks, native software and declared checks retain separate evidence. Task readers protect the original requirement while tracking the accepted parent. G1 review also records the last observed state. Software review and declared continuation have their own limits.
     O["Engineer defines the task<br/>and acceptance rule"]:::contract
-    O --> L["Closed-loop tasks<br/>Lift pairs · slider campaigns"]:::execution
+    O --> L["Closed-loop tasks<br/>Lift · slider · G1 service"]:::execution
     O --> N["Native software<br/>reference and controls"]:::execution
     O --> Q["Declared checks<br/>select · acquire or reuse"]:::execution
     L --> LT["Trajectories and resets<br/>attempts · costs"]:::record
@@ -108,7 +111,7 @@ flowchart TB
     LT --> V["Each reader checks its own<br/>evidence and requirements"]:::contract
     NT --> V
     QT --> V
-    V --> A["Task decision<br/>Slider tracks the accepted<br/>controller and original limit"]:::execution
+    V --> A["Task decision<br/>Check protected goals<br/>and required follow-up"]:::execution
     V --> S["Software decision<br/>Review the candidate<br/>Deployment remains open"]:::execution
     V --> P["Continue declared checks<br/>Bind current inputs<br/>Confirm on fresh evidence"]:::execution
     classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
@@ -235,6 +238,52 @@ pass; calibration invalidation, tamper reacquisition and unknown-input refusal
 remain effective. This repaired continuation and reviewability. It did not
 demonstrate a false task acceptance or a cost saving.
 
+## What happens after the tray is down
+
+I changed the simulated sole friction and controller of a G1 carrying a
+tray. Setting friction to 0.35 alone worked on both development resets.
+Installing the revised controller alone also worked. Together they produced
+two falls. At 0.50 the combined change gained 9.92 and 9.80 mm of sustained lift.
+The robot put the tray down, withdrew both hands and returned to an
+inspection height in the same simulation. A controller change on the
+original soles also worked in development.
+
+```mermaid
+flowchart TB
+    accTitle: The last development change and the last observed G1 state
+    accDescr: The original pair and the 70 millimetre change pass development. A larger lift is rejected. The accepted 70 millimetre change completes one reserved condition. The supervisor ends the other at 6.66 seconds before the tray is released. Confirmation remains unresolved.
+    R["Original task and two<br/>development resets"]:::contract --> J["New contact and controller<br/>70 mm lift command"]:::execution
+    J --> B["80 mm command<br/>One fall · rejected"]:::gate
+    B --> H["Keep the 70 mm pair<br/>Check two reserved resets"]:::record
+    H --> P["180 g · set down the tray<br/>Park and inspect"]:::record
+    H --> U["220 g · stopped at 6.66 s<br/>Tray still attached"]:::gate
+    P --> C["Confirmation unresolved"]:::contract
+    U --> C
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
+```
+
+The accepted parent answers which change earned the next test. The last
+observation answers where that test ended. In the second reserved trial
+the supervisor refused three successive commands. There was no observation
+of release or recovery. The [reader](examples/qualification/contact_transition/README.md)
+keeps that distinction even after the producer is gone.
+
+I also found a reason to check the next operation explicitly. A station
+could tolerate more measurement error after a change of conditions, yet
+the previously chosen command rule missed one possible target. The
+[reference experiment](docs/experiments/results/contact-transition-2026-12-14/README.md#a-wider-range-can-still-lose-a-frozen-rule)
+computes a command for each reading or shows why none can work. The
+scope is a finite simulation and a bounded measurement model.
+
+![Both rules passed on the third panel. One retained more margin for a change in the command intervals.](docs/experiments/results/contact-transition-2026-12-14/margin.svg)
+
+I computed the [remaining margin](docs/experiments/results/contact-transition-2026-12-14/README.md#remaining-margin-after-the-third-panel)
+after both rules passed. It measures how far the command limits could
+move inward together while preserving the decision on these trials.
+
 ## When the reference moves
 
 The conveyor example tests two changes together. The slider tests a
@@ -323,6 +372,7 @@ the learned-policy experiments and the next cumulative-learning test.
 | Question | Start here |
 |---|---|
 | Which earlier checks can a writer reuse? | [Follow a verified history](docs/ARCHITECTURE.md#what-a-session-can-reuse) and [inspect the 18 timed campaigns](docs/experiments/results/verified-prefix-2026-12-14/README.md). |
+| Did the changed robot finish the next operation? | [Read the G1 campaign](docs/experiments/results/contact-transition-2026-12-14/README.md) and [recompute from signals](#review-the-contact-change). |
 | How did the second controller stay accepted through three later proposals? | [Follow the accepted history](examples/qualification/succession/README.md#use-the-library) and [recompute the decisions](#review-the-controller-sequence). |
 | Did the candidate fail, or was the input invalid? | [SDK and CLI decision path](docs/REVIEWER.md#read-the-decision) and [installed-wheel checks](docs/reviews/sdk-cli-publication-2026-12-13/README.md). |
 | When can the next inspection stop? | [Replay a saved review](examples/qualification/sequential_audit/README.md#use-one-plan) or examine [the exact risk of an early decision](docs/experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes). |
@@ -334,6 +384,13 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**14 December · the last accepted recipe and the last observed state.**
+I added a [G1 contact and controller workflow](examples/qualification/contact_transition/README.md).
+The full script, dependency-aware script and engine agreed on all 12 entries.
+The latter two each ran 30 trajectories. The script was faster. On a
+separate live sequence the first change advanced, the next failed and
+[confirmation remained unresolved](docs/experiments/results/contact-transition-2026-12-14/README.md#live-history-and-fresh-conditions).
 
 **14 December — spend less time rechecking the same evidence.**
 I traced the cost of opening a campaign to repeated decoding and scoring
@@ -850,6 +907,19 @@ The [adapter report](docs/experiments/results/confirmation-engine-001/README.md)
 describes its pinned inputs, output manifest, deterministic pair iterator and
 recovery checks. Statistical consumption is retrospective: the exposed records
 do not establish the sampling assumptions of a new decision contract.
+
+### Review the contact change
+
+```sh
+uv run --frozen python -m examples.qualification.contact_transition.review
+```
+
+This reads the [retained comparison](docs/experiments/results/contact-transition-2026-12-14/README.md)
+with the base installation. Exit zero confirms that the decisions
+recomputed. The last entry remains unresolved. Add `--full` to inspect
+the station reference, numerical failures and costs. Use the
+[separate locked environment](examples/qualification/contact_transition/README.md#run-the-native-path)
+to execute new G1 trajectories.
 
 ### Review the controller sequence
 

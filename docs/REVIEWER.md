@@ -5,6 +5,18 @@ functions, records their calls, checks the declared relation and exports a
 packet that can be reviewed without the owner's source. It requires no account,
 model download, simulator or hardware.
 
+## Review a contact change and the next operation
+
+Run `uv run --frozen python -m examples.qualification.contact_transition.review`.
+The [G1 study](experiments/results/contact-transition-2026-12-14/README.md) checks a changed contact
+and controller, a failed larger lift and an unresolved final confirmation.
+The accepted recipe cannot establish where the last trial ended.
+The base reader needs no simulator. Add `--full` for 227 returned
+trajectories including stopped prefixes, a lost start, matched scripts,
+the station error bounds and numerical checks. A successful review means
+the record recomputed. [Run the native example](../examples/qualification/contact_transition/README.md#run-the-native-path)
+with its own locked CPU dependencies.
+
 ## Inspect a succession of changes
 
 With the same locked source setup, run

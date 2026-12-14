@@ -49,6 +49,13 @@ separate from pilot/model-fitting data.
 
 ## Prepare offline now
 
+The [acquisition packet](../../examples/qualification/pad_pilot/README.md)
+records the registered axis, independent standard, uncertainty contributions,
+unchanged repetitions and installation blocks. Run
+`uv run --frozen python -m examples.qualification.pad_pilot.review`.
+The blank packet returns unresolved. It keeps supervised setdown and
+restoration separate from the [simulated G1 task](../experiments/results/contact-transition-2026-12-14/README.md).
+
 The [repeatability audit](MEASUREMENT_REPEATABILITY.md) now checks planned readings
 against a stable independent reference, preserving unavailable attempts and shared
 reference uncertainty. Use it to check the measurement process before attributing

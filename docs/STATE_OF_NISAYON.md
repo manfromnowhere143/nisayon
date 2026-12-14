@@ -6,6 +6,15 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [G1 contact study](experiments/results/contact-transition-2026-12-14/README.md)
+keeps development admission, last observed simulation state and fresh
+confirmation separate. It executes the next operation from the reached
+state. The selected change improved development lift and stayed
+unconfirmed on a reserved reset. A [bounded dispatch](../examples/qualification/contact_transition/README.md#check-a-station-reference)
+checks whether the available measurement can distinguish commands the
+station needs. The [supervised pad intake](../examples/qualification/pad_pilot/README.md)
+awaits apparatus and measurement evidence.
+
 [Successive qualification](experiments/results/succession-2026-12-13/README.md)
 now runs one finite MuJoCo task with an immutable reference, a current parent,
 whole-trial restart and portable decision review. Two changes advanced, two

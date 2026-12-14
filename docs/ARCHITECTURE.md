@@ -1,5 +1,65 @@
 # Architecture
 
+## Contact change and the next operation
+
+A trial can leave a robot in a state the last accepted recipe does not
+describe. The [G1 workflow](../examples/qualification/contact_transition/README.md) keeps
+the accepted development receipt, last observed simulation state and final
+confirmation separate. It makes no inference about a hardware installation.
+
+```mermaid
+flowchart TB
+    accTitle: G1 evidence and admission after a contact change
+    accDescr: A proposal names the accepted parent and checkpoint. Commissioning can leave the installation unknown. A complete trial carries state through the tray task, parking and approach. The reader checks measured signals and updates the accepted development receipt separately from the last observed state.
+    F["Freeze task and reference<br/>Reserve resets and support"]:::contract --> P["Bind the parent, contact<br/>and controller"]:::execution
+    P --> I{"Commissioning<br/>evidence usable?"}:::contract
+    I -->|No| X["Record the interruption<br/>or missing evidence"]:::gate
+    I -->|Yes| T["Start a new trial<br/>Lift, step and release"]:::execution
+    T --> K["Carry state through parking<br/>and inspection"]:::execution
+    T -->|Trial cut short| X
+    K --> V["Read signals and costs<br/>Check each obligation"]:::record
+    X --> V
+    V --> H["Development parent<br/>Advance only on support"]:::contract
+    V --> O["Last observation<br/>Retain known limits"]:::contract
+    H --> C["Separate confirmation<br/>on reserved conditions"]:::record
+    classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
+    classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
+    classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
+    classDef gate fill:#fff3dd,stroke:#9c6a19,color:#533600,stroke-width:1.5px
+```
+
+The [writer](../src/nisayon/engine/contact_transition.py) uses the existing
+local writer lock, exclusive receipt publication, condition reservations
+and bundle format. The decision receipt itself advances development.
+The [reader](../src/nisayon/engine/contact_review.py) checks membership,
+ancestry, required cells and the outside checkpoint. Its
+[task rule](../src/nisayon/engine/contact_rules.py) consumes sampled
+world quantities. It checks both contact coefficients and timing.
+The [adapter](../examples/qualification/contact_transition/native.py) verifies
+the original G1 sources and asset manifest. A full trial carries the policy,
+controller, pending command, plant state and sensor queue across the two
+service operations. The camera and fixture alternatives are modeled
+assumptions in a separate reference study.
+
+Evidence reuse is limited to a screen with identical declared simulator
+inputs and a complete development trace. Each live change executes all
+four combinations. An old-controller failure on a new contact is a
+diagnostic cell. The candidate must satisfy the absolute requirements
+and improve on the admitted pair. A numerical refusal can leave a suffix
+unknown. A producer exception marks the slot invalid. A worker lost
+after a durable start permits one new whole attempt. A later installation
+attempt cannot restore a previous physical state by changing a pointer.
+
+The [station policy](../src/nisayon/engine/contact_reference.py) uses a
+finite interval for each available command and a bounded reading error.
+It either returns an observation-based dispatch, a constant command
+where the ambiguity is irrelevant, or a witness to failed coverage.
+The [comparison](experiments/results/contact-transition-2026-12-14/README.md)
+tests transfer of a frozen decision and independently checks interval
+coverage. This protocol is specific to a noncontact height request.
+A new plant, task quantity or protected evaluator needs a new assessment.
+The slider and historical G1 records keep their original meanings.
+
 ## A persistent requirement across changes
 
 The [slider campaign](../examples/qualification/succession/README.md) keeps two references.
@@ -460,6 +520,7 @@ flowchart TB
 | Evidence review and reuse | [Portable reader](../src/nisayon/qualification/bundle.py), [applicability](../src/nisayon/qualification/reuse.py) | [Portable review contract](PORTABLE_REVIEW.md); no owner code executes during review. Procedure, observations and verdict have separate reuse requirements. |
 | Complete owner cost | [Cost target](COST_TARGET.md), [active-effort recorder](../examples/qualification/owner_effort/README.md), [prospective comparison](OWNER_COMPARISON.md) | Setup, retries, review and declared charges are included; missing costs stay unknown. The twofold target remains unproven. |
 | Closed-loop execution and retention | [Execution store](../src/nisayon/engine/execution_store.py), [Lift adapter](../src/nisayon/engine/lift.py), [history](../src/nisayon/engine/history.py) | [Execution tests](../tests/engine/); the measured physical model is the pinned simulator, not a hardware guarantee. |
+| Contact and control changes | [Writer](../src/nisayon/engine/contact_transition.py), [signal reader](../src/nisayon/engine/contact_rules.py), [reference policy](../src/nisayon/engine/contact_reference.py) | [Results](experiments/results/contact-transition-2026-12-14/README.md) and [adverse controls](../tests/engine/test_contact_transition.py). Simulated installations and one named continuation. |
 | Successive changes | [Writer](../src/nisayon/engine/succession.py), [MuJoCo adapter](../src/nisayon/engine/slider_native.py), [reader](../src/nisayon/engine/succession_review.py) | [Recovery and concurrency](../tests/engine/test_succession.py), [review controls](../tests/engine/test_succession_review.py). One deterministic task, one fixed rule, local cooperating writers. |
 | Fresh task confirmation | [Producer service](../src/nisayon/engine/confirmation_service.py), [assessment](../src/nisayon/evaluation/confirmation.py) | [Frozen obligation](evaluation/CONFIRMATION_OBLIGATION.md); source identity and task progress must both hold. |
 | Cost accounting | [Reconciliation](../src/nisayon/evaluation/costs.py), [regressions](../tests/evaluation/test_evaluation_costs.py) | Nested measurements count once; invalid or unmeasured cost remains explicit. |

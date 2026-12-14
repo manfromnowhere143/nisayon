@@ -1,5 +1,21 @@
 # Engineering progress
 
+## 14 December · a better lift can still leave the next task open
+
+I extended the G1 simulation past setdown and kept the controller, estimation
+and pending command state intact. Changing contact and control separately
+missed a joint failure. A different pair gained more than 9 mm on both
+development resets. The [live sequence](experiments/results/contact-transition-2026-12-14/README.md#live-history-and-fresh-conditions)
+kept that pair after the next proposal fell. One reserved test stopped
+with the tray still attached. The engine preserves the last observation
+separately from the development decision.
+
+I traced three consecutive refusals to the constraint checks. A stricter
+solve recovered both exposed stops in a fixed-clock comparison and exceeded
+the host timing budget both times. On a separate [station comparison](experiments/results/contact-transition-2026-12-14/README.md#a-wider-range-can-still-lose-a-frozen-rule),
+a frozen command rule lost support even though the best available radius
+improved. Reserving margin and the ordinary rule tied on a third panel.
+
 ## 14 December · what a writer can reuse
 
 The earlier conventional script was faster. I measured where the persistent

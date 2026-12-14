@@ -1,6 +1,6 @@
 # What you can use
 
-**Current source, 13 December 2026.** The [workstream map](STATE_OF_NISAYON.md)
+**Current source, 14 December 2026.** The [workstream map](STATE_OF_NISAYON.md)
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
@@ -10,6 +10,17 @@ exercise both commands, including malformed confirmation inputs.
 The [inspection example](../examples/qualification/sequential_audit/README.md)
 uses existing checks. It compares exhaustive review, stopping once the answer
 is forced and stopping under an explicit statistical error budget.
+
+## Change contact and control together
+
+The [G1 example](../examples/qualification/contact_transition/README.md)
+uses `nisayon.engine.contact_transition` for enrollment, execution,
+inspection and export. The separate `nisayon.engine.contact_review` module
+checks a campaign against its checkpoint. A development promotion, an
+observed configuration and final confirmation answer different questions.
+The [result](experiments/results/contact-transition-2026-12-14/README.md) is simulation only.
+`nisayon.engine.contact_reference` can compute a common dispatch for a
+bounded height reading. Its intervals require external justification.
 
 ## Measurement and predictive research interfaces
 
