@@ -251,7 +251,7 @@ original soles also worked in development.
 ```mermaid
 flowchart TB
     accTitle: The last development change and the last observed G1 state
-    accDescr: The original pair and the 70 millimetre change pass development. A larger lift is rejected. The accepted 70 millimetre change completes one reserved condition. The supervisor ends the other at 6.66 seconds before the tray is released. Confirmation remains unresolved.
+    accDescr: The original pair and the 70 millimetre change pass development. A larger lift is rejected. The accepted 70 millimetre change completes one reserved condition. The supervisor ends the other at 6.66 seconds before the tray is released. Confirmation remains unresolved. Two diagnostic retries failed timing or convergence checks.
     R["Original task and two<br/>development resets"]:::contract --> J["New contact and controller<br/>70 mm lift command"]:::execution
     J --> B["80 mm command<br/>One fall · rejected"]:::gate
     B --> H["Keep the 70 mm pair<br/>Check two reserved resets"]:::record
@@ -259,6 +259,9 @@ flowchart TB
     H --> U["220 g · stopped at 6.66 s<br/>Tray still attached"]:::gate
     P --> C["Confirmation unresolved"]:::contract
     U --> C
+    U -.-> D["Diagnostic reruns only<br/>20 ms delivery budget"]:::gate
+    D --> E["Strict retry<br/>Both calls late"]:::gate
+    D --> F["Bounded retry<br/>Both hit iteration cap"]:::gate
     classDef contract fill:#e8f1f8,stroke:#496985,color:#13283b,stroke-width:1.5px
     classDef execution fill:#14364b,stroke:#168aad,color:#ffffff,stroke-width:1.5px
     classDef record fill:#eef5f4,stroke:#2c7a7b,color:#123b3c,stroke-width:1.5px
@@ -270,6 +273,13 @@ observation answers where that test ended. In the second reserved trial
 the supervisor refused three successive commands. There was no observation
 of release or recovery. The [reader](examples/qualification/contact_transition/README.md)
 keeps that distinction even after the producer is gone.
+
+The [solver trace](docs/experiments/results/contact-transition-2026-12-14/README.md#why-the-supervisor-stopped)
+explains the refusal. Three updates reported `solved` while exceeding the
+controller’s row tolerances. A stricter retry finished both exposed tasks
+under the simulated clock. The two calls took 42.26 and 34.18 ms on the
+host, against a 20 ms deadline. The shorter retry exhausted its iteration
+budget. A usable correction must satisfy both checks on the same command.
 
 I also found a reason to check the next operation explicitly. A station
 could tolerate more measurement error after a change of conditions, yet
