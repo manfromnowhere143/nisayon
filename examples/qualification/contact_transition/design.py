@@ -22,3 +22,22 @@ def grid():
         ("screen", control, "changed_mapping"),
         ("screen", control, "lost_carrier"),
     ]
+
+
+def service_grid():
+    return [
+        {
+            "recipe": {**ROOT, "mu_milli": mu, "cone_milli": slope, "lift_mm": lift},
+            "condition": condition,
+            "command_mm": command,
+            "study": study,
+        }
+        for mu, slope, lift, study in (
+            (500, 350, 70, "joint"),
+            (600, 420, 70, "software"),
+            (350, 420, 70, "lift_only"),
+            (350, 245, 60, "cone_only"),
+        )
+        for condition in DEVELOPMENT
+        for command in ((18, 24, 30, 36, 42) if mu != 350 else (30,))
+    ]
