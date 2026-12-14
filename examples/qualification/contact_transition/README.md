@@ -11,6 +11,11 @@ at the handover would erase the question.
 [Signal checks](../../../src/nisayon/engine/contact_rules.py) ·
 [Archive reader](../../../src/nisayon/engine/contact_review.py)
 
+For the two stopped trajectories, the [command study](../command_delivery/README.md)
+checks whether a numerically acceptable correction arrived in time and
+which controller updates survived a missed command. This packet keeps
+the original confirmation decision.
+
 ## Review with the base environment
 
 Run from the repository root. The first command needs only the base lock.
@@ -110,8 +115,11 @@ state = campaign.enroll(
     store, "root", ROOT, expected_checkpoint=state["checkpoint"], expected_parent=None
 )
 state = campaign.resume(
-    store, native, enrollment=state["enrollment"],
-    expected_checkpoint=state["checkpoint"], max_trials=1
+    store,
+    native,
+    enrollment=state["enrollment"],
+    expected_checkpoint=state["checkpoint"],
+    max_trials=1,
 )
 checkpoint = state["checkpoint"]
 state = campaign.inspect(store, expected_checkpoint=checkpoint)
@@ -122,8 +130,7 @@ assert state["accepted_development"]
 parent = state["accepted_development"]["receipt"]
 candidate = dict(ROOT, mu_milli=500, cone_milli=350, lift_mm=70)
 state = campaign.enroll(
-    store, "change", candidate, expected_checkpoint=state["checkpoint"],
-    expected_parent=parent
+    store, "change", candidate, expected_checkpoint=state["checkpoint"], expected_parent=parent
 )
 state = campaign.resume(
     store, native, enrollment=state["enrollment"], expected_checkpoint=state["checkpoint"]
@@ -162,8 +169,13 @@ a hidden history, or the physical installation of a controller.
 from nisayon.engine.contact_reference import dispatch_with_margin, choose
 
 # Measured command intervals from the two original joint development resets.
-served = {"18": [14756, 28718], "24": [20601, 34097], "30": [25974, 39726],
-          "36": [31440, 45449], "42": [37003, 51241]}
+served = {
+    "18": [14756, 28718],
+    "24": [20601, 34097],
+    "30": [25974, 39726],
+    "36": [31440, 45449],
+    "42": [37003, 51241],
+}
 result = dispatch_with_margin(served, [18000, 42000], error_um=2000)
 assert result["margin_half_um"] == 4117
 assert choose(result["policy"], 27000) == "24"
