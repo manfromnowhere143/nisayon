@@ -28,8 +28,13 @@ def parser() -> argparse.ArgumentParser:
     from .review._cli import add_arguments
 
     add_arguments(sub)
-    for name in ["start", "status", "map", "doctor"]:
-        command = sub.add_parser(name)
+    for name, summary in {
+        "start": "Read the workspace handoff and find retained studies",
+        "status": "Show the workspace Git state",
+        "map": "Show the workspace layout",
+        "doctor": "Inspect the workspace or check package metadata with --installed",
+    }.items():
+        command = sub.add_parser(name, help=summary)
         command.add_argument("--json", action="store_true")
         if name == "doctor":
             command.add_argument(

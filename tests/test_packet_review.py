@@ -62,6 +62,14 @@ def test_discovery_tracks_parser_and_guides():
     assert all(row["version"] == __version__ and (ROOT / row["guide"]).is_file() for row in rows)
     assert {x["name"] for x in api.discover("QUOTA lift")} >= {"sender-example", "lift-quota"}
     assert not api.discover("nonexistent-example")
+    for cmd, filename in (
+        ("measurement", "NATIVE_MEASUREMENTS"),
+        ("execution", "NATIVE_EXECUTION"),
+    ):
+        (native,) = api.discover(f"review-native-{cmd}")
+        assert native["guide"] == f"docs/{filename}.md"
+        assert "MuJoCo" in native["requires"]
+    assert "matching checker" in api.discover("review-check-bundle")[0]["requires"]
     assert all(x["command"] for x in rows)
 
 

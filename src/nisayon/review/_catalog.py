@@ -149,7 +149,7 @@ def discover(query: str = "") -> list[Entry]:
         "export-checks": _guide("executable_checks"),
         "review-check-bundle": _guide("executable_checks"),
         "review-check-measurements": "docs/CHECK_MEASUREMENTS.md",
-        "review-native-measurements": "docs/NATIVE_MEASUREMENTS.md",
+        "review-native-measurement": "docs/NATIVE_MEASUREMENTS.md",
         "review-native-execution": "docs/NATIVE_EXECUTION.md",
         "native-task": "docs/NATIVE_TASK_OUTCOMES.md",
         "review-native-task": "docs/NATIVE_TASK_OUTCOMES.md",
@@ -160,12 +160,24 @@ def discover(query: str = "") -> list[Entry]:
         "example": "docs/QUICKSTART.md",
         "qualify": "docs/QUICKSTART.md",
     }
+    runtime = {
+        "review-native-execution": "matching native MuJoCo and NumPy runtime",
+        "review-native-measurement": "matching native MuJoCo and NumPy runtime",
+        "review-checks": "matching checker source",
+        "review-check-bundle": "matching checker source",
+        "review-check-measurements": "matching checker source",
+        "explain-check-bundle": "matching checker source",
+        "summarize-check-bundle": "matching checker source",
+        "import-check-bundle": "matching checker source",
+        "review-native-task": "matching checker source",
+    }
     for step, purpose in steps.items():
         add(
             step,
             purpose,
             guides.get(step, "docs/NATIVE_QUALIFICATION.md"),
             f"nisayon-qualify {step} --help",
+            runtime.get(step, "base"),
         )
     add(
         "clamp",
