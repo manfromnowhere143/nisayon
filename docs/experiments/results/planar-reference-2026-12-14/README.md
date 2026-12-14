@@ -15,6 +15,61 @@ sufficient for [offline review](../../../../examples/qualification/planar_refere
 The original camera poses were fitted using these corners. There is no
 independent measurement of placement error in this study.
 
+## A short check without Nisayon
+
+The 0.54 pixel illustration admits a simpler proof. Work in millionths
+of a pixel. A possible translation must be within `R = 540001` of every
+reported point, including the rounding allowance. For three points
+write `S` for the sum of their three squared pairwise distances and
+`g` for their centroid. At any proposed translation `b`,
+
+```text
+sum_i ‖v_i − b‖² = S / 3 + 3 ‖b − g‖².
+```
+
+If all three distances were at most `R`, then `S ≤ 9 R²`. For these
+three points **2,745,365,455,060 > 2,624,409,720,009**. That already
+rules out a common offset. Equal weights suffice to prove this
+violation. The general solver gives the tighter optimum as well.
+
+For each of the 1,431 pairs I also checked a specific offset inside
+the half-pixel bound. The midpoint works for all but one pair. For
+that pair, half the midpoint works. In general, checking all pairs
+of disks separately need not show that two reading disks and the
+reference disk have a common point. This extra construction settles
+that distinction for the illustration.
+
+Run from the repository root with ordinary Python and assertions
+enabled. The calculation uses the pinned coordinates and integers only.
+
+```sh
+python3 - <<'PY'
+import hashlib, itertools, json
+from pathlib import Path
+
+raw = Path("docs/experiments/results/planar-reference-2026-12-14/left12.json").read_bytes()
+assert hashlib.sha256(raw).hexdigest() == "0aa892948456674ea15bf7108b7ba3118e21d0b553e4c55b609cb60a530f9676"
+packet = json.loads(raw)
+plan = packet["contract"]
+assert (plan["tolerance"], plan["shared_radius"]) == (540000, 500000)
+assert {p["local_radius"] for p in plan["planned_trials"]} == {1}
+v = {p["trial_id"]: p["xy"] for p in packet["capture"]["attempts"]}
+assert len(v) == 54
+R = 540001
+for (x, y), (u, w) in itertools.combinations(v.values(), 2):
+    a, b = x + u, y + w
+    d = 2 if a*a + b*b <= 1000000**2 else 4
+    assert a*a + b*b <= (d * 500000)**2
+    assert (d*x - a)**2 + (d*y - b)**2 <= (d * R)**2
+    assert (d*u - a)**2 + (d*w - b)**2 <= (d * R)**2
+
+three = [v[f"left12_{i}"] for i in (44, 13, 20)]
+s = sum((x-u)**2 + (y-w)**2 for (x, y), (u, w) in itertools.combinations(three, 2))
+print(s, ">", 9 * R**2)
+assert s > 9 * R**2
+PY
+```
+
 ## The two planned tests
 
 [CameraCalibration01](../../../../experiments/camera_calibration01/README.md)
