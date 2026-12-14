@@ -13,6 +13,13 @@ from .store import resolve_member
 HISTORY_PATH = "work/development/consumed-conditions.json"
 
 
+# This retained collection of upstream source files predates broad bundle
+# discovery. Only its audited bytes are outside the trial namespace. An
+# indexed reference still needs positive condition evidence below.
+_SOURCE_ARCHIVE = "owner-decision-intake-001/source-bundle.json.gz"
+_SOURCE_SHA256 = "8b232763b4234c6f182c62d255d8b07d955912bcfe05fd717042fe248503b4a6"
+
+
 def evidence_conditions(source: Path) -> dict:
     """Read condition identities from retained execution or assignment bytes.
 
@@ -79,6 +86,8 @@ def consumed_history(root: Path, namespace: str, *, required: bool = True) -> di
     for candidate_path in sources:
         source = resolve_member(root, str(candidate_path.relative_to(root)))
         if source in indexed_paths:
+            continue
+        if candidate_path == results / _SOURCE_ARCHIVE and file_digest(source) == _SOURCE_SHA256:
             continue
         observed = evidence_conditions(source)
         if observed["namespace"] != namespace:

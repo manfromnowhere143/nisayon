@@ -208,3 +208,28 @@ def test_git_worktrees_share_exclusive_reservations(tmp_path):
         verify_reservation(worktree, "synthetic", [42], "protocol-B", "invocation-B")
     with pytest.raises(ValueError, match="no pre-execution reservation"):
         verify_reservation(worktree, "synthetic", [44], "protocol-B", "invocation-B")
+
+
+def test_reviewed_source_archive_cannot_mask_an_assignment(tmp_path):
+    from pathlib import Path
+
+    relative = Path("docs/experiments/results/owner-decision-intake-001/source-bundle.json.gz")
+    target = tmp_path / relative
+    target.parent.mkdir(parents=True)
+    target.write_bytes((Path(__file__).resolve().parents[2] / relative).read_bytes())
+    write_json(tmp_path / HISTORY_PATH, {"schema": "nisayon.consumed-conditions.v1", "entries": []})
+    namespace = "panda-lift:another-policy"
+    assert consumed_history(tmp_path, namespace)["seeds"] == []
+
+    # Neither a familiar filename nor a source-looking JSON object is a waiver.
+    target.write_bytes(gzip.compress(b'{"provenance":"source","files":[]}'))
+    with pytest.raises(ValueError, match="Unknown consumed-condition"):
+        consumed_history(tmp_path, namespace)
+    condition = {"schema": "nisayon.development-condition.v1", "namespace": namespace, "seed": 77}
+    target.write_bytes(gzip.compress(json.dumps(condition).encode()))
+    with pytest.raises(ValueError, match="already consumed"):
+        reserve_fresh(tmp_path, namespace, [77], "test", "one")
+    other = target.with_name("different-bundle.json.gz")
+    other.write_bytes(gzip.compress(b"{}"))
+    with pytest.raises(ValueError, match="Unknown consumed-condition"):
+        consumed_history(tmp_path, namespace)
