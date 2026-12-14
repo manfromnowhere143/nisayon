@@ -143,34 +143,44 @@
     {
       "id": "S04",
       "subsystem": "Multimodal sensor fusion",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "GTSAM factor graphs with asynchronous factors",
         "Error-state filtering / fixed-lag smoothing",
-        "Learned visuotactile encoders with geometric and calibrated measurement verification"
+        "Learned visuotactile encoders with geometric and calibrated measurement verification",
+        "Intermittent contact correction after inertial prediction, simultaneous factors or fixed-lag smoothing"
       ],
       "verified_supporting_literature": [
         "gtsam",
         "ikalibr",
         "lingbot",
-        "senseshift"
+        "senseshift",
+        "g1-inertial-contact",
+        "g1-contact-rate"
       ],
       "comparative_evidence": [
         "GTSAM source identity and iKalibr prerequisites inspected.",
-        "LingBot encodes context across taxels/time; token addressing does not isolate independent measurements."
+        "LingBot encodes context across taxels/time; token addressing does not isolate independent measurements.",
+        "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately."
       ],
       "selected_technique": "Preserve modality-specific observations and uncertainty first; admit fusion only after clock/frame and correlation qualification.",
       "selection_rationale": "The pilot should not gain apparent precision by combining correlated controller and image estimates. Factor graphs are a candidate when an observable model and enough sensors exist.",
       "implementation_status": "interface_prepared",
       "implementation_paths": [
         "src/nisayon/instrumentation/measurement.py",
-        "src/nisayon/instrumentation/clocks.py"
+        "src/nisayon/instrumentation/clocks.py",
+        "examples/qualification/command_delivery"
       ],
       "verification_results": [
         {
           "status": "not_executed_on_Braude",
           "reference": "docs/engineering/FRONTIER_2026-12-03.md",
           "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -202,14 +212,16 @@
         "edpi-pi-rtc",
         "frontier-logical-time-2023",
         "g1-ecrts-deadlines",
-        "g1-lossy-networks"
+        "g1-lossy-networks",
+        "g1-adaptive-misses"
       ],
       "comparative_evidence": [
         "Existing temporal_clocks is explicitly unit-rate; new physical fit leaves its historical semantics unchanged.",
         "Adverse tests independently enumerate feasible affine models and test 1 ns changes at a 10^18 ns epoch.",
         "Explicit sampled landing transitions compared against floating legacy control; all 18,267 candidate clock updates independently audited. Native promotion rejected.",
         "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee.",
-        "A pending job retains the original command edge. On one observed interruption 3,006,584 ns remained for a 3,047,000 ns call."
+        "A pending job retains the original command edge. On one observed interruption 3,006,584 ns remained for a 3,047,000 ns call.",
+        "An update can occupy the next release even after its own command was skipped. The installed repeat crosses that edge by 144541 ns. The pending budget is conditional on zero further overhead."
       ],
       "selected_technique": "Exact set-membership affine fit from independently bounded shared-event markers; no extrapolation outside calibration span.",
       "selection_rationale": "Retains all feasible offset/rate pairs, refuses contradictions and avoids epoch-scale float rounding. It is an offline fallback, not a substitute for supported hardware synchronization.",
@@ -249,6 +261,11 @@
           "status": "simulation_reviewed_timing_unqualified",
           "reference": "docs/experiments/results/command-delivery-2026-12-14/verification.json",
           "scope": "Exposed G1 simulations, clock and state interventions. No target timing bound, hardware or fresh confirmation."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -434,7 +451,9 @@
         "n04-cupiqp",
         "n04-warmip",
         "g1-ecrts-deadlines",
-        "g1-lossy-networks"
+        "g1-lossy-networks",
+        "g1-inertial-contact",
+        "g1-contact-rate"
       ],
       "comparative_evidence": [
         "CGP uses dexterous tactile hands and compliance; its evidence does not transfer to parallel jaws automatically.",
@@ -442,7 +461,8 @@
         "68 new native episodes: candidate 19/34 versus legacy 14/34, with eight gained and three lost completions. QP admission remains open; no controller promotion.",
         "34,916 commands reconstructed exactly; 1,692 captured instances (871 distinct coefficient sets), 40,608 solver trials and complete independent diagnostic readback. PIQP passes every captured instance.",
         "68 new native runs: legacy OSQP/PIQP completion 14/34 versus 15/34 with seven losses; sampled-clock 19/34 versus 13/34 with nine losses. Nominal PIQP completion is 5/8 and 6/8. Both substitutions rejected.",
-        "After two missing commands, processing the contact observation changed a later fall to a completion on one imposed schedule. Deferring touchdown shifted the estimated anchor 0.22824 mm in a different case."
+        "After two missing commands, updating the estimate changed a later fall to a completion on one imposed schedule. Inertial prediction alone also sufficed at that step. Deferring touchdown shifted the estimated anchor 0.22824 mm in a different case.",
+        "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately."
       ],
       "selected_technique": "Hold the competent lab control program constant during the pad-change pilot; treat controller changes as separate interventions. Numerics04: Preserve the original controller; retain PIQP substitution as rejected development evidence.",
       "selection_rationale": "Changing controller and pads together would confound the intended causal comparison. Frontier contact policies require a different sensor/actuator stack and training evidence. The same unchanged QP objective and constraints produce task regressions under a more accurate optimizer. Native outcome qualification takes precedence over numerical ranking.",
@@ -482,6 +502,11 @@
           "status": "simulation_reviewed_timing_unqualified",
           "reference": "docs/experiments/results/command-delivery-2026-12-14/verification.json",
           "scope": "Exposed G1 simulations, clock and state interventions. No target timing bound, hardware or fresh confirmation."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -575,34 +600,44 @@
     {
       "id": "S11",
       "subsystem": "Robotic proprioception and exteroception",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "Joint/pose/controller status telemetry plus independent camera/reference sensors",
         "Momentum observers or constrained state/parameter estimation",
-        "Learned multi-sensor residual models"
+        "Learned multi-sensor residual models",
+        "Intermittent contact correction after inertial prediction, simultaneous factors or fixed-lag smoothing"
       ],
       "verified_supporting_literature": [
         "ur-rtde",
         "robotiq",
         "sysid",
-        "gtsam"
+        "gtsam",
+        "g1-inertial-contact",
+        "g1-contact-rate"
       ],
       "comparative_evidence": [
         "UR defines controller timestamps and field semantics; Robotiq force command limits motor current.",
-        "Modern constrained identification needs excitation, dynamics and external observations absent from a casual grasp trace."
+        "Modern constrained identification needs excitation, dynamics and external observations absent from a casual grasp trace.",
+        "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately."
       ],
       "selected_technique": "Keep controller-derived states, commanded force and independently measured outcome as separately identified channels.",
       "selection_rationale": "Internal estimates share model biases. A fused number must not erase what was directly sensed, estimated, commanded or unavailable.",
       "implementation_status": "interface_prepared",
       "implementation_paths": [
         "src/nisayon/instrumentation/rtde.py",
-        "docs/engineering/PHYSICAL_INTERFACES.md"
+        "docs/engineering/PHYSICAL_INTERFACES.md",
+        "examples/qualification/command_delivery"
       ],
       "verification_results": [
         {
           "status": "not_executed_on_Braude",
           "reference": "docs/engineering/FRONTIER_2026-12-03.md",
           "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -713,7 +748,7 @@
     {
       "id": "S14",
       "subsystem": "Sequential experimental design",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "Fixed-budget randomized pilot",
         "Time-uniform confidence sequences/e-processes under valid sampling",
@@ -723,11 +758,14 @@
       "verified_supporting_literature": [
         "cs",
         "cc-smcs",
-        "arfe"
+        "arfe",
+        "g1-inertial-contact",
+        "g1-contact-rate"
       ],
       "comparative_evidence": [
         "Modern confidence sequences support optional stopping under explicit premises; newer constrained selection adds simultaneous feasibility concerns.",
-        "No current Braude sampling process is qualified for an anytime guarantee."
+        "No current Braude sampling process is qualified for an anytime guarantee.",
+        "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately."
       ],
       "selected_technique": "Fixed exploratory budget for the initial two-hour pilot; adaptive stopping only after the sampling/estimand contract is justified.",
       "selection_rationale": "Stopping when an effect looks promising invalidates ordinary fixed-sample uncertainty. The small pilot first estimates measurement feasibility.",
@@ -741,6 +779,11 @@
           "status": "not_executed_on_Braude",
           "reference": "docs/engineering/FRONTIER_2026-12-03.md",
           "scope": "No fresh Braude hardware result or universal frontier superiority is established."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -916,7 +959,7 @@
     {
       "id": "S18",
       "subsystem": "Selective regression testing",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "Full rerun and competent dependency-based selection",
         "NameRTS/BabelRTS for Python code",
@@ -927,12 +970,15 @@
         "ownership",
         "arfe",
         "edpi-curewm",
-        "edpi-worldoracle"
+        "edpi-worldoracle",
+        "g1-inertial-contact",
+        "g1-contact-rate"
       ],
       "comparative_evidence": [
         "NameRTS reports rare misses despite strong benchmark safety; do not translate its percentage into hardware assurance.",
         "Current qualification engine already preserves mandatory confirmation and partial-input unresolved states.",
-        "All 34 declared cases rerun under both sources. Improved aggregate completion did not erase three regressions; no selective execution cost advantage claimed."
+        "All 34 declared cases rerun under both sources. Improved aggregate completion did not erase three regressions; no selective execution cost advantage claimed.",
+        "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately."
       ],
       "selected_technique": "Extend the existing reviewed applicability graph with pad, object, scene, calibration, reset, controller and environment dependencies.",
       "selection_rationale": "Code reachability alone cannot prove that changing friction leaves a physical outcome unchanged. Unknown physical dependency edges trigger fresh tests.",
@@ -953,6 +999,11 @@
           "status": "bounded_offline_software_and_native_development_evidence",
           "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
           "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1016,7 +1067,7 @@
     {
       "id": "S20",
       "subsystem": "Evidence transfer across system configurations",
-      "reviewed_on": "2026-12-13",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "Reviewed dependency/premise transfer with fresh acquisition",
         "Recompute all evidence after every change",
@@ -1091,6 +1142,11 @@
           "status": "bounded_software_and_finite_arithmetic_verified",
           "reference": "docs/reviews/compound-integration-2026-12-13/README.md",
           "scope": "Pinned recovered study reviewed; 187 targeted tests and 58 finite-identification/probe controls pass on macOS. Eight exposed finite cases, 156 constraint orders. No physical coverage, independent replication, owner-cost benefit or general optimality."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1106,7 +1162,7 @@
     {
       "id": "S21",
       "subsystem": "Scientific reproducibility",
-      "reviewed_on": "2026-12-06",
+      "reviewed_on": "2026-12-14",
       "contemporary_alternatives": [
         "Versioned raw data/protocol/runtime and independent readers",
         "Containers/locked environments",
@@ -1209,6 +1265,11 @@
           "status": "upstream_merge_verified",
           "reference": "docs/contributions/retriever-29-merge-2026-12-07.json",
           "scope": "Linfeng merged #29 as b6764a595982a6fde9e7e57a4970a93be6270fcf. Seven accepted files match tested head 95f6fde. Merged-commit CI passed; separate docs workflow cancelled. No new runtime execution, later-release qualification or measured owner benefit."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1266,7 +1327,8 @@
         "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs.",
         "34,916 commands reconstructed exactly; 1,692 captured instances (871 distinct coefficient sets), 40,608 solver trials and complete independent diagnostic readback. PIQP passes every captured instance.",
         "68 new native runs: legacy OSQP/PIQP completion 14/34 versus 15/34 with seven losses; sampled-clock 19/34 versus 13/34 with nine losses. Nominal PIQP completion is 5/8 and 6/8. Both substitutions rejected.",
-        "Immediate and last-opportunity PIQP retries completed eight exposed fixed-clock trajectories each with 22 and two extra solves. Neither met both clocks. Full dense substitution lost four tasks."
+        "Immediate and last-opportunity PIQP retries completed eight exposed fixed-clock trajectories each with 22 and two extra solves. Neither met both clocks. Full dense substitution lost four tasks.",
+        "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy."
       ],
       "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification.",
       "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates.",
@@ -1314,6 +1376,11 @@
           "status": "simulation_reviewed_timing_unqualified",
           "reference": "docs/experiments/results/command-delivery-2026-12-14/verification.json",
           "scope": "Exposed G1 simulations, clock and state interventions. No target timing bound, hardware or fresh confirmation."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1392,7 +1459,8 @@
         "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version.",
         "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee.",
         "Contribution memory compares nine primary sources through 3 December. Current layer verifies source-bound case/procedure records and prepares evidence for the existing investigator. 118 related deterministic tests pass; local 25-repeat warm verification median 2.21 ms. No task-level memory benchmark or prospective owner-value advantage is established. Sources and scope: docs/CONTRIBUTION_MEMORY.md.",
-        "A separate base installation reproduced the 158-trial report without native dependencies. All 16 repeated trajectories matched. One timing classification changed."
+        "A separate base installation reproduced the 158-trial report without native dependencies. All 16 repeated trajectories matched. One timing classification changed.",
+        "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy."
       ],
       "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance. Numerics04: Freeze capture source at entry, verify complete assignments and every retained solution, and publish the captured QP corpus with exact byte checks. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises. The excluded first capture exposed late source hashing. Entry-time copies, exact command reconstruction and independent result readback preserve a checkable record without claiming execution authenticity. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1477,6 +1545,11 @@
           "status": "simulation_reviewed_timing_unqualified",
           "reference": "docs/experiments/results/command-delivery-2026-12-14/verification.json",
           "scope": "Exposed G1 simulations, clock and state interventions. No target timing bound, hardware or fresh confirmation."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1562,7 +1635,8 @@
         "GR00T #819 native boundary: original 0/7 and 4/7 development passes versus amended 7/7 on Gymnasium 0.29.1 and 1.2.2; four changed-condition controls pass amended and fail original per version. Final relevant suite: 39 pass, one explicit missing-CI-module skip per version.",
         "Retriever native worker: 9/14 original versus 14/14 corrected records across three changed traces; Dora dispatch/I/O comparator preserves all 14. No physical or general timing guarantee.",
         "Contribution memory compares nine primary sources through 3 December. Current layer verifies source-bound case/procedure records and prepares evidence for the existing investigator. 118 related deterministic tests pass; local 25-repeat warm verification median 2.21 ms. No task-level memory benchmark or prospective owner-value advantage is established. Sources and scope: docs/CONTRIBUTION_MEMORY.md.",
-        "Keeping a pending input completed six of seven exposed continuations with new measured job durations after intervention. Skipping completed three. The histories share inputs."
+        "Keeping a pending input completed six of seven exposed continuations with new measured job durations after intervention. Skipping completed three. The histories share inputs.",
+        "The prior reader admitted a 1 N·m offset in the retry equation with the original command intact. Reconstructing torque from the solved point and both bounds rejects that copy."
       ],
       "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -1646,6 +1720,11 @@
           "status": "simulation_reviewed_timing_unqualified",
           "reference": "docs/experiments/results/command-delivery-2026-12-14/verification.json",
           "scope": "Exposed G1 simulations, clock and state interventions. No target timing bound, hardware or fresh confirmation."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1777,6 +1856,11 @@
           "status": "simulation_reviewed_timing_unqualified",
           "reference": "docs/experiments/results/command-delivery-2026-12-14/verification.json",
           "scope": "Exposed G1 simulations, clock and state interventions. No target timing bound, hardware or fresh confirmation."
+        },
+        {
+          "status": "simulation_reviewed_timing_unqualified",
+          "reference": "docs/experiments/results/command-delivery-2026-12-14/AUDIT.md",
+          "scope": "G1 only. Matched estimator interventions, adjacent schedules, charged update budget and consistency of retained numerical evidence. No new confirmation or physical qualification."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",

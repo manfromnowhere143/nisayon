@@ -11,13 +11,14 @@ does when a computation runs late.
 [Pending input](../../../docs/experiments/results/command-delivery-2026-12-14/PENDING.md) ·
 [Worker state](../../../docs/experiments/results/command-delivery-2026-12-14/MEMORY.md) ·
 [Filter test](../../../docs/experiments/results/command-delivery-2026-12-14/OBSERVATION.md) ·
-[Touchdown](../../../docs/experiments/results/command-delivery-2026-12-14/LANDING.md)
+[Touchdown](../../../docs/experiments/results/command-delivery-2026-12-14/LANDING.md) ·
+[Inertial prediction](../../../docs/experiments/results/command-delivery-2026-12-14/AUDIT.md)
 
 ## Check the retained evidence
 
 Run from the repository root with Python 3.12 and uv. A default review
-checks the study index, archives, internal records, earlier G1 trajectories
-and all comparisons. Add `--full` to display costs, individual misses and
+checks the study index, eight archives, internal records, earlier G1 trajectories
+and the original comparisons. Add `--full` to display costs, individual misses and
 numerical witnesses. The installed base environment suffices.
 
 ```sh
@@ -40,6 +41,13 @@ requires its own pin. The tagged 0.2.0 package predates these additions.
 The [installed comparison](../../../docs/experiments/results/command-delivery-2026-12-14/INSTALL.md#compare-all-sixteen-histories)
 is separate from the original study. Its command checks 16 repeated
 trajectories and prints the timing decision that changed.
+The inertial review covers 16 interventions and 32 trials with the
+same delays shifted by one release. Both options accept `--full`.
+
+```sh
+uv run --frozen python -m examples.qualification.command_delivery.review --installed
+uv run --frozen python -m examples.qualification.command_delivery.review --inertial
+```
 
 ## Use the command clocks
 
@@ -130,20 +138,32 @@ numerical or task outcomes. A different native result needs its own study
 identity and comparison. No invocation turns an exposed input into new
 terminal evidence.
 
+For the separate prediction experiment, use the same environment and
+keep the published archives in place. The first driver uses the observation
+histories. The second moves delays from the measured histories. Neither
+uses the newly generated trajectories as a schedule.
+
+```sh
+"$PY" -m "$LAB.propagation" "$OUT/propagation"
+"$PY" -m "$LAB.neighbors" "$OUT/neighbors"
+```
+
 ## Boundaries of the experiment
 
 * The [native port](native.py) reuses the pinned original policy and simulator
   with instance-local solver and acquisition bindings. The primary point,
   secondary point and unscaled constraint rows are retained on retries.
-  The [reader](audit.py) checks the row errors independently. It trusts
+  The [reader](audit.py) checks row errors and recovers issued retry torques
+  from the dynamics rows and their bounds. It trusts
   objective and warm-start capture, estimator and controller state, solver
   status, transducer capture and the native dynamics. It does not prove
   optimality.
 * The supervisor supplies bounded continuation independently on a missed
   edge. Its latest admitted torque and refusal counter survive late
   computations. The numerical warm start and estimator remember work the
-  worker performed. Skipped samples do not enter the estimator. The G1
-  keeps moving during unavailable command intervals. Three consecutive
+  worker performed. Only the explicit filter interventions process an
+  otherwise skipped sample. The G1 keeps moving during unavailable
+  command intervals. Three consecutive
   refusals end the simulation without a claim of safe stop.
 * The [study reader](review.py) reconstructs issued command history, checks
   fixture release on the next interval, and uses the original [G1 predicates](../../../src/nisayon/engine/contact_rules.py)

@@ -1,3 +1,15 @@
+# G1 inertial prediction and review · 14 December 2026
+
+Run `uv run --frozen python -m examples.qualification.command_delivery.review --inertial`.
+The [audit](experiments/results/command-delivery-2026-12-14/AUDIT.md) separates
+the original 158 trials, 16 installed repeats and 48 new simulations.
+Prediction with the preceding inertial sample preserved completion at 175.
+Moving the delay one release either way removed the task difference.
+The `--installed` report shows one timing reversal. Keep confirmation closed.
+The next delivery comparison needs measured end-to-end service on the
+intended runtime. Preserve the previous contact result and the pad pilot
+as distinct decisions.
+
 # G1 command timing and controller memory · 14 December 2026
 
 Start with `uv run --frozen python -m examples.qualification.command_delivery.review --full`.

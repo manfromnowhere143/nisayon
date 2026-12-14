@@ -17,7 +17,10 @@ uses the base wheel and example reader files. [Archived job times](experiments/r
 and native simulator measurements remain trusted inputs.
 The [installed check](experiments/results/command-delivery-2026-12-14/INSTALL.md#compare-all-sixteen-histories)
 compares 16 further executions. Expect one change in whether the
-measured update fit its budget.
+measured update fit its budget. Use `--installed` for that comparison.
+Use `--inertial --full` for [48 separate simulations](experiments/results/command-delivery-2026-12-14/AUDIT.md).
+Only the timestamp control at 175 failed the task. The shifted controls
+at 174 and 176 finished. Check the host overruns in all four arms.
 
 ## Review a contact change and the next operation
 

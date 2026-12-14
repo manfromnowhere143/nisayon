@@ -47,6 +47,15 @@ for observation processing alone. That cost is compared with time
 remaining separately. The [results](experiments/results/command-delivery-2026-12-14/README.md)
 keep the timing decision distinct from a simulated completion.
 
+The [inertial reader](../examples/qualification/command_delivery/propagation_review.py)
+checks the intermediate prediction before any foot correction. It
+recomputes position, velocity and orientation from the prior estimate
+and the assigned inertial sample. A separate calculation charges the
+update against the next release. When the same worker runs past that
+release after two refusals, strict skip forces a third refusal.
+[The installed repeat](experiments/results/command-delivery-2026-12-14/AUDIT.md)
+crossed this boundary. The simulation kept its imposed schedule.
+
 ## Contact change and the next operation
 
 A trial can leave a robot in a state the last accepted recipe does not

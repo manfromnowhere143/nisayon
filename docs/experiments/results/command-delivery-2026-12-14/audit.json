@@ -1,0 +1,402 @@
+{
+  "date": "2026-12-14",
+  "original_source": "966f428aad65d5bb9a9c407517de6f129bb2c3a2",
+  "reader_source": "3d4f8bba7386ba79b12ea17937c0139884efa5bd",
+  "original_index_sha256": "0f06ec1c4329705cd6f9af333da62a04a6ed82b5b2c56be8997c5c4388443ed8",
+  "installed_index_sha256": "56c49917c31dd94b1c9219a920f99053128babf9c8e96b1fa9f9501c885b898a",
+  "environment": {
+    "adapter": "11d6db1892250de13c04b9abd7879e8e46bc54017b9d49a0d6542901d889515d",
+    "brain": "1737e55552679a243ab2f19f52539c147f3fe8fed91280bb0710dd6f843e0620",
+    "mujoco": "3.3.2",
+    "numpy": "1.26.4",
+    "osqp": "1.0.4",
+    "platform": "macOS-14.4-arm64-arm-64bit",
+    "python": "3.12.13",
+    "scipy": "1.13.1",
+    "piqp": "0.8.1",
+    "lock": "93e5b758f8e3b45d2240699ac65f4429f0d21f0e2aa48cbc1861264cf455b38d",
+    "uv": "uv 0.11.28 (ebf0f43d7 2026-07-07 aarch64-apple-darwin)",
+    "cpu": "Apple M1 Pro"
+  },
+  "threads": {
+    "OPENBLAS_NUM_THREADS": 1,
+    "VECLIB_MAXIMUM_THREADS": 1,
+    "OMP_NUM_THREADS": 1
+  },
+  "scope": "Exposed G1 simulation. The two new diagnostic blocks impose delivery times. Host overruns are measured separately. No intended-runtime or hardware qualification.",
+  "fresh_confirmation": "not_opened",
+  "eligible_method": null,
+  "cost_boundary": "Command wall time includes process startup. Policy costs are nested in trials. Export and readback are separate. Excludes prior setup, development, external and human costs.",
+  "reports": {
+    "original-full": {
+      "command": "python -m examples.qualification.command_delivery.review --full",
+      "sha256": "db92967bfb498d1ab4cced293c0c520d0920cd51213d28ba1284bf3886088dac",
+      "isolated_wall_seconds": 9.78
+    },
+    "contact-full": {
+      "command": "python -m examples.qualification.contact_transition.review --full",
+      "sha256": "4978f00911c820866cb0aff29000b45b170d654cf642d3b7242fd517a984905a",
+      "isolated_wall_seconds": 2.96
+    },
+    "installed": {
+      "command": "python -O -m examples.qualification.command_delivery.review --installed",
+      "sha256": "631e404c31812b27634df7636635337702798039dc32efaff54c5cf67c8d04b1",
+      "isolated_wall_seconds": 3.98
+    },
+    "inertial": {
+      "command": "python -m examples.qualification.command_delivery.review --inertial --full",
+      "sha256": "96004d39476fa9abbc4f098fe45b328653aff9cc91d63cf5359b77f6f160e3e7",
+      "isolated_wall_seconds": 4.24
+    }
+  },
+  "isolated_reader": "Clean Python 3.12.13 environment with the base wheel installed without dependencies and the example reader files outside the checkout. No simulator, NumPy, solver packages, run.py or native.py. Outputs matched byte for byte.",
+  "smoke": {
+    "source": "94ff82c6ba0eda4624882cedc4000d1635b671f8",
+    "module": "examples.qualification.command_delivery.run",
+    "started_at": "2026-12-14T11:30:05.498495+00:00",
+    "ended_at": "2026-12-14T11:30:31.112665+00:00",
+    "wall_seconds": 25.508947,
+    "returncode": 0,
+    "summary": {
+      "outcomes": {
+        "unresolved": 1,
+        "supported": 1
+      },
+      "trials": 2,
+      "ticks": 1133,
+      "interventions": 1,
+      "peak_ns": 10931875,
+      "discarded": 0,
+      "skipped": 0,
+      "policy_ns": 3472176104,
+      "cost": {
+        "cpu_ns": 9927907000,
+        "guard_ticks": 9,
+        "host_misses": 0,
+        "inspect_ns": 603543333,
+        "park_ns": 616460833,
+        "setup_ns": 972081500,
+        "task_ns": 7900470208,
+        "terminal_repeats": 3,
+        "total_ns": 10092555874
+      }
+    },
+    "fixed_trial_indices": [
+      10,
+      9
+    ],
+    "runs": [
+      {
+        "method": "original",
+        "fixed_index": 10,
+        "ticks": 333,
+        "end": "guard",
+        "hashes": {
+          "actions": "14159e5c5c1c1ab6386a8dd8f83a88a87b2bf9e7214f5fda4ac3fac1b57b33ea",
+          "initial": "e374c8a5749d1726860babecba56401921e69993eacd12ca2b1a50da8e29585e",
+          "park_to_inspect": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reset_to_task": "d089acc507185cad886727dbcf3e7a81dc8e0af7cc03067d4bb6cde673e63513",
+          "states": "d089acc507185cad886727dbcf3e7a81dc8e0af7cc03067d4bb6cde673e63513",
+          "task_to_park": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "retry_policy_ns": {}
+      },
+      {
+        "method": "last",
+        "fixed_index": 9,
+        "ticks": 800,
+        "end": "horizon",
+        "hashes": {
+          "actions": "5f82ff247b5f3eb8627c1c7313c09bdaf9f36b719a726f7cd14030b3f2a0235f",
+          "initial": "e374c8a5749d1726860babecba56401921e69993eacd12ca2b1a50da8e29585e",
+          "park_to_inspect": "70111e39b6f1ac2fbde7ecdc2573fe613a7818467226bc7d94896c643fec70ae",
+          "reset_to_task": "e4c204aa8ae1cad99c0db417c2168ccd1a0d28a0c1edfc27bcfb3eaf975de602",
+          "states": "83a84228a0b1050be5f692f44bbb462d510c4ed8bb46c5005178fb8de4b45e96",
+          "task_to_park": "928c4a89ec3b95b95602fea1842254298758838b6da4ac96620b4593c41b7ed8"
+        },
+        "retry_policy_ns": {
+          "332": 5047292
+        }
+      }
+    ]
+  },
+  "follow_up": {
+    "propagation": {
+      "source": "05d955e4add15b39c2c57743e7285ed01d340105",
+      "module": "examples.qualification.command_delivery.propagation",
+      "started_at": "2026-12-14T11:30:57.447059+00:00",
+      "ended_at": "2026-12-14T11:32:48.849905+00:00",
+      "wall_seconds": 111.297446,
+      "returncode": 0,
+      "archive": "propagation.nisayon.zip",
+      "sha256": "8822a759ab87dfa38638228cdf04558d8381f64effef2b9f3b2ba91a0472ecf1",
+      "bytes": 7157615,
+      "export_ns": 1550427041,
+      "review_ns": 1329291750,
+      "recorded_ns": 110335965125,
+      "summary": {
+        "outcomes": {
+          "supported": 15,
+          "rejected": 1
+        },
+        "trials": 16,
+        "ticks": 12479,
+        "interventions": 26,
+        "peak_ns": 52970917,
+        "discarded": 20,
+        "skipped": 20,
+        "policy_ns": 40059952357,
+        "cost": {
+          "cpu_ns": 106666071000,
+          "guard_ticks": 74,
+          "host_misses": 4,
+          "inspect_ns": 9335129250,
+          "park_ns": 9350224249,
+          "setup_ns": 4284734041,
+          "task_ns": 86253403127,
+          "terminal_repeats": 0,
+          "total_ns": 109223490667
+        }
+      },
+      "calls_over_20ms": [
+        {
+          "trial": 3,
+          "miss": 72,
+          "operation": "full",
+          "tick": 275,
+          "policy_ns": 24552459
+        },
+        {
+          "trial": 3,
+          "miss": 72,
+          "operation": "full",
+          "tick": 279,
+          "policy_ns": 22345541
+        },
+        {
+          "trial": 11,
+          "miss": 175,
+          "operation": "held",
+          "tick": 380,
+          "policy_ns": 26810166
+        },
+        {
+          "trial": 11,
+          "miss": 175,
+          "operation": "held",
+          "tick": 513,
+          "policy_ns": 52970917
+        }
+      ]
+    },
+    "neighbors": {
+      "source": "f093d7dc44cf536031a1f55a32feacdf6ea8603f",
+      "module": "examples.qualification.command_delivery.neighbors",
+      "started_at": "2026-12-14T11:34:51.189845+00:00",
+      "ended_at": "2026-12-14T11:38:49.080576+00:00",
+      "wall_seconds": 237.779756,
+      "returncode": 0,
+      "archive": "neighbors.nisayon.zip",
+      "sha256": "2afe974d59c94bbc7a56907aa0525f3b8f9a9bc14361bb0745f5f8a6d9bdb827",
+      "bytes": 14517758,
+      "export_ns": 3317556584,
+      "review_ns": 2791479958,
+      "recorded_ns": 236830138625,
+      "summary": {
+        "outcomes": {
+          "supported": 32
+        },
+        "trials": 32,
+        "ticks": 25600,
+        "interventions": 41,
+        "peak_ns": 56992333,
+        "discarded": 40,
+        "skipped": 40,
+        "policy_ns": 85611381453,
+        "cost": {
+          "cpu_ns": 225572163000,
+          "guard_ticks": 142,
+          "host_misses": 13,
+          "inspect_ns": 21023995837,
+          "park_ns": 21047685291,
+          "setup_ns": 9772617917,
+          "task_ns": 182891024124,
+          "terminal_repeats": 0,
+          "total_ns": 234735323169
+        }
+      },
+      "calls_over_20ms": [
+        {
+          "trial": 3,
+          "miss": 71,
+          "operation": "full",
+          "tick": 469,
+          "policy_ns": 47575167
+        },
+        {
+          "trial": 10,
+          "miss": 199,
+          "operation": "stamp",
+          "tick": 190,
+          "policy_ns": 51910166
+        },
+        {
+          "trial": 16,
+          "miss": 174,
+          "operation": "stamp",
+          "tick": 756,
+          "policy_ns": 54150917
+        },
+        {
+          "trial": 18,
+          "miss": 174,
+          "operation": "current",
+          "tick": 231,
+          "policy_ns": 26220292
+        },
+        {
+          "trial": 18,
+          "miss": 174,
+          "operation": "current",
+          "tick": 329,
+          "policy_ns": 21737167
+        },
+        {
+          "trial": 18,
+          "miss": 174,
+          "operation": "current",
+          "tick": 331,
+          "policy_ns": 38157334
+        },
+        {
+          "trial": 23,
+          "miss": 176,
+          "operation": "stamp",
+          "tick": 395,
+          "policy_ns": 53516417
+        },
+        {
+          "trial": 23,
+          "miss": 176,
+          "operation": "stamp",
+          "tick": 405,
+          "policy_ns": 27742750
+        },
+        {
+          "trial": 24,
+          "miss": 377,
+          "operation": "current",
+          "tick": 355,
+          "policy_ns": 20564208
+        },
+        {
+          "trial": 24,
+          "miss": 377,
+          "operation": "current",
+          "tick": 370,
+          "policy_ns": 50676625
+        },
+        {
+          "trial": 27,
+          "miss": 377,
+          "operation": "held",
+          "tick": 119,
+          "policy_ns": 20782042
+        },
+        {
+          "trial": 28,
+          "miss": 379,
+          "operation": "full",
+          "tick": 642,
+          "policy_ns": 26634459
+        },
+        {
+          "trial": 30,
+          "miss": 379,
+          "operation": "held",
+          "tick": 143,
+          "policy_ns": 56992333
+        }
+      ]
+    }
+  },
+  "review_controls": [
+    {
+      "change": "bias",
+      "copy_sha256": "2919b4e54b887137816fbf3357a791f0d8691c1026e8798dd1ae6589c220ccc2",
+      "old": "accepted",
+      "new": "refused",
+      "reason": "issued torque disagrees with retry"
+    },
+    {
+      "change": "cone",
+      "copy_sha256": "a0ccc2c20f19d064426c764225718cff9c79cb933be33c9cbcc168c3b2b89105",
+      "old": "accepted",
+      "new": "refused",
+      "reason": "force cone differs from recipe"
+    },
+    {
+      "change": "age",
+      "copy_sha256": "873134181c4cb440a28857e0fd8901202e9617f4728134198db2f1a17f347ca6",
+      "old": "accepted",
+      "new": "refused",
+      "reason": "wrong sensor age at edge"
+    },
+    {
+      "change": "sensor",
+      "copy_sha256": "a2b54d3c455571c2939091297415637ed4232ad29bc62cc57f3f546466fb9920",
+      "old": "accepted",
+      "new": "refused",
+      "reason": "different endpoint signals"
+    },
+    {
+      "change": "point",
+      "copy_sha256": "af22d1b4134b2ec28b3993eb18b2f5df8373dffdf3d8a02035b89cc233c7c338",
+      "old": "accepted",
+      "new": "refused",
+      "reason": "inconsistent inputs across paired arms"
+    },
+    {
+      "change": "force",
+      "copy_sha256": "b3afc8d3351472d500ac81ee058cc42aeb1c2f3a9b5522252dca59512331c0ad",
+      "old": "accepted",
+      "new": "refused",
+      "reason": "inconsistent inputs across paired arms"
+    }
+  ],
+  "exact_binary64_review": {
+    "retries": 260,
+    "issued_retries": 253,
+    "rows": 28708,
+    "points_per_row": 2,
+    "row_evaluations": 57416,
+    "minimum_primary_normalized": 1.0474944802141284,
+    "maximum_secondary_normalized": 3.7964410920796634e-07,
+    "issued_joint_components": 7337,
+    "maximum_absolute_error_Nm": 2.467602234846606e-14
+  },
+  "figure": {
+    "file": "observation.svg",
+    "sha256": "ae45376c36fdff3fa79e4307e579763b9be5d3c8d8fdf162ff0c5ce9ce4e735c",
+    "series": [
+      {
+        "trial": 5,
+        "points": 801,
+        "maximum_rounding_error_px": 0.005
+      },
+      {
+        "trial": 4,
+        "points": 480,
+        "maximum_rounding_error_px": 0.005
+      }
+    ]
+  },
+  "cross_checks": {
+    "file_digests_checked_against_git": 112,
+    "distinct_revision_path_pairs": 95,
+    "archives": 12,
+    "original_cost_blocks": 8,
+    "original_intervals": 104916,
+    "mermaid_diagrams_rendered": 3
+  }
+}

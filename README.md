@@ -313,10 +313,10 @@ changed the question. All seven late calls occurred on jobs that
 used no retry. **What should the controller do with a sensor reading
 when its command cannot reach the robot in time?**
 
-![The two G1 trials received the same temporary torques. With the intervening contact reading the robot finished. With only the timestamp it fell.](docs/experiments/results/command-delivery-2026-12-14/observation.svg)
+![The two G1 trials received the same temporary torques. With the full filter update the robot finished. With only the timestamp it fell.](docs/experiments/results/command-delivery-2026-12-14/observation.svg)
 
 In this pair I kept the temporary torques identical and changed how the
-controller processed one contact observation. The next issued command
+controller processed one sensor packet. The next issued command
 changed. One simulation ended in a fall at 9.58 seconds. The other
 completed setdown, withdrawal and inspection.
 
@@ -332,6 +332,14 @@ trajectories. It reproduced three. In the fourth, the controller
 That moved its reference by 0.228 mm even though both runs finished.
 The difference was visible in the actions before it was visible in
 the simulated motion.
+
+Which part of the packet mattered in the fall? The filter uses inertial readings
+before it corrects the estimate with foot measurements. In a
+[follow-up](docs/experiments/results/command-delivery-2026-12-14/AUDIT.md) the robot
+finished even when I omitted that correction and advanced the estimate
+with the preceding inertial reading. I expected the timestamp alone
+to fail again if I moved the delay one release earlier or later.
+It succeeded both times.
 
 The [158 original trials](docs/experiments/results/command-delivery-2026-12-14/README.md) include imposed
 timing tests and separate measurements of host computation. No method
@@ -973,10 +981,13 @@ do not establish the sampling assumptions of a new decision contract.
 
 ```sh
 uv run --frozen python -m examples.qualification.command_delivery.review
+uv run --frozen python -m examples.qualification.command_delivery.review --installed
+uv run --frozen python -m examples.qualification.command_delivery.review --inertial
 ```
 
-This checks all eight [evidence archives](docs/experiments/results/command-delivery-2026-12-14/README.md)
-without the simulator. Add `--full` for individual misses, timing costs
+The first command checks all eight [evidence archives](docs/experiments/results/command-delivery-2026-12-14/README.md)
+without the simulator. The next two check the 16 installed repeats and
+48 simulations isolating the inertial update. Add `--full` for individual misses, timing costs
 and touchdown coordinates. The [native instructions](examples/qualification/command_delivery/README.md#run-an-exposed-native-comparison)
 include a two-trial smoke run and the full experiment.
 

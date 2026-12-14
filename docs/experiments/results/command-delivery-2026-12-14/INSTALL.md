@@ -52,51 +52,14 @@ a deadline miss rate.
 
 Run from repository root. This uses the same bounded archive reader
 and compares sensor sequence, command source, torque, fixture release,
-integration states, task samples and decisions. The one output line
-identifies the changed timing decision, with initial, installed and
-available times in nanoseconds.
+integration states, task samples and decisions. The report gives the
+number of matched histories and lists any change in the timing decision
+with both durations and the available time in nanoseconds. Add `--full`
+to inspect every update. The [next-release calculation](AUDIT.md#what-would-happen-to-the-next-release)
+assumes that the same worker finishes the update before starting a new job.
 
 ```sh
-uv run --frozen python - <<'PY'
-from hashlib import sha256
-from json import loads
-from examples.qualification.command_delivery.packet import read
-from examples.qualification.command_delivery.review import INDEX, PACKET
-from nisayon.engine.io import digest
-
-def index(name, expected):
-    data = (PACKET / name).read_bytes()
-    assert sha256(data).hexdigest() == expected
-    return loads(data)
-
-original = index("index.json", INDEX)
-installed = index("installed.json", "56c49917c31dd94b1c9219a920f99053128babf9c8e96b1fa9f9501c885b898a")
-
-def panel(name, pin):
-    histories = []
-
-    def capture(record):
-        commands = [
-            [x["sensor"], x["source"], x["torque"], x["release"]]
-            for x in record["events"]
-        ]
-        histories.append(digest([commands, record["states"], record["trace"]["rows"]]))
-
-    result = read(PACKET / (name + ".nisayon.zip"), pin, observe=capture)
-    return result, histories
-
-for name in ("observation", "landing"):
-    a, first = panel(name, original[name]["sha256"])
-    b, second = panel("installed-" + name, installed[name]["sha256"])
-    assert a["plan"] == b["plan"] and first == second and len(first) == 8
-    for x, y in zip(a["trials"], b["trials"], strict=True):
-        for key in ("request", "hashes", "task", "end"):
-            assert x[key] == y[key]
-        old, new = x[name], y[name]
-        assert old["matches_prediction"] == new["matches_prediction"]
-        if old["fits"] != new["fits"]:
-            print(name, old["tick"], old["cost_ns"], new["cost_ns"], new["available_ns"])
-PY
+uv run --frozen python -m examples.qualification.command_delivery.review --installed
 ```
 
 ## Installation boundary

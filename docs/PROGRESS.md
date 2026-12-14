@@ -22,6 +22,14 @@ the filter time at 175 went from 0.528 to 0.800 ms against a modeled
 0.656 ms allowance. The same simulated result survived that timing
 failure because the experiment imposed its command schedule.
 
+In [48 further simulations](experiments/results/command-delivery-2026-12-14/AUDIT.md)
+I isolated inertial prediction from the foot correction. Advancing the
+estimate with the previous inertial reading sufficed at 175. My prediction
+that the timestamp control would fall again at 174 and 176 failed at
+both releases. The reader now checks issued retry torques against the
+recorded numerical problem. Six inconsistent copies passed the earlier
+review and fail the new checks.
+
 ## 14 December · a better lift can still leave the next task open
 
 I extended the G1 simulation past setdown and kept the controller, estimation

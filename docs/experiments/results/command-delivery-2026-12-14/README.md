@@ -5,8 +5,9 @@
 A late command can be discarded while its computation still changes the
 next action. I tested that distinction after a [tray experiment](../contact-transition-2026-12-14/README.md)
 stopped before setdown. In one follow-up the robot received identical
-temporary torques twice. Reading the intervening contact sample changed
-whether the robot subsequently fell.
+temporary torques twice. Updating the filter on the intervening packet
+changed whether the robot subsequently fell. A [separate experiment](AUDIT.md)
+found that prediction without a new foot correction also led to completion.
 
 **No controller passed the timing gate.** I left fresh confirmation closed.
 The [16 installed repeats](INSTALL.md) matched every simulated trajectory.
@@ -178,11 +179,17 @@ worker-state prediction. Deferring it reproduced the filter-only path.
 All eight new trajectory predictions held across the four histories.
 The earlier failed prediction remains part of the record.
 
-The two mechanisms have different consequences. At 175 a contact
-measurement changed the task outcome. At 378 the timing of the
+The two mechanisms have different consequences. At 175 advancing the
+estimate changed the task outcome. At 378 the timing of the
 reference changed actions without changing the outcome. These are
 exposed, selected G1 simulations. Neither result establishes a universal
 policy for handling a missed deadline.
+
+I then [separated prediction from foot correction](AUDIT.md) in 48 more
+simulations. At 175 the estimator could reuse the previous inertial
+reading and still finish. Moving the delay one release earlier or later
+also let the timestamp control finish. Those results narrow the
+interpretation of this pair. They leave the original comparison intact.
 
 ## Accounting and reproducibility
 
