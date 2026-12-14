@@ -1,0 +1,182 @@
+"""Cold review of receiver evidence. No native policy, driver or device imports."""
+
+import argparse
+import gzip
+import io
+import json
+import sys
+from pathlib import Path
+
+from examples.qualification.command_delivery.audit import check_prefix, check_sources
+from nisayon.engine.contact_rules import integer, pin, require, same
+from nisayon.engine.io import canonical_bytes, decode_json, digest
+from nisayon.qualification.bundle import MAX_FILE_BYTES, MAX_PAYLOAD_BYTES, _read_bundle
+from nisayon.qualification.models import fields
+
+from .audit import audit
+from .plan import PERIOD, SCHEMA, plan
+
+FOLDER = (
+    Path(__file__).resolve().parents[3] / "docs/experiments/results/actuator-receipt-2026-12-14"
+)
+PINS = {
+    "smoke": "f964c5255be780d32b6801f6726257a253aaa07d416505689d2f22e422335257",
+    "natural": "75e29599a02e4d101a9355d7ed17eada347c8ba003285bdc4af2a7ffe53f02e0",
+    "stall": "ab3c571dfa9e82d4be6fc3ab725840cc8bbafe8a278dc9379af6c9f0034cc4a8",
+}
+SOURCES = {
+    "driver": "15786b2b3a59e2e6be532b8e490c0c71d6ea517fc2be8d75c50b2124a686a62c",
+    "route": "e13293ad24074253b638295b3a2e558a18bb73ead0fa925b5ce3c73e9ef3034e",
+    "assignment": "cb9268a5c1abbf2ae21aab323725840cfadf312ecfad7103e15b636428c6cd8a",
+}
+
+
+def _match(reference, result, k):
+    check_prefix(reference["trial"], result["trial"], k)
+
+    def values(row):
+        target = row["rows"][k]
+        proposal = target["job"]["proposal"]
+        return [
+            proposal["torque"],
+            proposal["release"],
+            proposal["accepted"],
+            target["ack"]["backup"],
+        ]
+
+    same(values(reference), values(result), "different candidate or fallback at intervention")
+    job = result["rows"][k]
+    return {
+        "through": k,
+        "command": digest(values(result)),
+        "occupied_releases": (job["reply"] - job["ingress"]["start"] - 1) // PERIOD,
+    }
+
+
+def derive(payload):
+    remaining = dict(payload)
+    expanded = 0
+
+    def fetch(key):
+        nonlocal expanded
+        name = "evidence/" + key + ".json"
+        if key.endswith(".result"):
+            name += ".gz"
+        require(name in remaining, "missing receipt")
+        data = remaining.pop(name)
+        if name.endswith(".gz"):
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
+                data = stream.read(MAX_FILE_BYTES + 1)
+        expanded += len(data)
+        require(len(data) <= MAX_FILE_BYTES and expanded <= MAX_PAYLOAD_BYTES, "oversized receipts")
+        return decode_json(data)
+
+    spec = fetch("plan")
+    check_sources(spec["bindings"], **SOURCES)
+    same(
+        spec,
+        plan(spec["phase"], spec["bindings"], spec["run_id"]),
+        "different timing contract or frame",
+    )
+    records = []
+    reference = None
+    for i, slot in enumerate(spec["assignments"]):
+        request = fetch(f"{i:02}.start")
+        same(request, {"plan": digest(spec), "index": i, **slot}, "unassigned attempt")
+        result = fetch(f"{i:02}.result")
+        report = audit(request, result)
+        target = slot["target"]
+        if target is not None:
+            require(
+                len(result["rows"]) > target
+                and [r["tick"] for r in report["retries"]][:1] == [target],
+                "missing retry anchor",
+            )
+            if i % 4 == 0:
+                reference = result
+            report["match"] = _match(reference, result, target)
+        records.append(report)
+    cost = fields(fetch("cost"), {"elapsed_ns"})
+    total = integer(cost["elapsed_ns"], 1, 10**15)
+    require(sum(r["process"]["wall_ns"] for r in records) <= total, "overlapping trials")
+    require(not remaining, "unassigned evidence")
+    return {"plan": spec, "elapsed_ns": total, "trials": records, "confirmation": "not_opened"}
+
+
+def read(path, expected):
+    index, payload, actual = _read_bundle(Path(path), schema=SCHEMA)
+    same(actual, pin(expected), "wrong external checkpoint")
+    require("assessment.json" in payload, "missing assessment")
+    saved = payload.pop("assessment.json")
+    report = derive(payload)
+    same(index["plan_sha256"], digest(report["plan"]), "different enrollment")
+    require(canonical_bytes(report) == saved, "assessment differs from recomputation")
+    return report
+
+
+def summarize(report):
+    records = report["trials"]
+    return {
+        "phase": report["plan"]["phase"],
+        "trials": len(records),
+        "tasks": [a["task"]["outcome"] for a in records],
+        "jobs": sum(a["timing"]["jobs"] for a in records),
+        "skipped": sum(len(a["skips"]) for a in records),
+        **{
+            key: sum(len(a["timing"][key]) for a in records)
+            for key in (
+                "policy_disagrees",
+                "receiver_late",
+                "reply_late",
+                "backup_late",
+                "needed_backup_late",
+                "bracket_unknown",
+                "bounded_unknown",
+            )
+        },
+        "confirmation": report["confirmation"],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path)
+    parser.add_argument("--sha256")
+    parser.add_argument("--full", action="store_true")
+    args = parser.parse_args()
+    if (args.archive is None) != (args.sha256 is None):
+        parser.error("a separate archive requires both --archive and --sha256")
+    paths = (
+        {args.archive: args.sha256}
+        if args.archive
+        else {FOLDER / (name + ".nisayon.zip"): v for name, v in PINS.items()}
+    )
+    try:
+        require(paths, "missing study pins")
+        results = [read(path, key) for path, key in paths.items()]
+        if not args.archive:
+            same([a["plan"]["phase"] for a in results], list(PINS), "wrong frame")
+        print(
+            json.dumps(
+                results if args.full else list(map(summarize, results)), indent=2, allow_nan=False
+            )
+        )
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        IndexError,
+        OverflowError,
+        EOFError,
+        gzip.BadGzipFile,
+    ) as exc:
+        print("Invalid receipt evidence", exc, file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print("Cannot read evidence", exc, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -153,6 +153,11 @@ def handover_clock(request, events):
 
 
 def audit(request, trial):
+    return _audit(request, trial, None)
+
+
+def _audit(request, trial, verified_schedule):
+    """Share the G1 checks. Only the v1 reader derives readiness from worker time."""
     fields(trial, {"trace", "events", "states", "startup", "limits"})
     trace, events = trial["trace"], trial["events"]
     task = assess(trace, request)
@@ -161,11 +166,17 @@ def audit(request, trial):
     for state in trial["states"]:
         pin(state)
     handover = "schedule" in request
-    decisions = (
-        handover_clock(request, events)
-        if handover
-        else review_deliveries(PERIOD, ((e["tick"], e["duration_ns"], e["source"]) for e in events))
-    )
+    if verified_schedule is None:
+        decisions = (
+            handover_clock(request, events)
+            if handover
+            else review_deliveries(
+                PERIOD, ((e["tick"], e["duration_ns"], e["source"]) for e in events)
+            )
+        )
+    else:
+        require(not handover and request["clock"] == "receiver", "wrong clock adapter")
+        decisions = verified_schedule
     last = _vector(trial["startup"])
     applied, released = last, False
     actions = hashlib.sha256()
@@ -209,7 +220,7 @@ def audit(request, trial):
                 stall == i or (stall == "retry" and event["retry"] is not None)
             )
             expected = measured if request["clock"] == "measured" else PERIOD + int(injected)
-            if not handover:
+            if not handover and verified_schedule is None:
                 same(event["duration_ns"], expected, "clock assumption changed")
             if decision == "discard":
                 discarded.append(i)
