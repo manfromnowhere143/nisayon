@@ -16,8 +16,11 @@ Processing one reading separated a fall from a completed inspection.
 A [smaller update](experiments/results/command-delivery-2026-12-14/OBSERVATION.md) predicted
 three of four trajectories. The fourth depended on [when the controller
 recorded the left foot position](experiments/results/command-delivery-2026-12-14/LANDING.md).
-Those two runs finished with different actions. All 158 simulated
-trials, including the failed prediction, are available for review.
+Those two runs finished with different actions. The 158 original trials
+retain the failed prediction. On an [installed repeat](experiments/results/command-delivery-2026-12-14/INSTALL.md)
+the filter time at 175 went from 0.528 to 0.800 ms against a modeled
+0.656 ms allowance. The same simulated result survived that timing
+failure because the experiment imposed its command schedule.
 
 ## 14 December · a better lift can still leave the next task open
 

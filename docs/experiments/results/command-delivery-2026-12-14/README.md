@@ -9,6 +9,8 @@ temporary torques twice. Reading the intervening contact sample changed
 whether the robot subsequently fell.
 
 **No controller passed the timing gate.** I left fresh confirmation closed.
+The [16 installed repeats](INSTALL.md) matched every simulated trajectory.
+One previously timely measurement exceeded its budget on the repeat.
 The follow-ups below explain what affected these exposed histories. They
 do not replace the original result.
 
@@ -155,7 +157,8 @@ columns use the arm that retained landing state. Fixed timing allowed
 the experiment to measure the consequence of an update even when the
 recorded work would not fit. At 175 the full update missed the available
 interval in both arms. The filter had 127,458 ns left before accounting
-for dispatch. This is too little evidence to select a runtime strategy.
+for dispatch. In the [installed repeat](INSTALL.md) it exceeded the same allowance by
+144,541 ns. This rules out treating the measured slack as a guarantee.
 
 ## A reference that depends on one reading
 

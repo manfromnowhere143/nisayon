@@ -37,6 +37,10 @@ The reader imports no robot controller, NumPy, OSQP, PIQP or MuJoCo.
 Keep the study index hash outside the producer's store. A new packet
 requires its own pin. The tagged 0.2.0 package predates these additions.
 
+The [installed comparison](../../../docs/experiments/results/command-delivery-2026-12-14/INSTALL.md#compare-all-sixteen-histories)
+is separate from the original study. Its command checks 16 repeated
+trajectories and prints the timing decision that changed.
+
 ## Use the command clocks
 
 Both operations consume releases in order. Supply a measured or explicitly

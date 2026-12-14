@@ -316,10 +316,15 @@ when its command cannot reach the robot in time?**
 ![The two G1 trials received the same temporary torques. With the intervening contact reading the robot finished. With only the timestamp it fell.](docs/experiments/results/command-delivery-2026-12-14/observation.svg)
 
 In this pair I kept the temporary torques identical and changed how the
-controller processed one contact observation. Updating the estimate
-took 0.528 ms of the modeled 0.656 ms available. The next issued
-command changed. One simulation ended in a fall at 9.58 seconds.
-The other completed setdown, withdrawal and inspection.
+controller processed one contact observation. The next issued command
+changed. One simulation ended in a fall at 9.58 seconds. The other
+completed setdown, withdrawal and inspection.
+
+**The trajectory reproduced. The timing result did not.** The filter
+used 0.528 ms of the modeled 0.656 ms available. In an
+[installed repeat](docs/experiments/results/command-delivery-2026-12-14/INSTALL.md) on the same
+machine, it took 0.800 ms. Both simulations used the same imposed
+schedule. A deployable controller would have to handle that overrun.
 
 I expected processing the observation alone to reproduce four
 trajectories. It reproduced three. In the fourth, the controller
@@ -328,7 +333,7 @@ That moved its reference by 0.228 mm even though both runs finished.
 The difference was visible in the actions before it was visible in
 the simulated motion.
 
-The [158 trials](docs/experiments/results/command-delivery-2026-12-14/README.md) include imposed
+The [158 original trials](docs/experiments/results/command-delivery-2026-12-14/README.md) include imposed
 timing tests and separate measurements of host computation. No method
 met the full timing and task requirements. I kept fresh confirmation
 closed. The next test needs end-to-end timing on the intended runtime.
@@ -1087,7 +1092,7 @@ as new confirmation.
 ## What would justify the next experiment
 
 For the G1, the [remaining time](docs/experiments/results/command-delivery-2026-12-14/README.md#same-torques-different-next-action)
-after one late job was enough for a contact update on one invocation.
+after one late job covered the filter update once and fell short on a repeat.
 I would measure the full path from sensing to actuator handoff on the
 target runtime before deciding whether to spend that interval on a
 command, a state update or neither.

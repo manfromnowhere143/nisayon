@@ -11,7 +11,9 @@ One issued action can depend on an observation from a release whose
 own command never reached the plant. At 175, updating the filter alone
 reproduced the completed trajectory. At 378 that shortcut missed a
 touchdown reference change. A separate check recovered the distinction
-but exceeded the available interval twice at 175. The inputs are now
+but exceeded the available interval twice at 175. The [installed repeat](experiments/results/command-delivery-2026-12-14/INSTALL.md)
+also exceeded that interval on the filter alone, with unchanged simulated
+consequences under imposed timing. The inputs are now
 exposed. Do not use them as terminal evidence.
 
 Next measure the full path on the intended runtime, including dispatch,

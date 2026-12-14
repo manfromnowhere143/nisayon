@@ -15,6 +15,9 @@ prediction at 378. In `landing` check the two different confirmation
 ticks and the two measured overruns at 175. The [review route](../examples/qualification/command_delivery/README.md)
 uses the base wheel and example reader files. [Archived job times](experiments/results/command-delivery-2026-12-14/README.md)
 and native simulator measurements remain trusted inputs.
+The [installed check](experiments/results/command-delivery-2026-12-14/INSTALL.md#compare-all-sixteen-histories)
+compares 16 further executions. Expect one change in whether the
+measured update fit its budget.
 
 ## Review a contact change and the next operation
 
