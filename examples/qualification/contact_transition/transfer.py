@@ -65,3 +65,33 @@ def transfer(development, fresh):
             )
         verdicts[key] = candidates
     return verdicts
+
+
+def compare_margins(development, challenge):
+    from nisayon.engine.contact_reference import dispatch_with_margin
+
+    from .service_review import independent
+
+    result = {}
+    for key, design in development["designs"].items():
+        result[key] = {}
+        for name in ("fixture", "shared_bias_cancelled"):
+            target = challenge["designs"][key]["actions_um"]
+            case = design["cases"][name]
+            error, domain = case["error_um"], case["domain_um"]
+            actions = design["actions_um"]
+            robust = dispatch_with_margin(actions, domain, error_um=error)
+            margin = robust["margin_half_um"]
+            for d in (margin, margin + 1):
+                shrunk = {k: [2 * a + d, 2 * b - d] for k, (a, b) in actions.items() if b - a >= d}
+                same(
+                    independent(shrunk, [2 * v for v in domain], 2 * error),
+                    d == margin,
+                    "wrong margin",
+                )
+            result[key][name] = {
+                "original": check_policy(target, domain, case["policy"], error),
+                "reserved": check_policy(target, domain, robust["policy"], error),
+                "dispatch": robust,
+            }
+    return result

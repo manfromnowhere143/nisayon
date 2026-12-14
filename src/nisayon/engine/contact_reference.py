@@ -105,3 +105,43 @@ def radius(actions, domain):
         "limit": dispatch(actions, domain, error_um=Fraction(a, 2)),
         "above": dispatch(actions, domain, error_um=Fraction(b, 2)),
     }
+
+
+def dispatch_with_margin(actions, domain, *, error_um):
+    """Maximize common inward movement of command limits at a fixed reading error.
+
+    Doubling the original micrometre grid makes half-unit bounds integral.
+    The returned policy consumes readings in the original units. A margin
+    only protects interval motion, never a loss of a required trajectory.
+    """
+    base = dispatch(actions, domain, error_um=error_um)
+    if not base["covered"]:
+        return {"policy": base, "margin_half_um": None}
+    require(
+        all(abs(v) <= 500_000_000 for pair in [domain, *actions.values()] for v in pair),
+        "margin calculation needs room to double the domain",
+    )
+
+    def policy(shrink):
+        reduced = {
+            key: (2 * a + shrink, 2 * b - shrink)
+            for key, (a, b) in actions.items()
+            if b - a >= shrink
+        }
+        return dispatch(
+            reduced, [2 * x for x in domain], error_um=None if error_um is None else 2 * error_um
+        )
+
+    low, high = 0, 1 + max(b - a for a, b in actions.values())
+    while high > low + 1:
+        middle = (high + low) // 2
+        if policy(middle)["covered"]:
+            low = middle
+        else:
+            high = middle
+    best = policy(low)
+    if error_um is not None:
+        best["from_half_um"] //= 2
+        for branch in best["policy"]:
+            branch["through_half_um"] //= 2
+    return {"policy": best, "margin_half_um": low}
