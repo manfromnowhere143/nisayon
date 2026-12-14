@@ -138,15 +138,17 @@ def _separate(left, right, labels):
     return choice["total_cost"]
 
 
-def compare(trials):
+def compare(trials, *, intact=True):
     baseline = trials[0]["application"]["control"]
     pairs = []
     common = set(range(1, N - 1))
-    for i in range(1, len(trials), 2):
+    for i in range(int(intact), len(trials), 2):
         a, b = trials[i : i + 2]
         x, y = a["application"], b["application"]
         same(x["moments"], y["moments"], "different aggregate")
-        require(x["control"] == y["control"] == baseline, "different held command")
+        same(x["control"], y["control"], "different held command")
+        if intact:
+            same(x["control"], baseline, "different control from intact trial")
         left, right = tuple(x["lost"]), tuple(y["lost"])
         outcomes = (a["task"]["outcome"], b["task"]["outcome"])
         table = {left: outcomes[0], right: outcomes[1]}

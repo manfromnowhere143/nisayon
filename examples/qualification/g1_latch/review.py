@@ -16,10 +16,15 @@ from nisayon.engine.io import canonical_bytes, decode_json, digest
 from nisayon.qualification.bundle import MAX_FILE_BYTES, MAX_PAYLOAD_BYTES, _read_bundle
 from nisayon.qualification.models import fields
 
-from . import audit, plan
+from . import audit, challenge, plan
 
 FOLDER = Path(__file__).resolve().parents[3] / "docs/experiments/results/g1-latch-2026-12-14"
-PINS = {}
+PINS = {
+    "recovery": "d3f56b2668ccb1b06b26b7673476b30fae48eab5fb696397d7b916fd4130689d",
+    "retry": "5ab82a2924b268886f281b239b2e1dccd6fb4380d7d185b0508e6bc78871af21",
+    "neighbors": "9304d137cb1b51ba3db7e6b3f1956995ee5d85e4bb2f6250f43afec070a216f7",
+}
+CHALLENGE = "c6d3c7b6908c2bfc971601e5191032e82497a756cdfc5c2f563fc5242bcb0375"
 SOURCES = {
     "assignment": "3c7b69894bc606723be9aa3fea59d3746ac4365dccdc9205c7a7dd0bf7487106",
     "driver": "c59814b8e67e9d53037ae00145ec6c209d6d0705f3f3dcbad5dedb4099a42d2f",
@@ -60,8 +65,13 @@ def derive(payload):
         return decode_json(raw)
 
     spec = take("plan")
-    check_sources(spec["bindings"], **SOURCES)
-    expected, frame = plan.manifest(spec["case"], spec["bindings"], spec["run_id"])
+    neighbors = spec["case"] == "neighbors"
+    if neighbors:
+        check_sources(spec["bindings"], **SOURCES, challenge=CHALLENGE)
+        expected, frame = challenge.manifest(spec["bindings"], spec["run_id"])
+    else:
+        check_sources(spec["bindings"], **SOURCES)
+        expected, frame = plan.manifest(spec["case"], spec["bindings"], spec["run_id"])
     same(spec, expected, "changed enrollment")
     parent = parent_record(spec)
     trials = []
@@ -77,7 +87,7 @@ def derive(payload):
         "plan": spec,
         "elapsed_ns": elapsed,
         "trials": trials,
-        **audit.compare(trials),
+        **audit.compare(trials, intact=not neighbors),
         "confirmation": "not_opened",
     }
 
@@ -94,6 +104,7 @@ def read(path, expected):
 
 def summary(report):
     trials, pairs = report["trials"], report["pairs"]
+    slots = report["plan"]["assignments"]
     return {
         "case": report["plan"]["case"],
         "tasks": dict(Counter(t["task"]["outcome"] for t in trials)),
@@ -101,11 +112,41 @@ def summary(report):
         "equal_moment_pairs": len(pairs),
         "different_next_states": sum(not p["same_next_state"] for p in pairs),
         "different_outcomes": [
-            [p["losses"], p["outcomes"]] for p in pairs if len(set(p["outcomes"])) > 1
+            [slots[p["indices"][0]]["interval"], p["losses"], p["outcomes"]]
+            for p in pairs
+            if len(set(p["outcomes"])) > 1
         ],
-        "single_step_for_all_masks": report["single_step_for_all_masks"],
+        "separating_steps_across_these_pairs": report["single_step_for_all_masks"],
         "confirmation": report["confirmation"],
     }
+
+
+def repeat_differences(original, installed):
+    """Compare physical records separately from host scheduling and acquisition cost."""
+    keys = ("application", "task", "hashes", "state_after_interval", "end", "skips")
+    changes = {}
+    timing = {}
+
+    def retry_fields(trial, clock):
+        return [
+            {k: v for k, v in row.items() if k.endswith("_ns") == clock} for row in trial["retries"]
+        ]
+
+    for j, i in enumerate(challenge.SELECTED):
+        same(
+            original["plan"]["assignments"][i],
+            installed["plan"]["assignments"][j],
+            "different repeat",
+        )
+        x, y = original["trials"][i], installed["trials"][j]
+        changed = [key for key in keys if canonical_bytes(x[key]) != canonical_bytes(y[key])]
+        if canonical_bytes(retry_fields(x, False)) != canonical_bytes(retry_fields(y, False)):
+            changed.append("retry_decisions")
+        if changed:
+            changes[str(i)] = changed
+        if retry_fields(x, True) != retry_fields(y, True):
+            timing[str(i)] = [retry_fields(x, True), retry_fields(y, True)]
+    return {"physical_or_decision": changes, "retry_clocks_ns": timing}
 
 
 def main():
@@ -127,11 +168,11 @@ def main():
             if args.archive:
                 records = [read(args.archive, args.sha256)]
             else:
-                records = [
-                    read(FOLDER / (case + ".nisayon.zip"), PINS[case]) for case in plan.CASES
-                ]
-                same([r["plan"]["case"] for r in records], list(plan.CASES), "different cases")
+                records = [read(FOLDER / (case + ".nisayon.zip"), PINS[case]) for case in PINS]
+                same([r["plan"]["case"] for r in records], list(PINS), "different cases")
             result = records if args.full else [summary(r) for r in records]
+            if not args.archive and not args.full:
+                result[-1]["repeat_differences"] = repeat_differences(records[1], records[2])
         print(json.dumps(result, allow_nan=False, indent=2))
     except (
         ValueError,
