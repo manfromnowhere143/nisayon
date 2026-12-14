@@ -36,28 +36,32 @@ def design(bindings, run_id):
     }, frame
 
 
-def _control():
+def _pinned_trial(name, index):
     from .review import FOLDER, PINS
 
-    _, payload, sha = _read_bundle(FOLDER / "workload.nisayon.zip", schema=SCHEMA)
-    same(sha, PINS["workload"], "wrong workload checkpoint")
-    with gzip.GzipFile(fileobj=io.BytesIO(payload["evidence/03.result.json.gz"])) as stream:
+    _, payload, sha = _read_bundle(FOLDER / f"{name}.nisayon.zip", schema=SCHEMA)
+    same(sha, PINS[name], "wrong parent checkpoint")
+    with gzip.GzipFile(
+        fileobj=io.BytesIO(payload[f"evidence/{index:02}.result.json.gz"])
+    ) as stream:
         raw = stream.read(MAX_FILE_BYTES + 1)
     require(len(raw) <= MAX_FILE_BYTES, "oversize workload")
     return decode_json(raw)
 
 
 def _profile(spans, events, begin, end):
+    require(isinstance(spans, list), "missing policy intervals")
     active = [event for event in events if event["state"] != "busy"]
     wall_before, cpu_before = begin, 0
     samples = []
     for interval, event in zip(spans, active, strict=True):
+        require(isinstance(interval, list) and len(interval) == 5, "invalid policy interval")
         k, start, left, right, stop = interval
         same(k, event["tick"], "wrong policy interval")
         integer(start, wall_before, end)
         integer(stop, start + 1, min(start + event["policy_ns"], end))
         integer(left, cpu_before, 2**63 - 1)
-        integer(right, left, 2**63 - 1)
+        integer(right, left, left + stop - start)
         samples.append({"release": k, "wall_ns": stop - start, "thread_ns": right - left})
         wall_before, cpu_before = stop, right
     same(samples[-1]["release"], FIRST, "missing last job")
@@ -128,6 +132,7 @@ def _window(request, result, frame):
     base = integer(rows[1]["serial"]["header"]["start"], begin, end)
     hold = frame[2][FIRST][1]
     release = integer(rows[1]["serial"]["submitted"], base + hold, end)
+    before = _pinned_trial("stall", 2)["rows"][FIRST - 1]["ingress"]["velocity"]
     timing = []
     last_seen = local_seen = begin + result["setup_ns"]
     for k, row in enumerate(rows, FIRST - 1):
@@ -138,7 +143,7 @@ def _window(request, result, frame):
         ready = integer(row["ready"], stamp, end)
         event = events[k]
         last = events[min(k, FIRST) - 1]["torque"]
-        velocity = event["velocity"] if k >= FIRST else single["header"]["velocity"]
+        velocity = event["velocity"] if k >= FIRST else before
         require(len(velocity) == 29 and all(type(v) is float for v in velocity), "invalid velocity")
         header = {
             "tick": k,
@@ -177,7 +182,8 @@ def _window(request, result, frame):
             end,
         )
         if active:
-            _, start, _, _, stop = result["spans"][k - FIRST - 1]
+            # Only the last two active policy calls belong to this window.
+            _, start, _, _, stop = result["spans"][k - (FIRST + 1)]
             require(local_seen <= start < stop <= single["submitted"], "wrong policy order")
         if k < FIRST:
             require(last_seen <= base, "missing healthy exchange")
@@ -216,14 +222,16 @@ def verify(request, result, frame):
     setup = integer(result["setup_ns"], 1, end - begin)
     trial = result["trial"]
     report = schedule_review.verify(request, trial, frame)
-    old = _control()
+    old = _pinned_trial("workload", 3)
     check_prefix(old, trial, FIRST + 2)
     same(old["events"][-1]["torque"], trial["events"][-1]["torque"], "last output changed")
     same(old["trace"]["hashes"], trial["trace"]["hashes"], "different integrated history")
     require(setup + report["cost"]["total_ns"] <= end - begin, "impossible elapsed cost")
+    profile = _profile(result["spans"], trial["events"], begin + setup, end)
+    require(profile["thread_ns"] <= report["cost"]["cpu_ns"], "inconsistent CPU counters")
     return {
         **report,
         "outage": _window(request, result, frame),
-        "profile": _profile(result["spans"], trial["events"], begin + setup, end),
+        "profile": profile,
         "process": {"wall_ns": end - begin, "setup_ns": setup, "peers": result["peers"]},
     }
