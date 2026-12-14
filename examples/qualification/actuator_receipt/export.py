@@ -17,6 +17,11 @@ from .review import derive, read
 
 
 def export(folder, path):
+    return export_checked(folder, path, schema=SCHEMA, derive=derive, read=read)
+
+
+def export_checked(folder, path, *, schema, derive, read):
+    """Share bounded transport while each study supplies its own interpretation."""
     started = monotonic_ns()
     payload = {}
     for file in folder.iterdir():
@@ -32,7 +37,7 @@ def export(folder, path):
     report = derive(payload)
     payload["assessment.json"] = canonical_bytes(report)
     index = {
-        "schema": SCHEMA,
+        "schema": schema,
         "plan_sha256": digest(report["plan"]),
         "files": {k: {"sha256": _sha(v), "bytes": len(v)} for k, v in payload.items()},
     }
