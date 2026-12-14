@@ -280,3 +280,56 @@ def test_balance_refuses_a_shared_missing_term():
     for change in (dict(external_max=0.01), dict(mass_row=[1.0] * 41), dict(bias=float("nan"))):
         with pytest.raises(ValueError):
             balance.reconstruct(dict(record, **change))
+
+
+def test_schedule_respects_the_same_channel_and_joint_clock(development):
+    spec, rows = development
+    row = rows["ambiguous"]
+    exact = extract.assess(spec, row)
+    assert exact["same_clock"]["additional_sample_ns"] == [plan.ORIGIN + 5_000_000]
+    edge = dict(spec, clock=extract.markers(1_000_000))
+    same_clock = extract.assess(edge, row)["same_clock"]
+    assert same_clock["additional_sample_ns"] == [plan.ORIGIN + 7_000_000]
+    assert compare.schedule(spec, row, 1_000_000)["all_single_sample_solutions_ns"] == [
+        plan.ORIGIN + 7_000_000,
+        plan.ORIGIN + 13_000_000,
+    ]
+    wide = dict(spec, clock=extract.markers(1_000_001))
+    answer = extract.assess(wide, row)
+    record = answer["same_clock"]
+    assert record["status"] == "indistinguishable" and answer["additional_exact_slots"] == [2]
+    assert record["additional_sample_ns"] is None
+    # Re-submit the collision using ordinary input magnitudes, with no missing samples.
+    bits = record["common_loss_readings"]
+    assert bits == [True, False, False, True, True, True, False, False]
+    for sample, loss in zip(row["samples"], bits, strict=True):
+        sample["effort_uNm"] = 0 if loss else spec["reference_uNm"]
+    after = extract.assess(wide, row)
+    assert histories(after) == set(plan.PATTERNS.values()) and after["reasons"] == [
+        "opposed_outcomes"
+    ]
+    compare.matches(after, compare.conventional(wide, row, compare.arrangements(1_000_001, 100000)))
+
+
+def test_inversion_is_spent_once_across_existing_and_proposed_readings(development):
+    spec, rows = development
+    noisy = dict(spec, max_inversions=1)
+    # Three differing bits tolerate one inversion. Seeing one already
+    # leaves a need for two, even if one world used the error allowance.
+    proposal = extract.assess(noisy, rows["ambiguous"])["same_clock"]
+    assert proposal["additional_sample_ns"] == list(extract.TIMES[1:4])
+    row = rows["fall"]
+    assert extract.assess(noisy, row)["same_clock"]["additional_sample_ns"] == list(
+        extract.TIMES[2:4]
+    )
+    for x in (True, False):
+        for y in (True, False):
+            completed = deepcopy(row)
+            for i, v in [(2, x), (3, y)]:
+                completed["samples"][i]["effort_uNm"] = 0 if v else spec["reference_uNm"]
+            assert extract.assess(noisy, completed)["outcome"] in ("supported", "rejected")
+    row["samples"][0]["effort_uNm"] = spec["reference_uNm"]
+    # Both histories lose slot 1. The known inversion guarantees the
+    # later observed slot 2 was correct, so no further reading is needed.
+    confident = extract.assess(noisy, row)
+    assert confident["outcome"] == "rejected" and confident["same_clock"] is None

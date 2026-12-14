@@ -203,6 +203,36 @@ def supplementary(spec, rows, controls):
     return result
 
 
+def schedule(spec, row, width):
+    """Check the proposed extra measurement against every possible complete record."""
+    contract = dict(spec, clock=extract.markers(width))
+    coarse = extract.select(row)
+    report = extract.assess(contract, coarse)
+    same(report["reasons"], ["opposed_outcomes"], "expected two opposed labels")
+    worlds = arrangements(width, 100000)
+
+    def signatures(lost):
+        return {tuple(k in lost for k in slots) for slots in worlds}
+
+    a, b = [signatures(lost) for lost in report["witness"].values()]
+    decision = report["same_clock"]
+    if a & b:
+        word = tuple(decision["common_loss_readings"])
+        require(word in a & b, "invalid clock collision")
+        collision = deepcopy(coarse)
+        collision["origin"] = "synthetic"
+        for sample, loss in zip(collision["samples"], word, strict=True):
+            sample["effort_uNm"] = 0 if loss else spec["reference_uNm"]
+        proof = extract.assess(contract, collision)
+        same(proof["witness"], report["witness"], "the complete record must still be ambiguous")
+        return {"recommendation": decision, "clocks": proof["alignments"]}
+    alternatives = [
+        t for i, t in enumerate(extract.TIMES) if {v[i] for v in a}.isdisjoint(v[i] for v in b)
+    ]
+    same(decision["additional_sample_ns"], [min(alternatives)], "minimum extra sample")
+    return {"recommendation": decision, "all_single_sample_solutions_ns": alternatives}
+
+
 def compare():
     start = perf_counter_ns()
     spec, rows = extract.source()
@@ -242,6 +272,12 @@ def compare():
         "supplement": balance.PIN,
         "truth": [r["outcome"] for r in spec["labels"]["rows"]],
         "frames": frames,
+        "same_clock": {
+            str(i): {
+                str(w): schedule(spec, rows[i], w) for w in (0, 999999, 1000000, 1000001, 2000000)
+            }
+            for i in (15, 17)
+        },
         "marginal_2ms": marginal_control(spec, rows),
         "additional_controls": supplementary(spec, rows, controls),
         "elapsed_ns": {

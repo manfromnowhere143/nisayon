@@ -86,15 +86,56 @@ def alignments(
     return tuple(result)
 
 
-def _additional(positive, negative):
+def _additional(positive, negative, positions=range(MAX_SLOTS)):
     # Projecting onto a proposed set of trusted, slot-resolved measurements
     # is sufficient exactly when the two decision images are disjoint.
-    for count in range(1, MAX_SLOTS + 1):
-        for option in combinations(range(MAX_SLOTS), count):
+    for count in range(1, len(positions) + 1):
+        for option in combinations(positions, count):
             mask = sum(1 << k for k in option)
             if {x & mask for x in positive}.isdisjoint(y & mask for y in negative):
                 return list(option)
     raise ValueError("one history has opposed outcomes")
+
+
+def _same_clock(samples, sample_ns, clocks, positive, max_inversions):
+    """Minimum fixed subset of the existing gaps, with the original error budget.
+
+    Build complete received words for both labels. Keep the same alignment
+    for the known bits and every completion. Two different explanations may
+    use different clocks. Overlap gives a record no subset can distinguish.
+    """
+    gaps = tuple(i for i, v in enumerate(samples) if v is None)
+    known = sum(1 << i for i, v in enumerate(samples) if v is not None)
+    observed = sum(1 << i for i, v in enumerate(samples) if v)
+    words = {True: set(), False: set()}
+    for cell in clocks:
+        for mask in cell["masks"]:
+            predicted = sum(((mask >> k) & 1) << i for i, k in enumerate(cell["slots"]))
+            words[mask in positive].add(predicted)
+
+    def received(predictions):
+        # At most 1024 possible received words, even with unrestricted endpoints.
+        return {
+            word
+            for word in range(1 << len(samples))
+            if word & known == observed
+            and any((word ^ truth).bit_count() <= max_inversions for truth in predictions)
+        }
+
+    a, b = received(words[True]), received(words[False])
+    if overlap := a & b:
+        example = min(overlap)
+        return {
+            "status": "indistinguishable",
+            "additional_sample_ns": None,
+            "common_loss_readings": [bool(example >> i & 1) for i in range(len(samples))],
+        }
+    choice = _additional(a, b, gaps)
+    return {
+        "status": "separable",
+        "additional_sample_ns": [sample_ns[i] for i in choice],
+        "common_loss_readings": None,
+    }
 
 
 def review_drive(
@@ -181,6 +222,7 @@ def review_drive(
             "alignments": [],
             "witness": None,
             "additional_exact_slots": None,
+            "same_clock": None,
             "compatible": [],
         }
     positive = [h for h, label in candidates.items() if label == "supported"]
@@ -192,12 +234,15 @@ def review_drive(
         reasons.append("unresolved_labels")
     witness = None
     extra = None
+    same_clock = None
     if positive and negative:
         reasons.append("opposed_outcomes")
         witness = {"supported": list(positive[0]), "rejected": list(negative[0])}
         if len(reasons) == 1:
+            good = {sum(1 << k for k in h) for h in positive}
+            same_clock = _same_clock(samples, sample_ns, clocks, good, max_inversions)
             extra = _additional(
-                [sum(1 << k for k in h) for h in positive],
+                good,
                 [sum(1 << k for k in h) for h in negative],
             )
     return {
@@ -205,6 +250,7 @@ def review_drive(
         "reasons": reasons,
         "witness": witness,
         "additional_exact_slots": extra,
+        "same_clock": same_clock,
         "compatible": [
             {"lost": list(h), "outcome": label} for h, label in sorted(candidates.items())
         ],

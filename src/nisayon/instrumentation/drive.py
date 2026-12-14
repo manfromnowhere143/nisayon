@@ -201,6 +201,7 @@ def assess(contract: bytes, capture: bytes, *, contract_sha256: str, capture_sha
             "alignments": None,
             "witness": None,
             "additional_exact_slots": None,
+            "same_clock": None,
         }
 
     require(
