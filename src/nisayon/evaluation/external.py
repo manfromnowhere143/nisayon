@@ -31,6 +31,7 @@ from .schema import Malformed, load_json, mapping, sequence
 INVENTORY_SCHEMA = "nisayon.external-record.inventory.v1"
 ASSESSMENT_SCHEMA = "nisayon.external-record.assessment.v1"
 NATIVE_RULE = "first-case-obligation-v0.2"
+_STATE_LINKS = "nisayon.native.state_links.v1"
 STATUSES = (
     "measurable",
     "measurable_with_evaluator_predicate",
@@ -528,7 +529,22 @@ def assess_inventory(inventory: dict) -> dict:
             )
         )
     # Internal consistency of retained values.
-    if consistency and all(c.get("status") == "consistent" for c in consistency):
+    consistent = bool(consistency) and all(c.get("status") == "consistent" for c in consistency)
+    # The old native inventory retained counts but no evidence of comparing
+    # the state links. Its fields alone cannot reconstruct those comparisons.
+    if (
+        consistent
+        and coverage is not None
+        and not any(c.get("id") == _STATE_LINKS for c in consistency)
+    ):
+        consistent = False
+        findings.append(
+            {
+                "code": "state_links_unchecked",
+                "detail": "rescan the native record to check paired resets and state continuity",
+            }
+        )
+    if consistent:
         table.append(
             row(
                 "raw_trace_consistency",
@@ -672,7 +688,12 @@ def native_inventory(document: dict, *, path: str | None = None) -> dict:
         {
             "check": "declared membership and required fields across all recorded steps",
             "status": "consistent",
-        }
+        },
+        {
+            "id": _STATE_LINKS,
+            "check": "paired initial states and state continuity through every recorded step",
+            "status": "consistent",
+        },
     ]
     return {
         "schema": INVENTORY_SCHEMA,

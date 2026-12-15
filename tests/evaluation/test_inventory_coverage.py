@@ -322,6 +322,22 @@ def test_old_inventory_requires_a_new_scan(inventory):
     assert "state_links_unchecked" in render_assessment(result)
 
 
+def test_serialized_state_check_is_identified_by_contract_not_display_text(
+    inventory, tmp_path, capsys
+):
+    check = next(
+        c for c in inventory["consistency"] if c.get("id") == "nisayon.native.state_links.v1"
+    )
+    check["check"] = "another description"
+    path = tmp_path / "inventory.json"
+    for status in ("consistent", "incomplete", "inconsistent"):
+        check["status"] = status
+        path.write_text(json.dumps(inventory))
+        assert main(["external", str(path), "--json"]) == int(status == "inconsistent")
+        result = json.loads(capsys.readouterr().out)
+        assert result["repair_comparison_applicable"] is (status == "consistent")
+
+
 def test_consistent_edit_needs_external_evidence(native, monkeypatch):
     trace = native["runs"][-1]["trace"]
     donor = native["runs"][5]["initial_state_sha256"]

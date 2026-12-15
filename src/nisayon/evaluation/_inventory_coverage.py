@@ -105,6 +105,7 @@ def _check_membership(document: dict, by_id: dict[str, dict], gap: Callable[...,
             gap("condition", path, "repeated condition", invalid=True)
         if fresh:
             seen.add(condition)
+        starts = set()
         for side in sides:
             name = pair.get(f"{side}_run_id")
             if not _named(name) or name not in by_id:
@@ -116,8 +117,19 @@ def _check_membership(document: dict, by_id: dict[str, dict], gap: Callable[...,
                     "condition", path, "run repeated or assigned to another condition", invalid=True
                 )
             used.add(name)
+            initial = run.get("initial_state_sha256")
+            if _pin(initial):
+                starts.add(initial)
             if side == "candidate" and run.get("candidate_sha256") != conf.get("candidate_sha256"):
                 gap("frozen_candidate", path, "candidate identity differs", invalid=True)
+        if len(starts) > 1:
+            gap(
+                "initial_state",
+                path,
+                f"paired initial states differ for {condition!r} "
+                f"({pair['reference_run_id']!r}, {pair['candidate_run_id']!r})",
+                invalid=True,
+            )
     if seen != set(conditions):
         gap("condition", "confirmation.condition_ids", "pairs do not cover the declared panel")
 
@@ -184,7 +196,9 @@ def inspect_native(document: dict) -> dict:
                 "measurement not observed",
                 invalid=run.get("measurement_status") == "invalid",
             )
-        if not _named(run.get("reset_id")) or not _pin(run.get("initial_state_sha256")):
+        initial = run.get("initial_state_sha256")
+        previous = initial if _pin(initial) else None
+        if not _named(run.get("reset_id")) or previous is None:
             gap("initial_state", path, "missing reset state")
         if not isinstance(run.get("policy_state_reset"), dict) or not _named(
             run["policy_state_reset"].get("status")
@@ -234,7 +248,23 @@ def inspect_native(document: dict) -> dict:
                 missing("observation", "observation_sha256")
             if not _pin(row.get("policy_state_sha256")):
                 missing("policy_state", "policy_state_sha256")
-            if not _pin(row.get("state_after_sha256")):
+            # Only two valid digests can contradict each other. A gap breaks
+            # one link, then the next recorded output starts a new comparison.
+            before = row.get("state_before_sha256")
+            if not _pin(before):
+                missing("state", "state_before_sha256")
+            elif previous is not None and before != previous:
+                gap(
+                    "state",
+                    f"{path}.trace[{j}].state_before_sha256",
+                    "differs from previous state_after_sha256"
+                    if j
+                    else "differs from initial_state_sha256",
+                    invalid=True,
+                )
+            after = row.get("state_after_sha256")
+            previous = after if _pin(after) else None
+            if previous is None:
                 missing("state", "state_after_sha256")
             for clock in ("action_sim_time_s", "next_sim_time_s"):
                 if not _number(row.get(clock)):
