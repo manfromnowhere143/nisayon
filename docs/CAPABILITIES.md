@@ -1,6 +1,6 @@
 # What you can use
 
-**Current source, 15 December 2026 · 0.3.0rc8.** The [workstream map](STATE_OF_NISAYON.md)
+**Current source, 15 December 2026 · 0.3.0rc9.** The [workstream map](STATE_OF_NISAYON.md)
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 

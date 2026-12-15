@@ -12,7 +12,7 @@ executes bounded experiments, tests a frozen correction on fresh conditions and
 retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
-**[Python SDK and CLI](docs/QUICKSTART.md) · 0.3.0rc8 from source · 15 December 2026**
+**[Python SDK and CLI](docs/QUICKSTART.md) · 0.3.0rc9 from source · 15 December 2026**
 
 With Python 3.12 and uv, run `uv run --frozen nisayon discover confirmation`
 in this checkout. The [developer preview](docs/reviews/sdk-discovery-2026-12-14/README.md)
@@ -1589,8 +1589,16 @@ records give the position before compensation. A [matched tracker observation](d
 after compensation could show that the robot missed its tolerance, or
 identify what still has to be measured. Record the actual revision, frame,
 error bound, reset, recovery and next placement through the required hold.
-A single match can expose a defect. Confirmation and an independent
-owner comparison still need their own evidence.
+A single match can expose a defect. For a continuous hold, [even
+a perfect additional reading can leave two answers](docs/reviews/paired-states-2026-12-15/HOLD.md).
+Record the decision before seeing the reading. Confirmation and an
+independent owner comparison still need their own evidence.
+
+The [N117 check](docs/reviews/paired-states-2026-12-15/README.md) found
+that two complete simulated traces could have incompatible starts.
+The new screen caught all ten damaged controls and kept both intact
+examples. A coordinated edit still required the original trace to detect.
+The full evaluator's decisions were unchanged.
 
 For the G1, the [remaining time](docs/experiments/results/command-delivery-2026-12-14/README.md#same-torques-different-next-action)
 after one late job covered the filter update once and fell short on a repeat.

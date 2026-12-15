@@ -1,5 +1,15 @@
 # Engineering progress
 
+## 15 December · did the pair start together?
+
+I [compared the two recorded starts](reviews/paired-states-2026-12-15/README.md)
+and checked the state entering every step of the exposed Lift simulation.
+The rc9 screen caught ten damaged controls that rc8 had allowed through.
+The full evaluator already withheld acceptance on all ten. The [physical
+question](reviews/paired-states-2026-12-15/HOLD.md) still needs a matched
+corrected placement. I derived when a single reading could settle a
+continuous hold under a stated rate bound.
+
 ## 15 December · how much could a better test change?
 
 I [bounded the power of any rule](reviews/paired-limits-2026-12-15/README.md)

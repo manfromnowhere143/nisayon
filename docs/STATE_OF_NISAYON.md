@@ -6,6 +6,13 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+[N117](reviews/paired-states-2026-12-15/README.md) stopped physical
+intake at the missing corrected placement. The [hold calculation](reviews/paired-states-2026-12-15/HOLD.md)
+shows when even a perfect extra sample would leave the decision open.
+For simulated Lift records, source 0.3.0rc9 compares paired resets and
+state continuity during intake. Rebuild earlier inventories from the
+original record. A consistent summary still needs full adjudication.
+
 The [paired comparison](reviews/paired-2026-12-15/README.md) separates
 decisions about the recorded panel from inferences about a future reset.
 A fixed test accepted 84.69% of good simulated changes at 6% disagreement

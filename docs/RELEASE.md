@@ -1,10 +1,19 @@
 # Research source and releases
 
+## Recorded state continuity · 15 December 2026
+
+[Source 0.3.0rc9](reviews/paired-states-2026-12-15/README.md) checks
+the initial states of paired native Lift runs and links each input state
+to reset or the preceding step. Rebuild older native inventories from
+their original documents. A positive screen permits further review only.
+The full evaluator, dependencies, hosted v0.2.0 release and manual CI
+triggers are unchanged.
+
 ## Paired inference research · 15 December 2026
 
 The [N116 comparison](reviews/paired-2026-12-15/README.md) adds
 reproducible research scripts and a [plot check](reviews/progress-2026-12-15/README.md#verify-the-plots).
-The source package remains 0.3.0rc8. The hosted v0.2.0 prerelease, public
+The source for that comparison was 0.3.0rc8. The hosted v0.2.0 prerelease, public
 CLI, confirmation policy and manual CI triggers are unchanged.
 
 ## Fixed-weight development checks · 15 December 2026

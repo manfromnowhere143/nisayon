@@ -1,4 +1,24 @@
-# Next session · N117 · 15 December 2026
+# N117 · Waiting for a matched placement · 15 December 2026
+
+[Physical intake stopped](reviews/paired-states-2026-12-15/README.md)
+at the missing post-compensation tracker record. Resume the [N117 brief](prompts/n117-external-decision.md)
+only with a new permitted record. Keep unseen values closed until
+the owner states the action they would take today, the result that
+would change it, the tolerance and which instants count. Keep the
+unsent [request](reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner)
+and ask for time coverage, independent bounds, actual applied revision,
+reset, recovery and the next placement. For a continuous hold, check
+[what an extra reading could resolve](reviews/paired-states-2026-12-15/HOLD.md).
+Do not assign the illustrative rate to a robot or repeat dataset intake.
+
+Source 0.3.0rc9 now checks paired initial states and every recorded
+state link in Lift intake. Rescan old native inventories. The original
+trace still matters and full adjudication is unchanged. Retain the
+negative results, original 32-pair rule, closed reserve, owner comparison
+and untouched reuse case. No new contact, acquisition, hardware, spending
+or release authorization. The dated launch brief below records the start.
+
+# N117 launch · 15 December 2026
 
 **Start with [the N117 engineering brief](prompts/n117-external-decision.md).**
 Can one new, independently measured observation change a real decision
