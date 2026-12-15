@@ -8,9 +8,12 @@ the evaluator disagrees with a scenario's expectation.
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import json
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 from nisayon import __version__
@@ -23,9 +26,10 @@ from .external import (
     assess_inventory,
     inspect_robolab_hdf5,
     inventory_from_external_record,
+    native_inventory,
     render_assessment,
 )
-from .first_case import read_document, replay_control, write_document
+from .first_case import FIRST_CASE_SCHEMA, read_document, replay_control, write_document
 from .fixtures import SCENARIOS, scenario, synthetic_trace_digests, write_scenario
 from .ledger import evaluation_ledger
 from .package import check_package, render_package
@@ -40,7 +44,7 @@ from .prospective import render_prospective, score_prospective_file
 from .report import render_controls, render_text
 from .reserved import check_reserved, render_reserved
 from .retained import collect_index, render_index
-from .schema import Malformed, load_json
+from .schema import Malformed, load_json, mapping
 from .scoring import render_score, score_file
 from .temporal import assess as assess_temporal
 from .temporal import render as render_temporal
@@ -134,8 +138,8 @@ def parser() -> argparse.ArgumentParser:
     temporal_cmd.add_argument("--out", type=Path, default=None)
     external = sub.add_parser(
         "external",
-        help="assess an external-record inventory or nisayon.external-record.v1 document "
-        "against the obligation",
+        help="screen an inventory, external record or native first-case bundle for measurement "
+        "coverage. This does not decide the change",
     )
     external.add_argument("inventory", type=Path)
     external.add_argument("--json", action="store_true")
@@ -485,11 +489,18 @@ def _execute(args: argparse.Namespace) -> int:
             return 0 if report["fair"] else 1
         case "external":
             try:
-                document = load_json(args.inventory)
-                if isinstance(document, dict) and document.get("schema") == EXTERNAL_RECORD_SCHEMA:
+                from nisayon.engine.io import decode_json
+
+                raw = args.inventory.read_bytes()
+                data = gzip.decompress(raw) if args.inventory.suffix == ".gz" else raw
+                document = mapping(decode_json(data), "document")
+                if document.get("schema") == EXTERNAL_RECORD_SCHEMA:
                     document = inventory_from_external_record(document)
+                elif document.get("schema") == FIRST_CASE_SCHEMA:
+                    document = native_inventory(document, path=str(args.inventory))
+                    document["source"]["sha256"] = hashlib.sha256(raw).hexdigest()
                 assessment = assess_inventory(document)
-            except (FileNotFoundError, Malformed) as error:
+            except (ValueError, OSError, EOFError, zlib.error) as error:
                 print(json.dumps({"error": str(error)}), file=sys.stderr)
                 return 2
             if args.out is not None:
@@ -803,13 +814,13 @@ def _execute(args: argparse.Namespace) -> int:
         case "reserved":
             try:
                 manifest = load_json(args.manifest)
-                ledger = load_json(args.ledger) if args.ledger else None
+                reserved_ledger = load_json(args.ledger) if args.ledger else None
             except (Malformed, OSError) as error:
                 print(json.dumps({"error": str(error)}), file=sys.stderr)
                 return 2
             result = check_reserved(
                 manifest,
-                ledger=ledger,
+                ledger=reserved_ledger,
                 development=args.development,
                 case_dir=args.cases,
                 shared_trees=args.shared_tree,

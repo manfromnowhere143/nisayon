@@ -115,7 +115,8 @@ def test_native_record_stays_positive_under_the_same_table():
     )
     assert all(row["gap_code"] is None for row in assessment["obligations"])
     assert assessment["repair_comparison_applicable"] is True
-    assert assessment["reading"].startswith("a valid native record")
+    assert assessment["native_coverage"] == {"runs": 69, "steps": 3812}
+    assert "structural review only" in assessment["reading"]
 
 
 @pytest.mark.skipif(not (PACKET / "data.hdf5").is_file(), reason="source packet absent")

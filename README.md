@@ -635,6 +635,13 @@ the learned-policy experiments and the next cumulative-learning test.
 
 ## Latest progress
 
+**15 December · a missing final measurement.**
+The old inventory reader called a record ready for comparison even
+when its last task outcome was absent. [0.3.0rc7](docs/reviews/coverage-2026-12-15/README.md)
+checks each recorded step and names the first gap for each affected field.
+A direct scan and Nisayon both caught all 11 constructed faults.
+The full evaluator still needs the original evidence to decide the change.
+
 **15 December · when a passing stage misleads the reviewer.**
 A change can pass investigation and fail confirmation. The
 [0.3.0rc6 source candidate](docs/reviews/decision-2026-12-15/README.md)

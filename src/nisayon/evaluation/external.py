@@ -9,7 +9,7 @@ every obligation of ``first-case-obligation-v0.2`` to what the inventory support
 ``ambiguous`` or ``inapplicable``, each with the gap code the native evaluator would emit
 and the smallest additional measurement that would close the gap. It never synthesizes a
 missing field, never turns a producer declaration into a measurement, and never changes
-the native rule: a native record is assessed by the same table and stays positive.
+the native rule. A complete inventory is a prerequisite for full evaluation.
 
 ``inspect_robolab_hdf5`` builds the inventory for the pinned RoboLab sample when the
 optional ``h5py`` dependency is installed (it is a transitive dependency of the simulation
@@ -20,11 +20,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 
 from . import codes
-from .schema import Malformed, load_json
+from ._inventory_coverage import inspect_native
+from .schema import Malformed, load_json, mapping, sequence
 
 INVENTORY_SCHEMA = "nisayon.external-record.inventory.v1"
 ASSESSMENT_SCHEMA = "nisayon.external-record.assessment.v1"
@@ -62,32 +64,81 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _rows_agree(fields: list[dict]) -> tuple[bool, str]:
-    per_step = [f for f in fields if f.get("hook") in ("pre_step", "post_step") and f.get("shape")]
-    rows = {f["shape"][0] for f in per_step}
-    if not per_step:
-        return False, "no per-step field"
-    if len(rows) != 1:
-        return False, f"per-step fields disagree on the row count: {sorted(rows)}"
-    return True, f"{len(per_step)} per-step fields agree on {rows.pop()} rows"
+_HOOKS = {
+    "artifact_manifest": "per_record",
+    "frozen_candidate": "per_record",
+    "execution_mode": "per_run",
+    "identity_digest": "per_run",
+    "condition": "per_run",
+    "initial_state": "post_reset",
+    "state": "post_step",
+    "task_outcome_measurement": "post_step",
+    "progress_measurement": "post_step",
+    "end_effector": "post_step",
+    "object_geometry": "post_step",
+}
+
+
+def _shape(shape: object, path: str) -> list[int]:
+    dimensions = sequence(shape, path)
+    if not dimensions or any(type(n) is not int or n < 1 for n in dimensions):
+        raise Malformed(path, "expected positive integer dimensions")
+    return dimensions
+
+
+def _check_fields(fields: list, declared_rows: object, rejections: list[dict]) -> dict[str, int]:
+    """Check extents before indexing. Unknown columns carry no role in the decision."""
+    sizes: dict[str, int] = {}
+    for index, item in enumerate(fields):
+        path = f"fields[{index}]"
+        mapping(item, path)
+        role, hook = item.get("role"), item.get("hook")
+        if role is not None and not isinstance(role, str):
+            raise Malformed(path + ".role", "expected a role name")
+        if role not in ROLES and hook not in ("pre_step", "post_step"):
+            continue
+        expected = _HOOKS.get(role, "pre_step") if role in ROLES else hook
+        if hook != expected:
+            raise Malformed(path + ".hook", f"{role} requires {expected}")
+        if hook == "per_record":
+            continue
+        shape = _shape(item.get("shape"), path + ".shape")
+        axis = "step" if hook in ("pre_step", "post_step") else hook
+        if sizes.setdefault(axis, shape[0]) != shape[0]:
+            rejections.append(
+                {"code": "row_count_inconsistent", "detail": f"{path} differs on {axis} extent"}
+            )
+    if declared_rows is not None:
+        if type(declared_rows) is not int or declared_rows < 1:
+            raise Malformed("episode.rows", "expected a positive row count")
+        if "step" in sizes and sizes["step"] != declared_rows:
+            rejections.append(
+                {
+                    "code": "row_count_inconsistent",
+                    "detail": "step count differs from declared rows",
+                }
+            )
+    if fields and "step" not in sizes:
+        rejections.append({"code": "row_count_inconsistent", "detail": "no per-step field"})
+    return sizes
 
 
 def assess_inventory(inventory: dict) -> dict:
     """Map every obligation to what the inventory supports; see the module docstring."""
     if not isinstance(inventory, dict) or inventory.get("schema") != INVENTORY_SCHEMA:
         raise Malformed("inventory.schema", f"expected {INVENTORY_SCHEMA}")
-    episodes = inventory.get("episodes") or []
+    episodes = sequence(inventory.get("episodes", []), "inventory.episodes")
     if not episodes:
         raise Malformed("inventory.episodes", "no episode")
-    declarations = inventory.get("producer_declarations") or {}
-    source = inventory.get("source") or {}
+    declarations = mapping(inventory.get("producer_declarations", {}), "producer_declarations")
+    source = mapping(inventory.get("source", {}), "source")
     rejections: list[dict] = []
     findings: list[dict] = []
     if not source.get("sha256"):
         findings.append(
             {"code": "source_unbound", "detail": "the record's bytes are not bound by a digest"}
         )
-    episode = episodes[0]
+    episode = mapping(episodes[0], "episodes[0]")
     if len(episodes) > 1:
         findings.append(
             {
@@ -96,30 +147,38 @@ def assess_inventory(inventory: dict) -> dict:
                 f"{episode.get('id')!r}, and keeps membership explicit",
             }
         )
-    fields = episode.get("fields") or []
+    fields = sequence(episode.get("fields", []), "episode.fields")
+    declared_rows = episode.get("rows")
+    sizes = _check_fields(fields, declared_rows, rejections)
     roles = {f.get("role") for f in fields}
     by_role = {role: [f for f in fields if f.get("role") == role] for role in roles}
-    agree, detail = _rows_agree(fields)
-    if not agree and fields:
-        rejections.append({"code": "row_count_inconsistent", "detail": detail})
-    declared_rows = episode.get("rows")
-    if agree and declared_rows is not None:
-        observed = next(f["shape"][0] for f in fields if f.get("hook") in ("pre_step", "post_step"))
-        if observed != declared_rows:
+    consistency = sequence(inventory.get("consistency", []), "consistency")
+    for i, check in enumerate(consistency):
+        mapping(check, f"consistency[{i}]")
+        if check.get("status") == "inconsistent":
+            rejections.append({"code": "record_inconsistent", "detail": check.get("detail")})
+        elif check.get("status") != "consistent":
+            findings.append({"code": "coverage_incomplete", "detail": check.get("detail")})
+    initial_rows = by_role.get("initial_state", [])
+    initial_axis = {f["shape"][0] for f in initial_rows}
+    measured = mapping(inventory.get("direct_measurements", {}), "direct_measurements")
+    initial_identical = measured.get("initial_state_rows_identical")
+    coverage = measured.get("native_coverage")
+    if coverage is not None:
+        mapping(coverage, "native_coverage")
+        for key in ("runs", "steps"):
+            if type(coverage.get(key)) is not int or coverage[key] < 1:
+                raise Malformed("native_coverage." + key, "expected a positive count")
+        if (
+            sizes.get("per_run", coverage["runs"]) != coverage["runs"]
+            or coverage["steps"] < sizes.get("step", 0) + coverage["runs"] - 1
+        ):
             rejections.append(
                 {
                     "code": "row_count_inconsistent",
-                    "detail": f"the episode declares {declared_rows} rows; the fields hold {observed}",
+                    "detail": "native coverage counts disagree with field extents",
                 }
             )
-    for check in inventory.get("consistency") or []:
-        if check.get("status") == "inconsistent":
-            rejections.append({"code": "record_inconsistent", "detail": check.get("detail")})
-    initial_rows = [f for f in by_role.get("initial_state", []) if f.get("shape")]
-    initial_axis = {f["shape"][0] for f in initial_rows}
-    initial_identical = inventory.get("direct_measurements", {}).get("initial_state_rows_identical")
-    measured = inventory.get("direct_measurements") or {}
-    consistency = inventory.get("consistency") or []
 
     def row(obligation: str, status: str, evidence: str, gap: str | None, smallest: str) -> dict:
         assert status in STATUSES
@@ -483,10 +542,10 @@ def assess_inventory(inventory: dict) -> dict:
         table.append(
             row(
                 "raw_trace_consistency",
-                "measurable",
-                "checks ran; see rejections",
-                codes.MEASUREMENT_INCONSISTENT,
-                "none",
+                "ambiguous",
+                "the supplied checks are inconsistent or incomplete",
+                codes.MEASUREMENT_INCONSISTENT if rejections else codes.PROCESS_INCOMPLETE,
+                "resolve the recorded failures and missing fields",
             )
         )
     else:
@@ -500,6 +559,17 @@ def assess_inventory(inventory: dict) -> dict:
             )
         )
 
+    # A structural screen only. A declaration, even a complete one, cannot
+    # certify a run, the truth of a measurement or a candidate's performance.
+    complete = all(r["status"] == "measurable" and r["gap_code"] is None for r in table)
+    if (inventory.get("producer") == "nisayon" or complete) and coverage is None:
+        findings.append(
+            {
+                "code": "coverage_missing",
+                "detail": "rebuild from the native record to check every step",
+            }
+        )
+    applicable = not rejections and len(episodes) == 1 and coverage is not None and complete
     counts = {status: sum(1 for r in table if r["status"] == status) for status in STATUSES}
     positive = [r["obligation"] for r in table if r["status"].startswith("measurable")]
     return {
@@ -517,13 +587,14 @@ def assess_inventory(inventory: dict) -> dict:
         "obligations": table,
         "counts": counts,
         "positive_observables": positive,
-        "repair_comparison_applicable": "frozen_candidate" in roles and "condition" in roles,
+        "repair_comparison_applicable": applicable,
+        **({"native_coverage": coverage} if coverage is not None else {}),
         "reading": (
-            "a valid native record: every obligation is measurable"
-            if all(r["status"] == "measurable" for r in table)
-            else "record portability evidence only: usable measurements are listed per obligation; "
-            "an upstream successful episode is not a repair comparison, a backend qualification or "
-            "an independently verified success"
+            "inventory complete for structural review only. Run the full evaluator to decide the change."
+            if applicable
+            else "inventory rejected for inconsistent evidence. No repair decision is available."
+            if rejections
+            else "record portability evidence only, not a repair comparison. Required coverage is unestablished."
         ),
     }
 
@@ -535,6 +606,8 @@ def render_assessment(assessment: dict) -> str:
         f"rows {assessment.get('rows')} · declared success {assessment.get('declared_success')!r}",
         f"Rule: {assessment['native_rule']}",
     ]
+    if coverage := assessment.get("native_coverage"):
+        lines.append(f"Native scan: {coverage['runs']} runs, {coverage['steps']} recorded steps")
     for item in assessment["rejections"]:
         lines.append(f"  rejection {item['code']}: {item['detail']}")
     for item in assessment["findings"]:
@@ -554,60 +627,51 @@ def render_assessment(assessment: dict) -> str:
 
 def native_inventory(document: dict, *, path: str | None = None) -> dict:
     """An inventory of a native ``nisayon.first_case.v1`` document, by the same field roles."""
-    runs = document.get("runs") or []
-    if not runs:
-        raise Malformed("document.runs", "no run")
+    from .first_case import FIRST_CASE_SCHEMA
+
+    if not isinstance(document, dict) or document.get("schema") != FIRST_CASE_SCHEMA:
+        raise Malformed("document.schema", f"expected {FIRST_CASE_SCHEMA}")
+    coverage = inspect_native(document)
+    issues = coverage.pop("issues")
+    missing = {issue["check"] for issue in issues}
+    runs = document["runs"]
     first = runs[0]
-    trace = first.get("trace") or []
-    row0 = trace[0] if trace else {}
+    rows = len(first.get("trace", []))
     fields: list[dict] = []
 
     def field(
         name: str, role: str, hook: str, shape: list | None = None, dtype: str = "json"
     ) -> None:
-        fields.append({"path": name, "role": role, "hook": hook, "shape": shape, "dtype": dtype})
+        if role not in missing and (rows or hook not in ("pre_step", "post_step")):
+            fields.append(
+                {"path": name, "role": role, "hook": hook, "shape": shape, "dtype": dtype}
+            )
 
-    rows = len(trace)
-    if "executed_action" in row0:
-        field(
-            "trace[].executed_action",
-            "action",
-            "pre_step",
-            [rows, len(row0["executed_action"])],
-            "float",
-        )
-    if "observation_sha256" in row0:
-        field("trace[].observation_sha256", "observation", "pre_step", [rows])
-    if isinstance(row0.get("observation_capture"), dict):
-        field("trace[].observation_capture.components", "acquisition_stamps", "pre_step", [rows])
-    if "action_sim_time_s" in row0 and "next_sim_time_s" in row0:
-        field("trace[].action_sim_time_s", "simulation_clock", "pre_step", [rows])
-    if "state_after_sha256" in row0:
-        field("trace[].state_after_sha256", "state", "post_step", [rows])
-    if first.get("initial_state_sha256"):
-        field("run.initial_state_sha256", "initial_state", "post_reset", [1])
-    if "cube_height_m" in row0 and "task_success" in row0:
-        field("trace[].task_success", "task_outcome_measurement", "post_step", [rows])
-        field("trace[].cube_height_m", "progress_measurement", "post_step", [rows])
-    if "policy_state_sha256" in row0:
-        field("trace[].policy_state_sha256", "policy_state", "pre_step", [rows])
-    if first.get("execution_identity_sha256") and first.get("policy_sha256"):
-        field("run.execution_identity_sha256", "identity_digest", "per_run", [len(runs)])
-    if isinstance(document.get("artifact_manifest"), dict | list):
-        field("artifact_manifest", "artifact_manifest", "per_record")
-    if isinstance(document.get("confirmation"), dict) and document["confirmation"].get(
-        "candidate_sha256"
-    ):
-        field("confirmation", "frozen_candidate", "per_record")
-    if first.get("condition_id") is not None and first.get("assignment_role") is not None:
-        field("run.condition_id", "condition", "per_run", [len(runs)])
-    if first.get("execution_mode"):
-        field("run.execution_mode", "execution_mode", "per_run", [len(runs)])
-    consistency = [
+    predicates = document.get("case", {}).get("predicates", {})
+    field(
+        "trace[].executed_action",
+        "action",
+        "pre_step",
+        [rows, predicates.get("action_dimension")],
+        "float",
+    )
+    field("trace[].observation_sha256", "observation", "pre_step", [rows])
+    field("trace[].observation_capture.components", "acquisition_stamps", "pre_step", [rows])
+    field("trace[].action_sim_time_s", "simulation_clock", "pre_step", [rows])
+    field("trace[].state_after_sha256", "state", "post_step", [rows])
+    field("run.initial_state_sha256", "initial_state", "post_reset", [1])
+    field("trace[].task_success", "task_outcome_measurement", "post_step", [rows])
+    field("trace[].cube_height_m", "progress_measurement", "post_step", [rows])
+    field("trace[].policy_state_sha256", "policy_state", "pre_step", [rows])
+    field("run.execution_identity_sha256", "identity_digest", "per_run", [len(runs)])
+    field("artifact_manifest", "artifact_manifest", "per_record")
+    field("confirmation", "frozen_candidate", "per_record")
+    field("run.condition_id", "condition", "per_run", [len(runs)])
+    field("run.execution_mode", "execution_mode", "per_run", [len(runs)])
+    consistency = issues or [
         {
-            "check": "every run's trace has rows",
-            "status": "consistent" if all(r.get("trace") for r in runs) else "inconsistent",
-            "detail": f"{len(runs)} runs",
+            "check": "declared membership and required fields across all recorded steps",
+            "status": "consistent",
         }
     ]
     return {
@@ -620,9 +684,7 @@ def native_inventory(document: dict, *, path: str | None = None) -> dict:
         },
         "producer_declarations": {
             "schema": document.get("schema"),
-            "action_clip": "frozen case predicates declare the executed action bound"
-            if isinstance((document.get("case") or {}).get("predicates"), dict)
-            else None,
+            "action_clip": predicates.get("max_abs_executed_action"),
         },
         "episodes": [
             {
@@ -630,11 +692,11 @@ def native_inventory(document: dict, *, path: str | None = None) -> dict:
                 "rows": rows,
                 "success_declared": None,
                 "fields": fields,
-                "note": f"first of {len(runs)} runs; the native evaluator reads every run",
+                "note": "Extents describe the first run. Listed roles require coverage across recorded runs.",
             }
         ],
         "consistency": consistency,
-        "direct_measurements": {},
+        "direct_measurements": {"native_coverage": coverage},
         "inspection": {
             "tool": "nisayon.evaluation.external.native_inventory",
             "at": datetime.now(UTC).isoformat(),
@@ -918,18 +980,19 @@ def inventory_from_external_record(document: dict) -> dict:
     """
     if not isinstance(document, dict) or document.get("schema") != EXTERNAL_RECORD_SCHEMA:
         raise Malformed("document.schema", f"expected {EXTERNAL_RECORD_SCHEMA}")
-    episodes_in = document.get("episodes") or []
+    episodes_in = sequence(document.get("episodes", []), "document.episodes")
     if not episodes_in:
         raise Malformed("document.episodes", "no episode")
-    data_attributes = document.get("data_attributes") or {}
-    configuration = document.get("producer_configuration") or {}
+    data_attributes = mapping(document.get("data_attributes", {}), "data_attributes")
+    configuration = mapping(document.get("producer_configuration", {}), "producer_configuration")
     declarations: dict = {
         key: data_attributes.get(key)
         for key in ("isaaclab_version", "isaacsim_version", "policy", "recorded_at", "total")
         if key in data_attributes
     }
-    if isinstance(configuration.get("sim_dt"), int | float) and isinstance(
-        configuration.get("decimation"), int
+    if (
+        type(configuration.get("sim_dt")) in (int, float)
+        and type(configuration.get("decimation")) is int
     ):
         declarations["sim_dt_s"] = configuration["sim_dt"]
         declarations["decimation"] = configuration["decimation"]
@@ -937,24 +1000,37 @@ def inventory_from_external_record(document: dict) -> dict:
             configuration["sim_dt"] * configuration["decimation"], 9
         )
     declarations["num_envs"] = configuration.get("num_envs")
-    body = (configuration.get("actions") or {}).get("body") or {}
+    actions = mapping(configuration.get("actions") or {}, "actions")
+    body = mapping(actions.get("body") or {}, "actions.body")
     declarations["action_clip"] = body.get("clip")
-    declarations["action_terms"] = sorted((configuration.get("actions") or {}).keys())
+    declarations["action_terms"] = sorted(actions)
     declarations["reader_missing_obligations"] = document.get("missing_obligations")
     episodes = []
     consistency: list[dict] = []
     measured: dict = {}
     unmapped: list[str] = []
     for episode in episodes_in:
-        attributes = episode.get("attributes") or {}
-        fields_in = episode.get("fields") or {}
-        items = fields_in.items() if isinstance(fields_in, dict) else enumerate(fields_in)
+        mapping(episode, "episode")
+        attributes = mapping(episode.get("attributes", {}), "episode.attributes")
+        fields_in = episode.get("fields", {})
+        items = (
+            fields_in.items()
+            if isinstance(fields_in, dict)
+            else enumerate(sequence(fields_in, "episode.fields"))
+        )
         fields = []
         for key, field in items:
-            mapping = field.get("mapping") or {}
-            role, hook = EXTERNAL_SEMANTICS.get(
-                (mapping.get("semantic"), mapping.get("alignment")), (None, None)
+            mapping(field, f"fields[{key}]")
+            semantics = mapping(field.get("mapping", {}), f"fields[{key}].mapping")
+            semantic, alignment = semantics.get("semantic"), semantics.get("alignment")
+            if any(v is not None and not isinstance(v, str) for v in (semantic, alignment)):
+                raise Malformed(f"fields[{key}].mapping", "expected semantic and alignment names")
+            roles = (
+                EXTERNAL_SEMANTICS.get((semantic, alignment))
+                if isinstance(semantic, str) and isinstance(alignment, str)
+                else None
             )
+            role, hook = roles or (None, None)
             if role is None:
                 unmapped.append(str(field.get("source_dataset") or key))
             fields.append(
@@ -962,14 +1038,16 @@ def inventory_from_external_record(document: dict) -> dict:
                     "path": str(field.get("source_dataset") or key)
                     .removeprefix("/data/")
                     .removeprefix(f"{episode.get('id')}/"),
-                    "shape": list(field.get("shape") or []),
+                    "shape": _shape(field.get("shape"), f"fields[{key}].shape")
+                    if role
+                    else field.get("shape"),
                     "dtype": field.get("dtype"),
                     "compression": field.get("compression"),
                     "role": role,
                     "hook": hook,
-                    "frame": mapping.get("frame"),
-                    "reader_semantic": mapping.get("semantic"),
-                    "reader_alignment": mapping.get("alignment"),
+                    "frame": semantics.get("frame"),
+                    "reader_semantic": semantics.get("semantic"),
+                    "reader_alignment": semantics.get("alignment"),
                     "finite": field.get("finite"),
                 }
             )
@@ -987,33 +1065,38 @@ def inventory_from_external_record(document: dict) -> dict:
                 "check": "num_samples and data.total equal the action rows",
                 "status": "consistent"
                 if rows is not None
+                and type(attributes.get("num_samples")) is int
+                and type(data_attributes.get("total")) is int
                 and attributes.get("num_samples") == rows == data_attributes.get("total")
                 else "inconsistent",
                 "detail": f"num_samples {attributes.get('num_samples')}, "
                 f"total {data_attributes.get('total')}, rows {rows}",
             }
         )
-        finite = [f for f in fields if f.get("finite") is not None]
+        finite = [f["finite"] for f in fields if f["role"] == "action"]
         consistency.append(
             {
                 "check": "actions carry no NaN",
-                "status": "consistent"
-                if all(f["finite"] for f in finite if f["role"] == "action")
-                else "inconsistent",
+                "status": "inconsistent"
+                if any(v is False for v in finite)
+                else "consistent"
+                if finite and all(v is True for v in finite)
+                else "incomplete",
                 "detail": "reader finite flag on the action field",
             }
         )
-        for issue in document.get("mapping_issues") or []:
+        for issue in sequence(document.get("mapping_issues", []), "mapping_issues"):
             consistency.append(
                 {"check": "reader mapping issue", "status": "inconsistent", "detail": str(issue)}
             )
-        initial = episode.get("initial_state") or {}
-        if "rows_identical" in initial:
-            measured["initial_state_rows_identical"] = bool(initial["rows_identical"])
+        initial = mapping(episode.get("initial_state") or {}, "episode.initial_state")
+        if initial.get("rows_identical") is not None:
+            if type(initial["rows_identical"]) is not bool:
+                raise Malformed("initial_state.rows_identical", "expected a boolean")
+            measured["initial_state_rows_identical"] = initial["rows_identical"]
         if initial.get("emission_counts"):
-            measured["initial_state_leading_axis"] = sorted(
-                {int(v) for v in initial["emission_counts"]}
-            )
+            counts = _shape(initial["emission_counts"], "initial_state.emission_counts")
+            measured["initial_state_leading_axis"] = sorted(set(counts))
         action_field = next((f for f in fields if f["role"] == "action"), None)
         if action_field is not None and isinstance(fields_in, dict):
             source = next(
@@ -1026,8 +1109,23 @@ def inventory_from_external_record(document: dict) -> dict:
             )
             if source is not None:
                 values = source.get("values")
-                if isinstance(values, list) and values and isinstance(values[0], list):
-                    width = len(values[0])
+                if values is not None:
+                    shape = action_field["shape"]
+                    if (
+                        len(shape) != 2
+                        or not isinstance(values, list)
+                        or len(values) != shape[0]
+                        or any(
+                            not isinstance(row, list)
+                            or len(row) != shape[1]
+                            or any(type(v) not in (int, float) or not math.isfinite(v) for v in row)
+                            for row in values
+                        )
+                    ):
+                        raise Malformed(
+                            "action.values", "expected a finite matrix matching the action shape"
+                        )
+                    width = shape[1]
                     measured["action_bounds"] = {
                         "min": [round(min(row[i] for row in values), 6) for i in range(width)],
                         "max": [round(max(row[i] for row in values), 6) for i in range(width)],
@@ -1042,7 +1140,7 @@ def inventory_from_external_record(document: dict) -> dict:
         episodes.append(
             {
                 "id": episode.get("id"),
-                "rows": episode.get("action_rows") or attributes.get("num_samples"),
+                "rows": episode.get("action_rows", attributes.get("num_samples")),
                 "success_declared": attributes.get("success"),
                 "fields": fields,
                 "reader_alignment": episode.get("alignment"),
@@ -1051,8 +1149,8 @@ def inventory_from_external_record(document: dict) -> dict:
         )
     declarations["success"] = episodes[0]["success_declared"]
     declarations["num_samples"] = (episodes_in[0].get("attributes") or {}).get("num_samples")
-    source = document.get("source") or {}
-    sources = document.get("mapping_sources") or {}
+    source = mapping(document.get("source", {}), "source")
+    sources = mapping(document.get("mapping_sources", {}), "mapping_sources")
     return {
         "schema": INVENTORY_SCHEMA,
         "producer": "robolab"
