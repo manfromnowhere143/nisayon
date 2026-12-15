@@ -226,7 +226,10 @@
         "receipt-ecrts-age",
         "ricci-xnu-wait",
         "ricci-burst-performance",
-        "ricci-stochastic-overrun"
+        "ricci-stochastic-overrun",
+        "ricci-ba-trace",
+        "ricci-thread-id",
+        "ricci-instruments"
       ],
       "comparative_evidence": [
         "Existing temporal_clocks is explicitly unit-rate; new physical fit leaves its historical semantics unchanged.",
@@ -242,7 +245,8 @@
         "Use measured acquisition intervals inside a fixed plan. Assigning nominal times to the same five readings would have lowered the possible peak from 31 to 30 without evidence.",
         "Separate validation from acknowledgment and availability. Moving the imposed wait past acknowledgment preserved both completions for reservations 226 and 228. Both earlier waits interrupted the task.",
         "At a measured worker return beyond 41 ms, a pending observation could still meet its own 20 ms deadline. The two immediate protected trials stopped. Both protected pending trials reached inspection.",
-        "97 late validations and 69 unstarted releases in 50 measured G1 trials. Validation, feedback, availability, selection and latch are distinct events."
+        "97 late validations and 69 unstarted releases in 50 measured G1 trials. Validation, feedback, availability, selection and latch are distinct events.",
+        "Five startup exchanges per simulation checked clock consistency. All four requests matched across the three schedules through their arrival ticks. No scheduler attribution or drift bound follows."
       ],
       "selected_technique": "Exact set-membership affine fit from independently bounded shared-event markers; no extrapolation outside calibration span.",
       "selection_rationale": "Retains all feasible offset/rate pairs, refuses contradictions and avoids epoch-scale float rounding. It is an offline fallback, not a substitute for supported hardware synchronization.",
@@ -263,7 +267,8 @@
         "docs/reviews/hold-2026-12-15/check.py",
         "experiments/ricci_timing",
         "experiments/ricci_boundary",
-        "experiments/ricci_state"
+        "experiments/ricci_state",
+        "experiments/ricci_deadline"
       ],
       "verification_results": [
         {
@@ -335,6 +340,11 @@
           "status": "bounded_service_study",
           "reference": "experiments/ricci_state/README.md",
           "scope": "97 late validations and 69 unstarted releases in 50 measured G1 trials. Validation, feedback, availability, selection and latch are distinct events."
+        },
+        {
+          "status": "bounded_service_study",
+          "reference": "experiments/ricci_deadline/README.md",
+          "scope": "Five startup exchanges per simulation checked clock consistency. All four requests matched across the three schedules through their arrival ticks. No scheduler attribution or drift bound follows."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2003,7 +2013,9 @@
         "n117-deequ",
         "ricci-wam-async",
         "ricci-deadline-synthesis",
-        "svg-descriptions"
+        "svg-descriptions",
+        "ricci-ros-tracing",
+        "ricci-ros-tracing-impl"
       ],
       "comparative_evidence": [
         "Existing strict JSON, pinned archives and source-bound handlers are implemented.",
@@ -2030,7 +2042,8 @@
         "Recomputed all 39 paced G1 histories and 12 separate diagnostic trajectories from reset. Three fresh noise blocks missed the all-complete criterion.",
         "Recomputed the 44 timed simulations and 16 memory interventions. A missed start before the scheduling window invalidated one information contrast. Kept every attempt.",
         "Recomputed 34,865 measured intervals from reset. The paired comparison keeps early interruptions and scores the assigned schedule separately.",
-        "Both published figures reproduce byte for byte from the pinned report and two recorded job histories. The table retains block order and all eight interruptions."
+        "Both published figures reproduce byte for byte from the pinned report and two recorded job histories. The table retains block order and all eight interruptions.",
+        "Native replay reproduced all 18,714 intervals in 25 simulations. Six additional fixed calendars isolate observed losses after the comparison. The unit for the decision is a paired reset."
       ],
       "selected_technique": "Keep the existing append-only qualification evidence and exact-source reproducers; add physical acquisition/calibration metadata and failure prefixes. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Replacing a proven archive format would add migration risk without fixing measurement validity. Environment identity and raw provenance stay separate. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -2120,7 +2133,8 @@
         "experiments/ricci_boundary",
         "experiments/ricci_state",
         "experiments/ricci_state/figures.py",
-        "experiments/ricci_state/test_records.py"
+        "experiments/ricci_state/test_records.py",
+        "experiments/ricci_deadline"
       ],
       "verification_results": [
         {
@@ -2257,6 +2271,11 @@
           "status": "local_regression_check",
           "reference": "experiments/ricci_state/REPRODUCE.md",
           "scope": "Both published figures reproduce byte for byte from the pinned report and two recorded job histories. The table retains block order and all eight interruptions."
+        },
+        {
+          "status": "bounded_service_study",
+          "reference": "experiments/ricci_deadline/README.md",
+          "scope": "Native replay reproduced all 18,714 intervals in 25 simulations. Six additional fixed calendars isolate observed losses after the comparison. The unit for the decision is a paired reset."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2379,7 +2398,10 @@
         "hold-highs",
         "n117-envelope",
         "ricci-warm-state",
-        "ricci-state-osqp"
+        "ricci-state-osqp",
+        "ricci-highs",
+        "ricci-soplex",
+        "ricci-fraction"
       ],
       "comparative_evidence": [
         "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
@@ -2405,7 +2427,8 @@
         "Use exact extrema for simultaneous hard bounds. A stochastic objective would require a different decision rule. Whole-path linear programs supply a separate check but binary64 erased a possible excess of 1/(2·10^18) over 1.",
         "One validation missed by 2.667 microseconds. Withholding that result and skipping the next update together reproduced the later guard stop. Each intervention alone finished on that seed.",
         "On one sensor draw, carrying both complete late updates reproduced a stop at 330. The other fifteen crosses of the warm vector and remaining worker memory completed.",
-        "Full-service completions under assigned timing for digest, feedback alone, restore, clear and cold were 10, 10, 10, 10, 10 of ten respectively. The optimizer, constraint tolerances and acceptance rule were held fixed."
+        "Full-service completions under assigned timing for digest, feedback alone, restore, clear and cold were 10, 10, 10, 10, 10 of ten respectively. The optimizer, constraint tolerances and acceptance rule were held fixed.",
+        "All nine terminal vetoes exceeded the right ankle roll braking bound. Six distinct sets of rows admitted an offline witness within the original tolerances under rational evaluation of binary inputs. No control action was substituted."
       ],
       "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification. For a fixed planar frame use rational power distances with directly checkable support weights. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
       "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates. The support gives a lower bound an offline reader can verify without invoking the search. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
@@ -2483,7 +2506,8 @@
         "docs/reviews/hold-2026-12-15/check.py",
         "experiments/ricci_timing",
         "experiments/ricci_boundary",
-        "experiments/ricci_state"
+        "experiments/ricci_state",
+        "experiments/ricci_deadline"
       ],
       "verification_results": [
         {
@@ -2605,6 +2629,11 @@
           "status": "bounded_service_study",
           "reference": "experiments/ricci_state/README.md",
           "scope": "Full-service completions under assigned timing for digest, feedback alone, restore, clear and cold were 10, 10, 10, 10, 10 of ten respectively. The optimizer, constraint tolerances and acceptance rule were held fixed."
+        },
+        {
+          "status": "bounded_service_study",
+          "reference": "experiments/ricci_deadline/README.md",
+          "scope": "All nine terminal vetoes exceeded the right ankle roll braking bound. Six distinct sets of rows admitted an offline witness within the original tolerances under rational evaluation of binary inputs. No control action was substituted."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2717,7 +2746,8 @@
         "planar-guard",
         "receipt-ecrts-age",
         "ricci-deadline-synthesis",
-        "ricci-warm-state"
+        "ricci-warm-state",
+        "ricci-archive-sha"
       ],
       "comparative_evidence": [
         "NV-03 retains a fabricated-measurement counterexample inside its trusted-runner boundary.",
@@ -2747,7 +2777,8 @@
         "Recompute the report from separately pinned contract and packet bytes. Keep slot and assignment checks ahead of the peak solver. A matching digest alone cannot prove that a reading occurred.",
         "Checked the ordered observation, receiver admission, delayed command and simulated effort at every interval. All four dispatch comparisons shared a history through the input at 225.",
         "The reader reconstructed queue expiry, advance information, original deadlines and delayed application. The four extreme observed trajectories matched the diagnostic endpoints.",
-        "Verified the feedback against the job, result and validation timestamp. Rebuilt pre-call, candidate and final vector digests from the original input stream and newly integrated motion."
+        "Verified the feedback against the job, result and validation timestamp. Rebuilt pre-call, candidate and final vector digests from the original input stream and newly integrated motion.",
+        "All twelve assigned archive checks covered the same 106 byte sequences and deadlines. The reader independently reconstructs file order and worker availability. Hash agreement does not establish plant truth."
       ],
       "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance. Numerics04: Freeze capture source at entry, verify complete assignments and every retained solution, and publish the captured QP corpus with exact byte checks. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises. The excluded first capture exposed late source hashing. Entry-time copies, exact command reconstruction and independent result readback preserve a checkable record without claiming execution authenticity. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -2841,7 +2872,8 @@
         "docs/reviews/hold-2026-12-15/check.py",
         "experiments/ricci_timing",
         "experiments/ricci_boundary",
-        "experiments/ricci_state"
+        "experiments/ricci_state",
+        "experiments/ricci_deadline"
       ],
       "verification_results": [
         {
@@ -2988,6 +3020,11 @@
           "status": "bounded_service_study",
           "reference": "experiments/ricci_state/README.md",
           "scope": "Verified the feedback against the job, result and validation timestamp. Rebuilt pre-call, candidate and final vector digests from the original input stream and newly integrated motion."
+        },
+        {
+          "status": "bounded_service_study",
+          "reference": "experiments/ricci_deadline/README.md",
+          "scope": "All twelve assigned archive checks covered the same 106 byte sequences and deadlines. The reader independently reconstructs file order and worker availability. Hash agreement does not establish plant truth."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -3138,7 +3175,8 @@
         "ricci-partial-games",
         "ricci-stochastic-overrun",
         "pytest-tmp-path",
-        "python-temp-directory"
+        "python-temp-directory",
+        "ricci-profile"
       ],
       "comparative_evidence": [
         "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
@@ -3172,7 +3210,8 @@
         "Immediate, reserved and one-pending dispatch each finished both clear trials and neither held trial. Protecting the reservations delayed the stop by four intervals.",
         "With bounded service and no lookahead, covering six viable pairs requires six initial messages under immediate dispatch and four with pending input. Checked a matching incompatible set and witness policies.",
         "The worker resolves one checked acknowledgement before accepting another input. Tests cover missing, stale, inconsistent and duplicate feedback and consecutive refusals.",
-        "Separate per-episode lifetimes kept the sampled model peak at 122 MiB versus 330 MiB with retained test directories. The tests also exercise a partial capture that raises an exception."
+        "Separate per-episode lifetimes kept the sampled model peak at 122 MiB versus 330 MiB with retained test directories. The tests also exercise a partial capture that raises an exception.",
+        "The duration rule with thread CPU identified 48 of 48 controlled single or sham probes and abstained on eight mixtures. The old trial 14 shows that the inferred delay can begin too late to cause the rejection."
       ],
       "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -3298,7 +3337,8 @@
         "experiments/ricci_timing",
         "experiments/ricci_boundary",
         "experiments/ricci_state",
-        "experiments/ricci_brain01/tests/test_evidence.py"
+        "experiments/ricci_brain01/tests/test_evidence.py",
+        "experiments/ricci_deadline"
       ],
       "verification_results": [
         {
@@ -3465,6 +3505,11 @@
           "status": "local_regression_check",
           "reference": "experiments/ricci_state/REPRODUCE.md",
           "scope": "Separate per-episode lifetimes kept the sampled model peak at 122 MiB versus 330 MiB with retained test directories. The tests also exercise a partial capture that raises an exception."
+        },
+        {
+          "status": "bounded_service_study",
+          "reference": "experiments/ricci_deadline/README.md",
+          "scope": "The duration rule with thread CPU identified 48 of 48 controlled single or sham probes and abstained on eight mixtures. The old trial 14 shows that the inferred delay can begin too late to cause the rejection."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -3541,7 +3586,10 @@
         "drive-monitor",
         "ricci-xnu-wait",
         "ricci-sleep",
-        "ricci-deadline-synthesis"
+        "ricci-deadline-synthesis",
+        "ricci-ponytail",
+        "ricci-static-slack",
+        "ricci-lithe"
       ],
       "comparative_evidence": [
         "10,000-row, seven-column parser median 0.0922730415 s versus 0.2875505 s with equal outcomes.",
@@ -3560,7 +3608,8 @@
         "At 2 ms marker half width, one affine timebase reduced the set of possible histories compared to independent times. Neither rule decided a task in this frame.",
         "The staged wait lowered median and p99 command-write lag against select and Mach in three new blocks. Only eight of nine tasks finished. No promotion.",
         "The staged wait and original wait both completed the 30 ms protected comparison. One extra archive verifier consumed at least 0.98 CPU seconds per second in each loaded trial.",
-        "With measured feedback, scheduling and service costs, digest, feedback alone, restore, clear and cold completed 7, 9, 8, 9, 9 of ten respectively on the shared arm64 development host."
+        "With measured feedback, scheduling and service costs, digest, feedback alone, restore, clear and cold completed 7, 9, 8, 9, 9 of ten respectively on the shared arm64 development host.",
+        "Batch completed six tasks, fixed four and budget five on six paired G1 resets. Both sliced rules removed missed starts. Neither qualified for further testing. This shared Mac comparison used an assigned load."
       ],
       "selected_technique": "Use the measured CPU exact parser and affine estimator on the available M1 Pro/16 GiB; keep learned inference backends optional and isolated. Numerics04: Use the measured arm64 CPU configurations for this small sequential QP study; keep GPU and native workspace-reuse alternatives as separate comparisons. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion.",
       "selection_rationale": "These scalar validation workloads do not justify GPU transfer/compilation or loss of binary64 support. Choose a learned backend using the real model and capture workload. Dense PIQP median setup-and-solve cost is 0.892 ms on M1 Pro. CUDA-only cuPIQP cannot execute on this host, and large/batched published gains do not rank this workload. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard.",
@@ -3583,7 +3632,8 @@
         "examples/qualification/actuator_receipt",
         "experiments/ricci_timing",
         "experiments/ricci_boundary",
-        "experiments/ricci_state"
+        "experiments/ricci_state",
+        "experiments/ricci_deadline"
       ],
       "verification_results": [
         {
@@ -3670,6 +3720,11 @@
           "status": "bounded_service_study",
           "reference": "experiments/ricci_state/README.md",
           "scope": "With measured feedback, scheduling and service costs, digest, feedback alone, restore, clear and cold completed 7, 9, 8, 9, 9 of ten respectively on the shared arm64 development host."
+        },
+        {
+          "status": "bounded_service_study",
+          "reference": "experiments/ricci_deadline/README.md",
+          "scope": "Batch completed six tasks, fixed four and budget five on six paired G1 resets. Both sliced rules removed missed starts. Neither qualified for further testing. This shared Mac comparison used an assigned load."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",

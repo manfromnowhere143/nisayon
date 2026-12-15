@@ -129,6 +129,10 @@ Restoring the earlier solution finished eight tray services. Keeping the
 new one with receiver feedback finished nine. The original controller
 remains in place.
 
+[Two schedules](#why-did-the-call-take-32-milliseconds) then eliminated
+missed starts. Neither finished more tasks. The interruptions led to
+one specific constraint at the right ankle.
+
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
 count. A [writer session](#what-the-experiments-found) cut the cost of
@@ -489,6 +493,33 @@ would have missed the deadline.
 
 [Check the records and figures](#review-command-timing-and-controller-memory) · [Compare paired outcomes](experiments/ricci_state/MEASUREMENTS.md#sensitivity-to-the-ten-blocks)
 
+### Why did the call take 32 milliseconds?
+
+I assigned a wait to one controller call and extra computation to
+another. The receiver saw nearly the same elapsed time. The CPU clock
+on the worker thread separated the two.
+
+![Two calls took about 32 ms. One spent 3.15 ms on the CPU and the other spent 28.41 ms.](experiments/ricci_deadline/clocks.svg)
+
+This pair was chosen after the [controlled comparison](experiments/ricci_deadline/DIAGNOSIS.md).
+Across four runs, the rule using both clocks identified all 48 single
+delays or shams. Elapsed time alone identified 32 and left 16 unresolved.
+The clocks alone cannot explain why a thread had to wait.
+
+I then [gave the worker a second job](experiments/ricci_deadline/README.md).
+During four of six fresh resets it had to verify 106 archived runs
+while the simulated robot served a tray. The other two resets had no
+extra work. All three schedules finished every requested check on time.
+The robot completed six services with batch verification, four when
+the worker paused every eight files and five when it paused according
+to elapsed time. Both alternatives eliminated missed starts.
+
+All three stops ended in [timely commands that failed the same ankle
+check](experiments/ricci_deadline/FOLLOWUP.md). A separate calculation
+found a vector inside every row tolerance in each distinct case.
+Whether a better command can reach the robot in time and finish the
+task remains open.
+
 ## What reached the joints?
 
 The receiver had checked the command. The simulator still held the
@@ -830,6 +861,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**15 December · a timely command can still fail.**
+In [six paired resets](experiments/ricci_deadline/README.md#six-paired-resets),
+the schedule with no late replies or missed starts completed five
+services. The batch schedule completed six. The [three stops](experiments/ricci_deadline/FOLLOWUP.md)
+led to one lower bound on right ankle roll acceleration.
 
 **15 December · after a missed deadline.**
 [One recovery](#should-ricci-reuse-a-late-solution) led to a comparison
@@ -1561,6 +1598,16 @@ PYTHONPATH=src .venv/bin/python -m experiments.ricci_state.figures
 The first check withholds the decision until [native replay](experiments/ricci_state/REPRODUCE.md#recompute-the-histories)
 recomputes the plant and observations. The second checks the published
 figures byte for byte.
+
+For the [clock and scheduling comparisons](experiments/ricci_deadline/README.md),
+verify the 25 retained runs and check the numerical witnesses.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_deadline.check
+```
+
+[Native replay](experiments/ricci_deadline/REPRODUCE.md) also regenerates
+the six exploratory trajectories and extracts the original constraints.
 
 ### Review the contact change
 

@@ -1,5 +1,22 @@
 # Engineering progress
 
+## 15 December · which deadlines mattered?
+
+Two [G1 controller calls](../experiments/ricci_deadline/DIAGNOSIS.md)
+each took about 32 ms. Thread CPU differed by 25 ms. On a separate
+[comparison of worker schedules](../experiments/ricci_deadline/README.md),
+yielding during archive verification eliminated missed starts.
+Batch completed six services, fixed four and budget five on six paired
+resets. All twelve requested checks finished on time. No policy advanced.
+
+The [interrupted runs](../experiments/ricci_deadline/FOLLOWUP.md)
+ended in nine timely vetoes. Each rejected vector exceeded the same
+lower bound on right ankle roll acceleration. A second computation
+found a vector within every row tolerance for each of the six distinct
+systems. These were offline checks. No alternative torque was applied.
+[Reproduction](../experiments/ricci_deadline/REPRODUCE.md) includes the
+25 measured runs and the six exploratory trajectories.
+
 ## 15 December · what does a rejected command leave behind?
 
 A late command never reached the simulated robot, but its solution
