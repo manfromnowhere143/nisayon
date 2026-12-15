@@ -213,6 +213,12 @@ def discover(query: str = "") -> list[Entry]:
         "records extra, Python 3.12",
     )
     add(
+        "hold",
+        "Check continuous placement error and recorder resolution with lost readings",
+        "docs/reviews/hold-2026-12-15/README.md",
+        "python -m nisayon.instrumentation --kind hold --help",
+    )
+    add(
         "planar_reference",
         "Check calibration against a common reference",
         _guide("planar_reference"),
