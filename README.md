@@ -123,6 +123,12 @@ A [separate experiment](experiments/ricci_boundary/CARRY.md)
 isolated a later interruption that depended on which state the
 worker retained from two discarded replies.
 
+I then [tested that memory change](experiments/ricci_state/README.md)
+on ten new G1 resets. Restoring the previous optimizer solution finished
+eight tray services. Clearing it, always starting cold and keeping the update
+with feedback each finished nine. All eight interruptions across the
+five policies ended in timing losses. I kept the original controller.
+
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
 count. A [writer session](#what-the-experiments-found) cut the cost of

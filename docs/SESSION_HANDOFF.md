@@ -1,15 +1,23 @@
 # Ricci Brain · 15 December 2026
 
+[N122](../experiments/ricci_state/README.md) kept the default unchanged.
+A through E achieved 7, 9, 8, 9 and 9 full services in ten paired blocks.
+None qualified for further testing under the frozen rule. All eight
+unresolved stops ended in three timing losses. Start with the [terminal
+sequences](../experiments/ricci_state/MEASUREMENTS.md#eight-terminal-sequences).
+Separate dispatch, elapsed solver time, thread CPU and validation before
+testing another correction. Preserve the original task, guard and
+inspection. Exclude the ten [panel seeds](../experiments/ricci_state/evidence/panel/index.json)
+as well as all prior resets from fresh confirmation. N117, the unsent
+request and closed reserve remain separate.
+
 [N121](../experiments/ricci_boundary/README.md) tested worker return
 near 40 ms and the [information needed for six viable schedules](../experiments/ricci_boundary/INFORMATION.md).
 Protected pending dispatch recovered two matched B41 runs. No
 general scheduler gain. Do not infer full-task performance from a
 surviving calendar. The [memory experiment](../experiments/ricci_boundary/CARRY.md)
-isolated a stop on one seed. Compare retaining or restoring only
-the previous solver vector after rejection on new sensor draws,
-checking opposite effects, actual receipt feedback cost, all vetoes
-and inspection. Preserve both exposed seeds, the N117 gate, the
-unsent request and the closed reserve.
+isolated a stop on one seed. N122 tested the vector intervention
+with measured feedback and fresh conditions.
 
 Start with the [measured receiver study](../experiments/ricci_timing/README.md).
 The 39 timed histories and 12 diagnostic trajectories replayed.
