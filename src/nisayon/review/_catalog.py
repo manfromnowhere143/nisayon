@@ -180,6 +180,13 @@ def discover(query: str = "") -> list[Entry]:
             runtime.get(step, "base"),
         )
     add(
+        "change-receipt",
+        "Check a whole software change including investigation and confirmation",
+        "docs/QUICKSTART.md",
+        "nisayon review receipt.json --change --sha256 SHA256",
+        "base, linked records and an independent receipt digest",
+    )
+    add(
         "clamp",
         "Expose a normalization error on a separate confirmation input",
         "docs/QUICKSTART.md",

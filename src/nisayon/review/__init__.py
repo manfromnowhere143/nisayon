@@ -18,7 +18,17 @@ from nisayon.qualification.context import tool_identity
 from ._catalog import PANELS, ROUTES, TRAIN, Entry, discover
 from ._snapshot import capture, schema_hint
 
-__all__ = ["Entry", "Identity", "Report", "ReviewError", "discover", "identify", "review"]
+__all__ = [
+    "ChangeReport",
+    "Entry",
+    "Identity",
+    "Report",
+    "ReviewError",
+    "discover",
+    "identify",
+    "review",
+    "review_change",
+]
 
 _DIGEST = re.compile("[0-9a-f]{64}")
 _BAD_DATA = (
@@ -63,6 +73,67 @@ class Report(TypedDict):
     deployment_decision: Literal["unresolved"]
     exit_code: int
     result: dict[str, object]
+
+
+class ChangeReport(TypedDict):
+    schema: Literal["nisayon.change_decision.v1"]
+    version: str
+    receipt_sha256: str
+    protocol_sha256: str
+    review_status: Literal["verified", "decision_mismatch"]
+    software_decision: Literal["adopt", "reject", "unresolved"]
+    deployment_decision: Literal["unresolved"]
+    stages: dict[str, str]
+    obligations: list[str]
+    investigation_action: Literal["run", "reuse"]
+    exit_code: int
+
+
+def _require_pin(expected: str) -> None:
+    if not isinstance(expected, str) or not _DIGEST.fullmatch(expected):
+        raise ReviewError("pin_required", "Supply the externally retained lowercase SHA-256")
+
+
+def review_change(receipt: str | Path, *, expected_sha256: str) -> ChangeReport:
+    """Decide the whole software change, never infer it from a favourable stage.
+
+    Pin the exact receipt bytes before following any links. Its existing
+    transitive references bind the protocol, reservations and stage archives.
+    The digest must come from a trusted source separate from the handoff.
+    """
+    from nisayon.qualification.change import _decode_record, _inspect_receipt, _record_bytes
+
+    _require_pin(expected_sha256)
+    path = Path(receipt)
+    try:
+        root = path.parent.resolve(strict=True)
+        raw = _record_bytes(root, path.name)
+        if hashlib.sha256(raw).hexdigest() != expected_sha256:
+            raise ReviewError("pin_mismatch", "Receipt differs from the supplied SHA-256")
+        record = _decode_record(raw)
+        if record.get("schema") != "nisayon.qualification.change_receipt.v1":
+            raise ReviewError("unsupported_receipt", "Expected a v1 whole-change receipt")
+        result = _inspect_receipt(root, record)
+    except ReviewError:
+        raise
+    except OSError as exc:
+        raise ReviewError("io_error", str(exc)) from exc
+    except _BAD_DATA as exc:
+        raise ReviewError("invalid_evidence", str(exc)) from exc
+    decision = result["software_decision"]
+    return ChangeReport(
+        schema="nisayon.change_decision.v1",
+        version=__version__,
+        receipt_sha256=expected_sha256,
+        protocol_sha256=result["protocol_sha256"],
+        review_status=result["review_status"],
+        software_decision=decision,
+        deployment_decision="unresolved",
+        stages=result["stages"],
+        investigation_action=result["investigation_action"],
+        obligations=result["obligations"],
+        exit_code={"adopt": 0, "reject": 1, "unresolved": 3}[decision],
+    )
 
 
 def _read(path: Path, expected: str | None, target: Path) -> Identity:
@@ -154,8 +225,7 @@ def review(
     A completed review may report an unsuccessful experiment. Only a native software
     assessment sets software_decision. Study-specific outcomes remain in result.
     """
-    if not isinstance(expected_sha256, str) or not _DIGEST.fullmatch(expected_sha256):
-        raise ReviewError("pin_required", "Supply the externally retained lowercase SHA-256")
+    _require_pin(expected_sha256)
     source = Path(path)
     try:
         with TemporaryDirectory(prefix="nisayon-packet-") as tmp:

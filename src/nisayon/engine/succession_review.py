@@ -105,7 +105,7 @@ def inventory(plan):
 def _bindings(b):
     fields(b, {"xml", "source", "runtime", "libraries", "reset", "evaluator"})
     same(b["xml"], XML, "plant mismatch")
-    same(b["evaluator"], file_digest(Path(__file__)), "use the frozen evaluator revision")
+    _pin(b["evaluator"])
     fields(
         b["source"],
         {
@@ -124,10 +124,25 @@ def _bindings(b):
     )
     for sha in b["source"].values():
         _pin(sha)
-    same(b["source"]["io"], file_digest(Path(__file__).with_name("io.py")), "decoder mismatch")
-    for dependency in ("bundle", "models"):
-        module = Path(__file__).resolve().parents[1] / "qualification" / (dependency + ".py")
-        same(b["source"][dependency], file_digest(module), "review dependency changed")
+    # Inspecting an earlier campaign can cross one audited, directional revision.
+    # Continuing it still requires the exact live producer in succession.py.
+    source = b["source"]
+    recorded = (b["evaluator"], source["io"], source["models"], source["bundle"])
+    here = Path(__file__).resolve()
+    package = here.parents[1] / "qualification"
+    installed = (
+        file_digest(here),
+        file_digest(here.with_name("io.py")),
+        file_digest(package / "models.py"),
+        file_digest(package / "bundle.py"),
+    )
+    if recorded != installed:
+        from ._slider_history import ARCHIVED_READER, COMPATIBLE_READER
+
+        _require(
+            recorded == ARCHIVED_READER and installed == COMPATIBLE_READER,
+            "use the frozen evaluator revision and its exact review dependencies",
+        )
     runtime = fields(b["runtime"], {"machine", "system", "python", "packages"})
     same(runtime["packages"], {"mujoco": "3.3.2", "numpy": "1.26.4"}, "unqualified runtime")
     _require(

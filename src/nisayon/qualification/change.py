@@ -8,13 +8,14 @@ format so the instrument can inspect them without a new execution backend.
 from __future__ import annotations
 
 import hashlib
+import re
 import time
 from pathlib import Path
 
 from nisayon.engine.io import canonical_bytes, decode_json, digest, file_digest, write_json
 
 from .bundle import export_run, inspect_bundle
-from .conditions import condition_ids, reserve_conditions
+from .conditions import _condition_record, condition_ids, reserve_conditions
 from .context import ExecutionContext, project_file
 from .models import CaseSpec, ExperimentPlan, fields
 from .reuse import _reuse_report
@@ -50,14 +51,26 @@ def _plans(value: dict) -> dict[str, ExperimentPlan]:
     return plans
 
 
-def _read_record(root: Path, name: str, expected: str | None = None) -> dict:
-    path = project_file(root, name)
-    with path.open("rb") as stream:
+def _read_record(root: Path, reference: object) -> dict:
+    link = fields(reference, {"path", "sha256"})
+    expected = link["sha256"]
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+        raise ValueError("Change record requires a SHA-256 digest")
+    data = _record_bytes(root, link["path"])
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError("Change record identity mismatch")
+    return _decode_record(data)
+
+
+def _record_bytes(root: Path, name: str) -> bytes:
+    with project_file(root, name).open("rb") as stream:
         data = stream.read(MAX_RECORD_BYTES + 1)
     if len(data) > MAX_RECORD_BYTES:
         raise ValueError("Change record exceeds its supported bound")
-    if expected is not None and hashlib.sha256(data).hexdigest() != expected:
-        raise ValueError("Change record identity mismatch")
+    return data
+
+
+def _decode_record(data: bytes) -> dict:
     value = decode_json(data)
     if not isinstance(value, dict):
         raise ValueError("Change record must be an object")
@@ -121,15 +134,20 @@ def inspect_change(directory: str | Path) -> dict:
     a coordinated rewrite of protocol and records is not prevented by hashes.
     """
     root = Path(directory).resolve(strict=True)
-    receipt = fields(
-        _read_record(root, "receipt.json"),
+    raw = _record_bytes(root, "receipt.json")
+    return _inspect_receipt(root, _decode_record(raw))
+
+
+def _inspect_receipt(root: Path, receipt: dict) -> dict:
+    """Reassess one already captured receipt. Never reopen it by name."""
+    fields(
+        receipt,
         {"schema", "protocol", "reservations", "bundles", "errors", "decision", "costs"},
     )
     if receipt["schema"] != "nisayon.qualification.change_receipt.v1":
         raise ValueError("Unsupported change receipt schema")
-    reference = fields(receipt["protocol"], {"path", "sha256"})
     protocol = fields(
-        _read_record(root, reference["path"], reference["sha256"]),
+        _read_record(root, receipt["protocol"]),
         {
             "schema",
             "plans",
@@ -147,25 +165,24 @@ def inspect_change(directory: str | Path) -> dict:
     conditions = _same_claim(*cases)
     if conditions != protocol["conditions"]:
         raise ValueError("Condition identities do not match the frozen cases")
-    reservations = fields(receipt["reservations"], {"path", "sha256"})
     reserved = fields(
-        _read_record(root, reservations["path"], reservations["sha256"]),
+        _read_record(root, receipt["reservations"]),
         {"schema", "records", "scope"},
     )
     if reserved["schema"] != "nisayon.qualification.reservations.v1":
         raise ValueError("Unsupported reservation schema")
-    if set(reserved["records"]) != set(
-        sum(conditions.values(), []) + protocol["previous_conditions"]
-    ):
+    assigned = set(sum(conditions.values(), []) + protocol["previous_conditions"])
+    if not isinstance(reserved["records"], dict) or set(reserved["records"]) != assigned:
         raise ValueError("Incomplete condition reservation coverage")
-    for key in conditions["confirmation"]:
-        record = reserved["records"][key]
-        if (
-            record.get("condition_sha256") != key
-            or record.get("purpose") != "confirmation"
-            or record.get("first_protocol_sha256") != digest(protocol)
-        ):
-            raise ValueError("Confirmation was not reserved for this protocol")
+    protocol_id = digest(protocol)
+    for key, value in reserved["records"].items():
+        record = _condition_record(value, key)
+        first_here = record["first_protocol_sha256"] == protocol_id
+        if key in conditions["confirmation"]:
+            if record["purpose"] != "confirmation" or not first_here:
+                raise ValueError("Confirmation was not reserved for this protocol")
+        elif first_here and record["purpose"] != "investigation":
+            raise ValueError("Current protocol reserved this investigation as confirmation")
     reuse = None
     previous = None
     action = "run"
@@ -196,6 +213,8 @@ def inspect_change(directory: str | Path) -> dict:
         raise ValueError("Invalid stage failure record")
     reviews = {}
     for stage in STAGES:
+        if stage in errors and bundles[stage] is not None:
+            raise ValueError("Stage has both evidence and an execution error")
         if bundles[stage] is None:
             continue
         review = _bundle(root, bundles[stage])
@@ -327,7 +346,7 @@ def qualify_change(
     if len(canonical_bytes(protocol)) > MAX_RECORD_BYTES:
         raise ValueError("Change protocol exceeds its supported bound")
     write_json(destination / "protocol.json", protocol)
-    if _read_record(destination, "protocol.json") != protocol:
+    if _decode_record(_record_bytes(destination, "protocol.json")) != protocol:
         raise ValueError("Frozen protocol readback differs")
     reservations = reserve_conditions(
         condition_store,

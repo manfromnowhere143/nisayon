@@ -18,6 +18,13 @@ READ_POLICY = "cpython_bound_reads_v2"
 ROLES = ("reference", "negative_control", "candidate")
 
 
+def _object(raw: bytes) -> dict:
+    value = decode_json(raw)
+    if not isinstance(value, dict):
+        raise ValueError("Expected a JSON object")
+    return value
+
+
 def fields(value: object, required: set[str], optional: set[str] | None = None) -> dict:
     if not isinstance(value, dict) or set(value) - required - (optional or set()):
         raise ValueError("Expected an object with only declared fields")
@@ -48,7 +55,7 @@ def relative_file(value: object) -> str:
 
 
 def positive(value: object, name: str, *, maximum: float) -> float:
-    if type(value) not in (int, float) or not 0 < value <= maximum:
+    if (type(value) is not int and type(value) is not float) or not 0 < value <= maximum:
         raise ValueError(f"{name} must be finite, positive and at most {maximum}")
     return float(value)
 
@@ -154,7 +161,7 @@ class CaseSpec:
         return cls(Path(path).read_bytes())
 
     def record(self) -> dict:
-        return decode_json(self._bytes)
+        return _object(self._bytes)
 
     @property
     def sha256(self) -> str:
@@ -198,7 +205,7 @@ class ExperimentPlan:
         return cls(Path(path).read_bytes())
 
     def record(self) -> dict:
-        return decode_json(self._bytes)
+        return _object(self._bytes)
 
     @property
     def sha256(self) -> str:
@@ -222,7 +229,7 @@ class Assessment:
         return cls(canonical_bytes(value))
 
     def record(self) -> dict:
-        return decode_json(self._bytes)
+        return _object(self._bytes)
 
     @property
     def decision(self) -> str:

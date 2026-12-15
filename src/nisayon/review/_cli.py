@@ -10,7 +10,7 @@ from pathlib import Path
 
 from nisayon import __version__
 
-from . import ReviewError, discover, identify, review
+from . import ReviewError, discover, identify, review, review_change
 
 
 def add_arguments(sub: argparse._SubParsersAction) -> None:
@@ -29,7 +29,12 @@ def add_arguments(sub: argparse._SubParsersAction) -> None:
     read.add_argument(
         "--identify", action="store_true", help="Check transport and list requirements only"
     )
-    read.add_argument("--sha256", help="Externally retained archive SHA-256")
+    read.add_argument(
+        "--change",
+        action="store_true",
+        help="Check a whole change from its receipt.json and linked records, including confirmation",
+    )
+    read.add_argument("--sha256", help="Externally retained archive or receipt SHA-256")
     read.add_argument("--checkpoint", help="External slider or contact campaign checkpoint")
     read.add_argument("--reading", help="Direct Lift scalar as an exact decimal or fraction")
     read.add_argument("--error", help="Direct Lift absolute error as an exact decimal or fraction")
@@ -104,6 +109,14 @@ def run(args: argparse.Namespace) -> int:
         return 0
 
     try:
+        if args.change:
+            if args.identify or any(
+                arg is not None for arg in (args.checkpoint, args.reading, args.error)
+            ):
+                raise ReviewError("invalid_input", "A change requires only its receipt and SHA-256")
+            change = review_change(args.packet, expected_sha256=args.sha256)
+            print(json.dumps(change, indent=2, allow_nan=False))
+            return change["exit_code"]
         if args.identify:
             if any(arg is not None for arg in (args.checkpoint, args.reading, args.error)):
                 raise ReviewError("invalid_input", "Identification does not assess evidence")

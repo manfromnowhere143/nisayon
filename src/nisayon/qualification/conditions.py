@@ -33,6 +33,20 @@ def condition_ids(case: CaseSpec) -> list[str]:
     return result
 
 
+def _condition_record(value: object, key: str) -> dict:
+    record = fields(value, {"schema", "condition_sha256", "first_protocol_sha256", "purpose"})
+    first = record["first_protocol_sha256"]
+    if (
+        record["schema"] != "nisayon.qualification.condition.v1"
+        or record["condition_sha256"] != key
+        or record["purpose"] not in ("investigation", "confirmation")
+        or not isinstance(first, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", first)
+    ):
+        raise ValueError("Invalid retained condition identity")
+    return record
+
+
 def reserve_conditions(
     root: Path, investigation: list[str], confirmation: list[str], protocol_sha256: str
 ) -> dict:
@@ -80,15 +94,7 @@ def reserve_conditions(
                     data = stream.read(8193)
                 if len(data) > 8192:
                     raise ValueError("Condition record exceeds its bound") from None
-                record = fields(decode_json(data), set(record))
-                if (
-                    record["schema"] != "nisayon.qualification.condition.v1"
-                    or record["condition_sha256"] != key
-                    or record["purpose"] not in {"investigation", "confirmation"}
-                    or not isinstance(record["first_protocol_sha256"], str)
-                    or not re.fullmatch(r"[0-9a-f]{64}", record["first_protocol_sha256"])
-                ):
-                    raise ValueError("Invalid retained condition identity") from None
+                record = _condition_record(decode_json(data), key)
             records[key] = record
     return {
         "schema": "nisayon.qualification.reservations.v1",

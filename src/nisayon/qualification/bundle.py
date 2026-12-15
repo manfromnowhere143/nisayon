@@ -53,7 +53,8 @@ def _name(name: object) -> str:
 def _names(names: list[str]) -> None:
     if not 1 <= len(names) <= MAX_FILES:
         raise ValueError("Review member count exceeds the supported bound")
-    seen, prefixes = set(), {}
+    seen: set[str] = set()
+    prefixes: dict[str, str] = {}
     for name in names:
         _name(name)
         if name in seen:

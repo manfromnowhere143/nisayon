@@ -635,6 +635,15 @@ the learned-policy experiments and the next cumulative-learning test.
 
 ## Latest progress
 
+**15 December · when a passing stage misleads the reviewer.**
+A change can pass investigation and fail confirmation. The
+[0.3.0rc6 source candidate](docs/reviews/decision-2026-12-15/README.md)
+checks the entire change against a separately supplied receipt digest.
+Four damaged records prompted software adoption in the previous reader.
+Both corrected review paths refused all four and retained the valid adoption.
+The [comparison with unfamiliar engineers](docs/reviews/decision-2026-12-15/DESIGN.md)
+is still open.
+
 **14 December · can another engineer check the decision?**
 In the [0.3.0rc5 source candidate](docs/reviews/sdk-discovery-2026-12-14/README.md),
 `nisayon review` identifies the packet, checks the supplied digest and
