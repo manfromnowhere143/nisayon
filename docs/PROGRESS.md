@@ -1,5 +1,22 @@
 # Engineering progress
 
+## 15 December · recovering a command inside the original deadline
+
+Each of the [six earlier proposals](../experiments/ricci_recovery/README.md#why-ricci-refused-the-command)
+met the global primal test but missed the right ankle tolerance.
+I tested one OSQP continuation and one selective PIQP retry against
+the existing fallback and full PIQP. The controller processed each
+observation once and qualified every returned vector in original units.
+
+On [eight paired G1 resets](../experiments/ricci_recovery/README.md#eight-paired-resets)
+OSQP continuation recovered six commands and selective PIQP twelve.
+Both finished the same six services as fallback. Full PIQP finished
+five with two falls. Seven services remained unresolved. In a
+[controlled follow-up](../experiments/ricci_recovery/FOLLOWUP.md)
+restoring one late reply prevented each fall. No policy advanced.
+[Reproduction](../experiments/ricci_recovery/REPRODUCE.md) covers
+solver diagnostics, receiver timing and regenerated motion.
+
 ## 15 December · which deadlines mattered?
 
 Two [G1 controller calls](../experiments/ricci_deadline/DIAGNOSIS.md)

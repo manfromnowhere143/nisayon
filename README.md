@@ -522,8 +522,30 @@ to elapsed time. Both alternatives eliminated missed starts.
 All three stops ended in [timely commands that failed the same ankle
 check](experiments/ricci_deadline/FOLLOWUP.md). A separate calculation
 found a vector inside every row tolerance in each distinct case.
-Whether a better command can reach the robot in time and finish the
-task remains open.
+I used those cases to test a second solve on the same problem.
+
+### Did a second solve save the task?
+
+The optimizer and the controller checked different quantities. The
+optimizer used the largest constraint scale to set a global threshold.
+Ricci checked the right ankle against its own tolerance. All six
+[reconstructed proposals](experiments/ricci_recovery/README.md#why-ricci-refused-the-command)
+passed the global primal test and failed the ankle check.
+
+![The six ankle errors fell between the controller tolerance and the global primal threshold.](experiments/ricci_recovery/ankle.svg)
+
+I left both the ankle limit and the 20 ms deadline in place. When
+a proposal failed a row check, the [worker](experiments/ricci_recovery/DESIGN.md)
+could continue the original solver or try a second one, PIQP.
+On [eight fresh resets](experiments/ricci_recovery/README.md#eight-paired-resets),
+the receiver validated all twelve PIQP retries on time. The simulated
+drive applied each one interval later. The robot finished the same
+six services with either retry policy or the original fallback.
+
+Using PIQP throughout led to two falls. On each of those resets I
+[changed the delivery time of a single reply](experiments/ricci_recovery/FOLLOWUP.md).
+With that reply on time, the robot finished. With it late, the
+entire fall repeated. The original controller finished both ways.
 
 ## What reached the joints?
 
@@ -866,6 +888,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**15 December · twelve commands recovered.**
+A [second solve](#did-a-second-solve-save-the-task) recovered twelve
+commands inside the original deadline. The [paired comparison](experiments/ricci_recovery/README.md#eight-paired-resets)
+found no additional completed tray service. Ricci keeps its original
+solver and fallback.
 
 **15 December · a timely command can still fail.**
 In [six paired resets](experiments/ricci_deadline/README.md#six-paired-resets),
@@ -1613,6 +1641,17 @@ PYTHONPATH=src .venv/bin/python -m experiments.ricci_deadline.check
 
 [Native replay](experiments/ricci_deadline/REPRODUCE.md) also regenerates
 the six exploratory trajectories and extracts the original constraints.
+
+For the [numerical recovery comparison](experiments/ricci_recovery/README.md),
+check the six objectives, the ankle figure and all 32 measured trials.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_recovery.report
+```
+
+The [locked native replay](experiments/ricci_recovery/REPRODUCE.md)
+also recomputes the solver decisions and motion. The separate
+follow-up repeats the two falls with a single delayed reply.
 
 ### Review the contact change
 

@@ -1,16 +1,30 @@
 # Ricci Brain · 15 December 2026
 
+[N124](../experiments/ricci_recovery/README.md) kept the objective,
+row limits and receiver deadline. A, B and C finished the same six
+of eight paired services. D finished five with two falls. Selective
+PIQP reached the simulated drive on 12 of 12 retries. The seven
+unresolved runs ended in [timing losses](../experiments/ricci_recovery/MEASUREMENTS.md#seven-unresolved-stops).
+No policy advanced. Keep the controller and N117 unchanged.
+
+Next trace the first divergence between predicted support and simulated
+contact on the [two exposed fall pairs](../experiments/ricci_recovery/FOLLOWUP.md).
+The single reply at 325 in block 2 and at 31 in block 5 changed each
+D outcome. A, B and C finished both ways. Preserve those controls and
+the current objective. [Reproduce](../experiments/ricci_recovery/REPRODUCE.md)
+before intervening. Exclude the [eight new seeds](../experiments/ricci_recovery/evidence/confirmation/index.json)
+and all earlier draws from fresh confirmation.
+
 [N123](../experiments/ricci_deadline/README.md) separated assigned
 waits from CPU work. Neither sliced schedule improved completion on
 six fresh resets. All three stops ended with timely vetoes at the
 [lower right ankle roll bound](../experiments/ricci_deadline/FOLLOWUP.md).
 Six offline witnesses pass every row tolerance. None was actuated.
 
-Next test a second solve after a rejected proposal on the exposed
-cases, charging the original deadline. Preserve fallback and the
-[full substitution comparison](../experiments/ricci_numerics04/RESULTS.md).
-Keep defaults unchanged. Exclude the [six additional resets](../experiments/ricci_deadline/evidence/confirmation/index.json)
-and all earlier draws from confirmation. N117 stays separate.
+N124 tests that question against fallback and the
+[earlier solver comparison](../experiments/ricci_numerics04/RESULTS.md).
+The [six N123 resets](../experiments/ricci_deadline/evidence/confirmation/index.json)
+remain development evidence.
 
 [N122](../experiments/ricci_state/README.md) kept the default unchanged.
 A through E achieved 7, 9, 8, 9 and 9 full services in ten paired blocks.
