@@ -3,8 +3,9 @@
 Use the [research API](../experiments/ricci_research/README.md) for
 G1 simulation, sensor histories, local branching and restart. Reproduce
 the [timing contrast](../experiments/ricci_research/RECOVERY.md) before
-changing any controller. Check whether the conclusion survives worker
-occupancy, actual receiver validation and the following operation.
+changing any controller. With [one busy worker](../experiments/ricci_research/OCCUPANCY.md)
+three of six successful pairs lost completion. Check actual receiver
+validation, sender availability and the operation after setdown.
 The timing rule is modeled. The [contact grids](../experiments/ricci_research/CONTACTS.md)
 are separate reduced simulators. Preserve the original producers, failed
 controller changes, N117 physical gate, unsent request and closed reserve.

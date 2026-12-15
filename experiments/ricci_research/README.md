@@ -4,15 +4,15 @@ The simulated robot is holding a tray when six commands in a row
 arrive late. Suppose only two can arrive on time. Which two would
 let it finish?
 
-On one exposed G1 reset, **6 of the 15 pairs completed the task**.
-Making calls 225 and 228 timely led to setdown. Spending the same
-budget on 225 and 226 exhausted the supervisor while the tray was
-still attached. Both outcomes repeated from reset. This is a test
-of a simulated admission rule. The implementation does not expedite
-a physical command.
+On one exposed G1 reset, **6 of 15 pairs finished when every job
+could start. Only 3 of 15 finished with a single busy worker.**
+Reserving calls 225 and 228 led to setdown in both models.
+Reserving 226 and 228 worked in the first model. In the second,
+the worker was still busy at 226 and the supervisor ended the run
+before 228. Neither model expedites a physical command.
 
 [Use the API](#call-the-controller) · [Compare the futures](#change-a-decision)
-· [Timing records](evidence/recovery.json) · [Contact experiments](CONTACTS.md)
+· [Worker availability](#can-the-worker-start) · [Timing records](evidence/recovery.json) · [Contact experiments](CONTACTS.md)
 · [Methods and prior work](DESIGN.md)
 
 ## Reproduce from source
@@ -45,6 +45,7 @@ Use a new destination. The original raw models stay local.
 "$P" -c 'from ricci_brain.model import fetch_reference; fetch_reference()'
 "$P" -m experiments.ricci_research review --resume --contacts
 "$P" -m experiments.ricci_research run "$(mktemp -d)/study"
+"$P" -m experiments.ricci_research.occupancy "$(mktemp -d)/occupied"
 "$P" -m pytest --import-mode=importlib -o addopts='' -q \
   experiments/ricci_research experiments/ricci_brain01/tests experiments/ricci_brain02/tests
 ```
@@ -54,7 +55,8 @@ simulates 1,728 supported finger assignments and 432 palm assignments.
 The third generates three G1 episodes, compares the controller and
 physics, runs the restart study and searches the timing interventions.
 Read `g1/g1.json`, `branches/branches.json` and `recovery/recovery.json`
-in the destination. A completed comparison can contain a fall or an
+in the destination. The fourth command tests a single occupied worker
+and writes `occupancy.json`. A completed comparison can contain a fall or an
 unresolved outcome. The original platform was macOS arm64 with Python
 3.12.13, MuJoCo 3.3.2, NumPy 1.26.4, SciPy 1.13.1 and OSQP 1.0.4.
 Exact replay can refuse other runtimes. Do not loosen equality to pass.
@@ -169,7 +171,7 @@ the parent and 23.76 s for search. Copying a live parent took 66–130 ms
 in the [restart comparison](BRANCH.md). Rebuilding from an 868 or
 869 byte recipe took 2.11–4.46 s. Neither belongs in the 20 ms loop.
 
-**Scope.** The programmed outage changes eligibility while allowing
+**Scope.** The first comparison changes eligibility while allowing
 computation to start at each release. A real busy worker may skip the
 next release. The [command study](../../docs/experiments/results/command-delivery-2026-12-14/README.md)
 and [receiver study](../../docs/experiments/results/actuator-receipt-2026-12-14/README.md)
@@ -178,12 +180,49 @@ The result is conditional on one exposed simulation, a prescribed grasp
 and this timing intervention. There is no new deployment, general controller
 improvement, physical dexterity or independent confirmation.
 
+## Can the worker start?
+
+A reservation at a particular release makes its job take 20 ms instead
+of 30 ms. When an earlier job is still running, that reservation goes
+unused. In the [second comparison](OCCUPANCY.md) the guard always runs.
+A late job keeps the new estimator and solver state. A skipped job gets
+neither. The [adapter](occupancy.py) takes over a disposable simulation
+at release 225. Only the original reset and the prefix can use the
+standard session restart contract.
+
+| Reserved releases | Every job starts, setdown time | One worker, setdown time |
+| --- | ---: | ---: |
+| 225, 228 | 11.48 s | 11.70 s |
+| 226, 228 | 11.72 s | Stopped after 228 intervals |
+| 226, 229 | 11.72 s | Stopped after 228 intervals |
+| 227, 228 | 11.46 s | 11.74 s |
+| 227, 229 | 11.72 s | Stopped after 231 intervals |
+| 227, 230 | 11.74 s | 11.46 s |
+
+All other pairs and all seven assignments with fewer reservations
+stopped in both models. No pair gained a completion. The fastest
+observed pair changed. These are task times on the simulated clock.
+The three possible pairs predicted by the timing calculation all
+finished here. The calculation alone could only rule pairs out.
+
+The [reader](worker_review.py) checks the [second record](evidence/occupancy.json.gz)
+against an absolute clock, the last sensor used by the worker, refusal
+counts, the original comparison and the all-timely motion. Run
+`review --full` to inspect actual job counts after the common prefix.
+The archive SHA-256 is
+`4a3316e51af3203edd4683e44c9aa24d1f9cc4437106cc6ace4ca15a35bf5740`.
+The second study took 26.16 s of host time, including 2.57 s of setup,
+16.11 s of search and control, and two repeats from reset. A separate
+process reproduced the 23 assignments and both repeats, apart from host
+timings. A later veto still occurred on each successful pair, after
+the six-call window. A timely worker alone cannot guarantee admission.
+
 ## Verification on 15 December 2026
 
 A fresh process reproduced all three controller histories, the branch
 comparisons, all 22 timing assignments and the all-timely control.
 Native contact replay reproduced every retained row. The Ricci suites
-above passed 139 tests. Use importlib mode when testing the two older
+above passed 150 tests. Use importlib mode when testing the two older
 suites together because both contain a module named `test_evidence`.
 
 In the repository's separate base environment the following 247

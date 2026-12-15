@@ -8,6 +8,7 @@ from .branches import run_branches
 from .g1 import run_cases
 from .recovery import recover
 from .review import review
+from .worker_review import review_worker
 
 
 def main():
@@ -29,7 +30,9 @@ def main():
     try:
         if args.command == "review":
             result = review(resume=args.resume, simulate=args.contacts)
+            result["single_worker"] = review_worker()
             if not args.full:
+                result["single_worker"].pop("suffixes")
                 result.pop("finger")
                 result.pop("palms")
             print(json.dumps(result, indent=2))
