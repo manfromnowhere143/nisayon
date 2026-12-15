@@ -64,3 +64,30 @@ and the comparator packages used their installed implementations.
 The candidate lock is `de26ac79e7e0c91f9d7a114d0f6c01764e9051c9edbf01a70bb898be5dc83bf5`.
 The prior lock is recorded in the registration. Source identity and
 hashes identify the material used. They confer no independent custody.
+
+## Installed results
+
+The [check record](checks.json) binds the wheel, source and reports.
+The clean baseline finished with 3,401 passes, 15 failures and 126
+skips in 860.35 seconds. The corrected installation completed **3,427
+passes, 126 skips and zero failures** in 820.30 seconds. The 11 additional
+tests include the retained counterexamples. The base profile skipped 51
+CPU tensor probes, 32 MuJoCo imports, 21 torch imports, 14 native contact
+tests, five simulation requirements and one each for robomimic, robosuite
+and an absent raw store.
+
+Supplementary runs completed 225 native tests, 46 native succession
+tests, 149 simulation tests and one original-store test. These selections
+overlap the base suite. They cannot be added to its count. The
+[anomaly ledger](anomalies.json) records the first mixed-profile attempt
+and every skipped category. The focused run passed 107 tests. On Python
+3.12.13 and 3.13.14, 83 archived packet dispositions and 70 inventory
+obligations were unchanged. The candidate kept the same 13 coverage
+answers. The Lift v3 reader still required the original execution store
+for its positive result. These are compatibility checks.
+
+The complete replication command on the pinned checkout took 105.58
+seconds elapsed using the cached packages and pinned source. The
+arithmetic audit recomputed 183,000 cuts including the first eligible
+counts and their predecessors. No controller, hosted tag, release or
+automation was changed by this study.

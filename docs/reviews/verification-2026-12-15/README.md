@@ -17,7 +17,7 @@ changes. The joint rule accepted one of 23 distinct finite positives.
 
 [Registration](registration.json) · [Design](DESIGN.md) · [Requirements](requirements.json) ·
 [Certificate](certificate.json) · [Failure ledger](anomalies.json) ·
-[Replication](#reproduce-the-tables) · [Review brief](REVIEW.md)
+[Replication](#reproduce-the-tables) · [Installed results](COMMANDS.md#installed-results) · [Review brief](REVIEW.md)
 
 ## What was fixed and what was observed
 
