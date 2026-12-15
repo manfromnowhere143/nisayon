@@ -1,0 +1,195 @@
+{
+  "source": "0bef603352998026bc08e32eef11683551526259",
+  "distribution": "nisayon_workspace-0.3.0rc6-py3-none-any.whl",
+  "wheel_sha256": "d96b7416f1b46b8e384e6c41267d764bca14db390a08d206d5e80974407250f7",
+  "lock_sha256": "c5e879981d5ec25ab1ac0bf2fa8cd1bc3d1fa8a33b9562e27fbef15de9fd55ca",
+  "runtime_export_sha256": "7bf929847e2e62cae8f12f7017db70c6e1867e01481c5820fc7763d28390535a",
+  "host": "macOS-14.4-arm64-arm-64bit",
+  "uv": "0.11.28",
+  "scope": "Local tests with base runtime only. No owner, participant or physical evidence.",
+  "archives": {
+    "inputs.json": "1f4ae1626cb7a42c6979c22aead119a37895e7e84f4744f2d7a94de0047f149a",
+    "responses.json": "29ae8b44d4119a9b5f42a1cfc1397f79124e0bcd0e0e49f993033fc04adc93d2",
+    "replay.py": "11393c982f5f7906051505d406a222e29c96bb7de683edec35343582db1d3b2a"
+  },
+  "typing": {
+    "mypy": "2.4.1",
+    "source_before": [
+      "src/nisayon/qualification/models.py:51: error: Unsupported operand types for >= (\"float\" and \"object\")  [operator]",
+      "src/nisayon/qualification/models.py:51: error: Unsupported operand types for < (\"int\" and \"object\")  [operator]",
+      "src/nisayon/qualification/models.py:53: error: Argument 1 to \"float\" has incompatible type \"object\"; expected \"str | Buffer | SupportsFloat | SupportsIndex\"  [arg-type]",
+      "src/nisayon/qualification/models.py:157: error: Incompatible return value type (got \"object\", expected \"dict[Any, Any]\")  [return-value]",
+      "src/nisayon/qualification/models.py:201: error: Incompatible return value type (got \"object\", expected \"dict[Any, Any]\")  [return-value]",
+      "src/nisayon/qualification/models.py:225: error: Incompatible return value type (got \"object\", expected \"dict[Any, Any]\")  [return-value]",
+      "src/nisayon/qualification/bundle.py:56: error: Need type annotation for \"prefixes\" (hint: \"prefixes: dict[<type>, <type>] = ...\")  [var-annotated]",
+      "Found 7 errors in 2 files (checked 40 source files)"
+    ],
+    "source_after": "Success: no issues found in 40 source files",
+    "consumer_ok": "from pathlib import Path\nfrom typing import assert_type\n\nfrom nisayon.qualification import CaseSpec, ExecutionContext, ExperimentPlan, plan_change\nfrom nisayon.review import ChangeReport, review_change, Identity, Report, identify, review\n\n\ndef prepare(case: CaseSpec, env: ExecutionContext) -> ExperimentPlan:\n    return assert_type(plan_change(case, context=env), ExperimentPlan)\n\n\ndef receive(path: Path, sha256: str) -> Report:\n    assert_type(identify(path), Identity)\n    result = review(path, expected_sha256=sha256)\n    assert_type(result[\"packet\"][\"reader\"], str)\n    return assert_type(result, Report)\n\n\ndef change(path: Path, pin: str) -> ChangeReport:\n    result = review_change(path, expected_sha256=pin)\n    return assert_type(result, ChangeReport)\n",
+    "consumer_negative": "from nisayon.qualification import CaseSpec, ExecutionContext, plan_change\nfrom nisayon.review import review, review_change\n\ndef broken(env: ExecutionContext) -> None:\n    CaseSpec.read(41)\n    plan_change(42, context=env)\n    review(43, expected_sha256=44)\n    review_change(45, expected_sha256=46)\n"
+  },
+  "installed": {
+    "3.12": {
+      "python": "3.12.13",
+      "version": "0.3.0rc6",
+      "compared_files": 192,
+      "pip_check": 0,
+      "doctor_ok": true,
+      "replay": {
+        "assessment_mismatch": 16,
+        "checker_source_mismatch": 12,
+        "reviewed": 22,
+        "source_required": 33
+      },
+      "quota": {
+        "exit_code": 0,
+        "software_decision": null,
+        "deployment_decision": "unresolved",
+        "assigned": 32,
+        "completed": 31,
+        "met_rule": false
+      },
+      "valid": "Success: no issues found in 1 source file",
+      "negative": [
+        "consumer_negative.py:5: error: Argument 1 to \"read\" of \"CaseSpec\" has incompatible type \"int\"; expected \"str | Path\"  [arg-type]",
+        "consumer_negative.py:6: error: Argument 1 to \"plan_change\" has incompatible type \"int\"; expected \"CaseSpec\"  [arg-type]",
+        "consumer_negative.py:7: error: Argument 1 to \"review\" has incompatible type \"int\"; expected \"str | Path\"  [arg-type]",
+        "consumer_negative.py:7: error: Argument \"expected_sha256\" to \"review\" has incompatible type \"int\"; expected \"str\"  [arg-type]",
+        "consumer_negative.py:8: error: Argument 1 to \"review_change\" has incompatible type \"int\"; expected \"str | Path\"  [arg-type]",
+        "consumer_negative.py:8: error: Argument \"expected_sha256\" to \"review_change\" has incompatible type \"int\"; expected \"str\"  [arg-type]"
+      ],
+      "cli": {
+        "0.3.0rc5": {
+          "ordinary": 0,
+          "early": 1,
+          "clamp": 1,
+          "disputed": 3,
+          "omitted": 3,
+          "missing": 2,
+          "unknown": 2,
+          "wrong_pin": 2,
+          "spent": 2,
+          "stage_only": 2,
+          "protocol_null": 2,
+          "reservations_null": 2,
+          "investigation_null": 2,
+          "wrong_schema": 2
+        },
+        "0.3.0rc6": {
+          "ordinary": 0,
+          "early": 1,
+          "clamp": 1,
+          "disputed": 3,
+          "omitted": 3,
+          "missing": 2,
+          "unknown": 2,
+          "wrong_pin": 2,
+          "spent": 2,
+          "stage_only": 2,
+          "protocol_null": 2,
+          "reservations_null": 2,
+          "investigation_null": 2,
+          "wrong_schema": 2
+        }
+      }
+    },
+    "3.13": {
+      "python": "3.13.14",
+      "version": "0.3.0rc6",
+      "compared_files": 192,
+      "pip_check": 0,
+      "doctor_ok": true,
+      "replay": {
+        "assessment_mismatch": 16,
+        "checker_source_mismatch": 12,
+        "reviewed": 22,
+        "source_required": 33
+      },
+      "quota": {
+        "exit_code": 0,
+        "software_decision": null,
+        "deployment_decision": "unresolved",
+        "assigned": 32,
+        "completed": 31,
+        "met_rule": false
+      },
+      "valid": "Success: no issues found in 1 source file",
+      "negative": [
+        "consumer_negative.py:5: error: Argument 1 to \"read\" of \"CaseSpec\" has incompatible type \"int\"; expected \"str | Path\"  [arg-type]",
+        "consumer_negative.py:6: error: Argument 1 to \"plan_change\" has incompatible type \"int\"; expected \"CaseSpec\"  [arg-type]",
+        "consumer_negative.py:7: error: Argument 1 to \"review\" has incompatible type \"int\"; expected \"str | Path\"  [arg-type]",
+        "consumer_negative.py:7: error: Argument \"expected_sha256\" to \"review\" has incompatible type \"int\"; expected \"str\"  [arg-type]",
+        "consumer_negative.py:8: error: Argument 1 to \"review_change\" has incompatible type \"int\"; expected \"str | Path\"  [arg-type]",
+        "consumer_negative.py:8: error: Argument \"expected_sha256\" to \"review_change\" has incompatible type \"int\"; expected \"str\"  [arg-type]"
+      ],
+      "cli": {
+        "0.3.0rc5": {
+          "ordinary": 0,
+          "early": 1,
+          "clamp": 1,
+          "disputed": 3,
+          "omitted": 3,
+          "missing": 2,
+          "unknown": 2,
+          "wrong_pin": 2,
+          "spent": 2,
+          "stage_only": 2,
+          "protocol_null": 2,
+          "reservations_null": 2,
+          "investigation_null": 2,
+          "wrong_schema": 2
+        },
+        "0.3.0rc6": {
+          "ordinary": 0,
+          "early": 1,
+          "clamp": 1,
+          "disputed": 3,
+          "omitted": 3,
+          "missing": 2,
+          "unknown": 2,
+          "wrong_pin": 2,
+          "spent": 2,
+          "stage_only": 2,
+          "protocol_null": 2,
+          "reservations_null": 2,
+          "investigation_null": 2,
+          "wrong_schema": 2
+        }
+      }
+    }
+  },
+  "additional_sdk_runs": {
+    "new-producer": {
+      "direct": {
+        "correct": 14,
+        "false_approvals": 0,
+        "lost_adoptions": 0,
+        "missed_refusals": 0,
+        "median_total_ns": 178763041.0
+      },
+      "receipt": {
+        "correct": 14,
+        "false_approvals": 0,
+        "lost_adoptions": 0,
+        "missed_refusals": 0,
+        "median_total_ns": 177763624.5
+      }
+    },
+    "other-reader": {
+      "direct": {
+        "correct": 14,
+        "false_approvals": 0,
+        "lost_adoptions": 0,
+        "missed_refusals": 0,
+        "median_total_ns": 173138000.5
+      },
+      "receipt": {
+        "correct": 14,
+        "false_approvals": 0,
+        "lost_adoptions": 0,
+        "missed_refusals": 0,
+        "median_total_ns": 170225749.0
+      }
+    }
+  }
+}

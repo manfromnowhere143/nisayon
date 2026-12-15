@@ -1,5 +1,11 @@
 # Review a qualification without its native environment
 
+For the complete investigation and confirmation record from 0.3.0rc6
+source, use `nisayon review receipt.json --change --sha256 SHA256`
+with the [separately retained receipt digest](reviews/decision-2026-12-15/README.md).
+Preserve the linked protocol, reservation snapshot and stage archives.
+A single passing archive cannot settle this question.
+
 From 0.3.0rc5 source, use [packet identification](reviews/sdk-discovery-2026-12-14/README.md)
 before choosing a reader. `nisayon review FILE --identify` checks the
 transport and lists required inputs. `nisayon review FILE --sha256 SHA256`

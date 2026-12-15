@@ -314,7 +314,7 @@
     {
       "id": "S06",
       "subsystem": "Camera calibration and physical metrology",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Traceable calibration target and distortion-aware geometric calibration",
         "GeoCalib learned/geometric single-image inference",
@@ -328,7 +328,9 @@
         "Calibration Wizard guided acquisition and conventional full recalibration",
         "MEMS-HEC pooled multi-scale hand-eye estimation with observability and conditional optimality checks",
         "Exact circle intersections and a pairwise overlap check on the same bounded readings",
-        "Sampled pose sets and calibrated keypoint sets for richer pose problems"
+        "Sampled pose sets and calibrated keypoint sets for richer pose problems",
+        "Held-out pixel RMS and fixed Brown 4 or constrained fits at a common image budget",
+        "Unique inverse over the frozen task region, then the same RMS rule"
       ],
       "verified_supporting_literature": [
         "gum",
@@ -374,7 +376,8 @@
         "Direct prior art includes calibration acceptance, active capture and task/ray-space metrics. No originality or global superiority claim.",
         "5 December bounded refresh: MEMS-HEC Table III separates pooled-model gains from solver certification; an appropriately initialized local solver matches its reported errors. Exact-data observability and numerical optimality do not establish physical measurement validity. No backend promoted.",
         "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks.",
-        "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission."
+        "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission.",
+        "15 December 2026. Rank equal-denominator integer residual totals before opening fresh displacement references. Count losses and abstentions. Separate extrema over all joint reference completions can overturn a nominal improvement."
       ],
       "selected_technique": "Task-specific calibration qualification through existing evidence interfaces. Compare Brown/rational geometric fits and mrcal uncertainty/flexible models; use independently measured scale/workspace/timing references. Learned models remain replaceable candidates. For a fixed planar frame use rational power distances with directly checkable support weights.",
       "selection_rationale": "Local development comparison supports an executable modest baseline and reveals overfitting/scale ambiguity; it does not select Braude optics or qualify a physical camera. Preserve modern learned/generic alternatives for the actual lens and task distribution. The support gives a lower bound an offline reader can verify without invoking the search.",
@@ -395,7 +398,9 @@
         "examples/qualification/planar_reference/witness.py",
         "examples/qualification/planar_reference/contamination.py",
         "examples/qualification/planar_reference/opencv_check.py",
-        "examples/qualification/planar_reference/recipient_check.py"
+        "examples/qualification/planar_reference/recipient_check.py",
+        "examples/qualification/decision_review/camera.py",
+        "tests/qualification/test_camera_decisions.py"
       ],
       "verification_results": [
         {
@@ -432,6 +437,11 @@
           "status": "observed_single_group_sensitivity",
           "reference": "docs/experiments/results/planar-reference-2026-12-14/contamination.json",
           "scope": "One unrestricted residual per image or one exposure per pooled fold with fits held fixed. No detector attribution."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Fourteen synthetic camera checks. No optical fit, physical acquisition, cost comparison or qualified uncertainty bounds."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -770,11 +780,13 @@
     {
       "id": "S13",
       "subsystem": "Causal inference under hardware interventions",
-      "reviewed_on": "2026-12-03",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Blocked randomized A/B pad interventions with sham reinstall/restoration controls",
         "GO-CBED goal-oriented interventions",
-        "Cost-aware front-door partial-measurement designs"
+        "Cost-aware front-door partial-measurement designs",
+        "Matched owner-native comparison with a separate randomized interface study",
+        "Task crossover or independent row tests, vulnerable to carryover or dependence"
       ],
       "verified_supporting_literature": [
         "go-cbed",
@@ -782,12 +794,20 @@
         "ownership",
         "edpi-whatif",
         "edpi-worldoracle",
-        "edpi-cqm"
+        "edpi-cqm",
+        "decision-experienced",
+        "decision-enterprise",
+        "decision-selection",
+        "decision-reliance",
+        "decision-sharp",
+        "decision-weak",
+        "decision-matched"
       ],
       "comparative_evidence": [
         "GO-CBED evaluations concern supplied causal models; front-door efficiency requires its identification model.",
         "Prior EDPI symmetry proves that sophisticated selection can add cost without distinguishing decisions.",
-        "Joint future coupling, action support and hidden policy inputs are distinct identification premises. All new native interventions recompute downstream physics from reset."
+        "Joint future coupling, action support and hidden policy inputs are distinct identification premises. All new native interventions recompute downstream physics from reset.",
+        "15 December 2026. Freeze the two questions separately. Exact enumeration over 4096 assignments targets the sharp null. First unassisted answers, deployment scope and an approval veto take priority over time."
       ],
       "selected_technique": "Use physical intervention labels and controlled resets; separate pilot observability from the later selective-test decision claim.",
       "selection_rationale": "Randomization and a reversible control directly address the available pad intervention. Front-door or learned causal designs require structural assumptions not yet supported.",
@@ -795,7 +815,9 @@
       "implementation_paths": [
         "experiments/edpi_finite/SYMMETRY.md",
         "docs/engineering/BRAUDE_PILOT.md",
-        "experiments/ricci_phase03/audit.py"
+        "experiments/ricci_phase03/audit.py",
+        "examples/qualification/decision_review/trial.py",
+        "tests/qualification/test_decision_trial.py"
       ],
       "verification_results": [
         {
@@ -807,6 +829,11 @@
           "status": "bounded_offline_software_and_native_development_evidence",
           "reference": "work/research/edpi-predictive-2026-12-03/verification.json",
           "scope": "Source-bound finite software controls and 68 exposed native development runs; candidate rejected. Research inspection is recorded separately. No full subsystem, physical or frontier superiority qualification."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Fifteen allocation and scoring checks on synthetic forms. No participants, independent adjudication, measured effect or owner costs."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -820,7 +847,7 @@
     {
       "id": "S14",
       "subsystem": "Sequential experimental design",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Fixed-budget randomized pilot",
         "Time-uniform confidence sequences/e-processes under valid sampling",
@@ -828,7 +855,9 @@
         "ARFE surrogate-based active evaluation",
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
         "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
-        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline.",
+        "Matched owner-native comparison with a separate randomized interface study",
+        "Task crossover or independent row tests, vulnerable to carryover or dependence"
       ],
       "verified_supporting_literature": [
         "cs",
@@ -853,14 +882,22 @@
         "lift-selector-elimination",
         "lift-selector-milp",
         "lift-selector-control",
-        "lift-selector-progress"
+        "lift-selector-progress",
+        "decision-experienced",
+        "decision-enterprise",
+        "decision-selection",
+        "decision-reliance",
+        "decision-sharp",
+        "decision-weak",
+        "decision-matched"
       ],
       "comparative_evidence": [
         "Modern confidence sequences support optional stopping under explicit premises; newer constrained selection adds simultaneous feasibility concerns.",
         "No current Braude sampling process is qualified for an anytime guarantee.",
         "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately.",
         "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
-        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines.",
+        "15 December 2026. Freeze the two questions separately. Exact enumeration over 4096 assignments targets the sharp null. First unassisted answers, deployment scope and an approval veto take priority over time."
       ],
       "selected_technique": "Fixed exploratory budget for the initial two-hour pilot; adaptive stopping only after the sampling/estimand contract is justified. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
       "selection_rationale": "Stopping when an effect looks promising invalidates ordinary fixed-sample uncertainty. The small pilot first estimates measurement feasibility. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
@@ -895,7 +932,9 @@
         "examples/qualification/lift_threshold/panel_milp.py",
         "src/nisayon/engine/lift_budget.py",
         "examples/qualification/lift_threshold/export_budget.py",
-        "tests/engine/test_lift_panels.py"
+        "tests/engine/test_lift_panels.py",
+        "examples/qualification/decision_review/trial.py",
+        "tests/qualification/test_decision_trial.py"
       ],
       "verification_results": [
         {
@@ -917,6 +956,11 @@
           "status": "bounded_lift_sender_transfer",
           "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
           "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Fifteen allocation and scoring checks on synthetic forms. No participants, independent adjudication, measured effect or owner costs."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1031,14 +1075,18 @@
     {
       "id": "S17",
       "subsystem": "Uncertainty quantification",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "GUM covariance propagation / Monte Carlo for nonlinear measurements",
         "Bounded interval/set-membership inference",
         "Conformal calibration and time-uniform statistical intervals",
         "Exact circle intersections and a pairwise overlap check on the same bounded readings",
         "Sampled pose sets and calibrated keypoint sets for richer pose problems",
-        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline.",
+        "Held-out pixel RMS and fixed Brown 4 or constrained fits at a common image budget",
+        "Unique inverse over the frozen task region, then the same RMS rule",
+        "Matched owner-native comparison with a separate randomized interface study",
+        "Task crossover or independent row tests, vulnerable to carryover or dependence"
       ],
       "verified_supporting_literature": [
         "gum",
@@ -1065,7 +1113,17 @@
         "lift-selector-elimination",
         "lift-selector-milp",
         "lift-selector-control",
-        "lift-selector-progress"
+        "lift-selector-progress",
+        "opencv",
+        "automatic-intrinsic-2026",
+        "calibration-3d-targets",
+        "decision-experienced",
+        "decision-enterprise",
+        "decision-selection",
+        "decision-reliance",
+        "decision-sharp",
+        "decision-weak",
+        "decision-matched"
       ],
       "comparative_evidence": [
         "New clock fit retains feasible rate/offset sets; measured-limit checks use exact represented endpoint comparisons.",
@@ -1074,7 +1132,9 @@
         "New finite-sample repeatability audit distinguishes spread from reference error, preserves shared reference uncertainty and all planned attempts. Sixty independent exhaustive small-grid controls agree with both sharp interval extrema. GUM/Monte Carlo and statistical calibration remain alternatives requiring additional measured inputs.",
         "14 December. The exact circle monitor and the pairwise check tied all 96 primary decisions. Follow-up tolerance intervals exposed a pairwise gap in 17 of 36 detected image and model blocks.",
         "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission.",
-        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines.",
+        "15 December 2026. Rank equal-denominator integer residual totals before opening fresh displacement references. Count losses and abstentions. Separate extrema over all joint reference completions can overturn a nominal improvement.",
+        "15 December 2026. Freeze the two questions separately. Exact enumeration over 4096 assignments targets the sharp null. First unassisted answers, deployment scope and an approval veto take priority over time."
       ],
       "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate. For a fixed planar frame use rational power distances with directly checkable support weights. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
       "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them. The support gives a lower bound an offline reader can verify without invoking the search. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
@@ -1108,7 +1168,11 @@
         "src/nisayon/engine/lift_budget.py",
         "examples/qualification/lift_threshold/export_budget.py",
         "tests/engine/test_lift_panels.py",
-        "examples/qualification/lift_threshold/run.py"
+        "examples/qualification/lift_threshold/run.py",
+        "examples/qualification/decision_review/camera.py",
+        "tests/qualification/test_camera_decisions.py",
+        "examples/qualification/decision_review/trial.py",
+        "tests/qualification/test_decision_trial.py"
       ],
       "verification_results": [
         {
@@ -1145,6 +1209,16 @@
           "status": "bounded_lift_sender_transfer",
           "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
           "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Fourteen synthetic camera checks. No optical fit, physical acquisition, cost comparison or qualified uncertainty bounds."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Fifteen allocation and scoring checks on synthetic forms. No participants, independent adjudication, measured effect or owner costs."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1161,13 +1235,15 @@
     {
       "id": "S18",
       "subsystem": "Selective regression testing",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Full rerun and competent dependency-based selection",
         "NameRTS/BabelRTS for Python code",
         "Physical dependency model with fresh confirmation and conservative unknown propagation",
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
-        "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor"
+        "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
+        "Digest plus direct change inspection, or a single captured receipt and full reassessment",
+        "Exact same-revision replay or one audited directional reader transition"
       ],
       "verified_supporting_literature": [
         "namerts",
@@ -1187,14 +1263,19 @@
         "lift-gripper",
         "lift-height",
         "lift-frozen",
-        "lift-state"
+        "lift-state",
+        "decision-statement",
+        "slsa-verification",
+        "sdk-readers-typing",
+        "decision-narrow"
       ],
       "comparative_evidence": [
         "NameRTS reports rare misses despite strong benchmark safety; do not translate its percentage into hardware assurance.",
         "Current qualification engine already preserves mandatory confirmation and partial-input unresolved states.",
         "All 34 declared cases rerun under both sources. Improved aggregate completion did not erase three regressions; no selective execution cost advantage claimed.",
         "Both inertial predictions completed all four exposed histories. Neither reproduced the full filter trajectories. Check the adjacent interruptions separately.",
-        "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple."
+        "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
+        "15 December 2026. Both corrected paths gave 14/14 decisions against 10/14 on the prior reader. Refuse malformed records with apparently favorable outcomes. Check exact source quartets for historical readback. Keep writer identity unchanged."
       ],
       "selected_technique": "Extend the existing reviewed applicability graph with pad, object, scene, calibration, reset, controller and environment dependencies. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset.",
       "selection_rationale": "Code reachability alone cannot prove that changing friction leaves a physical outcome unchanged. Unknown physical dependency edges trigger fresh tests. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes.",
@@ -1221,7 +1302,14 @@
         "examples/qualification/lift_threshold/run.py",
         "examples/qualification/lift_threshold/run_exclusion.py",
         "examples/qualification/lift_threshold/transfer.py",
-        "examples/qualification/lift_threshold/triple.py"
+        "examples/qualification/lift_threshold/triple.py",
+        "src/nisayon/review/__init__.py",
+        "src/nisayon/qualification/change.py",
+        "src/nisayon/qualification/conditions.py",
+        "src/nisayon/engine/_slider_history.py",
+        "tests/engine/test_slider_revisions.py",
+        "tests/qualification/test_change_receipt.py",
+        "examples/qualification/decision_review/controls.py"
       ],
       "verification_results": [
         {
@@ -1243,6 +1331,11 @@
           "status": "bounded_lift_threshold",
           "reference": "docs/experiments/results/lift-threshold-2026-12-14/README.md",
           "scope": "Deterministic simulator, binary64 thresholds and exposed resets. Repeated upper endpoints and independently computed integer interval comparisons."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Seven original typing findings resolved. All 83 archived outcomes retained, including six slider reports. No authentication or external validation claim."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1307,7 +1400,7 @@
     {
       "id": "S20",
       "subsystem": "Evidence transfer across system configurations",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Reviewed dependency/premise transfer with fresh acquisition",
         "Recompute all evidence after every change",
@@ -1320,7 +1413,9 @@
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
         "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
         "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice.",
-        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline.",
+        "Digest plus direct change inspection, or a single captured receipt and full reassessment",
+        "Exact same-revision replay or one audited directional reader transition"
       ],
       "verified_supporting_literature": [
         "ownership",
@@ -1366,7 +1461,11 @@
         "lift-selector-elimination",
         "lift-selector-milp",
         "lift-selector-control",
-        "lift-selector-progress"
+        "lift-selector-progress",
+        "decision-statement",
+        "slsa-verification",
+        "sdk-readers-typing",
+        "decision-narrow"
       ],
       "comparative_evidence": [
         "Existing portable import/reassessment reconstructs captured bytes and dependencies.",
@@ -1377,7 +1476,8 @@
         "13 December combined-change study: existing SDK, competent dependency workflow and full rerun agree on 24 decisions each and all make 46 analytic observation calls. SDK and dependency plans match. Complete owner cost remains null; no new selector is justified. Sources and scope: docs/engineering/COMPOUND_EVIDENCE.md.",
         "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
         "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records.",
-        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines.",
+        "15 December 2026. Both corrected paths gave 14/14 decisions against 10/14 on the prior reader. Refuse malformed records with apparently favorable outcomes. Check exact source quartets for historical readback. Keep writer identity unchanged."
       ],
       "selected_technique": "Reuse only source-, condition-, calibration- and claim-bound evidence whose reviewed dependencies remain valid. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
       "selection_rationale": "Matching hashes demonstrate identity, not causal transport. New pad/camera/controller domains require an explicit applicability argument. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
@@ -1421,7 +1521,14 @@
         "examples/qualification/lift_threshold/panel_milp.py",
         "src/nisayon/engine/lift_budget.py",
         "examples/qualification/lift_threshold/export_budget.py",
-        "tests/engine/test_lift_panels.py"
+        "tests/engine/test_lift_panels.py",
+        "src/nisayon/review/__init__.py",
+        "src/nisayon/qualification/change.py",
+        "src/nisayon/qualification/conditions.py",
+        "src/nisayon/engine/_slider_history.py",
+        "tests/engine/test_slider_revisions.py",
+        "tests/qualification/test_change_receipt.py",
+        "examples/qualification/decision_review/controls.py"
       ],
       "verification_results": [
         {
@@ -1463,6 +1570,11 @@
           "status": "bounded_lift_sender_transfer",
           "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
           "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Seven original typing findings resolved. All 83 archived outcomes retained, including six slider reports. No authentication or external validation claim."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1481,7 +1593,7 @@
     {
       "id": "S21",
       "subsystem": "Scientific reproducibility",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Versioned raw data/protocol/runtime and independent readers",
         "Containers/locked environments",
@@ -1491,7 +1603,12 @@
         "Existing source search and append-only notes with bounded explicit selection",
         "Learned utility retrieval and curated playbooks (Jetriever/ACE); automatic harness search (Meta-Harness)",
         "Layered memory/consolidation and independently evaluated relevant/noisy streams (Anthropic/AgentCL/AML)",
-        "Direct per-format readers, header discovery as in Inspect and whole-package type markers. Check external pins separately from transport identity."
+        "Direct per-format readers, header discovery as in Inspect and whole-package type markers. Check external pins separately from transport identity.",
+        "Matched owner-native comparison with a separate randomized interface study",
+        "Task crossover or independent row tests, vulnerable to carryover or dependence",
+        "Digest plus direct change inspection, or a single captured receipt and full reassessment",
+        "Exact same-revision replay or one audited directional reader transition",
+        "Source-specific extraction with documented hooks or a minimal unmapped inventory"
       ],
       "verified_supporting_literature": [
         "prov",
@@ -1525,7 +1642,16 @@
         "sdk-readers-typing",
         "sdk-readers-inspect",
         "sdk-readers-packaging",
-        "sdk-readers-metadata"
+        "sdk-readers-metadata",
+        "decision-experienced",
+        "decision-enterprise",
+        "decision-selection",
+        "decision-reliance",
+        "decision-sharp",
+        "decision-weak",
+        "decision-matched",
+        "decision-statement",
+        "decision-narrow"
       ],
       "comparative_evidence": [
         "Existing strict JSON, pinned archives and source-bound handlers are implemented.",
@@ -1541,7 +1667,10 @@
         "Four installed repeats matched the drive, trajectory hashes and outcomes. The retry costs changed in each case. These are exposed conditions.",
         "Changing only interval 333 to 1 and 0.5 ms integrations preserved one of the two original splits. Both intact controls completed. Six host overruns in ten simulations. No convergence or target timing claim.",
         "Use a pinned contract and raw capture in the source release candidate. The 19 exposed simulations give no general policy value.",
-        "14 December. On 49 archives with direct readers in the preceding installation, the new entry point agreed with the prior review outputs or refusals under the declared projection. Keep mismatches unresolved."
+        "14 December. On 49 archives with direct readers in the preceding installation, the new entry point agreed with the prior review outputs or refusals under the declared projection. Keep mismatches unresolved.",
+        "15 December 2026. Freeze the two questions separately. Exact enumeration over 4096 assignments targets the sharp null. First unassisted answers, deployment scope and an approval veto take priority over time.",
+        "15 December 2026. Both corrected paths gave 14/14 decisions against 10/14 on the prior reader. Refuse malformed records with apparently favorable outcomes. Check exact source quartets for historical readback. Keep writer identity unchanged.",
+        "15 December 2026. The UR5 table exposed unsupported claims about another writer. Report only declared collection facts. No after-change observation exists in the selected table."
       ],
       "selected_technique": "Keep the existing append-only qualification evidence and exact-source reproducers; add physical acquisition/calibration metadata and failure prefixes. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Replacing a proven archive format would add migration risk without fixing measurement validity. Environment identity and raw provenance stay separate. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -1602,7 +1731,15 @@
         "tests/qualification/test_review_bundle.py",
         "tests/test_packet_review.py",
         "uv.lock",
-        "scripts/entry.py"
+        "scripts/entry.py",
+        "examples/qualification/decision_review/trial.py",
+        "tests/qualification/test_decision_trial.py",
+        "src/nisayon/engine/_slider_history.py",
+        "tests/engine/test_slider_revisions.py",
+        "tests/qualification/test_change_receipt.py",
+        "examples/qualification/decision_review/controls.py",
+        "src/nisayon/evaluation/external.py",
+        "tests/evaluation/test_evaluation_external.py"
       ],
       "verification_results": [
         {
@@ -1684,6 +1821,21 @@
           "status": "bounded_installed_packet_review",
           "reference": "docs/reviews/sdk-discovery-2026-12-14/README.md",
           "scope": "Retained archive compatibility, installed command profiles and a two-stage software rejection."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Fifteen allocation and scoring checks on synthetic forms. No participants, independent adjudication, measured effect or owner costs."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Seven original typing findings resolved. All 83 archived outcomes retained, including six slider reports. No authentication or external validation claim."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "All 70 obligation statuses and gap codes preserved on five inventories including three representations of one RoboLab source. See docs/reviews/decision-2026-12-15/EXTERNAL.md."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1704,7 +1856,7 @@
     {
       "id": "S22",
       "subsystem": "Numerical computing",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Exact rational decisions and centered integer timestamps",
         "CPU binary64 with residual/conditioning checks",
@@ -1718,7 +1870,9 @@
         "Direct fixed grid, repeated controller inputs and event-triggered updates",
         "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
         "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice.",
-        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline."
+        "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline.",
+        "Held-out pixel RMS and fixed Brown 4 or constrained fits at a common image budget",
+        "Unique inverse over the frozen task region, then the same RMS rule"
       ],
       "verified_supporting_literature": [
         "decimal",
@@ -1773,7 +1927,10 @@
         "lift-selector-elimination",
         "lift-selector-milp",
         "lift-selector-control",
-        "lift-selector-progress"
+        "lift-selector-progress",
+        "opencv",
+        "automatic-intrinsic-2026",
+        "calibration-3d-targets"
       ],
       "comparative_evidence": [
         "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
@@ -1792,7 +1949,8 @@
         "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission.",
         "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
         "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records.",
-        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines."
+        "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines.",
+        "15 December 2026. Rank equal-denominator integer residual totals before opening fresh displacement references. Count losses and abstentions. Separate extrema over all joint reference completions can overturn a nominal improvement."
       ],
       "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification. For a fixed planar frame use rational power distances with directly checkable support weights. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
       "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates. The support gives a lower bound an offline reader can verify without invoking the search. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
@@ -1854,7 +2012,9 @@
         "examples/qualification/lift_threshold/panel_milp.py",
         "src/nisayon/engine/lift_budget.py",
         "examples/qualification/lift_threshold/export_budget.py",
-        "tests/engine/test_lift_panels.py"
+        "tests/engine/test_lift_panels.py",
+        "examples/qualification/decision_review/camera.py",
+        "tests/qualification/test_camera_decisions.py"
       ],
       "verification_results": [
         {
@@ -1941,6 +2101,11 @@
           "status": "bounded_lift_sender_transfer",
           "reference": "docs/experiments/results/lift-sender-2026-12-14/README.md",
           "scope": "Paired simulated assignments. A trains two rules. B tests their frozen choices and reuses those assignments under a quota."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Fourteen synthetic camera checks. No optical fit, physical acquisition, cost comparison or qualified uncertainty bounds."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1962,7 +2127,7 @@
     {
       "id": "S23",
       "subsystem": "Data integrity and provenance",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Existing captured-byte hashes and externally supplied assignment pins",
         "MCAP CRC and indexed raw streams",
@@ -1976,7 +2141,10 @@
         "Existing source search and append-only notes with bounded explicit selection",
         "Learned utility retrieval and curated playbooks (Jetriever/ACE); automatic harness search (Meta-Harness)",
         "Layered memory/consolidation and independently evaluated relevant/noisy streams (Anthropic/AgentCL/AML)",
-        "Direct per-format readers, header discovery as in Inspect and whole-package type markers. Check external pins separately from transport identity."
+        "Direct per-format readers, header discovery as in Inspect and whole-package type markers. Check external pins separately from transport identity.",
+        "Digest plus direct change inspection, or a single captured receipt and full reassessment",
+        "Exact same-revision replay or one audited directional reader transition",
+        "Source-specific extraction with documented hooks or a minimal unmapped inventory"
       ],
       "verified_supporting_literature": [
         "mcap",
@@ -2019,7 +2187,9 @@
         "sdk-readers-typing",
         "sdk-readers-inspect",
         "sdk-readers-packaging",
-        "sdk-readers-metadata"
+        "sdk-readers-metadata",
+        "decision-statement",
+        "decision-narrow"
       ],
       "comparative_evidence": [
         "NV-03 retains a fabricated-measurement counterexample inside its trusted-runner boundary.",
@@ -2039,7 +2209,9 @@
         "Eight altered archives with fresh checksums failed review. Contact, sensor and host clock measurements remain trusted.",
         "An inverted sample could select the other verdict. Six changes to repacked archives failed semantic review. A shared error in the exact sums remains outside the model.",
         "An exact finite decision requires all compatible labels. Partial loss in eight trials remained outside the binary rule.",
-        "14 December. On 49 archives with direct readers in the preceding installation, the new entry point agreed with the prior review outputs or refusals under the declared projection. Keep mismatches unresolved."
+        "14 December. On 49 archives with direct readers in the preceding installation, the new entry point agreed with the prior review outputs or refusals under the declared projection. Keep mismatches unresolved.",
+        "15 December 2026. Both corrected paths gave 14/14 decisions against 10/14 on the prior reader. Refuse malformed records with apparently favorable outcomes. Check exact source quartets for historical readback. Keep writer identity unchanged.",
+        "15 December 2026. The UR5 table exposed unsupported claims about another writer. Report only declared collection facts. No after-change observation exists in the selected table."
       ],
       "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance. Numerics04: Freeze capture source at entry, verify complete assignments and every retained solution, and publish the captured QP corpus with exact byte checks. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises. The excluded first capture exposed late source hashing. Entry-time copies, exact command reconstruction and independent result readback preserve a checkable record without claiming execution authenticity. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -2105,7 +2277,13 @@
         "tests/qualification/test_review_bundle.py",
         "tests/test_packet_review.py",
         "uv.lock",
-        "scripts/entry.py"
+        "scripts/entry.py",
+        "src/nisayon/engine/_slider_history.py",
+        "tests/engine/test_slider_revisions.py",
+        "tests/qualification/test_change_receipt.py",
+        "examples/qualification/decision_review/controls.py",
+        "src/nisayon/evaluation/external.py",
+        "tests/evaluation/test_evaluation_external.py"
       ],
       "verification_results": [
         {
@@ -2202,6 +2380,16 @@
           "status": "bounded_installed_packet_review",
           "reference": "docs/reviews/sdk-discovery-2026-12-14/README.md",
           "scope": "Retained archive compatibility, installed command profiles and a two-stage software rejection."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Seven original typing findings resolved. All 83 archived outcomes retained, including six slider reports. No authentication or external validation claim."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "All 70 obligation statuses and gap codes preserved on five inventories including three representations of one RoboLab source. See docs/reviews/decision-2026-12-15/EXTERNAL.md."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2224,7 +2412,7 @@
     {
       "id": "S24",
       "subsystem": "Software architecture and verification",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Modular vendor/perception adapters plus current qualification kernel",
         "ROS/DDS/MCAP ecosystem integration",
@@ -2245,7 +2433,10 @@
         "Path constraints and counterexample-guided search with an ordinary integer endpoint monitor",
         "Direct sender under one installation and a scan of every compatible scalar interval. Compare the restriction to two endpoint settings and to a monotone choice.",
         "Periodic masks, fixed event triggers and a nearest rule. Cross-check attainment by mixed integer optimization. Sequential distribution tests answer a different question from preserving every assigned deadline.",
-        "Direct per-format readers, header discovery as in Inspect and whole-package type markers. Check external pins separately from transport identity."
+        "Direct per-format readers, header discovery as in Inspect and whole-package type markers. Check external pins separately from transport identity.",
+        "Digest plus direct change inspection, or a single captured receipt and full reassessment",
+        "Exact same-revision replay or one audited directional reader transition",
+        "Source-specific extraction with documented hooks or a minimal unmapped inventory"
       ],
       "verified_supporting_literature": [
         "ros-control",
@@ -2313,7 +2504,9 @@
         "sdk-readers-typing",
         "sdk-readers-inspect",
         "sdk-readers-packaging",
-        "sdk-readers-metadata"
+        "sdk-readers-metadata",
+        "decision-statement",
+        "decision-narrow"
       ],
       "comparative_evidence": [
         "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
@@ -2336,7 +2529,9 @@
         "14 December. Script and SDK agreed across 488 Lift episodes. Sending 307 fewer updates hid six delays on the subsequent panel. Each of three pairs had a witness but no single fixed threshold worked for the triple.",
         "14 December. A new 71-trial direct check agreed with the search at 12526887/268435456 normalized units. Requiring only the endpoints gave a smaller boundary on the prior records.",
         "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines.",
-        "14 December. On 49 archives with direct readers in the preceding installation, the new entry point agreed with the prior review outputs or refusals under the declared projection. Keep mismatches unresolved."
+        "14 December. On 49 archives with direct readers in the preceding installation, the new entry point agreed with the prior review outputs or refusals under the declared projection. Keep mismatches unresolved.",
+        "15 December 2026. Both corrected paths gave 14/14 decisions against 10/14 on the prior reader. Refuse malformed records with apparently favorable outcomes. Check exact source quartets for historical readback. Keep writer identity unchanged.",
+        "15 December 2026. The UR5 table exposed unsupported claims about another writer. Report only declared collection facts. No after-change observation exists in the selected table."
       ],
       "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -2432,7 +2627,13 @@
         "tests/qualification/test_review_bundle.py",
         "tests/test_packet_review.py",
         "uv.lock",
-        "scripts/entry.py"
+        "scripts/entry.py",
+        "src/nisayon/engine/_slider_history.py",
+        "tests/engine/test_slider_revisions.py",
+        "tests/qualification/test_change_receipt.py",
+        "examples/qualification/decision_review/controls.py",
+        "src/nisayon/evaluation/external.py",
+        "tests/evaluation/test_evaluation_external.py"
       ],
       "verification_results": [
         {
@@ -2544,6 +2745,16 @@
           "status": "bounded_installed_packet_review",
           "reference": "docs/reviews/sdk-discovery-2026-12-14/README.md",
           "scope": "Retained archive compatibility, installed command profiles and a two-stage software rejection."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "Seven original typing findings resolved. All 83 archived outcomes retained, including six slider reports. No authentication or external validation claim."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/decision-2026-12-15/README.md",
+          "scope": "All 70 obligation statuses and gap codes preserved on five inventories including three representations of one RoboLab source. See docs/reviews/decision-2026-12-15/EXTERNAL.md."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2738,5 +2949,5 @@
       "next_qualification": "Trace policy CPU, dispatch, fallback, validation and latch on the intended runtime. The earlier 54.05 ms sample has no thread clock. Preserve new long calls with scheduling evidence."
     }
   ],
-  "assessed_on": "2026-12-14"
+  "assessed_on": "2026-12-15"
 }

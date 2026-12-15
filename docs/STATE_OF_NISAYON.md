@@ -1,12 +1,14 @@
 # Nisayon: implementation, evidence and open gates
 
-**14 December 2026.** Nisayon investigates changes to physical-AI systems. Its
+**15 December 2026.** Nisayon investigates changes to physical-AI systems. Its
 qualification software binds an engineering decision to the source, inputs,
 execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
-The [current SDK and CLI](reviews/sdk-discovery-2026-12-14/README.md)
+The [whole-change reader](reviews/decision-2026-12-15/README.md) refused four
+damaged records that previously prompted software adoption. A comparison
+with unfamiliar engineers awaits enrollment. The [earlier SDK and CLI](reviews/sdk-discovery-2026-12-14/README.md)
 identify retained packets, show compatibility requirements and replay
 supported decisions. The [frozen sender test](experiments/results/lift-sender-2026-12-14/README.md)
 reached 31 of 32 simulated lifts and failed the absolute requirement.

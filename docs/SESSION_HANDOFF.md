@@ -1,3 +1,21 @@
+# Whole-change review and the external measurement gate · 15 December 2026
+
+Use the [0.3.0rc6 source candidate](reviews/decision-2026-12-15/README.md).
+A trusted digest for `receipt.json` and the linked records allow
+`nisayon review receipt.json --change --sha256 SHA256` to check the
+whole change. The two corrected paths tied on 14 exposed controls.
+Keep the exact historical reader transition and writer checks.
+
+Start the next decision with the [UR5 intake and unsent request](reviews/decision-2026-12-15/EXTERNAL.md).
+The 20 rows are all uncorrected. Resume on a permitted post-change
+measurement matched to a known target, with the applied revision, frame,
+reference error bound, task limit, reset or recovery and next operation.
+Reuse the [owner protocol](OWNER_COMPARISON.md) and four-hour ceiling.
+The reviewer pilots and camera comparison are prepared only. No owner,
+transfer, complete-cost, physical or deployment result is established.
+Keep Lift A and B consumed, G1 conditional, hosted CI manual and v0.2.0
+separate.
+
 # Installed packet review · 14 December 2026
 
 Start with the [0.3.0rc5 source candidate](reviews/sdk-discovery-2026-12-14/README.md)

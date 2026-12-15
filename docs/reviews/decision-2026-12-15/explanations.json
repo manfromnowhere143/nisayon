@@ -1,0 +1,75 @@
+{
+  "before": "33b78cece0811ff61817ddb8171864641f7538ab",
+  "after": "0bef603352998026bc08e32eef11683551526259",
+  "scope": "Compared complete assessments, excluding evaluation time, explanations and suggested measurements. Three RoboLab inventories refer to one upstream example.",
+  "compared": {
+    "inventory-002.json": {
+      "obligations": 14,
+      "matches": true,
+      "repair_comparison_applicable": false,
+      "rejected": false
+    },
+    "inventory-from-reader.json": {
+      "obligations": 14,
+      "matches": true,
+      "repair_comparison_applicable": false,
+      "rejected": false
+    },
+    "inventory.json": {
+      "obligations": 14,
+      "matches": true,
+      "repair_comparison_applicable": false,
+      "rejected": false
+    },
+    "native": {
+      "obligations": 14,
+      "matches": true,
+      "repair_comparison_applicable": true,
+      "rejected": false
+    },
+    "ur5": {
+      "obligations": 14,
+      "matches": true,
+      "repair_comparison_applicable": false,
+      "rejected": false
+    }
+  },
+  "ur5_explanation_changes": {
+    "task_outcome": {
+      "before": "success declared: None; no per-step state",
+      "after": "no declared success or per-step task outcome"
+    },
+    "constraints_step_period": {
+      "before": "step period None s derived from configuration (dt \u00d7 decimation); no per-row clock",
+      "after": "no declared step period or per-row simulation clock"
+    },
+    "observation_record": {
+      "before": "the observation the policy consumed is not retained (image observations were dropped by the producer's export), so the observation-to-action chain cannot be checked",
+      "after": "no consumed observation is identified in the inventory"
+    },
+    "reset_evidence": {
+      "before": "no policy state or chunk schedule; policy declared as None",
+      "after": "no recurrent state or chunk schedule identified"
+    },
+    "identity": {
+      "before": "producer names {}; no digest binds the policy checkpoint, code or dependencies",
+      "after": "no execution identity supplied"
+    },
+    "artifact_manifest": {
+      "before": "the producer ships no manifest; the source packet binds the file digests externally",
+      "after": "source digest supplied without a manifest in this inventory"
+    },
+    "frozen_candidate_and_protocol": {
+      "before": "a single episode; no working/changed pair, no candidate, no assignments",
+      "after": "no frozen candidate and protocol identified for the assessed episode"
+    },
+    "fresh_conditions": {
+      "before": "one episode on declared seed None; no assignment of conditions",
+      "after": "no condition assignment identified for the assessed episode"
+    },
+    "intervention_validity": {
+      "before": "no intervention; the producer documents open-loop replay of recorded actions, which is legitimate for its purpose and cannot validate a changed action against the recorded future",
+      "after": "execution mode is unknown. Recorded futures cannot validate changed actions."
+    }
+  }
+}

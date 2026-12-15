@@ -1,0 +1,131 @@
+{
+  "schema": "nisayon.external-record.assessment.v1",
+  "native_rule": "first-case-obligation-v0.2 unchanged; an unsupported foreign field never relaxes or tightens it",
+  "producer": "UR5 positioning table",
+  "source": {
+    "upstream": "https://github.com/pauljac7700/serial_robots_datasets",
+    "commit": "cbfbcb35c0257297bb479ff371fc110b95f3ef3e",
+    "path": "UR5/3D_UR5_uncalibrated_random_cleaned.csv",
+    "bytes": 4701,
+    "sha256": "3cd7a4aae072f9757ce9bd156e7470cc8caa89d8af9164c07390953ae808095a"
+  },
+  "episode": "table",
+  "rows": 20,
+  "declared_success": null,
+  "rejected": false,
+  "rejections": [],
+  "findings": [],
+  "obligations": [
+    {
+      "obligation": "task_outcome",
+      "status": "absent",
+      "evidence": "no declared success or per-step task outcome",
+      "gap_code": "predicate_unmeasurable",
+      "smallest_additional_measurement": "per-step object and robot states with a frozen predicate"
+    },
+    {
+      "obligation": "progress",
+      "status": "absent",
+      "evidence": "no progress quantity",
+      "gap_code": "preregistration_missing",
+      "smallest_additional_measurement": "a frozen progress quantity"
+    },
+    {
+      "obligation": "constraints_action",
+      "status": "absent",
+      "evidence": "no action record",
+      "gap_code": "predicate_unmeasurable",
+      "smallest_additional_measurement": "the applied actions per step"
+    },
+    {
+      "obligation": "constraints_step_period",
+      "status": "absent",
+      "evidence": "no declared step period or per-row simulation clock",
+      "gap_code": "predicate_unmeasurable",
+      "smallest_additional_measurement": "a simulation clock per row"
+    },
+    {
+      "obligation": "timing_observation_age",
+      "status": "absent",
+      "evidence": "no acquisition stamps; the age of what the policy consumed is unknown",
+      "gap_code": "timing_unmeasured",
+      "smallest_additional_measurement": "acquisition and consumption stamps per observation component"
+    },
+    {
+      "obligation": "observation_record",
+      "status": "absent",
+      "evidence": "no consumed observation is identified in the inventory",
+      "gap_code": null,
+      "smallest_additional_measurement": "the consumed observation, or its digest and acquisition stamp, per row"
+    },
+    {
+      "obligation": "reset_evidence",
+      "status": "absent",
+      "evidence": "no recurrent state or chunk schedule identified",
+      "gap_code": "reset_evidence_incomplete",
+      "smallest_additional_measurement": "a digest of the policy's recurrent state and action-chunk position at reset and per step"
+    },
+    {
+      "obligation": "initial_state",
+      "status": "absent",
+      "evidence": "no initial state",
+      "gap_code": "reset_condition_mismatch",
+      "smallest_additional_measurement": "the post-reset scene state"
+    },
+    {
+      "obligation": "identity",
+      "status": "absent",
+      "evidence": "no execution identity supplied",
+      "gap_code": "identity_unbound",
+      "smallest_additional_measurement": "digests of the policy checkpoint, simulator build and configuration bound to each run"
+    },
+    {
+      "obligation": "artifact_manifest",
+      "status": "absent",
+      "evidence": "source digest supplied without a manifest in this inventory",
+      "gap_code": "artifact_manifest_missing",
+      "smallest_additional_measurement": "a producer-written manifest of every retained file with digests"
+    },
+    {
+      "obligation": "frozen_candidate_and_protocol",
+      "status": "inapplicable",
+      "evidence": "no frozen candidate and protocol identified for the assessed episode",
+      "gap_code": "confirmation_missing",
+      "smallest_additional_measurement": "a working and a changed deployment with a frozen candidate and paired fresh conditions"
+    },
+    {
+      "obligation": "fresh_conditions",
+      "status": "inapplicable",
+      "evidence": "no condition assignment identified for the assessed episode",
+      "gap_code": "confirmation_missing",
+      "smallest_additional_measurement": "assigned fresh conditions with reference and candidate runs"
+    },
+    {
+      "obligation": "intervention_validity",
+      "status": "inapplicable",
+      "evidence": "execution mode is unknown. Recorded futures cannot validate changed actions.",
+      "gap_code": null,
+      "smallest_additional_measurement": "a full closed-loop rerun after any changed action"
+    },
+    {
+      "obligation": "raw_trace_consistency",
+      "status": "measurable",
+      "evidence": "20 sequential position indices and 13 populated columns. No pre-step or post-step semantics assigned.",
+      "gap_code": null,
+      "smallest_additional_measurement": "none"
+    }
+  ],
+  "counts": {
+    "measurable": 1,
+    "measurable_with_evaluator_predicate": 0,
+    "declared_only": 0,
+    "absent": 10,
+    "ambiguous": 0,
+    "inapplicable": 3
+  },
+  "positive_observables": [
+    "raw_trace_consistency"
+  ],
+  "repair_comparison_applicable": false,
+  "reading": "record portability evidence only: usable measurements are listed per obligation; an upstream successful episode is not a repair comparison, a backend qualification or an independently verified success"
+}

@@ -5,7 +5,7 @@ It checks a local software relation and leaves deployment unresolved.
 
 ## Run a change that fails confirmation
 
-Use the **0.3.0rc5 developer preview from source** for this example.
+Use the **0.3.0rc6 developer preview from source** for this example.
 The [v0.2.0 prerelease](#install-v020) predates it. Start at the
 repository root with uv, Python 3.12 and unused output paths.
 
@@ -26,8 +26,19 @@ input `[40, 0, 10]`, the first output should be 3. The saved stages
 read `adopt`, then `reject`. These are exposed software inputs.
 Deployment remains unresolved.
 
-Review the whole decision with `.venv/bin/nisayon-qualify review-change clamp-run`.
-That command also returns 1. To review just one stage, retain its
+Keep the receipt digest at the producer. Give the reviewer that digest
+through a separate trusted channel, together with a read-only copy of
+the records. For this local exercise the same shell plays both roles.
+
+```sh
+PIN=$(shasum -a 256 clamp-run/receipt.json | cut -d ' ' -f 1)
+.venv/bin/nisayon review clamp-run/receipt.json --change --sha256 "$PIN"
+```
+
+Expect exit 1 and a whole-change rejection. Do not use a digest calculated
+from an incoming file as authority for that file. The [receipt comparison](reviews/decision-2026-12-15/README.md)
+covers wrong pins and incomplete records. For detailed local inspection use
+`.venv/bin/nisayon-qualify review-change clamp-run`. To review just one stage, retain its
 `stage_reviews.confirmation.bundle_sha256` separately and substitute it
 for `SHA256` below. Identification alone supplies no trusted digest.
 
@@ -38,7 +49,7 @@ for `SHA256` below. Identification alone supplies no trusted digest.
 
 For an installed Python example, the compatibility table and a pinned
 [archive replay](reviews/sdk-discovery-2026-12-14/README.md), use the
-same source candidate. An archived study can require additional files
+linked snapshot for the historical procedure. An archived study can require additional files
 or a particular checker. The default example remains unchanged.
 
 For the current checkout, see the [decision diagram](REVIEWER.md#read-the-decision)

@@ -1,5 +1,13 @@
 # Research source and releases
 
+## Read the whole change · 15 December 2026
+
+The [0.3.0rc6 source candidate](reviews/decision-2026-12-15/README.md)
+adds a digest-bound change decision, checks all reservation records
+and retains six historical slider reports across a reviewed source
+transition. Both installed Python versions reproduced the 83 archived
+responses. The hosted v0.2.0 prerelease remains separate.
+
 ## Installed discovery and evidence review · 14 December 2026
 
 [0.3.0rc5](reviews/sdk-discovery-2026-12-14/README.md) is a source

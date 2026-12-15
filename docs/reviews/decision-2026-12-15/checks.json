@@ -1,0 +1,77 @@
+{
+  "runtime_source": "0bef603352998026bc08e32eef11683551526259",
+  "audit_base": "7902b76d7ac83e3901a9313f5d4e57a5b1f3ea43",
+  "scope": "Local checks. Selections overlap. Do not add their counts.",
+  "runs": [
+    {
+      "command": "uv run --offline --frozen pytest --tb=short",
+      "scope": "Started after initial runtime edits and slider controls. Collection predates the new receipt, pilot, camera, output path and external inventory controls. Output path and report wording changed during or after this run. See final selection.",
+      "passed": 3326,
+      "skipped": 126,
+      "seconds": 807.48
+    },
+    {
+      "command": "UV_OFFLINE=1 make check-native",
+      "scope": "Native MuJoCo profile after output path correction, before the external explanation edit.",
+      "passed": 282,
+      "skipped": 0,
+      "seconds": 47.07
+    },
+    {
+      "command": ".venv/bin/pytest --tb=short tests/qualification/test_claim_identity.py tests/qualification/test_external_reads.py tests/qualification/test_installed_example.py",
+      "scope": "After output path correction, before external inventory wording changes.",
+      "passed": 36,
+      "skipped": 0,
+      "seconds": 49.06
+    },
+    {
+      "command": ".venv/bin/pytest tests/evaluation tests/qualification/test_change.py tests/qualification/test_change_receipt.py tests/qualification/test_decision_trial.py tests/qualification/test_camera_decisions.py tests/test_packet_review.py tests/engine/test_slider_revisions.py --tb=short -ra",
+      "scope": "Final runtime and all new tests. Skips are 1 A1 pilot, 13 A1 runtime assessor and 1 processor reference check requiring Torch.",
+      "passed": 680,
+      "skipped": 15,
+      "seconds": 271.41
+    },
+    {
+      "command": "uv lock --offline --check",
+      "status": "passed"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "status": "passed"
+    },
+    {
+      "command": ".venv/bin/ruff format --check .",
+      "status": "passed"
+    },
+    {
+      "command": ".venv/bin/python scripts/check_engineering_standard.py",
+      "structural_status": "valid",
+      "engineering_qualification": "incomplete"
+    }
+  ],
+  "path_controls": {
+    "scope": "Fresh owner and distinct condition stores per output path. No robot operation.",
+    "rc5": {
+      "with_parent_segment": 2,
+      "normalized": 1,
+      "dangling_symlink": 2,
+      "existing": 2
+    },
+    "rc6": {
+      "with_parent_segment": 1,
+      "normalized": 1,
+      "dangling_symlink": 2,
+      "existing": 2
+    },
+    "success_path_stages": [
+      "adopt",
+      "reject"
+    ],
+    "confirmation_reserved_on_refusal": false
+  },
+  "rehearsal": "Fresh source export. Temporary parent alias initially failed. Both quickstart exits were 1 after the correction. The authored suite passed, blank forms remained incomplete, and the camera demonstration stayed synthetic.",
+  "installation": "installation.json",
+  "results": "paired.json",
+  "historical": "historical.json",
+  "external": "explanations.json"
+}
