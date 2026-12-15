@@ -81,6 +81,12 @@ Policy D in N124 and N125 runs PIQP throughout. Read those fields separately.
   drive, physics and terminal assessment. Replaying a schedule cannot
   measure a new deadline distribution.
 
+For a [separate local acquisition](REPRODUCE.md#acquire-a-separate-timing-sample)
+use `read_acquisition(folder, trial, index_sha256=pin)`. Supply the
+digest emitted when that acquisition closed. Only `archive` and
+`replay` are available for those packets. A new measurement cannot
+inherit an earlier reconstruction.
+
 Each interval separates dispatch, the guarded worker reply, receipt,
 validation, feedback, treatment, worker availability, selected command,
 previous command now applied and next latch if observed. The worker

@@ -1,6 +1,7 @@
 """Read one source-bound simulated service. A counterfactual verdict never replaces history."""
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 from nisayon.engine.contact_rules import require, same
@@ -297,7 +298,22 @@ def read(
 ) -> Service:
     """Archive mode never promotes a sensor digest to a channel-validity claim."""
     require(type(study) is str and study in STUDIES, "unknown study")
-    folder, index = STUDIES[study]
+    return _read(study, trial, *STUDIES[study], sensors)
+
+
+def read_acquisition(
+    folder: str | Path,
+    trial: int,
+    *,
+    index_sha256: str,
+    sensors: Literal["archive", "replay"] = "archive",
+) -> Service:
+    """Check one trial in a separately completed N126 study using its own index pin."""
+    require(sensors in ("archive", "replay"), "no published attestation for a separate acquisition")
+    return _read("N126", trial, Path(folder), index_sha256, sensors)
+
+
+def _read(study, trial, folder, index, sensors):
     spec, packet, result, sha, plan = load(study, trial, folder, index)
     record = packet["record"]
     if sensors == "replay":

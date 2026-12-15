@@ -8,6 +8,16 @@ from experiments.ricci_service.reader import (
     Service,
     differences,
     read,
+    read_acquisition,
 )
 
-__all__ = ["Identity", "Interval", "Job", "Sensor", "Service", "differences", "read"]
+__all__ = [
+    "Identity",
+    "Interval",
+    "Job",
+    "Sensor",
+    "Service",
+    "differences",
+    "read",
+    "read_acquisition",
+]

@@ -279,3 +279,31 @@ def test_held_reply_timeline():
     from experiments.ricci_service.records import HERE
 
     assert timeline() == (HERE / "receiver.svg").read_text()
+
+
+def test_separate_acquisition_requires_own_index_and_sensor_evidence(tmp_path):
+    from shutil import copytree
+
+    from experiments.ricci_service import read_acquisition
+    from experiments.ricci_service.pins import INDEX
+    from experiments.ricci_service.records import HERE
+
+    group = copytree(HERE / "evidence/measured", tmp_path / "separate")
+    own = read_acquisition(group, 1, index_sha256=INDEX)
+    assert own == read("N126", 1)
+    with pytest.raises(ValueError, match="wrong digest"):
+        read_acquisition(group, 1, index_sha256="f" * 64)
+    with pytest.raises(ValueError, match="attestation"):
+        read_acquisition(group, 1, index_sha256=INDEX, sensors="attested")
+    (group / "07.start.json").unlink()
+    with pytest.raises(ValueError, match="coverage"):
+        read_acquisition(group, 1, index_sha256=INDEX)
+
+
+def test_cannot_read_other_study_as_local_acquisition(monkeypatch):
+    from experiments.ricci_service.__main__ import main
+
+    monkeypatch.setattr("sys.argv", ["read", "N125", "2", "--acquisition", "none", "a" * 64])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2

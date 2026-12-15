@@ -79,7 +79,7 @@ services. The second execution of the same programs took 448.99 s
 across the four batches. Both passes used the same host and disclosed
 conditions. The receipt records the compared fields, their shared
 digest and the two complete file hashes. The latter differ because
-each pass measures its own costs. The native tests above passed 302
+each pass measures its own costs. The native tests above passed 304
 checks across eight Ricci experiment directories.
 
 The controlled solver clock is fixed at release. Its zero-valued marks
@@ -97,7 +97,7 @@ would overstate the information.
 Use the [frozen protocol](PLAN.md) and [native lock](../ricci_numerics04/native/uv.lock).
 Run only on the declared host profile, without concurrent tests,
 replays or intentionally competing tasks. This produces new observations.
-The reader above remains pinned to the originals. The acquisition
+The published runs retain their original digests. The acquisition
 records the design, start, host samples, compressed job history and
 completion separately. Keep all partial attempts. A failed preflight
 or an interrupted acquisition does not authorize replacing a trial.
@@ -109,9 +109,22 @@ fresh="$(mktemp -d)/measured"
 pin="$("$P" -c 'from hashlib import sha256; import sys; print(sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$fresh/plan.json")"
 for session in 0 1 2 3
 do
-  "$P" -m "$M.acquire" "$fresh" --session "$session" --plan-sha "$pin"
+  "$P" -m "$M.acquire" "$fresh" --session "$session" --plan-sha "$pin" > "$fresh/$session.log"
+  cat "$fresh/$session.log"
+done
+index="$(tail -n 1 "$fresh/3.log")"
+for trial in 0 1 2 3 4 5 6 7
+do
+  "$P" -m "$M" N126 "$trial" --acquisition "$fresh" "$index" --sensors replay
 done
 ```
+
+Record the final index digest separately at acquisition. That value
+binds the completed group. A digest taken later from a different copy
+cannot authenticate the group. The local reader checks the enrollment
+and the requested trial. Checking all eight trials requires all eight
+reads. An interrupted service can end before job 325. Check its
+actual length before selecting an interval.
 
 The [original plan](evidence/measured/plan.json) reserved 192 MiB
 with 67.9 GiB free. The screening and follow-up plans required 96
