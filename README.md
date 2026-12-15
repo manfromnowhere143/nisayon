@@ -99,6 +99,14 @@ separate evidence adapter. Neither path establishes Ricci dynamics, validated
 hardware or a live control connection. Source publication and website deployment
 are separate releases.
 
+The [Ricci Brain research API](experiments/ricci_research/README.md)
+lets a researcher supply observations, restore a G1 simulation and
+change one decision. On an exposed tray task, making two late calls
+timely completed the task for six of fifteen pairs. The same budget
+on the first two calls exhausted the supervisor. The [replay
+comparison](experiments/ricci_research/BRANCH.md) checks the complete
+continuation against a new run from reset.
+
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
 count. A [writer session](#what-the-experiments-found) cut the cost of

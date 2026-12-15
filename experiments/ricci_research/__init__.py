@@ -2,6 +2,7 @@
 
 from .g1 import run_episode, verify_episode
 from .session import Observation, Release, Reset, Session, TaskIntent
+from .world import World
 
 __all__ = [
     "Observation",
@@ -9,6 +10,7 @@ __all__ = [
     "Reset",
     "Session",
     "TaskIntent",
+    "World",
     "run_episode",
     "verify_episode",
 ]

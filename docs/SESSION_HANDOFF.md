@@ -1,3 +1,14 @@
+# Ricci Brain · 15 December 2026
+
+Use the [research API](../experiments/ricci_research/README.md) for
+G1 simulation, sensor histories, local branching and restart. Reproduce
+the [timing contrast](../experiments/ricci_research/RECOVERY.md) before
+changing any controller. Check whether the conclusion survives worker
+occupancy, actual receiver validation and the following operation.
+The timing rule is modeled. The [contact grids](../experiments/ricci_research/CONTACTS.md)
+are separate reduced simulators. Preserve the original producers, failed
+controller changes, N117 physical gate, unsent request and closed reserve.
+
 # N118 · Check the recording plan before acquisition · 15 December 2026
 
 [The hold reader](reviews/hold-2026-12-15/README.md) ships in source
