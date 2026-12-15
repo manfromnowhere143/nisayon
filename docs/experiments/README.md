@@ -1,5 +1,10 @@
 # Experiments
 
+[Ricci service deadlines](../../experiments/ricci_service/README.md)
+separate a timely fallback from a completed tray task. The reader
+covers 99 recorded services. The [controlled comparison](../../experiments/ricci_service/SCREEN.md)
+checks which landing decisions survive a smaller integration step.
+
 The [power limit](../reviews/paired-limits-2026-12-15/README.md) explains
 why changing the stopping rule alone cannot reach 80% acceptance on the
 harder good-change models at 300 pairs. The [plot](../reviews/progress-2026-12-15/ceilings.svg)

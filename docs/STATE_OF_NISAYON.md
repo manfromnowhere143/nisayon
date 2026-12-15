@@ -116,6 +116,13 @@ both services. An immediate request and a warning first changed the
 torque at the same moment. [Timing losses](../experiments/ricci_warning/MEASUREMENTS.md#why-the-osqp-comparison-stopped)
 left the comparison with retained OSQP unresolved.
 
+The [service reader](../experiments/ricci_service/README.md) followed
+99 histories through the last observed latch. Three earlier completions
+used late fallbacks. Both held runs and their controls finished on the
+same reset used by the three interrupted controls. Halving the integration step changed which
+landing corrections worked. The retained controller's one interruption
+in that screen preceded an available landing target.
+
 The [receiver study](experiments/results/actuator-receipt-2026-12-14/README.md)
 extends the timer from input handoff through a separate process.
 The task finished on eight of eight ordinary resets, with three late
@@ -174,6 +181,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Learned-policy transfer | B2 correction: 9/10 fresh paired simulator tasks versus 0/10 unchanged; N100: native LongWAM updates and 60 executions over 20 distinct task/state conditions | [B2](experiments/results/b2-semantic-transfer-001/README.md), [N100](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb) | Task-specific evidence does not establish a general robot adapter, hardware transfer or economic advantage |
 | EDPI experiment selection | 264 executions; seven methods; no acquisition advantage. Exact symmetry audit explains the tie | [Finite study](../experiments/edpi_finite/README.md), [symmetry](../experiments/edpi_finite/SYMMETRY.md) | An owner-defined decision where observations discriminate between valid corrections |
 | Physical and serving mechanisms | Inertia/fluid proxy; 324 native serving cases; corrected reader checks 1,170 assigned arrays and refuses seven old-reader counterexamples | [Phase II](../experiments/edpi_phase2/README.md) | Fresh task confirmation and a measured decision-value comparison |
+| Ricci service deadlines | Of 392 required backups after startup, 375 were ready, 16 late and one uncertain. All eight new attempts on one reset finished. | [Reader](../experiments/ricci_service/README.md), [evidence](../experiments/ricci_service/evidence/verification.json), [reconstruction](../experiments/ricci_service/REPRODUCE.md) | Isolate a late driver from a late worker with independent and shared encoder delivery |
 | Ricci after a missed command | A 2 mm landing correction saved two full PIQP services. A transfer check and immediate response changed the same two commands. All three paced OSQP attempts ended on timing losses. No fresh enrollment or change to the default. | [Action windows](../experiments/ricci_warning/README.md), [worker timing](../experiments/ricci_warning/MEASUREMENTS.md), [replay](../experiments/ricci_warning/REPRODUCE.md) | Separate worker delays from driver delays on the retained OSQP controller before testing a warning on fresh resets |
 | Ricci numerical recovery | The receiver validated all 12 PIQP retries on time. The simulator applied each one interval later. The original fallback and both selective policies finished the same 6/8 services. PIQP throughout finished 5/8 with two falls. Keep the default. | [Paired outcomes](../experiments/ricci_recovery/README.md), [costs](../experiments/ricci_recovery/MEASUREMENTS.md), [single lost replies](../experiments/ricci_recovery/FOLLOWUP.md) | [Landing study](../experiments/ricci_warning/README.md) traced both falls to loss of reliable left support. The benefit over OSQP remains open |
 | Ricci deadlines | Six fresh paired G1 resets. Batch finished 6/6, fixed 4/6 and budget 5/6. Both alternatives eliminated missed starts. All three stops ended at the same right ankle bound. | [Recorded clocks and services](../experiments/ricci_deadline/README.md), [offline constraints](../experiments/ricci_deadline/FOLLOWUP.md) | [Numerical retries](../experiments/ricci_recovery/README.md) met the deadline without improving task completion |

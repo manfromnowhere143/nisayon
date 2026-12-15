@@ -25,6 +25,7 @@ or `nisayon study ricci` for the controller comparison. The [three studies](docs
 run offline after installation. The hosted v0.2.0 prerelease predates them.
 
 [Follow Ricci through a missed command](#how-early-did-ricci-have-to-act) ·
+[Check the fallback deadline](#was-the-fallback-ready) ·
 [See the 120 paired resets](#when-eight-resets-agree) ·
 [Compare the stopping rules](#how-many-pairs-are-enough) ·
 [Reproduce the results](#reproduce) ·
@@ -115,6 +116,11 @@ of timely calls led to setdown when every job could start. Only three
 pairs worked when a [busy worker](experiments/ricci_research/README.md#can-the-worker-start)
 had to skip the next call. The [replay comparison](experiments/ricci_research/BRANCH.md)
 checks each continuation against a new run from reset.
+
+The [service reader](experiments/ricci_service/README.md#inspect-an-interval)
+follows a recorded choice through the next simulated drive and sensor
+reading. It keeps the historical command beside a separate check of
+what the receiver could use by its deadline.
 
 The [measured Ricci follow-up](experiments/ricci_timing/README.md)
 runs the controller and simulator concurrently through withdrawal and
@@ -586,6 +592,32 @@ attempts in the [measured comparison](docs/reviews/progress-2026-12-15/README.md
 stopped on timing losses. I left that question open and stopped
 before drawing new resets.
 
+### Was the fallback ready?
+
+I went back to five interrupted services on the controller I kept.
+Across the final fifteen chances to issue a command, seven jobs
+never started. Seven more were past the 20 ms deadline before the
+solver could begin. That left one job where a faster solve might
+have helped on the recorded schedule.
+
+The driver could still use a fallback. I ran two pairs on one exposed
+reset and held one reply in each pair. Both times the driver had
+the fallback within 0.43 ms. **All four services finished inspection.**
+
+![Both delayed replies missed the 20 ms edge at job 325. The driver had already computed the fallback.](experiments/ricci_service/receiver.svg)
+
+What if the driver itself wakes late? [Three earlier services](experiments/ricci_service/README.md#what-the-clocks-say)
+finished even though a required fallback calculation began after its
+deadline. The simulator waited. The records cannot say what a motor
+would have done at the edge.
+
+I also [halved the physics step](experiments/ricci_service/README.md#does-the-landing-decision-survive-a-smaller-step).
+The experimental controller finished four of twelve cases at either
+step. Only one landing correction still rescued a task at both.
+The retained controller stopped once, before the correction could
+change a target. I kept the controller and closed the warning study
+on these resets.
+
 ## What reached the joints?
 
 The receiver had checked the command. The simulator still held the
@@ -927,6 +959,11 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**15 December · what was ready at the deadline.**
+The [service reader](#was-the-fallback-ready) checked 99 simulated
+histories, including 18 unresolved attempts. Of 392 fallback choices
+after startup, 375 were ready, 16 were late and one remained uncertain.
 
 **15 December · when the left foot took the load.**
 A [2 mm correction](#how-early-did-ricci-have-to-act) saved two
@@ -1709,6 +1746,15 @@ PYTHONPATH=src .venv/bin/python -m experiments.ricci_warning.report
 
 The [native replay](experiments/ricci_warning/REPRODUCE.md) also
 regenerates the motion after each intervention.
+
+For the [service study](experiments/ricci_service/REPRODUCE.md), compare
+the two measured histories at the first changed command. Then check
+the historical deadlines and the controlled comparisons.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_service N126 0 --compare 1
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_service.verify
+```
 
 ### Review the contact change
 

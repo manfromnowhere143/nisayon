@@ -11,6 +11,11 @@ Reserving 226 and 228 worked in the first model. In the second,
 the worker was still busy at 226 and the supervisor ended the run
 before 228. Neither model expedites a physical command.
 
+For measured services, the [N126 reader](../ricci_service/README.md#inspect-an-interval)
+follows both candidates through withdrawal and inspection. It checks
+a complete 800-interval history or an interrupted prefix from the
+source checkout. It leaves this session and fork API unchanged.
+
 The [measured follow-up](../ricci_timing/README.md) runs the worker
 in a separate process. On the same reservations a delayed reply stopped
 both attempts. Delaying worker availability after acknowledgment let

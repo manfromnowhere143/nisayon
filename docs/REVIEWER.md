@@ -123,6 +123,20 @@ saved records. The separate native replay regenerates the changed
 histories. A recovery on the experimental solver alone leaves the
 comparison against the retained controller open.
 
+## Check fallback readiness separately from completion
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_service N122 8 --sensors attested --tick 557
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_service N126 0 --compare 1
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_service.verify
+```
+
+The first task finished even though the driver woke past the edge.
+The second comparison should first differ in selection at 325, drive
+at 326 and sensing at 327. Check [all 99 records](../experiments/ricci_service/README.md)
+and the [separate native reconstruction](../experiments/ricci_service/REPRODUCE.md).
+A later simulation latch cannot establish a timely physical command.
+
 ## Review a contact change and the next operation
 
 Run `uv run --frozen python -m examples.qualification.contact_transition.review`.

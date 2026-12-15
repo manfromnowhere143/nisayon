@@ -6,6 +6,13 @@ specific unanswered question. The rows come from separate experiments.
 LongWAM execution, the laboratory, Ricci controls, EDPI, calibration,
 external engineering and the scopes of the software releases.
 
+The [receiver follow-up](../../../experiments/ricci_service/README.md)
+returns to the three interrupted OSQP histories in the map. Both
+measured pairs on the exposed reset finished. The [new timeline](../../../experiments/ricci_service/receiver.svg)
+shows why the fallback was available despite the late replies. At a
+finer physics step only one of the four controlled landing repairs
+still made the difference between a fall and a complete service.
+
 | Question | Source and limit |
 |---|---|
 | Did a learned policy transfer? | [A1](../../experiments/results/a1-runtime-001/README.md) completed one task against a requirement of eight in ten. [B2](../../experiments/results/b2-semantic-transfer-001/README.md) repaired a different policy on one runtime. |

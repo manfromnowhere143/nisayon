@@ -6,6 +6,11 @@ nine, tying both feedback alone and starting every solve cold.
 With only the assigned timing losses, every policy completed every
 service. None met the [rule for further testing](PLAN.md#evidence-and-decision).
 
+A [later check of timing](../ricci_service/README.md#what-the-clocks-say)
+found three completed clearing trials with a required fallback computed
+after the receiver edge. The original task scores stand. The additional
+check concerns what could have been ready in time.
+
 N122 · 15 December 2026 · Local G1 simulation · 20 ms receiver deadline
 
 [Trial results and costs](MEASUREMENTS.md) · [Design](DESIGN.md) ·

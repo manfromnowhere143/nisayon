@@ -1,5 +1,21 @@
 # Engineering progress
 
+## 15 December · which command was ready
+
+I [followed the selected command](../experiments/ricci_service/README.md)
+through the next simulated latch and sensor reading on 99 recorded
+services. Three completed tasks had a late fallback. In a new comparison
+on one exposed reset, delaying a reply changed the choice at job 325,
+the drive at 326 and the sensors at 327. Both pairs finished inspection.
+
+A [smaller integration step](../experiments/ricci_service/README.md#does-the-landing-decision-survive-a-smaller-step)
+changed which landing corrections worked. The only retained-controller
+interruption preceded an available landing target. The existing solver
+continuation finished that one case in controlled time. The original
+controller also finished at the other three resolutions. No policy
+advanced. The next question is whether an independent receiver can
+still get a valid encoder sample when the driver wakes late.
+
 ## 15 December · when the landing target could still change the task
 
 I [reconstructed 24 histories](../experiments/ricci_warning/README.md)

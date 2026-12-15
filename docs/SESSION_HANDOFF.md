@@ -1,5 +1,25 @@
 # Ricci Brain · 15 December 2026
 
+[N126](../experiments/ricci_service/README.md) completed the read-only
+service API. Native reconstruction covered 91 earlier histories and
+eight new attempts. Two sham/hold pairs and two timing-instrumentation
+pairs finished the same exposed reset. Three earlier N122 completions
+had a required backup computed late. No historical outcome changed.
+
+The [72 controlled services](../experiments/ricci_service/SCREEN.md)
+and [20 follow-ups](../experiments/ricci_service/FOLLOWUP.md) found one
+interruption on retained OSQP at a 1 ms physics step. Three ankle-row
+vetoes ended the run before any landing correction could act. A finished
+at 2, 0.5 and 0.25 ms. Keep A and its fallback. Stop warning development
+here. No fresh enrollment or change to N117. [Check the records](../experiments/ricci_service/REPRODUCE.md).
+
+Next isolate driver-only and worker-only delays. Reuse the earlier
+[outage comparison](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+but independently time valid encoder availability and receiver commitment.
+Include a shared late sample. Compare eligibility by the original edge
+and complete task outcomes under measured costs. Preserve every start.
+Exclude all disclosed resets from any independent confirmation.
+
 [N125](../experiments/ricci_warning/README.md) reproduced both N124
 falls after a single lost reply. The third exposed D reset also fell
 with every reply on time. The original live block 7 remains unresolved.
@@ -10,12 +30,9 @@ commands and finished those same two D services in measured time.
 ended on timing losses. The [declared test](../experiments/ricci_warning/DEV.md)
 stopped before fresh enrollment. Keep the OSQP fallback and N117 unchanged.
 
-Next localize the late replies and missed starts on the retained
-controller using the three saved timelines. Preserve the interrupted
-services. Check worker availability and driver timing under declared
-host conditions before another warning comparison. Block 7's different
-timing preference is a development lead. [Replay](../experiments/ricci_warning/REPRODUCE.md)
-before interpreting it. Exclude all N124 and earlier draws from confirmation.
+[N125 replay](../experiments/ricci_warning/REPRODUCE.md) retains the
+interrupted services. The block 7 timing preference changed under
+integration refinement in N126.
 
 [N124](../experiments/ricci_recovery/README.md) kept the objective,
 row limits and receiver deadline. A, B and C finished the same six

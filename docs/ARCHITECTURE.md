@@ -156,6 +156,39 @@ The measured paths are checked for availability and agreement. The
 third refusal ends the episode. A process that also loses sensor access
 would need separate evidence.
 
+## Which command was ready on the measured clock?
+
+The [N126 reader](../experiments/ricci_service/README.md) reconstructs
+a release from the original study and job identity. An issued command
+at release k can first affect simulated drive at k + 1 and the delivered
+sensor packet at k + 2. At the last release there may be no later
+latch. The shadow assessment has no write path to the historical choice.
+
+```mermaid
+flowchart LR
+    accTitle: Two candidates and one recorded choice
+    accDescr: A sensor feeds the driver and the worker. Each candidate has a separate deadline check. The shadow view can report no qualified command. Only the historical choice reaches the recorded latch and drive.
+    S["Delivered sample k"] --> D["Driver fallback"]
+    S --> W["Worker and guard"]
+    W --> R["Receiver validation"]
+    D --> H["Historical selection k"]
+    R --> H
+    D -.-> B["Fallback time bounds and encoder validity"]
+    R -.-> V["Validation time and worker vote"]
+    B --> Q["Read-only eligibility"]
+    V --> Q
+    H --> L["Simulated latch and drive k + 1"]
+    L --> O["Delivered sample k + 2"]
+```
+
+Keep host timestamps for receipt, acknowledgement, availability,
+selection and latch. Sensor timestamps are on the simulation clock.
+An interval straddling the deadline leaves readiness unknown. The
+[invalid encoder test](../experiments/ricci_service/evidence/encoder.json)
+shows why even timely computation needs a valid input. The alternative
+decision can withhold qualification. The physical response in that
+case remains unspecified.
+
 ## From the held command to the simulated drive
 
 The [actuation adapter](../examples/qualification/g1_latch/README.md)

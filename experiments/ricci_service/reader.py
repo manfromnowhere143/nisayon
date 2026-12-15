@@ -7,9 +7,33 @@ from nisayon.engine.contact_rules import require, same
 from nisayon.engine.io import digest, file_digest
 
 from ..ricci_state.protocol import FEEDBACK, disposition
-from ..ricci_timing.contract import PERIOD, backup
+from ..ricci_timing.contract import PERIOD, backup, startup
 from .eligibility import MAX_AGE_NS, SHADOW, Candidate, Window, qualify_backup, qualify_proposal
+from .pins import INDEX
 from .records import ARCHIVES, HERE, load
+
+STUDIES = {**ARCHIVES, "N126": (HERE / "evidence/measured", INDEX)}
+
+
+def _assets(plan):
+    root = HERE.parent / "ricci_brain01"
+    files = [
+        *(root / "ricci_brain").glob("*.py"),
+        *(
+            root / name
+            for name in (
+                "protocol.json",
+                "reference.json",
+                "uv.lock",
+                "pyproject.toml",
+                "campaign.json",
+            )
+        ),
+    ]
+    source = {p.name: file_digest(p) for p in files}
+    same(digest(source), plan["native"]["brain"], "unrecognized Brain 01 inputs")
+    return source
+
 
 SOLVERS = {"A": "osqp", "B": "osqp_continue", "C": "osqp_selective_piqp", "D": "piqp"}
 MEMORY = {"A": "retain", "B": "retain_feedback", "C": "restore", "D": "clear", "E": "cold"}
@@ -29,6 +53,13 @@ class Identity:
     initial_state: str
     controller: str
     assets: str
+    transducers: str
+    plant: str
+    clock_contract: str
+    hold_jobs: tuple[int, ...]
+    delayed_replies: tuple[int, ...]
+    pressure_jobs: tuple[int, ...]
+    trace_backup: bool
     native: str
     sources: str
     evaluator: str
@@ -42,6 +73,9 @@ class Identity:
     shadow: str = SHADOW
     max_input_age_ns: int = MAX_AGE_NS
     period_ns: int = PERIOD
+    sensor_period_ns: int = 2_000_000
+    sim_origin_ns: int = 0
+    application_delay_ticks: int = 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,18 +85,24 @@ class Sensor:
     acquired_s: float | None
     delivered_s: float | None
     valid: tuple[bool, ...] | None
+    capture_substep: int | None
+    age_at_release_ns: int | None
 
 
 @dataclass(frozen=True, slots=True)
 class Job:
     key: str
     sent_ns: int
+    begin_ns: int
+    checkpoint_ns: int
     entry_ns: int
     returned_ns: int
     cpu_ns: int
     result_sent_ns: int
     received_ns: int
     validated_ns: int
+    ack_begin_ns: int
+    ack_generated_ns: int
     ack_received_ns: int
     ack_checked_ns: int
     treated_ns: int
@@ -78,7 +118,10 @@ class Job:
     primal_candidate: str | None
     primal_after: str | None
     iterations: int | None
+    solver_status: str
+    absolute_residual: float | None
     normalized_residual: float | None
+    dynamics_residual: float | None
     solver_entry_ns: int | None
     warning: tuple[int | None, ...] | None
 
@@ -108,6 +151,8 @@ class Interval:
     shadow_choice: Literal["proposal", "backup", "no_qualified_command"]
     issued_sha256: str
     applied_this_interval: str
+    applied_nm: tuple[float, ...]
+    applied_release_fixture: bool
     drive_this_interval: str
     physics: str
     next_latch_ns: int | None
@@ -134,12 +179,16 @@ def _job(slot, log, edge):
     return Job(
         key=reply["key"],
         sent_ns=slot["sent"],
+        begin_ns=times["begin"],
+        checkpoint_ns=times["snapshot"],
         entry_ns=reply["entry"],
         returned_ns=reply["returned"],
         cpu_ns=reply["cpu"],
         result_sent_ns=reply["sent"],
         received_ns=slot["received"],
         validated_ns=slot["validated"],
+        ack_begin_ns=times["generating"],
+        ack_generated_ns=times["responding"],
         ack_received_ns=times["receipt"],
         ack_checked_ns=slot["ack"],
         treated_ns=times["treated"],
@@ -155,6 +204,9 @@ def _job(slot, log, edge):
         primal_candidate=diag["candidate"],
         primal_after=diag["after"],
         iterations=diag["iterations"],
+        solver_status=diag["status"],
+        absolute_residual=diag["absolute"],
+        dynamics_residual=diag["dynamics"],
         normalized_residual=diag["residual"],
         solver_entry_ns=None if "ready" not in marks else edge - PERIOD + marks["ready"],
         warning=tuple(times["warning"]) if "warning" in times else None,
@@ -164,6 +216,7 @@ def _job(slot, log, edge):
 def _rows(record, taken, logs, samples, marks):
     jobs = iter(logs)
     last = record["initial"]
+    applied = startup(last)
     parent = None
     events = record["events"]
     for j, (e, take, sample) in enumerate(zip(events, taken, samples, strict=True)):
@@ -188,16 +241,21 @@ def _rows(record, taken, logs, samples, marks):
             else "no_qualified_command"
         )
         sensor = (
-            Sensor(e["sensor"], None, None, None, None)
+            Sensor(e["sensor"], None, None, None, None, None, None)
             if sample is None
             else Sensor(
-                e["sensor"], sample.tick, sample.acquired_s, sample.delivered_s, sample.valid
+                e["sensor"],
+                sample.tick,
+                sample.acquired_s,
+                sample.delivered_s,
+                sample.valid,
+                sample.tick % 10,
+                sim - round(sample.acquired_s * 1e9),
             )
         )
         following = events[j + 1] if j + 1 < len(events) else None
         issued = digest(historical)
-        if following is not None:
-            same(following["applied"], issued, "wrong next latch")
+        same(digest(applied), e["applied"], "wrong simulated latch")
         yield Interval(
             tick=j,
             sim_release_ns=sim,
@@ -222,11 +280,14 @@ def _rows(record, taken, logs, samples, marks):
             shadow_choice=shadow,
             issued_sha256=issued,
             applied_this_interval=e["applied"],
+            applied_nm=tuple(applied["torque"]),
+            applied_release_fixture=applied["release"],
             drive_this_interval=e["drive"],
             physics=e["physics"],
             next_latch_ns=following["latched"] if following else None,
             next_drive=following["drive"] if following else None,
         )
+        applied = historical
         if historical["accept"]:
             parent, last = j, historical["torque"]
 
@@ -235,8 +296,8 @@ def read(
     study: str, trial: int, *, sensors: Literal["archive", "replay", "attested"] = "archive"
 ) -> Service:
     """Archive mode never promotes a sensor digest to a channel-validity claim."""
-    require(type(study) is str and study in ARCHIVES, "unknown study")
-    folder, index = ARCHIVES[study]
+    require(type(study) is str and study in STUDIES, "unknown study")
+    folder, index = STUDIES[study]
     spec, packet, result, sha, plan = load(study, trial, folder, index)
     record = packet["record"]
     if sensors == "replay":
@@ -251,6 +312,7 @@ def read(
         samples = recover(study, trial, sha, result)
     else:
         raise ValueError("unknown sensor evidence")
+    assets = _assets(plan)
     identity = Identity(
         study=study,
         trial=trial,
@@ -263,7 +325,14 @@ def read(
         recipe=tuple(sorted(spec["recipe"].items())),
         initial_state=record["trace"]["hashes"]["initial"],
         controller=plan["native"]["brain"],
-        assets=file_digest(HERE.parent / "ricci_brain01/reference.json"),
+        assets=assets["reference.json"],
+        transducers=assets["sensing.py"],
+        plant=plan["sources"]["plant.py"],
+        clock_contract=plan["sources"]["contract.py"],
+        hold_jobs=tuple(spec["holds"]),
+        delayed_replies=tuple(spec.get("delay", ())),
+        pressure_jobs=tuple(spec.get("pressure", ())),
+        trace_backup=spec.get("instrument_backup", False),
         native=digest(plan["native"]),
         sources=digest(plan["sources"]),
         evaluator=plan["sources"]["src/nisayon/engine/contact_rules.py"],

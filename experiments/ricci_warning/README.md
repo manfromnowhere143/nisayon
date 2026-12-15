@@ -7,6 +7,11 @@ services.** They asked for the correction at different times. Both
 changed the torque on exactly the same job, when the left foot took
 the load. Every subsequent command and observation matched.
 
+In [the next comparison](../ricci_service/README.md#does-the-landing-decision-survive-a-smaller-step)
+I halved the integration step. Block 2 still needed the correction.
+Block 5 finished unaided. The two block 7 repairs disappeared. The
+original measured results below retain their original resolution.
+
 Those two falls belonged to full PIQP, the controller rejected in
 [N124](../ricci_recovery/README.md). The retained OSQP controller
 finished these resets with and without the missed command under
