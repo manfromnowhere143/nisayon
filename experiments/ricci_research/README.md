@@ -17,6 +17,12 @@ both attempts. Delaying worker availability after acknowledgment let
 both finish, including withdrawal and inspection. These are local
 software timings with a simulated plant.
 
+I later [delayed one reply on each of two resets](../ricci_recovery/FOLLOWUP.md)
+to reproduce two falls with an experimental solver. A [2 mm change to
+the landing target](../ricci_warning/README.md) let the robot finish
+both services. Asking earlier had no effect until the foot landed.
+The comparison with the retained controller remains open.
+
 The [contact study](CONTACTS.md) found that a fixed 60 mm finger with
 15 mm of repositioning covered both jobs. Under split feedback a return
 jaw completed 16 of 16 assignments, a contact-coordinated pair 8 of 16,

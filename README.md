@@ -24,12 +24,13 @@ The requirement was 102. **Reject the change.**
 or `nisayon study ricci` for the controller comparison. The [three studies](docs/reviews/sdk-catalog-2026-12-15/README.md)
 run offline after installation. The hosted v0.2.0 prerelease predates them.
 
+[Follow Ricci through a missed command](#how-early-did-ricci-have-to-act) ·
 [See the 120 paired resets](#when-eight-resets-agree) ·
 [Compare the stopping rules](#how-many-pairs-are-enough) ·
 [Reproduce the results](#reproduce) ·
 [Inspect the next decision](#what-would-justify-the-next-experiment)
 
-![Six investigations and the evidence still needed after each, from policy transfer to the missing corrected UR5 placement.](docs/reviews/progress-2026-12-15/evidence.svg)
+![Seven investigations, including two simulated tray recoveries with full PIQP and the unresolved comparison with OSQP.](docs/reviews/progress-2026-12-15/evidence.svg)
 
 [Evidence behind the map](docs/reviews/progress-2026-12-15/README.md) ·
 [All workstreams and open questions](docs/STATE_OF_NISAYON.md)
@@ -43,8 +44,11 @@ Fresh confirmation stopped with the tray still attached. That led to a
 cannot issue a command in time, which observations should it keep?
 Following one command [through the receiver](#when-can-the-robot-try-again)
 exposed a second deadline. The sender must also be free to try again.
-I then followed the command [into the simulated joints](#what-reached-the-joints).
-The same loss of drive produced different outcomes depending on when
+
+I followed the command in two directions. At the controller,
+a [second solve](#did-a-second-solve-save-the-task) recovered twelve
+commands without saving another service. At the [simulated joints](#what-reached-the-joints),
+the same loss of drive produced different outcomes depending on when
 it occurred inside a single command. I can now ask [which reading
 would settle the decision](#which-reading-would-settle-it) and how
 accurately it must be timed.
@@ -136,7 +140,16 @@ remains in place.
 
 [Two schedules](#why-did-the-call-take-32-milliseconds) then eliminated
 missed starts. Neither finished more tasks. The interruptions led to
-one specific constraint at the right ankle.
+one specific constraint at the right ankle. Retrying just the
+rejected commands left the completion count unchanged.
+
+Using the second solver, PIQP, throughout the task exposed two falls.
+Delaying a single reply reproduced each one. In both runs the left foot
+lost reliable support just as the robot shifted its weight onto it.
+[Lowering its target by 2 mm](#how-early-did-ricci-have-to-act)
+let the robot finish. The [nine measured attempts](experiments/ricci_warning/README.md)
+show when that correction reached the joints and why the comparison
+with the original controller remains open.
 
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
@@ -558,13 +571,20 @@ later request worked among the times I tested.
 
 ![The earlier request finished two services. Waiting one cycle finished the third.](experiments/ricci_warning/load.svg)
 
-The controller could ask for the correction as soon as it learned
-of the miss, or wait for a warning at transfer. The first request
-had to wait for the foot to land. In the two [measured recoveries](experiments/ricci_warning/MEASUREMENTS.md),
-both approaches changed the same command and finished with identical
-motion. All three attempts with the original OSQP controller ended
-on timing losses. I kept the original controller and stopped before
-testing new resets.
+In one run Ricci knew about the missed command at job 32. The
+warning came at job 366, **6.68 seconds later**. How could both
+requests save the tray? The correction needed a landing position.
+Ricci only fixed that position after three consecutive readings
+confirmed that the foot was carrying weight. Both requests changed
+the command at 366. The joints received it at 367.
+
+That explains why an earlier request bought no time in the
+[two measured recoveries](experiments/ricci_warning/MEASUREMENTS.md).
+Under [controlled timing](experiments/ricci_warning/README.md#what-the-controller-could-tell),
+the warning avoided all nine unnecessary requests. Could it improve on the OSQP controller I kept? All three OSQP
+attempts in the [measured comparison](docs/reviews/progress-2026-12-15/README.md#when-did-the-correction-reach-the-joints)
+stopped on timing losses. I left that question open and stopped
+before drawing new resets.
 
 ## What reached the joints?
 
@@ -908,11 +928,12 @@ the learned-policy experiments and the next cumulative-learning test.
 
 ## Latest progress
 
-**15 December · when a warning can still help.**
-A [2 mm landing correction](#how-early-did-ricci-have-to-act) saved
-two simulated tray services with full PIQP. An immediate response
-to the missed command saved the same two. The comparison with
-retained OSQP was unresolved.
+**15 December · when the left foot took the load.**
+A [2 mm correction](#how-early-did-ricci-have-to-act) saved two
+simulated tray services with full PIQP. Asking immediately and
+waiting for a warning changed the same command in each case.
+[Three timing stops](experiments/ricci_warning/MEASUREMENTS.md#why-the-osqp-comparison-stopped)
+left the comparison with the original controller unresolved.
 
 **15 December · twelve commands recovered.**
 A [second solve](#did-a-second-solve-save-the-task) recovered twelve
@@ -1567,8 +1588,9 @@ do not establish the sampling assumptions of a new decision contract.
 ### Replay the fixed panel and paired tests
 
 From a full public Git clone with Python 3.12 and uv, choose the check you
-need. The first command checks three quantitative plots. The second
-rebuilds the 15 forward comparisons. The two scripts reproduce the
+need. The first command checks the three statistical plots and the
+[chart of nine Ricci attempts](docs/reviews/progress-2026-12-15/README.md#when-did-the-correction-reach-the-joints).
+The second rebuilds the 15 forward comparisons. The two scripts reproduce the
 research tables in separate temporary installations.
 
 ```sh

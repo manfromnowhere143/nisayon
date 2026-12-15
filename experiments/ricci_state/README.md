@@ -98,10 +98,10 @@ Always cold is simpler than selective restoration, but it used about
 76% more total solver iterations than A under assigned timing. It
 earned no gain over B. The experiment leaves the defaults unchanged.
 
-The next useful comparison would isolate a late worker start, a long
-elapsed call and a delayed validation on a measured runtime. Each can
-cost the task. They call for different corrections. Keep N117's
-physical qualification and its evidence requirements separate.
+I next [measured the worker and receiver separately](../ricci_deadline/README.md).
+Two schedules eliminated missed starts. Neither improved completion.
+The remaining stops led to a right ankle constraint. N117's
+physical qualification and its evidence requirements stay separate.
 
 ## Verification
 

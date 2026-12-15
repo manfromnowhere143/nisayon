@@ -12,8 +12,9 @@ On the [measured worker](../experiments/ricci_warning/MEASUREMENTS.md)
 a single check at transfer and immediate response to the missed job
 saved the same two services. The earlier request waited for landing.
 The three OSQP controls stopped on timing losses, so I ended the study
-before fresh enrollment. [Replay](../experiments/ricci_warning/REPRODUCE.md)
-includes the adverse outcomes. No controller or N117 change.
+before fresh enrollment. [Compare all nine attempts](reviews/progress-2026-12-15/README.md#when-did-the-correction-reach-the-joints)
+or [replay the histories](../experiments/ricci_warning/REPRODUCE.md).
+The controller and N117 remain unchanged.
 
 ## 15 December · recovering a command inside the original deadline
 

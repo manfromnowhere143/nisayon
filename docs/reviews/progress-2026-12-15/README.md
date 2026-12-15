@@ -10,10 +10,37 @@ external engineering and the scopes of the software releases.
 |---|---|
 | Did a learned policy transfer? | [A1](../../experiments/results/a1-runtime-001/README.md) completed one task against a requirement of eight in ten. [B2](../../experiments/results/b2-semantic-transfer-001/README.md) repaired a different policy on one runtime. |
 | Did the next operation work? | [Two slider changes](../../experiments/results/succession-2026-12-13/README.md) advanced. In a separate [G1 confirmation](../../experiments/results/contact-transition-2026-12-14/README.md), contact remained after placement. |
+| Did the warning save a tray service? | A [2 mm correction](../../../experiments/ricci_warning/README.md) saved two full PIQP services. An immediate request saved the same two. [All three OSQP attempts](#when-did-the-correction-reach-the-joints) stopped on timing losses. |
 | Could one reading resolve the outcome? | At ±1 ms, a sample at 5 ms was ambiguous and one at 7 ms distinguished the histories for the [simulated recorder](../../experiments/results/g1-observation-2026-12-14/README.md) under its specified clock law. |
 | Were the unobserved labels safe to keep? | [N115](../verification-2026-12-15/README.md) found six unobserved early losses in the archive. A seventh was already visible in the required block. |
 | Can we infer future performance? | [N116](../paired-2026-12-15/README.md) measured operating characteristics under specified laws. Real reset independence needs its own evidence. |
 | What would change an external decision? | The [UR5 tracker readings](../decision-2026-12-15/EXTERNAL.md) precede compensation. The [workflow comparison](../../OWNER_COMPARISON.md) still needs an owner. |
+
+## When did the correction reach the joints?
+
+A [second solve](../../../experiments/ricci_recovery/README.md) brought
+twelve rejected commands inside the deadline. The original fallback
+finished the same six of eight services. But replacing the solver
+throughout the task exposed two falls. I could [reproduce each one](../../../experiments/ricci_recovery/FOLLOWUP.md)
+by delaying a single reply. That gave me two places to test a change
+to the way the left foot landed.
+
+![The original PIQP attempts fell after 476 and 462 intervals. Both responses finished both services. Timing losses stopped the three OSQP attempts after 39, 378 and 340 intervals.](ricci.svg)
+
+Each bar is one measured attempt. In block 5, the immediate rule
+requested the lower target at job 32. The warning waited until job
+366. Both rules had to wait for the same landing position. The marks
+line up at job 367, when the simulator first applied the changed
+command. The two histories then matched through inspection.
+[Read the nine records in execution order](../../../experiments/ricci_warning/MEASUREMENTS.md).
+
+The [foot loads](../../../experiments/ricci_warning/README.md#where-an-action-worked)
+explain why 20 ms mattered once a landing target existed. Waiting
+one interval lost both recoveries. On a third reset under controlled
+timing, waiting was the only successful choice on the sampled grid.
+The original OSQP controller finished all three resets under that
+schedule. Its interrupted measured runs leave the benefit over
+OSQP unresolved. No new resets were drawn.
 
 ## Paired lifts
 
@@ -88,7 +115,8 @@ python3 docs/reviews/progress-2026-12-15/figures.py --check
 ```
 
 The [script](figures.py) checks the archive digest against N116, matches
-the starts, rebuilds the three plots in memory and compares their bytes.
-Without `--check` it writes the three quantitative SVG files. The overview is an authored
+the starts and checks the digest of the [nine measured Ricci attempts](../../../experiments/ricci_warning/evidence/development.json).
+It rebuilds four plots in memory and compares their bytes.
+Without `--check` it writes the four quantitative SVG files. The overview is an authored
 summary of the linked source records. To recompute the statistical tables,
 use the [research replay commands](../../../README.md#replay-the-fixed-panel-and-paired-tests).

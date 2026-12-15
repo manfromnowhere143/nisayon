@@ -239,15 +239,13 @@ The [12 attempts](evidence/messages/index.json) took 189.23 s
 altogether. They do not establish a CPU saving, task gain, or
 ability to obtain reliable advice on a device.
 
-### What to test next
+### What happened when the worker restored the previous solution?
 
 After a rejected late result, can we retain the sensor update and
-restore just the previous primal vector? Compare that executable
-feedback path with the unchanged controller on fresh draws. Charge
-the exchange that tells the worker whether its reply was admitted.
-Include a case in which discarding the new vector hurts. Check the
-whole task and preserve the missed starts. The diagnostic study
-motivates that test without selecting an implementation.
+restore just the previous primal vector? I [tested that question](../ricci_state/README.md)
+on ten fresh paired resets, including the time to tell the worker
+what the receiver decided. Restoration finished eight services.
+Keeping the new vector with the same feedback finished nine.
 
 ## Reproduce
 

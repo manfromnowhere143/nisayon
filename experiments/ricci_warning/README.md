@@ -15,6 +15,13 @@ all three OSQP runs ended on timing losses. The [development rule](DEV.md)
 required all three to finish. **I stopped before drawing fresh resets.
 Keep OSQP, its fallback and N117 unchanged.**
 
+![In both PIQP cases, the command changed at the same time under either response and the robot finished. The three OSQP runs stopped before inspection.](../../docs/reviews/progress-2026-12-15/ricci.svg)
+
+On block 5 the immediate rule asked at job 32. The warning came at
+366. Both requests depended on the same landing estimate. The first
+changed command reached the joints at 367. The [marks on the chart](../../docs/reviews/progress-2026-12-15/README.md#when-did-the-correction-reach-the-joints)
+show that first application, one interval after selection.
+
 ## What changed at the foot?
 
 I reproduced the [two falls and their successful counterparts](../ricci_recovery/FOLLOWUP.md),

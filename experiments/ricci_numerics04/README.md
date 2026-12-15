@@ -32,8 +32,9 @@ and [reproduction route](REPRODUCE.md). The
 [retained packet](../../docs/experiments/results/ricci-numerics04-2026-12-04/README.md)
 contains full trial records, compact native evidence and source bindings.
 
-The next bounded investigation should test selective escalation only after the
-original controller rejects a numerical output, with exact prefix agreement and
-new downstream physics. It must earn non-regression before fresh confirmation or
-predictive control. The [Braude measurement pilot](../../docs/engineering/BRAUDE_PILOT.md)
-remains the immediate physical priority.
+I later [retried only rejected proposals](../ricci_recovery/README.md)
+on the original problem within the 20 ms deadline. PIQP recovered
+twelve commands. The original fallback finished the same six of
+eight services. Full replacement exposed two falls that led to a
+[landing experiment](../ricci_warning/README.md). The [Braude measurement pilot](../../docs/engineering/BRAUDE_PILOT.md)
+remains the physical priority.

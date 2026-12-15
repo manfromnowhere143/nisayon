@@ -105,6 +105,24 @@ Use `--inertial --full` for [48 separate simulations](experiments/results/comman
 Only the timestamp control at 175 failed the task. The shifted controls
 at 174 and 176 finished. Check the host overruns in all four arms.
 
+## Check a recovery at landing
+
+In the [nine measured simulations](reviews/progress-2026-12-15/README.md#when-did-the-correction-reach-the-joints),
+compare records 03 and 04 against 05 on the same reset. The two
+requests differed by 334 jobs. Both changed the target at job 366
+and reached the simulated joints at 367. Verify that the motion
+then matched through inspection. Records 06–08 used the original
+solver. All three stopped on timing losses.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_warning.report
+```
+
+The [reader](../experiments/ricci_warning/REPRODUCE.md) checks the
+saved records. The separate native replay regenerates the changed
+histories. A recovery on the experimental solver alone leaves the
+comparison against the retained controller open.
+
 ## Review a contact change and the next operation
 
 Run `uv run --frozen python -m examples.qualification.contact_transition.review`.

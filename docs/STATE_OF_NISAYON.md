@@ -107,6 +107,15 @@ at the neighboring intervals. These sixty integrations share exposed
 histories. They establish a limitation of the coarse record within that
 model. Physical drive response and target execution remain open.
 
+I also tested what a controller could do after the receiver missed
+a command. A [second solve](../experiments/ricci_recovery/README.md)
+recovered twelve commands without adding a completed tray service.
+Using PIQP for every solve exposed two falls. A [2 mm change to
+the landing target](../experiments/ricci_warning/README.md) saved
+both services. An immediate request and a warning first changed the
+torque at the same moment. [Timing losses](../experiments/ricci_warning/MEASUREMENTS.md#why-the-osqp-comparison-stopped)
+left the comparison with retained OSQP unresolved.
+
 The [receiver study](experiments/results/actuator-receipt-2026-12-14/README.md)
 extends the timer from input handoff through a separate process.
 The task finished on eight of eight ordinary resets, with three late
@@ -165,10 +174,10 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Learned-policy transfer | B2 correction: 9/10 fresh paired simulator tasks versus 0/10 unchanged; N100: native LongWAM updates and 60 executions over 20 distinct task/state conditions | [B2](experiments/results/b2-semantic-transfer-001/README.md), [N100](https://gist.github.com/manfromnowhere143/d76ce08ce521b36bcf4c15383d71a6f3/67283ffad2d72ccb42b73096b3daac4401646dcb) | Task-specific evidence does not establish a general robot adapter, hardware transfer or economic advantage |
 | EDPI experiment selection | 264 executions; seven methods; no acquisition advantage. Exact symmetry audit explains the tie | [Finite study](../experiments/edpi_finite/README.md), [symmetry](../experiments/edpi_finite/SYMMETRY.md) | An owner-defined decision where observations discriminate between valid corrections |
 | Physical and serving mechanisms | Inertia/fluid proxy; 324 native serving cases; corrected reader checks 1,170 assigned arrays and refuses seven old-reader counterexamples | [Phase II](../experiments/edpi_phase2/README.md) | Fresh task confirmation and a measured decision-value comparison |
-| Ricci after a missed command | A 2 mm landing correction saved two full PIQP services. A transfer check and immediate response changed the same two commands. All three paced OSQP attempts ended on timing losses. No fresh enrollment or change to the default. | [Action windows](../experiments/ricci_warning/README.md), [worker timing](../experiments/ricci_warning/MEASUREMENTS.md), [replay](../experiments/ricci_warning/REPRODUCE.md) |
-| Ricci numerical recovery | The receiver validated all 12 PIQP retries on time. The simulator applied each one interval later. The original fallback and both selective policies finished the same 6/8 services. PIQP throughout finished 5/8 with two falls. Keep the default. | [Paired outcomes](../experiments/ricci_recovery/README.md), [costs](../experiments/ricci_recovery/MEASUREMENTS.md), [single lost replies](../experiments/ricci_recovery/FOLLOWUP.md) | Locate the first divergence between predicted and simulated support in the two fall pairs |
-| Ricci deadlines | Six fresh paired G1 resets. Batch finished 6/6, fixed 4/6 and budget 5/6. Both alternatives eliminated missed starts. All three stops ended at the same right ankle bound. | [Recorded clocks and services](../experiments/ricci_deadline/README.md), [offline constraints](../experiments/ricci_deadline/FOLLOWUP.md) |
-| Ricci solver memory | Ten paired G1 resets. Restoration finished 8/10 services. Feedback alone, clearing and always starting cold each finished 9/10. The original finished 7/10 and remains the default. | [N122](../experiments/ricci_state/README.md), [timing](../experiments/ricci_state/MEASUREMENTS.md#eight-terminal-sequences) | Separate delays before, during and after the controller call on the intended runtime |
+| Ricci after a missed command | A 2 mm landing correction saved two full PIQP services. A transfer check and immediate response changed the same two commands. All three paced OSQP attempts ended on timing losses. No fresh enrollment or change to the default. | [Action windows](../experiments/ricci_warning/README.md), [worker timing](../experiments/ricci_warning/MEASUREMENTS.md), [replay](../experiments/ricci_warning/REPRODUCE.md) | Separate worker delays from driver delays on the retained OSQP controller before testing a warning on fresh resets |
+| Ricci numerical recovery | The receiver validated all 12 PIQP retries on time. The simulator applied each one interval later. The original fallback and both selective policies finished the same 6/8 services. PIQP throughout finished 5/8 with two falls. Keep the default. | [Paired outcomes](../experiments/ricci_recovery/README.md), [costs](../experiments/ricci_recovery/MEASUREMENTS.md), [single lost replies](../experiments/ricci_recovery/FOLLOWUP.md) | [Landing study](../experiments/ricci_warning/README.md) traced both falls to loss of reliable left support. The benefit over OSQP remains open |
+| Ricci deadlines | Six fresh paired G1 resets. Batch finished 6/6, fixed 4/6 and budget 5/6. Both alternatives eliminated missed starts. All three stops ended at the same right ankle bound. | [Recorded clocks and services](../experiments/ricci_deadline/README.md), [offline constraints](../experiments/ricci_deadline/FOLLOWUP.md) | [Numerical retries](../experiments/ricci_recovery/README.md) met the deadline without improving task completion |
+| Ricci solver memory | Ten paired G1 resets. Restoration finished 8/10 services. Feedback alone, clearing and always starting cold each finished 9/10. The original finished 7/10 and remains the default. | [N122](../experiments/ricci_state/README.md), [timing](../experiments/ricci_state/MEASUREMENTS.md#eight-terminal-sequences) | [Worker timings](../experiments/ricci_deadline/README.md) separated those delays. A gain over the unchanged controller is still unproven |
 | Ricci reference dynamics | 202 original episodes; 17/28 completion tie. RB-02 adds 34 runs, timing diagnosis and nine feasible witnesses for rejected terminal QPs | [Brain 01](../experiments/ricci_brain01/README.md), [RB-02](../experiments/ricci_brain02/README.md) | Numerical validity and nominal regression before a new controller candidate |
 | Explicit phase semantics | 68 new runs; original 14/34, candidate 19/34, with three lost completions and five candidate censored cases | [Phase 03](../experiments/ricci_phase03/README.md) | Candidate rejected; explain losses, then freeze fresh confirmation |
 | Numerical/control qualification | 1,692 captured QP instances; eight solver configurations; 68 new native runs | [Numerics04](../experiments/ricci_numerics04/README.md) | PIQP passes the captured numerical screen but both native substitutions regress; neither is promoted |
@@ -184,15 +193,17 @@ software merge, and a completed software campaign is not a physical acceptance.
 ```mermaid
 flowchart TB
     accTitle: Nisayon workstreams and their common evidence boundary
-    accDescr: Measurements, combined-change inspections and native execution feed qualification. A fixed or early stop can change the inspection verdict. Camera metrics remain unresolved. Predictive analysis supplies conditional bounds. Predictor integration is proposed. N115 tests a fixed panel. N116 tests rate models. Independent reset provenance and a matched owner comparison remain open.
+    accDescr: Measurements, combined-change inspections and native execution feed qualification. A fixed or early stop can change the inspection verdict. Camera metrics remain unresolved. Predictive analysis supplies conditional bounds. Predictor integration is proposed. N115 tests a fixed panel. N116 tests rate models. A landing correction saved two simulated PIQP services. Three OSQP attempts stopped on timing losses. Independent reset provenance and a matched owner comparison remain open.
     M["Physical measurements<br/>calibration · clocks · missingness"] --> Q
     AB["Combined changes<br/>joint check · reuse<br/>fixed or early stop"] --> Q
     X["Native execution<br/>source · inputs · actual commands"] --> Q
     H["Supplied joint scenarios"] --> P["Finite predictive analysis<br/>regret · loss · admissibility"]
     P -. "proposed predictor integration" .-> Q["Qualification engine<br/>applicability · checks · confirmation"]
     Q --> E["Retained evidence<br/>results · failures · costs"]
-    C["Camera model comparison<br/>software checks · metric unresolved"] --> E
+    C["Camera model comparison<br/>software checks · metric unresolved"] ---> E
     E --> L["Laboratory and portable review<br/>inspect the declared scope"]
+    E --> G1["Ricci · G1 simulation<br/>2 mm correction saved two PIQP services"]
+    G1 --> OSQP["OSQP comparison unresolved<br/>three timing stops"]
     E --> F["N115 · finite panel<br/>exact stop matches all decisions"]
     F -. "separate sampling question" .-> R["N116 · rate models<br/>no method passes all gates"]
     E -. "new measured change required" .-> O["Independent owner comparison<br/>decision quality + complete work"]

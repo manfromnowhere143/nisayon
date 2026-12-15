@@ -1,4 +1,4 @@
-"""Rebuild or check the three README plots from the public development records."""
+"""Rebuild or check the README plots from the public development records."""
 
 import argparse
 import gzip
@@ -247,11 +247,92 @@ def ceilings():
     return p.bytes()
 
 
+def ricci():
+    """Show the full measured panel, preserving falls and incomplete histories."""
+    path = HERE.parents[2] / "experiments/ricci_warning/evidence/development.json"
+    data = path.read_bytes()
+    if (
+        hashlib.sha256(data).hexdigest()
+        != "c7f91619dd0e3b10c0062dbef74593c830b62e7068b9f66331bf8d5e70e92777"
+    ):
+        raise ValueError("the N125 measured record differs from the reviewed comparison")
+    rows = json.loads(data)["trials"]
+    attempts = {(row["name"], row["rule"]): row for row in rows}
+    groups = (("2D-1", "PIQP"), ("5D-1", "PIQP"), ("2A-1", "OSQP"))
+    rules = (("original", "Unchanged"), ("immediate", "Immediate"), ("simple", "Warning"))
+    if len(rows) != len(attempts) or len(rows) != len(groups) * len(rules):
+        raise ValueError("incomplete or repeated N125 service")
+
+    p = Plot(
+        626,
+        "Both responses finished the same two services",
+        "Full PIQP fell after 476 and 462 intervals. Immediate action and a warning "
+        "each completed both services. All three OSQP attempts stopped on timing losses.",
+    )
+    p.text(
+        32,
+        82,
+        "Nine measured G1 simulations. Inspection ends after 800 intervals of 20 ms.",
+        20,
+        MUTED,
+    )
+    p.text(32, 138, "Controller", 18, MUTED)
+    p.text(158, 138, "Response", 18, MUTED)
+    p.text(790, 138, "Outcome", 18, MUTED)
+
+    def x(tick):
+        return round(300 + tick * 0.57, 2)
+
+    for tick in range(0, 801, 200):
+        p.text(x(tick), 138, str(tick), 18, MUTED, anchor="middle")
+        p.box(x(tick), 152, 1, 364, "#cbd8e0")
+
+    for i, (name, solver) in enumerate(groups):
+        middle = 208 + 126 * i
+        p.text(32, middle - 5, solver, 21, bold=True)
+        p.text(32, middle + 20, f"Block {name[0]}", 18, MUTED)
+        for j, (rule, label) in enumerate(rules):
+            row = attempts[name, rule]
+            y = middle + (j - 1) * 35
+            n = row["ticks"]
+            if row["measured"]["outcome"] == "supported" and n == 800:
+                status, color = "Complete", TEAL
+            elif "fall" in row["measured"]["violations"]:
+                status, color = f"Fall · {n}", RUST
+            elif row["measured"]["outcome"] == "unresolved" and row["end"] == "guard":
+                status, color = f"Stop · {n}", MUTED
+            else:
+                raise ValueError("review the N125 outcome before plotting")
+            p.text(158, y + 6, label, 18)
+            p.box(x(0), y - 5, x(n) - x(0), 10, color)
+            p.text(790, y + 6, status, 19, color, bold=True)
+            effect = row["effective"]
+            if effect and effect["applied_age"] is not None:
+                # Issue and application are separated by one control interval.
+                p.box(x(effect["tick"] + 1) - 2, y - 12, 4, 24, INK)
+
+    p.box(33, 542, 4, 24, INK)
+    p.text(51, 561, "First application of the command with the 2 mm correction", 19)
+    p.text(
+        32,
+        597,
+        "Timing losses stopped all three OSQP attempts. Their outcomes remain unresolved.",
+        19,
+        MUTED,
+    )
+    return p.bytes()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare without modifying files")
     args = parser.parse_args()
-    for name, build in (("probe", probe), ("rates", rates), ("ceilings", ceilings)):
+    for name, build in (
+        ("probe", probe),
+        ("rates", rates),
+        ("ceilings", ceilings),
+        ("ricci", ricci),
+    ):
         dest = HERE / f"{name}.svg"
         data = build()
         if args.check:

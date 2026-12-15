@@ -99,8 +99,12 @@ continuation tied selective PIQP on the task. Fallback tied both
 without needing a second solve.
 
 The [follow-up](FOLLOWUP.md) isolated a risk when using PIQP throughout.
-On each reset where D fell, restoring a single late reply led to
-completion. Introducing that loss again reproduced the entire fall.
-A, B and C finished with and without the same loss. That is a reason
-to examine how contact evolves after a lost command at different
-phases of the service before changing the solver again.
+For each of the two measured falls, delivering one late reply on
+time led to completion. Introducing that loss again reproduced the entire fall.
+A, B and C finished with and without the same loss.
+
+I then followed each fall back to the [left foot at landing](../ricci_warning/README.md).
+Lowering its target by another 2 mm let D finish both services.
+An immediate request and a warning at transfer changed the same
+command. [Three timing stops](../ricci_warning/MEASUREMENTS.md#why-the-osqp-comparison-stopped)
+left the comparison against A unresolved.

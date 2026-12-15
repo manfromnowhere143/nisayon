@@ -14,6 +14,11 @@ of the six distinct sets of constraints, a [separate calculation](FOLLOWUP.md)
 found a vector within every original row tolerance. Those vectors
 never entered the controller.
 
+That left a practical question. Could a second solve reach the
+receiver in time and still finish the task? In the [next comparison](../ricci_recovery/README.md)
+the receiver accepted all twelve retries. The original fallback
+finished the same six of eight services.
+
 [Design choices and sources](DESIGN.md) · [Reproduction](REPRODUCE.md) ·
 [Confirmation records](evidence/confirmation/index.json) ·
 [Measured outcomes and decision](evidence/confirmation.json)
