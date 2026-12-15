@@ -12,12 +12,17 @@ executes bounded experiments, tests a frozen correction on fresh conditions and
 retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
-**[Python SDK and CLI](docs/QUICKSTART.md) · 0.3.0rc10 from source · 15 December 2026**
+**[Python SDK and CLI](docs/QUICKSTART.md) · 0.3.0rc11 from source · 15 December 2026**
 
-With Python 3.12 and uv, run `uv run --frozen nisayon discover confirmation`
-in this checkout. The [developer preview](docs/reviews/sdk-discovery-2026-12-14/README.md)
-includes an example that passes the initial checks and fails confirmation.
-The hosted v0.2.0 prerelease covers an earlier set of commands.
+Run `uv run --frozen nisayon study lift` from this checkout with Python 3.12.
+The command scores 240 recorded height traces. The candidate clears the
+final threshold on 109 resets but reaches the early threshold on only 101.
+The requirement was 102. **Reject the change.**
+
+[Explore the installed interfaces](docs/CAPABILITIES.md) with
+`nisayon discover`. Try `nisayon study hold` for an unresolved measurement
+or `nisayon study ricci` for the controller comparison. The [three studies](docs/reviews/sdk-catalog-2026-12-15/README.md)
+run offline after installation. The hosted v0.2.0 prerelease predates them.
 
 [See the 120 paired resets](#when-eight-resets-agree) ·
 [Compare the stopping rules](#how-many-pairs-are-enough) ·

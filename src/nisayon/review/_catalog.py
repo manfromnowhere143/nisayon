@@ -1,8 +1,12 @@
 """The installed readers and their source-only neighbours. No packet selects code."""
 
+import re
+from collections.abc import Iterator
 from typing import NamedTuple, TypedDict
 
 from nisayon import __version__
+
+from ._studies import STUDIES
 
 
 class Route(NamedTuple):
@@ -23,6 +27,17 @@ class Entry(TypedDict):
     requires: str
     format: str | None
     version: str
+
+
+class Capability(Entry):
+    """The legacy entry plus its interface and the environment needed to use it."""
+
+    kind: str
+    access: str
+
+
+KINDS = ("command", "reader", "sdk", "example", "study", "research", "web")
+ACCESS = ("base", "optional", "source", "workspace", "web")
 
 
 def _guide(example: str) -> str:
@@ -114,11 +129,10 @@ ROUTES = {
 }
 
 
-def discover(query: str = "") -> list[Entry]:
-    """Find installed commands and study guides. All terms must appear in the entry."""
+def _entries() -> Iterator[Capability]:
     from nisayon.qualification.cli import parser
 
-    entries: list[Entry] = []
+    entries: list[Capability] = []
 
     def add(
         name: str,
@@ -127,8 +141,13 @@ def discover(query: str = "") -> list[Entry]:
         command: str,
         requires: str = "base",
         schema: str | None = None,
+        *,
+        kind: str = "example",
+        access: str = "base",
     ) -> None:
-        entry = Entry(
+        entry = Capability(
+            kind=kind,
+            access=access,
             name=name,
             scope=scope,
             guide=guide,
@@ -137,9 +156,7 @@ def discover(query: str = "") -> list[Entry]:
             format=schema,
             version=__version__,
         )
-        haystack = " ".join(str(value) for value in entry.values()).casefold()
-        if all(term in haystack for term in query.casefold().split()):
-            entries.append(entry)
+        entries.append(entry)
 
     steps: dict[str, str] = {}
     parser(descriptions=steps)
@@ -178,6 +195,10 @@ def discover(query: str = "") -> list[Entry]:
             guides.get(step, "docs/NATIVE_QUALIFICATION.md"),
             f"nisayon-qualify {step} --help",
             runtime.get(step, "base"),
+            kind="command",
+            access="optional"
+            if step in ("review-native-measurement", "review-native-execution")
+            else "base",
         )
     add(
         "change-receipt",
@@ -185,6 +206,7 @@ def discover(query: str = "") -> list[Entry]:
         "docs/QUICKSTART.md",
         "nisayon review receipt.json --change --sha256 SHA256",
         "base, linked records and an independent receipt digest",
+        kind="reader",
     )
     add(
         "clamp",
@@ -198,12 +220,14 @@ def discover(query: str = "") -> list[Entry]:
         _PANELS,
         "nisayon review docs/experiments/results/lift-sender-2026-12-14/quota.nisayon.zip --sha256 5bf6c1d78babac96ebbe6fa35fd96d719a97c9cffc172d2e419c47c9071e964e",
         "base and matching source archives",
+        access="source",
     )
     add(
         "controls",
         "Exercise synthetic evaluator controls",
         "docs/REVIEWER.md",
         "python -m nisayon.evaluation controls --json",
+        kind="command",
     )
     add(
         "normalizer",
@@ -211,18 +235,22 @@ def discover(query: str = "") -> list[Entry]:
         "docs/REVIEWER.md",
         "python -m nisayon.evaluation normalizer-controls --json",
         "records extra, Python 3.12",
+        kind="command",
+        access="optional",
     )
     add(
         "hold",
         "Check continuous placement error and recorder resolution with lost readings",
         "docs/reviews/hold-2026-12-15/README.md",
         "python -m nisayon.instrumentation --kind hold --help",
+        kind="command",
     )
     add(
         "planar_reference",
         "Check calibration against a common reference",
         _guide("planar_reference"),
-        "python -m nisayon.instrumentation --help",
+        "python -m nisayon.instrumentation --kind planar --help",
+        kind="command",
     )
     add(
         "native_task_case",
@@ -249,7 +277,7 @@ def discover(query: str = "") -> list[Entry]:
                 command += " docs/experiments/results/camera-slot-qualification-2026-10-28"
         else:
             command = f"uv run --frozen python examples/qualification/{example}/{script} --help"
-        add(example, purpose, _guide(example), command, "source example")
+        add(example, purpose, _guide(example), command, "source example", access="source")
 
     for schema, route in [*ROUTES.items(), (PANELS, TRAIN)]:
         needs = ["base" if route.installed else "source reader"]
@@ -263,5 +291,85 @@ def discover(query: str = "") -> list[Entry]:
         if route.checkpoint:
             command += " --checkpoint CHECKPOINT"
         needs.extend(f"{stem}.nisayon.zip" for stem in route.companions)
-        add(route.name, route.scope, route.guide, command, ", ".join(needs), schema)
-    return entries
+        add(
+            route.name,
+            route.scope,
+            route.guide,
+            command,
+            ", ".join(needs),
+            schema,
+            kind="reader",
+            access="base" if route.installed else "source",
+        )
+    yield from entries
+    for name, spec in STUDIES.items():
+        yield Capability(
+            name=f"study-{name}",
+            scope=f"{spec.study} · {spec.title}",
+            guide=spec.guide,
+            command=f"nisayon study {name}",
+            requires="included records, offline",
+            format=None,
+            version=__version__,
+            kind="study",
+            access="base",
+        )
+    from ._surfaces import surfaces
+
+    yield from surfaces()
+
+
+def catalog(
+    query: str = "", *, kind: str | None = None, access: str | None = None
+) -> list[Capability]:
+    """Find interfaces without loading optional runtimes or reading the workspace.
+
+    Match all words, case insensitively. Access describes where the task runs.
+    Requirements describe additional inputs. A match never runs the command.
+    """
+    if kind is not None and kind not in KINDS:
+        raise ValueError(f"Unknown interface kind {kind!r}")
+    if access is not None and access not in ACCESS:
+        raise ValueError(f"Unknown access filter {access!r}")
+    terms = [
+        re.compile(r"(?<![a-z0-9])" + re.escape(word.replace("_", "-")))
+        for word in query.casefold().split()
+    ]
+    result: list[Capability] = []
+    for row in _entries():
+        if kind and row["kind"] != kind or access and row["access"] != access:
+            continue
+        text = " ".join(v for v in row.values() if isinstance(v, str)).casefold()
+        # Accept module paths, kebab-case command names and Python identifiers.
+        normalized = text.replace("_", "-")
+        if all(term.search(normalized) for term in terms):
+            result.append(row)
+    if terms:
+        # An exact command or topic comes before an incidental match in a guide.
+        def priority(row: Capability) -> int:
+            name = row["name"].casefold().replace("_", "-")
+            if name == query.casefold().strip().replace("_", "-"):
+                return 0
+            primary = name + " " + row["scope"].casefold().replace("_", "-")
+            if all(re.search(t.pattern + r"(?![a-z0-9])", primary) for t in terms):
+                return 1
+            return 2 if all(t.search(primary) for t in terms) else 3
+
+        result.sort(key=priority)
+    return result
+
+
+def discover(query: str = "", *, kind: str | None = None, access: str | None = None) -> list[Entry]:
+    """Seven-field projection for existing clients. Use catalog for kind and access."""
+    return [
+        Entry(
+            name=c["name"],
+            scope=c["scope"],
+            guide=c["guide"],
+            command=c["command"],
+            requires=c["requires"],
+            format=c["format"],
+            version=c["version"],
+        )
+        for c in catalog(query, kind=kind, access=access)
+    ]

@@ -3,9 +3,42 @@
 The exposed normalization example requires no model download, simulator or GPU.
 It checks a local software relation and leaves deployment unresolved.
 
+## Start with the recorded evidence
+
+From the current source tree, install once with uv. These commands also work
+outside a checkout when the 0.3.0rc11 wheel is installed. Each study runs
+offline, without a simulator or a write to the working directory.
+
+```sh
+uv sync --frozen --no-dev --python 3.12
+.venv/bin/nisayon discover
+.venv/bin/nisayon study lift
+.venv/bin/nisayon study hold --json
+.venv/bin/nisayon study ricci
+.venv/bin/nisayon discover ricci --details
+```
+
+The Lift change clears the final height requirement but misses the early
+one. The hold admits both an acceptable and a violating history. Ricci
+kept the existing controller. Exit 0 means the calculation finished.
+Read `decision` for its conclusion. All three leave deployment unresolved.
+
+```python
+from nisayon.review import catalog, study
+
+report = study("lift")
+assert report["decision"] == "reject"
+print(report["details"]["early_loss_blocks"])
+for entry in catalog("ricci", kind="research"):
+    print(entry["scope"], entry["command"])
+```
+
+[Inspect the inputs and limits](reviews/sdk-catalog-2026-12-15/README.md).
+For your own software, start with the paired investigation below.
+
 ## Run a change that fails confirmation
 
-Use the **0.3.0rc10 developer preview from source** for this example.
+Use the **0.3.0rc11 developer preview from source** for this example.
 The [v0.2.0 prerelease](#install-v020) predates it. Start at the
 repository root with uv, Python 3.12 and unused output paths.
 

@@ -6,6 +6,12 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [0.3.0rc11 catalog](CAPABILITIES.md) connects installed Python symbols,
+command help, retained results and the web viewers. The [offline studies](reviews/sdk-catalog-2026-12-15/README.md)
+recompute the Lift rejection, a continuous hold and Ricci's recorded
+controller comparison. The [Thing viewer](https://nisayon.danielwahnich.dev/#view=thing)
+shows a design proposal for mobile robotic hands.
+
 [N118](reviews/hold-2026-12-15/README.md) checks a recorder plan
 against a required resolution and bounds continuous peak error after
 collection. Source 0.3.0rc10 handles ordered uncertain sample times and

@@ -1,5 +1,14 @@
 # Research source and releases
 
+## Study and interface discovery · 15 December 2026
+
+[Source 0.3.0rc11](reviews/sdk-catalog-2026-12-15/README.md) adds the
+offline `study` command and Python function, a typed interface catalog
+and stricter installed entry point checks. The existing discovery JSON
+keeps its seven fields. Human output without arguments now starts with
+a short menu. Use `--all` for every entry. Search now favors word starts
+and exact names. Dependency pins and the hosted v0.2.0 release stay fixed.
+
 ## Continuous hold reader · 15 December 2026
 
 [Source 0.3.0rc10](reviews/hold-2026-12-15/README.md) adds

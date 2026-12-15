@@ -17,11 +17,11 @@ def parser() -> argparse.ArgumentParser:
 
     app = argparse.ArgumentParser(
         prog="nisayon",
-        description="Qualify a change, find an example or review retained evidence.",
+        description="Qualify a change or review recorded evidence. Try: nisayon study lift",
         epilog="Use 'nisayon-qualify --help' for individual qualification steps. Workspace commands require a checkout.",
     )
     app.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    sub = app.add_subparsers(dest="command", required=True)
+    sub = app.add_subparsers(dest="command", required=True, metavar="COMMAND")
     add_qualification_arguments(
         sub.add_parser("qualify", help="Execute and retain a declared owner software qualification")
     )
@@ -46,14 +46,16 @@ def parser() -> argparse.ArgumentParser:
             command.add_argument(
                 "--focus", default="", help="Find retained research handoffs by subject keywords"
             )
-    query = sub.add_parser("search")
+    query = sub.add_parser("search", help="Search files in this workspace")
     query.add_argument("query")
     query.add_argument("--limit", type=int, default=30)
-    read = sub.add_parser("read")
+    read = sub.add_parser("read", help="Read a workspace file")
     read.add_argument("path")
     read.add_argument("--start", type=int, default=1)
     read.add_argument("--limit", type=int, default=160)
-    memory = sub.add_parser("memory").add_subparsers(dest="memory_command", required=True)
+    memory = sub.add_parser("memory", help="Record or search local research notes").add_subparsers(
+        dest="memory_command", required=True
+    )
     note = memory.add_parser("add")
     note.add_argument("--title", required=True)
     note.add_argument("--body", required=True)
@@ -65,13 +67,13 @@ def parser() -> argparse.ArgumentParser:
     query.add_argument("query", nargs="?", default="")
     query.add_argument("--limit", type=int, default=10)
     query.add_argument("--include-superseded", action="store_true")
-    checkpoint = sub.add_parser("checkpoint")
+    checkpoint = sub.add_parser("checkpoint", help="Record a session checkpoint")
     checkpoint.add_argument("--summary", required=True)
     checkpoint.add_argument("--next", required=True, dest="next_action")
     checkpoint.add_argument("--open", action="append", default=[], dest="open_questions")
     checkpoint.add_argument("--reference", action="append", default=[])
     checkpoint.add_argument("--session", default="manual")
-    sub.add_parser("checkpoints")
+    sub.add_parser("checkpoints", help="List session checkpoints")
     engagement = sub.add_parser("engagements", help="read-only GitHub monitoring").add_subparsers(
         dest="engagement_command", required=True
     )
@@ -83,11 +85,11 @@ def parser() -> argparse.ArgumentParser:
     reviewed.add_argument("--disposition", required=True)
     reviewed.add_argument("--note", required=True)
     reviewed.add_argument("--reference", required=True)
-    run = sub.add_parser("run")
+    run = sub.add_parser("run", help="Record a local command and its outcome")
     run.add_argument("--label", required=True)
     run.add_argument("--timeout", type=float)
     run.add_argument("argv", nargs=argparse.REMAINDER)
-    listing = sub.add_parser("runs")
+    listing = sub.add_parser("runs", help="List recorded local executions")
     listing.add_argument("id", nargs="?")
     listing.add_argument("--limit", type=int, default=10)
     external = sub.add_parser(
@@ -122,7 +124,7 @@ def main() -> None:
         portable_read = args.command == "verify-lift-transfer" or (
             args.command == "external-decision" and args.external_command == "inspect"
         )
-        if args.command in {"discover", "review"}:
+        if args.command in {"discover", "review", "study"}:
             from .review._cli import run as review_command
 
             raise SystemExit(review_command(args))

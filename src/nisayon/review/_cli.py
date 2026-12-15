@@ -10,13 +10,38 @@ from pathlib import Path
 
 from nisayon import __version__
 
-from . import ReviewError, discover, identify, review, review_change
+from . import ReviewError, catalog, discover, identify, review, review_change, study
+from ._catalog import ACCESS, KINDS
+from ._studies import STUDIES
 
 
 def add_arguments(sub: argparse._SubParsersAction) -> None:
-    search = sub.add_parser("discover", help="Find installed commands and source examples")
-    search.add_argument("terms", nargs="*")
-    search.add_argument("--json", action="store_true")
+    search = sub.add_parser(
+        "discover",
+        help="Find commands, SDK symbols, studies and research",
+        description="Search by task, Python name or study number. All words must match.",
+        epilog="Try nisayon discover ricci, nisayon discover --kind sdk or nisayon study lift.",
+    )
+    search.add_argument("terms", nargs="*", help="Search terms such as paired resets or N118")
+    search.add_argument("--kind", choices=KINDS, help="Filter by interface")
+    search.add_argument("--access", choices=ACCESS, help="Filter by execution environment")
+    search.add_argument(
+        "--all", action="store_true", help="Print the complete list instead of the overview"
+    )
+    search.add_argument(
+        "--details", action="store_true", help="Include kind, access and source guides"
+    )
+    search.add_argument("--json", action="store_true", help="All matching entries as a JSON array")
+    examples = sub.add_parser(
+        "study",
+        help="Recompute an included result offline",
+        description="Read bundled public data. Exit 0 means recomputation succeeded. Read the decision separately.",
+        epilog=" · ".join(f"{name}: {spec.title}" for name, spec in STUDIES.items()),
+    )
+    examples.add_argument("name", metavar="{" + ",".join(STUDIES) + "}")
+    examples.add_argument(
+        "--json", action="store_true", help="Emit the report, including evidence digest"
+    )
     read = sub.add_parser(
         "review",
         help="Identify or reassess a portable packet",
@@ -53,7 +78,19 @@ def installed() -> dict:
         dist = metadata.distribution("nisayon-workspace")
     except metadata.PackageNotFoundError:
         return {**report, "error": "Missing nisayon-workspace distribution"}
-    scripts = sorted(ep.name for ep in dist.entry_points if ep.group == "console_scripts")
+    bindings = {
+        "nisayon": "nisayon.cli:main",
+        "nisayon-qualify": "nisayon.qualification.cli:main",
+        "nisayon-mcp": "nisayon.mcp_server:main",
+    }
+    points = [ep for ep in dist.entry_points if ep.group == "console_scripts"]
+    scripts = sorted(ep.name for ep in points)
+    # A matching name alone also accepts a stale or duplicate dispatcher.
+    mismatches = sorted(
+        name
+        for name, target in bindings.items()
+        if [ep.value for ep in points if ep.name == name] != [target]
+    )
     profiles: dict[str, dict] = {}
     for requirement in dist.requires or ():
         # The distribution declares exact top-level pins. Preserve unfamiliar
@@ -77,7 +114,7 @@ def installed() -> dict:
     ok = (
         dist.version == __version__
         and (3, 12) <= sys.version_info[:2] < (3, 14)
-        and {"nisayon", "nisayon-qualify", "nisayon-mcp"}.issubset(scripts)
+        and not mismatches
         and bool(base)
         and all(row["matches"] for row in base.values())
     )
@@ -85,30 +122,59 @@ def installed() -> dict:
         **report,
         "distribution": dist.version,
         "entry_points": scripts,
+        "entry_point_mismatches": mismatches,
         "profiles": profiles,
         "ok": ok,
     }
 
 
+def _discover(args: argparse.Namespace) -> int:
+    query = " ".join(args.terms)
+    if args.json:
+        search = catalog if args.details else discover
+        print(json.dumps(search(query, kind=args.kind, access=args.access), indent=2))
+        return 0
+    rows = catalog(query, kind=args.kind, access=args.access)
+    print(f"Nisayon {__version__} · developer preview")
+    if not (query or args.kind or args.access or args.all or args.details):
+        print("\nStart with an offline result")
+        for name, spec in STUDIES.items():
+            print(f"  nisayon study {name:<7} {spec.study}   {spec.title}")
+        print("\nFind a tool")
+        print("  nisayon discover confirmation     Check a software change")
+        print("  nisayon discover --kind sdk       Look up a Python interface")
+        print("  nisayon discover ricci --details  Separate code, studies and the web viewer")
+        print("  nisayon doctor --installed        Check this installation")
+        print(f"\n{len(rows)} entries · nisayon discover --all or --json")
+        return 0
+    if not rows:
+        print("No match. Try fewer words or remove a filter. Use nisayon discover --all.")
+    for row in rows:
+        print(f"\n{row['name']}  [{row['kind']} · {row['access']}]  {row['scope']}")
+        print(f"  {row['command']}")
+        if row["requires"] != "base" and (
+            args.details or row["kind"] not in {"sdk", "research", "study", "web"}
+        ):
+            print(f"  Requires {row['requires']}")
+        if args.details:
+            print("  " + row["guide"])
+    return 0
+
+
 def run(args: argparse.Namespace) -> int:
     if args.command == "discover":
-        rows = discover(" ".join(args.terms))
-        if args.json:
-            print(json.dumps(rows, indent=2))
-        else:
-            print(
-                f"Nisayon {__version__} · developer preview · guides are paths in the matching source"
-            )
-            if not rows:
-                print("No match. Run nisayon discover for all entries.")
-            for row in rows:
-                print(f"{row['name']}  [{row['requires']}]  {row['scope']}")
-                if row["command"]:
-                    print("  " + row["command"])
-                print("  " + row["guide"])
-        return 0
-
+        return _discover(args)
     try:
+        if args.command == "study":
+            report = study(args.name)
+            if args.json:
+                print(json.dumps(report, indent=2, allow_nan=False))
+            else:
+                print(f"{report['study']} · {STUDIES[args.name].title}")
+                print(f"\n{report['summary']}")
+                print(f"Decision   {report['decision']}    Deployment   {report['deployment']}")
+                print(f"\n{report['scope']}\n{report['guide']}")
+            return 0
         if args.change:
             if args.identify or any(
                 arg is not None for arg in (args.checkpoint, args.reading, args.error)

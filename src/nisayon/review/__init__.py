@@ -15,10 +15,15 @@ from nisayon.qualification.bundle import _json, _read_bundle
 from nisayon.qualification.checks import CheckerSourceMismatch
 from nisayon.qualification.context import tool_identity
 
-from ._catalog import PANELS, ROUTES, TRAIN, Entry, discover
+from ._catalog import PANELS, ROUTES, TRAIN, Capability, Entry, catalog, discover
 from ._snapshot import capture, schema_hint
+from ._studies import StudyReport, study
 
 __all__ = [
+    "Capability",
+    "StudyReport",
+    "catalog",
+    "study",
     "ChangeReport",
     "Entry",
     "Identity",

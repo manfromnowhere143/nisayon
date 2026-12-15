@@ -187,7 +187,7 @@ guarantee. Without `--out`, temporary results are removed after checking.
 
 For an installation from the published wheel, use the immutable
 [v0.2.0 quickstart](https://github.com/manfromnowhere143/nisayon/blob/v0.2.0/docs/QUICKSTART.md).
-The current source candidate is 0.3.0rc10. Keep the source commit and
+The current source candidate is 0.3.0rc11. Keep the source commit and
 wheel digest with the version string. Use the CLI reader from the
 producing revision for this proof. Browser compatibility is separate.
 

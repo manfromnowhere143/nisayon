@@ -1,18 +1,62 @@
 # What you can use
 
-**Current source, 15 December 2026 · 0.3.0rc10.** The [workstream map](STATE_OF_NISAYON.md)
+**Current source, 15 December 2026 · 0.3.0rc11.** The [workstream map](STATE_OF_NISAYON.md)
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
-Run `nisayon discover` from this checkout. [Reader discovery](reviews/sdk-discovery-2026-12-14/README.md)
-first appeared in the 0.3.0rc5 source build.
-Search with `nisayon discover lift`, `nisayon discover reuse` or
-`nisayon discover hold` for the [continuous hold reader](reviews/hold-2026-12-15/README.md). Each
-entry includes a command and the required installation or source data.
+## Find the right interface
+
+Run `nisayon discover` for a short starting menu. After installation, these
+queries work without Git. Source records refer to a public snapshot.
+The three [bundled studies](reviews/sdk-catalog-2026-12-15/README.md)
+need only the base install.
+
+| Question | Command | What you get |
+| --- | --- | --- |
+| Did the change preserve the early lift? | `nisayon study lift` | Scores from 120 pairs of height traces |
+| Can the recorder exclude a violation? | `nisayon study hold` | Attainable peak bounds on a constructed record |
+| Should Ricci keep its controller? | `nisayon study ricci` | Counts from 50 simulated tray services |
+| Where is the Ricci research API? | `nisayon discover N119` | Source guide to the separate G1 environment |
+| What can I use from Python? | `nisayon discover --kind sdk` | Qualified names and local help commands |
+| How do I trace a result? | `nisayon discover --kind research paired` | Evidence guides pinned to a public commit |
+| Which workspace tools require a checkout? | `nisayon discover --access workspace` | Local commands and prerequisites |
+| What can I inspect in the browser? | `nisayon discover --kind web` | [Thing](https://nisayon.danielwahnich.dev/#view=thing), [Ricci](https://nisayon.danielwahnich.dev/#view=concepts) and [the Panda laboratory](https://nisayon.danielwahnich.dev/#view=lab) |
+
+Thing presents a mobile hand design study. The laboratory displays
+recorded experiments. The Ricci viewer illustrates an assembly and
+separately displays simulated G1 records. Viewing them provides no
+physical qualification or control interface.
+
+Use `nisayon discover --all` for the full list. Search matches word starts
+across fields, ignores case and treats underscores and hyphens alike.
+Every term must match. Results prioritize exact names. Use `--details`
+to include the guide and prerequisites. The `command` field can be a
+help invocation, a template with placeholders or a URL. Treat it as a
+suggestion to read. Never feed catalog output to a shell automatically.
+
+### Python and automation
+
+`nisayon.review.discover()` and `nisayon discover --json` retain the
+seven-field entry shape. `nisayon.review.catalog()` and
+`nisayon discover --details --json` also return `kind` and `access`.
+Both functions accept the same search terms and keyword filters.
+Access describes the interface. Check `requires` before running a task.
+For instance, a base reader may need a separately pinned packet or
+matching checker. A source guide may need its own runtime.
+
+```python
+from nisayon.review import catalog
+
+for row in catalog("hold", access="base"):
+    print(row["kind"], row["name"], row["requires"])
+```
+
 The [confirmation example](QUICKSTART.md#run-a-change-that-fails-confirmation)
 runs in the base package. The Python interfaces `nisayon.qualification`
-and `nisayon.review` ship typing markers. Reader availability depends
-on the format, implementation identity and retained evidence.
+and `nisayon.review` ship typing markers. The [earlier compatibility study](reviews/sdk-discovery-2026-12-14/README.md)
+records the original packet boundaries.
+
+## Review a change
 
 Use the [whole-change review](reviews/decision-2026-12-15/README.md)
 to reconcile investigation with confirmation. The [inventory screen](reviews/coverage-2026-12-15/README.md)

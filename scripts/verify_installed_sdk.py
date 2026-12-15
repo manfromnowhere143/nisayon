@@ -17,6 +17,7 @@ from pathlib import Path
 
 import nisayon
 from nisayon import qualification as sdk
+from nisayon import review
 from nisayon.engine.io import decode_json, file_digest, write_json
 
 
@@ -91,6 +92,18 @@ def prove(wheel: Path, out: Path) -> dict:
         calls.append(call)
         return result
 
+    require(
+        invoke("nisayon", "doctor", "--installed", "--json")["ok"], "Wrong installed dispatchers"
+    )
+    entries = invoke("nisayon", "discover", "--json", "--details")
+    require(entries == review.catalog(), "CLI and SDK catalogs differ")
+    for name, expected in (("lift", "reject"), ("hold", "unresolved"), ("ricci", "keep_default")):
+        report = invoke("nisayon", "study", name, "--json")
+        require(report == review.study(name), f"Bundled study differs for {name}")
+        require(
+            report["decision"] == expected and report["deployment"] == "unresolved",
+            f"Unexpected conclusion for {name}",
+        )
     cli = "nisayon-qualify"
     invoke(cli, "example", "owner")
     case = sdk.CaseSpec.read(root / "owner/case.json")
