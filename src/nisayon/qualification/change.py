@@ -293,9 +293,12 @@ def qualify_change(
     destination = output.absolute()
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
-    if project.resolve().is_relative_to(destination.resolve()):
+    # Use the same root for planning and file containment, including when
+    # the system temp directory has a symlinked parent. Refuse the leaf above.
+    destination = destination.resolve()
+    if project.resolve().is_relative_to(destination):
         raise ValueError("Output must not replace or contain the owner project")
-    if condition_store.resolve().is_relative_to(destination.resolve()):
+    if condition_store.resolve().is_relative_to(destination):
         raise ValueError("Share the condition store outside the per-invocation output")
     conditions = _same_claim(investigation, confirmation)
     contexts = {

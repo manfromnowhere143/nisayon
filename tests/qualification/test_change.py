@@ -313,3 +313,17 @@ def test_public_command_composes_both_stages(native, tmp_path, module):
     )
     assert process.returncode == 0, process.stderr
     assert json.loads(process.stdout)["software_decision"] == "adopt"
+
+
+def test_aliased_temp_parent_and_dangling_destination(native, tmp_path):
+    parent = tmp_path / "storage"
+    parent.mkdir()
+    alias = tmp_path / "temp"
+    alias.symlink_to(parent, target_is_directory=True)
+    dangling = alias / "reserved"
+    dangling.symlink_to(parent / "would-create", target_is_directory=True)
+    with pytest.raises(FileExistsError):
+        execute(native, alias, name="reserved")
+    assert not (parent / "would-create").exists()
+    assert execute(native, alias)["software_decision"] == "adopt"
+    assert inspect_change(parent / "change") == inspect_change(alias / "change")
