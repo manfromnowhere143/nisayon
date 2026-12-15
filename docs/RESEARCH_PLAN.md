@@ -1,6 +1,27 @@
 # Research direction and experiments
 
-## Current decision · 5 December 2026
+## Current decision · 15 December 2026
+
+Find one independently measured change that can alter a real engineering
+decision. The smallest identified input is a [matched placement after
+compensation](reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner).
+A documented camera adjustment with independent pose measurements or an
+applied action with qualified timing and readback could supply a different
+eligible case. Use [the four-hour intake](OWNER_COMPARISON.md#intake-and-selection).
+Keep an unresolved decision if the revision, reference, coverage or
+tolerance cannot be established.
+
+The [finite-panel comparison](reviews/verification-2026-12-15/README.md)
+requires a deterministic early-stop baseline. The [rate comparison](reviews/paired-2026-12-15/README.md)
+requires independent reset provenance before an early decision. The
+[300-pair limit](reviews/paired-limits-2026-12-15/README.md) rules out a
+different stopping rule as a way to reach 80% on the harder good models
+with the same observations. The later 750-pair example is analytical.
+Preserve existing confirmation, keep the reserve closed and retain the
+cost withdrawals. A matched owner comparison
+and a separate untouched case still decide the value claim.
+
+## Previous decision · 5 December 2026
 
 The [roadmap review](engineering/ROADMAP_2026-12-05.md) recommends one recorded
 camera-change qualification case through the existing SDK. First admit the exact

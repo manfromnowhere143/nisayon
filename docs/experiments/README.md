@@ -1,5 +1,27 @@
 # Experiments
 
+The [power limit](../reviews/paired-limits-2026-12-15/README.md) explains
+why changing the stopping rule alone cannot reach 80% acceptance on the
+harder good-change models at 300 pairs. The [plot](../reviews/progress-2026-12-15/ceilings.svg)
+distinguishes observed acceptance from an upper bound.
+
+[N116](../reviews/paired-2026-12-15/README.md) compares fixed, forced,
+group and betting rules on common synthetic paths. It verifies the fixed
+positive score over every admissible disagreement and shows why a late
+monitor cannot correct an early decision made on repeated resets.
+
+[N115](../reviews/verification-2026-12-15/README.md) compares changes
+with frozen weights on 120 CPU Lift resets. The [plots and data](../reviews/progress-2026-12-15/README.md)
+identify six losses outside a short archive probe and a seventh in the
+required block. The [replay commands](../../README.md#replay-the-fixed-panel-and-paired-tests)
+need no checkpoint.
+
+The [external intake](../reviews/decision-2026-12-15/EXTERNAL.md) found
+no matched compensated placement in the inspected UR5 table. The
+[step coverage study](../reviews/coverage-2026-12-15/README.md) shows
+how missing observations change comparison readiness. The [G1 clock study](results/g1-observation-2026-12-14/README.md)
+checks whether the available sample time distinguishes applied histories.
+
 The [G1 receiver study](results/actuator-receipt-2026-12-14/README.md)
 tests a command after policy return and tracks sender availability
 through acknowledgment. Its [reader](../../examples/qualification/actuator_receipt/README.md)

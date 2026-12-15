@@ -12,13 +12,25 @@ executes bounded experiments, tests a frozen correction on fresh conditions and
 retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
-**Try the [Python SDK and CLI](docs/QUICKSTART.md) from source.**
+**[Python SDK and CLI](docs/QUICKSTART.md) · 0.3.0rc8 from source · 15 December 2026**
+
 With Python 3.12 and uv, run `uv run --frozen nisayon discover confirmation`
 in this checkout. The [developer preview](docs/reviews/sdk-discovery-2026-12-14/README.md)
 includes an example that passes the initial checks and fails confirmation.
 The hosted v0.2.0 prerelease covers an earlier set of commands.
 
-The central question is **what must we check again after each change?**
+[See the 120 paired resets](#when-eight-resets-agree) ·
+[Compare the stopping rules](#how-many-pairs-are-enough) ·
+[Reproduce the results](#reproduce) ·
+[Inspect the next decision](#what-would-justify-the-next-experiment)
+
+![Six investigations and the evidence still needed after each, from policy transfer to the missing corrected UR5 placement.](docs/reviews/progress-2026-12-15/evidence.svg)
+
+[Evidence behind the map](docs/reviews/progress-2026-12-15/README.md) ·
+[All workstreams and open questions](docs/STATE_OF_NISAYON.md)
+
+## What must we check again after each change?
+
 In a [G1 tray task](#what-happens-after-the-tray-is-down), I tested whether
 a change that improved lift also left the hands ready for the next operation.
 Fresh confirmation stopped with the tray still attached. That led to a
@@ -32,18 +44,14 @@ it occurred inside a single command. I can now ask [which reading
 would settle the decision](#which-reading-would-settle-it) and how
 accurately it must be timed.
 
-The [N115 fixed-weight Lift study](docs/reviews/verification-2026-12-15/README.md)
-exposed the risk of a quiet sample. Eight checks missed a change that
-cost seven early lifts over 120 resets. Simple early stopping matched
-all the finite decisions with fewer checks than guarded reuse.
-The additional rate test left 78 of 102 assignments unresolved.
-
-[N116](docs/reviews/paired-2026-12-15/README.md) asks how many
-independent resets can support a decision. The fixed rule accepted
-84.69% of good simulated changes at 6% disagreement and 45.81% at
-12%. Repeating the same reset under fresh labels invalidated the test.
-The [replication brief](docs/prompts/n116-paired-inference.md) includes
-the exact bounds and the decision gates.
+In [Lift](#when-eight-resets-agree), eight sampled resets gave the same
+answers before and after a small change. Reusing the rest of the archive
+would have approved a policy that lost seven early lifts. I then asked
+[how much fresh evidence would be enough](#how-many-pairs-are-enough).
+At 300 independent pairs, doubling disagreement from 6% to 12% cut the
+fixed rule's acceptance of good simulated changes from 84.69% to 45.81%.
+At 12%, [even the upper bound](#could-a-different-stopping-rule-rescue-300-pairs)
+fell short of the 80% requirement.
 
 I also tested a deliberate hold. [Can one setting reduce updates across
 every lift?](#can-one-setting-work-on-every-reset) Three simulated resets
@@ -546,6 +554,109 @@ model.
 
 [Review the evidence without the policy or simulator](examples/qualification/lift_threshold/README.md)
 
+With the [same send quota](docs/experiments/results/lift-sender-2026-12-14/README.md#the-equal-budget-result-went-against-the-fitted-rule),
+the best fixed trigger violated the requirement on 10 resets, the best
+periodic rule on 12 and the robust rule on 15. All three failed. The 31/32
+result above still fails its original requirement.
+
+## When eight resets agree
+
+I reduced the translation commands of a frozen Lift policy by 5%.
+The cube finished above the required height in **109 of 120** simulations,
+one more than required. But it also had to get there early enough.
+The old policy did that 108 times. The new one could lose at most six.
+
+The short procedure checked 32 required resets and sampled eight from
+the earlier 88. It saw one loss on the 32 and none on the eight. Keeping
+the other 80 answers from the old policy gave **107 early lifts**. Checking
+every reset gave **101**, one below the limit.
+
+![Each column contains eight paired resets. The sample missed all six losses in the remaining archive. One more loss occurred in the required 32.](docs/reviews/progress-2026-12-15/probe.svg)
+
+[Inspect the paired heights](docs/reviews/verification-2026-12-15/development/rows.jsonl.gz) ·
+[Trace the sampling order](docs/reviews/verification-2026-12-15/frame.json) ·
+[Check the figure](docs/reviews/progress-2026-12-15/README.md#paired-lifts)
+
+The [N115 comparison](docs/reviews/verification-2026-12-15/README.md)
+used 34 changes under three dependency declarations apiece. These 102
+decisions shared the same 120 reset blocks. One exact shortcut worked.
+After the required 32, stop only when **every possible completion gives
+the same verdict**.
+
+| Procedure on the fixed panel | Agreed with all-reset verdict | False approvals | False blocks | Unresolved | Candidate checks |
+|---|---:|---:|---:|---:|---:|
+| Exhaustive | 102 | 0 | 0 | 0 | 12,240 |
+| Exact early stop | 102 | 0 | 0 | 0 | 9,843 |
+| Dependency cache or SDK routing, each | 78 | 8 | 16 | 0 | 6,256 |
+| Eight-reset probe | 99 | 3 | 0 | 0 | 9,360 |
+| Guarded reuse | 102 | 0 | 0 | 0 | 12,156 |
+| Guarded reuse plus rate decision | 24 | 0 | 0 | 78 | 12,240 |
+
+The cache and SDK routing agreed with the exhaustive verdict on all 34
+correct declarations. Both gave eight false approvals after mutations.
+The three probe errors were the **same change** under three declarations.
+The [cost ledger](docs/reviews/verification-2026-12-15/costs.json)
+counts checks separately from complete engineering work. I withdrew
+the agreement and cost claim in all seven development classes.
+
+## How many pairs are enough?
+
+Those 120 resets settle a question about a fixed list. For a future
+reset, I need a model of how often the task succeeds. In the
+[N116 comparison](docs/reviews/paired-2026-12-15/README.md), a good
+change succeeds 97% of the time and preserves three earlier capabilities.
+Each method had to support at least 90% success and rule out a loss of
+five percentage points on every retained capability. These are simulation
+thresholds. The existing [confirmation rule](docs/evaluation/CONFIRMATION_OBLIGATION.md)
+still applies.
+
+A pair disagrees when only one version succeeds on a check. Two versions
+can have the same success rate and disagree often. Even at the same
+disagreement rate it matters whether all three checks vary together.
+
+![At 300 independent pairs and 12% disagreement, the fixed rule accepted 45.807% of good paths with independent endpoints and 76.955% with shared endpoints. The chart shows all four methods, unresolved rates and pairs per correct decision.](docs/reviews/progress-2026-12-15/rates.svg)
+
+[Inspect outcome counts and stopping histograms](docs/reviews/paired-2026-12-15/paths.json) ·
+[Check the error bound](docs/reviews/paired-2026-12-15/README.md#exact-error-accounting) ·
+[Rebuild the charts](#replay-the-fixed-panel-and-paired-tests)
+
+For one retained check at the fixed 300-pair look, the worst chance of
+a false positive was bounded above by **4.55427%** over the full range of
+disagreement under independent, identically distributed pairs. No method
+reached 80% correct with at most 20% unresolved on every good and harmful
+model. On the original grid, the first sizes that cleared a conservative
+80% acceptance bound on good changes were 300, 600 and 900 pairs at 6%,
+12% and 18% disagreement respectively. The grid left gaps between sizes.
+
+What if the resets only look independent? I repeated each reset four
+times under different labels in a deliberate misuse test. Every path
+eventually triggered an alarm. The betting rule had already issued
+**30,684 false approvals in 100,000 paths**. Verify where the independent
+resets come from before allowing an early decision.
+
+### Could a different stopping rule rescue 300 pairs?
+
+A rule that stops early can always ignore the remaining observations.
+I can therefore bound what any such rule could do by giving it the whole
+record. For each retained check, consider a world where only that check
+is at the five-point loss boundary. A rule that controls false approval
+in all three must also control it when one world is chosen at random
+for the entire experiment.
+
+![Under the same information and error requirement, the 300-pair acceptance ceilings are 88.466%, 59.601% and 43.111% at 6%, 12% and 18% independent disagreement. At 12% with shared endpoints the ceiling is 79.148%.](docs/reviews/progress-2026-12-15/ceilings.svg)
+
+The [power bounds](docs/reviews/paired-limits-2026-12-15/README.md)
+rule out 80% acceptance at 12% and 18% disagreement under these laws.
+The test sees only target success and three signed differences per
+independent pair. Extra information or a better justified model could
+change the answer. Quicker stopping can still save work.
+
+A later calculation checked additional sizes. At 18%, **at least 668**
+pairs are needed under the independent model. A fixed rule at **750**
+has an analytical lower bound of **80.0127%** after allowing for alarms.
+The minimum remains open. The registered cap and confirmation rule stand.
+A larger study would still have to justify its cost.
+
 ## When the reference moves
 
 The conveyor example tests two changes together. The slider tests a
@@ -633,6 +744,8 @@ the learned-policy experiments and the next cumulative-learning test.
 
 | Question | Start here |
 |---|---|
+| Can a small probe miss a real loss? | [N115 development results](docs/reviews/verification-2026-12-15/README.md), [dependency mutations](src/nisayon/verification/frame.py) and [failure ledger](docs/reviews/verification-2026-12-15/anomalies.json). |
+| What changes the power of a paired test? | [N116 exact calculation](experiments/paired_inference/exact.py), [stopping rules](experiments/paired_inference/rules.py) and [measured disagreement](docs/reviews/paired-2026-12-15/forward.json). |
 | Can every pair pass without a shared setting? | [Run the Lift proof](examples/qualification/lift_threshold/README.md) or [inspect the three resets](docs/experiments/results/lift-threshold-2026-12-14/README.md). |
 | Which earlier checks can a writer reuse? | [Follow a verified history](docs/ARCHITECTURE.md#what-a-session-can-reuse) and [inspect the 18 timed campaigns](docs/experiments/results/verified-prefix-2026-12-14/README.md). |
 | Did the changed robot finish the next operation? | [Read the G1 campaign](docs/experiments/results/contact-transition-2026-12-14/README.md) and [recompute from signals](#review-the-contact-change). |
@@ -647,6 +760,28 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**15 December · what 300 pairs can reveal.**
+An [analytical follow-up](#could-a-different-stopping-rule-rescue-300-pairs)
+bounds every rule with the same information and error requirement.
+It also identifies a limitation of the abstract model. In the original
+Lift scoring, a sustained hold implies a successful finish. The bound
+persists when that relation is enforced.
+
+**15 December · independent resets.**
+I [reconstructed 15 forward changes](docs/reviews/paired-2026-12-15/README.md)
+from 2,040 simulator records. Twelve exceeded 6% disagreement on at least
+one retained check. In nine cases the difference in success rates alone
+forced it. Deliberately harmful changes tell us little about the sample
+size needed for a good repair. The [comparison](#how-many-pairs-are-enough)
+keeps these observations separate from its synthetic paths.
+
+**15 December · 0.3.0rc8 and the cost of reuse.**
+Two readers assumed a source installation, causing 15 failures in the
+installed 0.3.0rc7 suite. The [corrected installation](docs/reviews/verification-2026-12-15/COMMANDS.md#installed-results)
+passed 3,427 tests with 126 skips. In the [fixed-weight study](#when-eight-resets-agree),
+exact early stopping used 2,313 fewer checks than guarded reuse at the
+same finite decisions. No complete owner cost was observed.
 
 **15 December · a missing final measurement.**
 The old inventory reader called a record ready for comparison even
@@ -976,6 +1111,12 @@ unmeasured labor, provider charges and maintenance unknown.
 
 ## What the experiments found
 
+**The simpler stopping rule matched every finite Lift decision.**
+[The 102 assignments](#when-eight-resets-agree) exposed false approvals
+from incomplete dependency declarations. Adding a rate test withheld
+78 decisions. [The separate rate comparison](#how-many-pairs-are-enough)
+found that monitoring can change an otherwise forced early verdict.
+
 **The conventional workflow reached the same decisions and ran faster.**
 In the [fixed controller comparison](docs/experiments/results/succession-2026-12-13/README.md#fixed-stream-and-separate-live-run),
 all four methods acquired 63 trials apiece. Each admitted the two useful
@@ -1039,6 +1180,14 @@ fixed confirmation schedules. A broader three-arm screen remains a proposal in
 the [research plan](docs/RESEARCH_PLAN.md).
 
 ## Current evidence boundary
+
+The [development panel](docs/reviews/verification-2026-12-15/README.md)
+is exposed. Its separate reserve remains closed. The [paired study](docs/reviews/paired-2026-12-15/README.md)
+uses specified probability models. Neither validates a physical reset
+distribution or changes the task confirmation requirement. The
+[external UR5 record](docs/reviews/decision-2026-12-15/EXTERNAL.md) lacks
+the matched corrected placement needed to decide whether the robot met
+its tolerance after recovery.
 
 The [camera calibration study](experiments/camera_calibration01/README.md)
 establishes numerical agreement, held-out image-fit differences and scale
@@ -1243,6 +1392,31 @@ describes its pinned inputs, output manifest, deterministic pair iterator and
 recovery checks. Statistical consumption is retrospective: the exposed records
 do not establish the sampling assumptions of a new decision contract.
 
+### Replay the fixed panel and paired tests
+
+From a full public Git clone with Python 3.12 and uv, choose the check you
+need. The first command checks three quantitative plots. The second
+rebuilds the 15 forward comparisons. The two scripts reproduce the
+research tables in separate temporary installations.
+
+```sh
+python3 docs/reviews/progress-2026-12-15/figures.py --check
+uv run --frozen --no-editable python -m experiments.paired_inference.evidence
+bash experiments/paired_inference/replicate.sh
+bash experiments/fixed_weight/replicate.sh
+```
+
+The [paired replay](docs/prompts/n116-paired-inference.md) includes the
+mathematical bounds and simulated paths. The [fixed-panel replay](docs/reviews/verification-2026-12-15/README.md#reproduce-the-tables)
+also fetches a pinned AnyRank source unless a local clone is supplied.
+Neither needs a policy checkpoint or access to reserved answers. Replaying
+the recorded heights executes no new robot trajectories.
+
+To check the later analytical limits separately, use the [integer
+calculation and its second implementation](docs/reviews/paired-limits-2026-12-15/README.md#reproduce).
+The limits apply to the specified observation model. They do not use
+the reserved resets.
+
 ### Review receiver timing
 
 ```sh
@@ -1409,6 +1583,14 @@ larger, already completed fresh confirmation; its spent seeds must not be reused
 as new confirmation.
 
 ## What would justify the next experiment
+
+**The nearest missing observation is a placement after a real change.** The UR5
+records give the position before compensation. A [matched tracker observation](docs/reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner)
+after compensation could show that the robot missed its tolerance, or
+identify what still has to be measured. Record the actual revision, frame,
+error bound, reset, recovery and next placement through the required hold.
+A single match can expose a defect. Confirmation and an independent
+owner comparison still need their own evidence.
 
 For the G1, the [remaining time](docs/experiments/results/command-delivery-2026-12-14/README.md#same-torques-different-next-action)
 after one late job covered the filter update once and fell short on a repeat.

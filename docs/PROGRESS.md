@@ -1,5 +1,37 @@
 # Engineering progress
 
+## 15 December · how much could a better test change?
+
+I [bounded the power of any rule](reviews/paired-limits-2026-12-15/README.md)
+using the same 300 observations and controlling the same false approvals.
+At 12% disagreement on independent retained checks the bound is 59.601%.
+The 80% requirement is out of reach. A later 750-pair calculation clears
+the hardest model by a small margin and supplies no evidence of savings.
+
+## 15 December · a loss outside the sample
+
+I [checked the paired starts](reviews/verification-2026-12-15/README.md)
+after reducing the translation command by 5%. Eight sampled starts
+agreed. Another six lost early lifts and one more failed in the required
+32. An exact early stop matched the exhaustive panel with fewer checks
+than guarded reuse. The [installed suite](reviews/verification-2026-12-15/COMMANDS.md#installed-results)
+also caught two readers that assumed the package sat inside a checkout.
+The corrected source is 0.3.0rc8.
+
+I then [compared four stopping rules](reviews/paired-2026-12-15/README.md).
+The fixed score met its error bound under independent pairs. No rule met
+all the decision-quality requirements. With copied resets the first
+alarm could arrive after a false approval. [Inspect both results](reviews/progress-2026-12-15/README.md).
+
+## 15 December · what the original record can establish
+
+The [whole-change review](reviews/decision-2026-12-15/README.md)
+caught four damaged records. The [coverage screen](reviews/coverage-2026-12-15/README.md)
+matched a direct scan on 11 missing or damaged observations. The
+[UR5 table](reviews/decision-2026-12-15/EXTERNAL.md) covers the
+uncorrected robot. A matched corrected placement would change what
+we can ask of it.
+
 ## 14 December · a clock for the observation
 
 I [compared two readers](experiments/results/g1-observation-2026-12-14/README.md)

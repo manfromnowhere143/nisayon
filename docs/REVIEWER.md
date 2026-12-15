@@ -7,12 +7,24 @@ model download, simulator or hardware.
 
 ## Start with an unfamiliar packet
 
-Run `nisayon review FILE --identify` from the [current installation](reviews/sdk-discovery-2026-12-14/README.md).
+Run `nisayon review FILE --identify` from the [source installation](QUICKSTART.md).
 Look for the reader, scope, companion files and checkpoint requirement.
 Use the digest supplied separately by the sender for reassessment.
 A successful review of a study can reproduce a rejection. Inspect the
 study result before interpreting the exit code. To see that distinction
 in software, [run the clamp example](QUICKSTART.md#run-a-change-that-fails-confirmation).
+
+## Check a claim of reuse
+
+Start with [the 120 matched resets](reviews/progress-2026-12-15/README.md#paired-lifts)
+and count the losses left outside the probe. Compare the cache with the
+[exact early stop](reviews/verification-2026-12-15/README.md#which-experiments-changed-the-decision)
+on all declaration variants. The [paired inference study](reviews/paired-2026-12-15/README.md)
+asks a different question about future resets. Check the sampling unit,
+the probability model and any late monitor veto before interpreting its
+[reproduction results](../README.md#replay-the-fixed-panel-and-paired-tests).
+The [power calculation](reviews/paired-limits-2026-12-15/README.md)
+limits what a new rule can achieve from the same observations.
 
 ## Test a rule on the next lifts
 
@@ -175,7 +187,7 @@ guarantee. Without `--out`, temporary results are removed after checking.
 
 For an installation from the published wheel, use the immutable
 [v0.2.0 quickstart](https://github.com/manfromnowhere143/nisayon/blob/v0.2.0/docs/QUICKSTART.md).
-The current source candidate is 0.3.0rc5. Keep the source commit and
+The current source candidate is 0.3.0rc8. Keep the source commit and
 wheel digest with the version string. Use the CLI reader from the
 producing revision for this proof. Browser compatibility is separate.
 
@@ -239,8 +251,10 @@ why the compared choices tie. [Numerics04](../experiments/ricci_numerics04/READM
 preserves controller regressions even though one numerical solver passes the
 captured numerical screen. These failures determine the next work.
 
-The [camera-change roadmap](engineering/ROADMAP_2026-12-05.md) is the current
-implementation direction. Owner-defined acceptance, independent measurement,
+The [current research decision](RESEARCH_PLAN.md) retains the
+[camera-change roadmap](engineering/ROADMAP_2026-12-05.md) and specifies the
+[missing placement](reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner).
+Owner-defined acceptance, independent measurement,
 fresh confirmation and complete-cost comparison remain open. The
 [EDPI research plan](EDPI_RESEARCH.md) separates evidence applicability,
 experimental economy, cumulative adaptation and physical transformation.

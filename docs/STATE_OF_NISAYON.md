@@ -6,6 +6,20 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [paired comparison](reviews/paired-2026-12-15/README.md) separates
+decisions about the recorded panel from inferences about a future reset.
+A fixed test accepted 84.69% of good simulated changes at 6% disagreement
+and 45.81% at 12%, with 300 independent pairs and independent retained
+checks. None of the four methods met every quality requirement. A later
+alarm missed early false approvals under repeated resets. Establish
+independent units before testing. [Inspect the plots](reviews/progress-2026-12-15/README.md).
+
+A [later power bound](reviews/paired-limits-2026-12-15/README.md) rules
+out 80% acceptance at 300 pairs for the 12% and 18% independent models
+under the same observation channel and false-approval limit. A fixed
+750-pair construction clears the analytical quality requirements narrowly
+on those models. The protocol and deployment requirements are unchanged.
+
 The [fixed-weight verification study](reviews/verification-2026-12-15/README.md)
 withdrew the combined agreement and cost claim in all seven development
 classes. Deterministic early stopping needed fewer simulated checks than
@@ -123,6 +137,9 @@ software merge, and a completed software campaign is not a physical acceptance.
 | Workstream | Implemented or observed | Evidence | Next gate |
 | --- | --- | --- | --- |
 | Qualification engine | Native comparisons, declared dependencies, scoped reuse, fresh confirmation and portable review | [SDK](NATIVE_QUALIFICATION.md), [capabilities](CAPABILITIES.md), [installed CLI checks](reviews/sdk-discovery-2026-12-14/README.md) | Independently owned consequential decision, matched competent workflow and complete costs |
+| Fixed-weight changes | 2,040 development executions over 120 resets. Exact early stopping matched 102/102 finite decisions using 9,843 checks. | [N115](reviews/verification-2026-12-15/README.md), [installed checks](reviews/verification-2026-12-15/COMMANDS.md) | Preserve the seven withdrawals, sealed reserve and existing confirmation rule |
+| Paired rate inference | Uniform error bound for the fixed positive score at 300. Four stopping rules tested on 11 synthetic models including one invalid control. | [N116](reviews/paired-2026-12-15/README.md), [procedures](prompts/n116-paired-inference.md) | Demonstrate independent reset provenance and decision quality before a prospective cost comparison |
+| External placement | UR5 tracker data identify the uncorrected positions. Observed aggregate improvements cannot decide a particular placement. | [Intake](reviews/decision-2026-12-15/EXTERNAL.md), [coverage](reviews/coverage-2026-12-15/README.md) | Matched corrected observation with independent uncertainty through recovery and the next placement |
 | Successive controller changes | Two changes advanced, two failed and one was unresolved. The last accepted controller passed final confirmation. | [Slider campaign](experiments/results/succession-2026-12-13/README.md), [378 overlapping panels](experiments/results/succession-2026-12-13/PANELS.md) and [18 timed runs](experiments/results/verified-prefix-2026-12-14/README.md) | Measure restart frequency, review and complete workflow costs on an independently owned change |
 | When to stop an inspection | Five methods agree on 16 authored cases. Both sequential implementations use 247 labels. A separate eight-episode case reverses the early verdict | [Inspection study](experiments/results/sequential-audit-2026-12-13/README.md), [counterexample](experiments/results/sequential-audit-2026-12-13/README.md#the-decision-that-changes) | Require a forced decision for exact agreement. Statistical stopping requires an accepted error budget and valid random order |
 | Evidence after two changes | Six authored cases, 24 decisions per arm; same decisions and observation counts for existing SDK, dependency baseline and full rerun. Eight finite joint-evidence controls use the existing engine | [Combined checks](experiments/results/compound-change-2026-12-13/README.md), [finite proof](experiments/results/compound-decision-proof-2026-12-13/README.md) | No new selector justified; independent calibrated measurement and complete owner costs remain open |
@@ -145,7 +162,7 @@ software merge, and a completed software campaign is not a physical acceptance.
 ```mermaid
 flowchart TB
     accTitle: Nisayon workstreams and their common evidence boundary
-    accDescr: Measurements, combined-change inspections and native execution feed qualification. A fixed or early stop can change the inspection verdict. Camera metrics remain unresolved. Predictive analysis supplies conditional bounds. Predictor integration is proposed. An owner comparison is required before a value claim.
+    accDescr: Measurements, combined-change inspections and native execution feed qualification. A fixed or early stop can change the inspection verdict. Camera metrics remain unresolved. Predictive analysis supplies conditional bounds. Predictor integration is proposed. N115 tests a fixed panel. N116 tests rate models. Independent reset provenance and a matched owner comparison remain open.
     M["Physical measurements<br/>calibration · clocks · missingness"] --> Q
     AB["Combined changes<br/>joint check · reuse<br/>fixed or early stop"] --> Q
     X["Native execution<br/>source · inputs · actual commands"] --> Q
@@ -154,8 +171,12 @@ flowchart TB
     Q --> E["Retained evidence<br/>results · failures · costs"]
     C["Camera model comparison<br/>software checks · metric unresolved"] --> E
     E --> L["Laboratory and portable review<br/>inspect the declared scope"]
-    E --> O["Independent owner comparison<br/>decision quality + complete work"]
-    O --> V["Value supported, rejected or unresolved<br/>for the declared case"]
+    E --> F["N115 · finite panel<br/>exact stop matches all decisions"]
+    F -. "separate sampling question" .-> R["N116 · rate models<br/>no method passes all gates"]
+    E -. "new measured change required" .-> O["Independent owner comparison<br/>decision quality + complete work"]
+    R --> B["300 pairs · power limit<br/>below 80% at 12% and 18%"]
+    B -. "check reset identity first" .-> O
+    O --> V["Freeze the procedure<br/>test an untouched incident"]
 ```
 
 The arrows describe explicit inputs and review paths. They do not introduce an
@@ -173,7 +194,7 @@ G1 reference model for the retained dynamics experiments. The **Laboratory** is
 an implemented inspection and bounded-experiment surface, not an autonomous robot.
 
 The [25-subsystem engineering register](engineering/FRONTIER_2026-12-03.md) remains
-in progress. Its 138 source records supply dates, versions, inspected portions,
+in progress. Its [source records](engineering/sources-2026-12-03.json) supply dates, versions, inspected portions,
 comparators and limits. Registration, software tests and publication do not
 establish frontier superiority. The next physical study must first demonstrate
 that its measurement process can distinguish an intervention from ordinary

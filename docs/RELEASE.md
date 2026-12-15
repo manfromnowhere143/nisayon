@@ -1,5 +1,12 @@
 # Research source and releases
 
+## Paired inference research · 15 December 2026
+
+The [N116 comparison](reviews/paired-2026-12-15/README.md) adds
+reproducible research scripts and a [plot check](reviews/progress-2026-12-15/README.md#verify-the-plots).
+The source package remains 0.3.0rc8. The hosted v0.2.0 prerelease, public
+CLI, confirmation policy and manual CI triggers are unchanged.
+
 ## Fixed-weight development checks · 15 December 2026
 
 The [0.3.0rc8 source candidate](reviews/verification-2026-12-15/README.md)
