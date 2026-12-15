@@ -1,3 +1,23 @@
+# Fixed-weight verification stopped on development · 15 December 2026
+
+[0.3.0rc8 verification](reviews/verification-2026-12-15/README.md)
+withdrew the joint agreement and cost claim in all seven classes.
+On 120 shared reset blocks ordinary deterministic early stopping gave
+the exhaustive answers with 9,843 candidate checks. Guarded finite reuse
+took 12,156. The rate rule resolved 24 of 102 assignments and tied its
+simpler sequential control. A5 missed an early lift regression. The
+declaration mutations produced eight false approvals in both routing
+proxies. Keep the old confirmation requirement and negative sender result.
+
+Do not spend the reserve. G3 failed and G4 and G5 cannot be adjudicated.
+See the [review brief](reviews/verification-2026-12-15/REVIEW.md) for the
+unfilled roles and the [failure ledger](reviews/verification-2026-12-15/anomalies.json)
+before another study. No review or request was sent. Resume when there is
+a [permitted corrected placement](reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner),
+a competent matched owner workflow and a separate untouched incident.
+Require the independent physical bound and the following operation.
+Use `bash experiments/fixed_weight/replicate.sh` for archived data only.
+
 # Measurement coverage and the missing UR5 placement · 15 December 2026
 
 The [0.3.0rc7 intake comparison](reviews/coverage-2026-12-15/README.md)

@@ -1,5 +1,14 @@
 # Research source and releases
 
+## Fixed-weight development checks · 15 December 2026
+
+The [0.3.0rc8 source candidate](reviews/verification-2026-12-15/README.md)
+adds an offline simulation study and a reproducible negative result.
+The installed execution identity reader now checks the marked Git checkout
+against the installed Python sources. The historical temporal reader can
+locate the pinned records there. No confirmation default, hosted release
+or manual CI trigger changed.
+
 ## Check the last recorded step · 15 December 2026
 
 The [0.3.0rc7 source candidate](reviews/coverage-2026-12-15/README.md)

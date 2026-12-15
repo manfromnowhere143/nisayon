@@ -5,7 +5,7 @@ It checks a local software relation and leaves deployment unresolved.
 
 ## Run a change that fails confirmation
 
-Use the **0.3.0rc7 developer preview from source** for this example.
+Use the **0.3.0rc8 developer preview from source** for this example.
 The [v0.2.0 prerelease](#install-v020) predates it. Start at the
 repository root with uv, Python 3.12 and unused output paths.
 

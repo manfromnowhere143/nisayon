@@ -32,6 +32,12 @@ it occurred inside a single command. I can now ask [which reading
 would settle the decision](#which-reading-would-settle-it) and how
 accurately it must be timed.
 
+A [fixed-weight Lift study](docs/reviews/verification-2026-12-15/README.md)
+exposed the risk of a quiet sample. Eight checks missed a change that
+cost seven early lifts over 120 resets. Simple early stopping matched
+all the finite decisions with fewer checks than guarded reuse.
+The additional rate test left 78 of 102 assignments unresolved.
+
 I also tested a deliberate hold. [Can one setting reduce updates across
 every lift?](#can-one-setting-work-on-every-reset) Three simulated resets
 show how separate pairs can pass even when no common setting works.

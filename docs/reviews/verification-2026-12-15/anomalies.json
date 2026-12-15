@@ -1,0 +1,147 @@
+[
+  {
+    "event": "Installed baseline read failures",
+    "artifact": {
+      "raw_sha256": "560486149d806fccc78c7941b74f1abf9b90387e73982800d4c127607d4d34f0",
+      "result": "15 failed, 3401 passed, 126 skipped in 860.35s (0:14:20)",
+      "failures": [
+        "tests/engine/test_retained_declarations.py::test_real_twenty_assignments_keep_claims_and_historical_outcomes_separate",
+        "tests/engine/test_retained_declarations.py::test_failure_consuming_terminal_evidence_retains_all_preceding_declarations",
+        "tests/engine/test_retained_declarations.py::test_early_interruption_keeps_missing_assignments_distinct_from_nonclaims",
+        "tests/engine/test_retained_declarations.py::test_recovery_exposes_a_cross_arm_statement_without_losing_other_assignments",
+        "tests/engine/test_retained_declarations.py::test_damaged_cost_record_keeps_receipts_and_every_assignment_visible[syntax]",
+        "tests/engine/test_retained_declarations.py::test_damaged_cost_record_keeps_receipts_and_every_assignment_visible[not_object]",
+        "tests/engine/test_retained_declarations.py::test_damaged_cost_record_keeps_receipts_and_every_assignment_visible[wrong_schema]",
+        "tests/engine/test_retained_declarations.py::test_malformed_receipt_preserves_other_assignments_and_exposes_the_damaged_bytes[observed_shape]",
+        "tests/engine/test_retained_declarations.py::test_malformed_receipt_preserves_other_assignments_and_exposes_the_damaged_bytes[observed_clock]",
+        "tests/engine/test_retained_declarations.py::test_malformed_receipt_preserves_other_assignments_and_exposes_the_damaged_bytes[terminal_evidence]",
+        "tests/engine/test_retained_declarations.py::test_malformed_receipt_preserves_other_assignments_and_exposes_the_damaged_bytes[reference_shape]",
+        "tests/engine/test_temporal_source.py::test_actual_caller_and_act_queue_expose_only_undrained_cross_episode_actions[counts0]",
+        "tests/engine/test_temporal_source.py::test_actual_caller_and_act_queue_expose_only_undrained_cross_episode_actions[counts1]",
+        "tests/engine/test_temporal_source.py::test_changed_source_between_verification_and_extraction_is_not_executed",
+        "tests/engine/test_temporal_source.py::test_missing_upstream_member_stays_missing_instead_of_using_a_constructed_replacement"
+      ],
+      "errors": [],
+      "skips": {
+        "requires the locked simulation extra": 5,
+        "could not import 'robomimic': No module named 'robomimic'": 1,
+        "could not import 'torch': No module named 'torch'": 21,
+        "could not import 'mujoco': No module named 'mujoco'": 32,
+        "Original raw store is local evidence, not a copied test fixture": 1,
+        "could not import 'robosuite': No module named 'robosuite'": 1,
+        "source probe uses real CPU tensors": 51,
+        "requires the separate locked native profile": 14
+      }
+    },
+    "cause": "Two readers assumed that the package sat in src inside a checkout. In the installed layout that path led to the Python library directory. Eleven missed uv.lock and four missed the temporal sources.",
+    "action": "Resolve the marker and Git root and compare the installed Python files with the checkout before using it. Preserve an explicit source option outside a workspace.",
+    "regression": "377ee4ef3e1a9d3a8f12ccbfc68008fa5972a5a7, 17 passed in 7.31s. A mixed checkout failed as required. See test_installed_identity_checks_every_module.",
+    "impact": "Historical source runs have no new adjudication. Installed 0.3.0rc7 was insufficient for these readers."
+  },
+  {
+    "event": "Wrong MuJoCo profile selected on a supplementary run",
+    "artifact": {
+      "raw_sha256": "dc9edcaf0e02a99600b7f6ebe700cae9e6ed2b23774ccad6f87e99caa15098a0",
+      "result": "3 failed, 171 passed, 21 errors in 38.84s",
+      "failures": [
+        "tests/engine/test_succession_session.py::test_killed_writer_with_a_warm_reader[during]",
+        "tests/engine/test_succession_session.py::test_killed_writer_with_a_warm_reader[before]",
+        "tests/engine/test_succession_session.py::test_killed_writer_with_a_warm_reader[after]"
+      ],
+      "errors": [
+        "tests/engine/test_succession.py::test_independent_step_reader[applied]",
+        "tests/engine/test_succession.py::test_independent_step_reader[speed] - ...",
+        "tests/engine/test_succession.py::test_independent_step_reader[velocity_label]",
+        "tests/engine/test_succession.py::test_independent_step_reader[timing]",
+        "tests/engine/test_succession.py::test_independent_step_reader[corrupt_reset]",
+        "tests/engine/test_succession.py::test_independent_step_reader[censor]",
+        "tests/engine/test_succession.py::test_prefix_restart_and_exact_retry - ...",
+        "tests/engine/test_succession.py::test_rejected_baseline_is_not_a_parent",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[False-warning-invalid]",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[False-raised-invalid]",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[False-nan-invalid]",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[False-lost-unresolved]",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[True-warning-invalid]",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[True-raised-invalid]",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[True-nan-invalid]",
+        "tests/engine/test_succession.py::test_spent_observation_cannot_turn_into_a_retry[True-lost-unresolved]",
+        "tests/engine/test_succession.py::test_sibling_writers_and_reconfirmation[False]",
+        "tests/engine/test_succession.py::test_sibling_writers_and_reconfirmation[True]",
+        "tests/engine/test_succession.py::test_changed_environment_requires_new_assessment[False]",
+        "tests/engine/test_succession.py::test_changed_environment_requires_new_assessment[True]",
+        "tests/engine/test_succession.py::test_resigned_archive_cannot_redefine_a_vote"
+      ],
+      "skips": {}
+    },
+    "cause": "Two succession files require native 3.3.2. Lift uses 3.2.7.",
+    "action": "Run those files in the separate native environment. Keep the original checks.",
+    "regression": "Native succession 46 passed in 10.56s. Simulation subset 149 passed in 6.30s.",
+    "impact": "Only the first supplementary test selection was invalid. No change to the capture or native profile."
+  },
+  {
+    "event": "STEP reports unavailable on construction",
+    "artifact": {
+      "input": "StepTest(P0LessThanP1,100,0.05,random_seed=16)",
+      "state": {
+        "need_new_policy": true,
+        "policy": null
+      },
+      "reference": "relative.json"
+    },
+    "cause": "In 0.0.11 the initial policy load resets the RNG before random_seed is assigned. The constructor catches the attribute error.",
+    "action": "Call load_existing_policy after construction and check the 101 policy entries. No upstream edits.",
+    "regression": "references.py and byte comparison to relative.json check both states and exercise step.",
+    "impact": "A constructor-only screen would have excluded STEP erroneously. All counts here use the available policy."
+  },
+  {
+    "event": "SDK routing harness refused duplicate review name",
+    "artifact": {
+      "preimage_sha256": "016d0662e7d1ec56efafcf366a72cb29fd5c17c74cb6e65117dc1f52ff9b8055",
+      "failure": "FileExistsError on review.json",
+      "stderr_sha256": "77ab47046ed40fd7032a35c916a636b2812e9bfb28344a0094aeba59fba72112"
+    },
+    "cause": "The study harness assigned the same output to the graph review and the review node.",
+    "action": "Give the graph review its own filename and retain exclusive create.",
+    "regression": "test_development_failures_are_visible reproduces all three routes from the frozen SDK.",
+    "impact": "No prior SDK reader change. The refused attempt produced no routing result."
+  },
+  {
+    "event": "Impossible residual sign",
+    "artifact": {
+      "before_module_sha256": "be0c5d317f42a7fbae71898193c95c8122c0367aea1cb48980fcc82e19a59fda",
+      "before_table_sha256": "78597ba3de1f644a4d451a1457e27d2d7c6fde296e078738f97c15b89356624c",
+      "preimage": "88 predicted ones, 60 observed zeros",
+      "observed_upper": 8,
+      "required_upper": 4,
+      "log_sha256": "8301080f14fd8227e8437ed49bee51b8019ba485b2b3c5c9fa492ac10d969421"
+    },
+    "cause": "Adding two independent sign bounds allowed positive residuals where every prediction was already one. This was conservative.",
+    "action": "Intersect with the available predicted zeros and ones among the remaining 28.",
+    "regression": "test_every_residual_total_has_exact_finite_coverage. All 89 possible totals are checked.",
+    "impact": "Interval tightening after development, disclosed here. All 102 assignment decisions, arm demands and class summaries were unchanged."
+  },
+  {
+    "event": "Missed early regression",
+    "artifact": "frame.json, normalization-1",
+    "cause": "The eight inspected old blocks missed all early lift losses. Over 120 blocks there were 101 early successes versus 108, one below the minimum.",
+    "action": "Withdraw the probe-only policy. Do not approve from absence of observed shift.",
+    "regression": "test_development_failures_are_visible keeps this failure.",
+    "impact": "Three false approvals are repeated declarations of this one change."
+  },
+  {
+    "event": "Wrong dependencies",
+    "artifact": "frame.json, timing-1-reverse, timing-2, normalization-1, reset-3",
+    "cause": "Incorrect descriptions licensed reuse of observations that had changed. Both cache and SDK rely on the declared graph.",
+    "action": "Keep missing dependencies unresolved outside verified scope. Use fresh evidence and forced completion for this finite panel.",
+    "regression": "test_development_failures_are_visible retains 8 false approvals, no errors under the correct 34 declarations.",
+    "impact": "Does not imply that a deployment endpoint accepted any of these changes."
+  },
+  {
+    "event": "Low joint power and serial misuse",
+    "artifact": "operating.json and monitor-attribution.json",
+    "cause": "The four endpoints must all cross. Failures are rare enough for the switch heuristic to flag independent paths. Repeated copies of blocks violate the conditional model.",
+    "action": "Preserve the holds, restrict inference to the model and refuse duplicate blocks. Do not tune against these outcomes.",
+    "regression": "diagnose.py, test_vary_discordance, test_veto and test_development_failures_are_visible.",
+    "impact": "No reserve, population qualification, change of the historical confirmation obligation or cost claim."
+  }
+]

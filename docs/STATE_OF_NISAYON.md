@@ -6,6 +6,12 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [fixed-weight verification study](reviews/verification-2026-12-15/README.md)
+withdrew the combined agreement and cost claim in all seven development
+classes. Deterministic early stopping needed fewer simulated checks than
+guarded reuse at the same finite decisions. A rate gate left most cases
+unresolved. Confirmation policy is unchanged. The reserve remains closed.
+
 The [measurement screen](reviews/coverage-2026-12-15/README.md) now checks
 each recorded Lift step and its assigned run. A direct scan and Nisayon
 caught the same 11 damaged controls. The full evaluator had already
