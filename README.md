@@ -547,6 +547,25 @@ Using PIQP throughout led to two falls. On each of those resets I
 With that reply on time, the robot finished. With it late, the
 entire fall repeated. The original controller finished both ways.
 
+### How early did Ricci have to act?
+
+On both runs the left foot lost reliable contact just as the
+robot began shifting weight onto it. I lowered the landing target
+by another 2 mm. The foot stayed loaded and the robot finished
+[both services](experiments/ricci_warning/README.md). Delaying that
+change by 20 ms lost both recoveries. On a third reset only the
+later request worked among the times I tested.
+
+![The earlier request finished two services. Waiting one cycle finished the third.](experiments/ricci_warning/load.svg)
+
+The controller could ask for the correction as soon as it learned
+of the miss, or wait for a warning at transfer. The first request
+had to wait for the foot to land. In the two [measured recoveries](experiments/ricci_warning/MEASUREMENTS.md),
+both approaches changed the same command and finished with identical
+motion. All three attempts with the original OSQP controller ended
+on timing losses. I kept the original controller and stopped before
+testing new resets.
+
 ## What reached the joints?
 
 The receiver had checked the command. The simulator still held the
@@ -888,6 +907,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**15 December · when a warning can still help.**
+A [2 mm landing correction](#how-early-did-ricci-have-to-act) saved
+two simulated tray services with full PIQP. An immediate response
+to the missed command saved the same two. The comparison with
+retained OSQP was unresolved.
 
 **15 December · twelve commands recovered.**
 A [second solve](#did-a-second-solve-save-the-task) recovered twelve
@@ -1652,6 +1677,16 @@ PYTHONPATH=src .venv/bin/python -m experiments.ricci_recovery.report
 The [locked native replay](experiments/ricci_recovery/REPRODUCE.md)
 also recomputes the solver decisions and motion. The separate
 follow-up repeats the two falls with a single delayed reply.
+
+For the [warning study](experiments/ricci_warning/README.md), check
+the original histories, requests and nine measured attempts.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_warning.report
+```
+
+The [native replay](experiments/ricci_warning/REPRODUCE.md) also
+regenerates the motion after each intervention.
 
 ### Review the contact change
 

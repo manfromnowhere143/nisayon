@@ -1,5 +1,22 @@
 # Ricci Brain · 15 December 2026
 
+[N125](../experiments/ricci_warning/README.md) reproduced both N124
+falls after a single lost reply. The third exposed D reset also fell
+with every reply on time. The original live block 7 remains unresolved.
+A 2 mm change at transfer kept the left support estimate reliable in
+the first two cases. A warning and immediate response reached identical
+commands and finished those same two D services in measured time.
+[All three A attempts](../experiments/ricci_warning/MEASUREMENTS.md)
+ended on timing losses. The [declared test](../experiments/ricci_warning/DEV.md)
+stopped before fresh enrollment. Keep the OSQP fallback and N117 unchanged.
+
+Next localize the late replies and missed starts on the retained
+controller using the three saved timelines. Preserve the interrupted
+services. Check worker availability and driver timing under declared
+host conditions before another warning comparison. Block 7's different
+timing preference is a development lead. [Replay](../experiments/ricci_warning/REPRODUCE.md)
+before interpreting it. Exclude all N124 and earlier draws from confirmation.
+
 [N124](../experiments/ricci_recovery/README.md) kept the objective,
 row limits and receiver deadline. A, B and C finished the same six
 of eight paired services. D finished five with two falls. Selective
@@ -7,13 +24,9 @@ PIQP reached the simulated drive on 12 of 12 retries. The seven
 unresolved runs ended in [timing losses](../experiments/ricci_recovery/MEASUREMENTS.md#seven-unresolved-stops).
 No policy advanced. Keep the controller and N117 unchanged.
 
-Next trace the first divergence between predicted support and simulated
-contact on the [two exposed fall pairs](../experiments/ricci_recovery/FOLLOWUP.md).
-The single reply at 325 in block 2 and at 31 in block 5 changed each
-D outcome. A, B and C finished both ways. Preserve those controls and
-the current objective. [Reproduce](../experiments/ricci_recovery/REPRODUCE.md)
-before intervening. Exclude the [eight new seeds](../experiments/ricci_recovery/evidence/confirmation/index.json)
-and all earlier draws from fresh confirmation.
+The [two exposed pairs](../experiments/ricci_recovery/FOLLOWUP.md)
+and [eight N124 seeds](../experiments/ricci_recovery/evidence/confirmation/index.json)
+are now development material.
 
 [N123](../experiments/ricci_deadline/README.md) separated assigned
 waits from CPU work. Neither sliced schedule improved completion on

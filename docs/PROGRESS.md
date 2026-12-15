@@ -1,5 +1,20 @@
 # Engineering progress
 
+## 15 December · when the landing target could still change the task
+
+I [reconstructed 24 histories](../experiments/ricci_warning/README.md)
+from three exposed G1 resets. Full PIQP lost reliable left support
+in all four falls. The bank's alarm came after the successful request
+times. I compared three changes on 141 branches and kept a 2 mm
+landing correction fixed across seven response rules.
+
+On the [measured worker](../experiments/ricci_warning/MEASUREMENTS.md)
+a single check at transfer and immediate response to the missed job
+saved the same two services. The earlier request waited for landing.
+The three OSQP controls stopped on timing losses, so I ended the study
+before fresh enrollment. [Replay](../experiments/ricci_warning/REPRODUCE.md)
+includes the adverse outcomes. No controller or N117 change.
+
 ## 15 December · recovering a command inside the original deadline
 
 Each of the [six earlier proposals](../experiments/ricci_recovery/README.md#why-ricci-refused-the-command)
