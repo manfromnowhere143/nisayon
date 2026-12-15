@@ -257,3 +257,74 @@ def test_first_step_and_empty_domains(native, monkeypatch):
     monkeypatch.setitem(native["runs"][0], "trace", [])
     with pytest.raises(Malformed, match="positive row count"):
         screen(native)
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+@pytest.mark.parametrize("index", [0, 3, 67, 68])
+def test_paired_resets_must_match_even_when_each_trace_starts_correctly(
+    native, monkeypatch, explicit, index
+):
+    conf = native["confirmation"]
+    if explicit:
+        pairs = [
+            dict(condition_id=c, reference_run_id=r, candidate_run_id=a)
+            for c, r, a in zip(
+                conf["condition_ids"],
+                conf["reference_run_ids"],
+                conf["candidate_run_ids"],
+                strict=True,
+            )
+        ]
+        monkeypatch.setitem(conf, "assignments", pairs[::-1])
+        monkeypatch.setitem(conf, "reference_run_ids", conf["reference_run_ids"][::-1])
+    run = native["runs"][index]
+    donor = native["runs"][5]["initial_state_sha256"]
+    assert donor != run["initial_state_sha256"]
+    monkeypatch.setitem(run, "initial_state_sha256", donor)
+    monkeypatch.setitem(run["trace"][0], "state_before_sha256", donor)
+    result = screen(native)
+    assert result["rejected"] and not result["repair_comparison_applicable"]
+    assert run["condition_id"] in render_assessment(result)
+    assert "paired initial states differ" in render_assessment(result)
+
+
+@pytest.mark.parametrize("step", [0, 13, 38])
+def test_state_input_must_follow_start_or_preceding_step(native, monkeypatch, step):
+    row = native["runs"][-1]["trace"][step]
+    monkeypatch.setitem(row, "state_before_sha256", native["runs"][5]["initial_state_sha256"])
+    result = screen(native)
+    assert not result["repair_comparison_applicable"] and result["rejected"]
+    assert f"runs[68].trace[{step}].state_before_sha256" in render_assessment(result)
+
+
+@pytest.mark.parametrize("value", [False, None, "?", "f" * 63, []])
+def test_missing_link_does_not_create_or_hide_a_contradiction(native, monkeypatch, value):
+    trace = native["runs"][-1]["trace"]
+    monkeypatch.setitem(trace[4], "state_before_sha256", value)
+    result = screen(native)
+    assert not result["repair_comparison_applicable"] and not result["rejected"]
+    monkeypatch.setitem(trace[-1], "state_before_sha256", native["runs"][5]["initial_state_sha256"])
+    result = screen(native)
+    assert result["rejected"] and not result["repair_comparison_applicable"]
+    for index in (4, 38):
+        assert f"runs[68].trace[{index}].state_before_sha256" in render_assessment(result)
+
+
+def test_old_inventory_requires_a_new_scan(inventory):
+    inventory["consistency"] = [
+        dict(
+            check="declared membership and required fields across all recorded steps",
+            status="consistent",
+        )
+    ]
+    result = assess_inventory(inventory)
+    assert not result["repair_comparison_applicable"] and not result["rejected"]
+    assert "state_links_unchecked" in render_assessment(result)
+
+
+def test_consistent_edit_needs_external_evidence(native, monkeypatch):
+    trace = native["runs"][-1]["trace"]
+    donor = native["runs"][5]["initial_state_sha256"]
+    monkeypatch.setitem(trace[12], "state_after_sha256", donor)
+    monkeypatch.setitem(trace[13], "state_before_sha256", donor)
+    assert screen(native)["repair_comparison_applicable"]
