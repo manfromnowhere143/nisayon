@@ -327,3 +327,11 @@ def test_aliased_temp_parent_and_dangling_destination(native, tmp_path):
     assert not (parent / "would-create").exists()
     assert execute(native, alias)["software_decision"] == "adopt"
     assert inspect_change(parent / "change") == inspect_change(alias / "change")
+
+
+def test_existing_parent_then_dotdot_reaches_the_same_review(native, tmp_path):
+    (tmp_path / "parent").mkdir()
+    root = tmp_path / "parent" / ".."
+    result = execute(native, root)
+    assert result["software_decision"] == "adopt"
+    assert inspect_change(root / "change") == inspect_change(tmp_path / "change")

@@ -288,3 +288,53 @@ def test_second_inventory_differs_from_the_first_only_in_the_end_effector_frame_
     assert differing and all(path.startswith("ee_pose/") for path, _, _ in differing)
     assert all("robot-root frame" in new for _, _, new in differing)
     assert _table(assess_inventory(first)) == _table(assess_inventory(second))
+
+
+def test_foreign_table_never_inherits_a_different_producers_history():
+    path = REPO / "docs/reviews/decision-2026-12-15/inventory.json"
+    inventory = json.loads(path.read_text())
+    assessment = assess_inventory(inventory)
+    assert assessment["positive_observables"] == ["raw_trace_consistency"]
+    assert not assessment["repair_comparison_applicable"]
+    assert _statuses(assessment)["task_outcome"] == "absent"
+    assert _statuses(assessment)["intervention_validity"] == "inapplicable"
+    assert _statuses(assessment)["constraints_step_period"] == "absent"
+    assert "observation_record" in _statuses(assessment)
+    for tag in ("UR5 positioning table", "robolab"):
+        inventory["producer"] = tag
+        text = render_assessment(assess_inventory(inventory))
+        for claim in (
+            "dropped",
+            "open-loop",
+            "decimation",
+            "ships no manifest",
+            "declared seed None",
+        ):
+            assert claim not in text
+        assert "execution mode is unknown" in text
+
+
+def test_geometry_and_repeated_resets_do_not_imply_a_specific_gripper_or_writer():
+    inv = {
+        "schema": INVENTORY_SCHEMA,
+        "episodes": [
+            {
+                "id": "position",
+                "rows": 20,
+                "fields": [
+                    {"role": "object_geometry", "shape": [20, 3], "hook": "post_step"},
+                    {"role": "initial_state", "shape": [2, 3], "hook": "post_reset"},
+                ],
+            }
+        ],
+        "direct_measurements": {"initial_state_rows_identical": True},
+        "producer_declarations": {"step_period_s": 0.04, "success": False},
+    }
+    result = assess_inventory(inv)
+    text = render_assessment(result)
+    for claim in ("gripper", "concatenated", "reader restores", "decimation"):
+        assert claim not in text
+    assert result["declared_success"] is False
+    assert _statuses(result)["initial_state"] == "measurable"
+    assert _statuses(result)["constraints_step_period"] == "declared_only"
+    assert "0.04" in text

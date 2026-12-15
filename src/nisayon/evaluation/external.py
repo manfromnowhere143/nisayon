@@ -144,18 +144,13 @@ def assess_inventory(inventory: dict) -> dict:
             )
         )
     elif "state" in roles or "object_geometry" in roles:
-        success = declarations.get("success")
         table.append(
             row(
                 "task_outcome",
                 "measurable_with_evaluator_predicate",
-                f"producer declares success={success!r}; object and robot states are retained "
-                "per step, so an evaluator-added geometric predicate can be computed and is "
-                "reported as not preregistered; the producer's own conditional (contact, "
-                "gripper detached) is not recomputable from retained fields",
+                "state or geometry is present. A new predicate would be retrospective.",
                 codes.PREDICATE_NOT_PREREGISTERED,
-                "a frozen outcome predicate over retained fields, plus the contact and "
-                "gripper-detachment measurements the producer's conditional uses",
+                "a frozen task predicate and the observations it requires",
             )
         )
     else:
@@ -163,7 +158,9 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "task_outcome",
                 "declared_only" if "success" in declarations else "absent",
-                f"success declared: {declarations.get('success')!r}; no per-step state",
+                f"declared success {declarations['success']!r} without a per-step outcome"
+                if "success" in declarations
+                else "no declared success or per-step task outcome",
                 codes.PREDICATE_UNMEASURABLE,
                 "per-step object and robot states with a frozen predicate",
             )
@@ -178,8 +175,7 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "progress",
                 "absent",
-                "object trajectories are retained, so a progress quantity could be defined; "
-                "no frozen progress minimum or activation tolerance exists",
+                "state or geometry is present without a recorded progress criterion",
                 codes.PREREGISTRATION_MISSING,
                 "a producer-frozen progress quantity and minimum gain",
             )
@@ -232,7 +228,9 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "constraints_step_period",
                 "declared_only" if period is not None else "absent",
-                f"step period {period!r} s derived from configuration (dt × decimation); no per-row clock",
+                f"declared step period {period!r} s without a per-row clock"
+                if period is not None
+                else "no declared step period or per-row simulation clock",
                 codes.PREDICATE_UNMEASURABLE,
                 "a simulation clock per row",
             )
@@ -274,8 +272,7 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "observation_record",
                 "absent",
-                "the observation the policy consumed is not retained (image observations were "
-                "dropped by the producer's export), so the observation-to-action chain cannot be checked",
+                "no consumed observation is identified in the inventory",
                 None,
                 "the consumed observation, or its digest and acquisition stamp, per row",
             )
@@ -296,7 +293,7 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "reset_evidence",
                 "absent",
-                f"no policy state or chunk schedule; policy declared as {declarations.get('policy')!r}",
+                "no recurrent state or chunk schedule identified",
                 codes.RESET_EVIDENCE_INCOMPLETE,
                 "a digest of the policy's recurrent state and action-chunk position at reset and per step",
             )
@@ -328,8 +325,7 @@ def assess_inventory(inventory: dict) -> dict:
                 row(
                     "initial_state",
                     "measurable",
-                    f"{initial_axis.pop()} identical rows on the leading axis (repeated post-reset "
-                    "records concatenated by the writer); the pinned reader restores row 0",
+                    f"{initial_axis.pop()} initial rows reported identical on the leading axis",
                     None,
                     "none for this record; a reader must reject rows that differ",
                 )
@@ -379,7 +375,9 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "identity",
                 "declared_only" if named else "absent",
-                f"producer names {named}; no digest binds the policy checkpoint, code or dependencies",
+                f"declared identities {named} without an execution digest"
+                if named
+                else "no execution identity supplied",
                 codes.IDENTITY_UNBOUND,
                 "digests of the policy checkpoint, simulator build and configuration bound to each run",
             )
@@ -400,9 +398,9 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "artifact_manifest",
                 "absent",
-                "the producer ships no manifest; the source packet binds the file digests externally"
+                "source digest supplied without a manifest in this inventory"
                 if source.get("sha256")
-                else "no manifest and no digest",
+                else "no manifest or source digest supplied",
                 codes.ARTIFACT_MANIFEST_MISSING,
                 "a producer-written manifest of every retained file with digests",
             )
@@ -423,7 +421,7 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "frozen_candidate_and_protocol",
                 "inapplicable",
-                "a single episode; no working/changed pair, no candidate, no assignments",
+                "no frozen candidate and protocol identified for the assessed episode",
                 codes.CONFIRMATION_MISSING,
                 "a working and a changed deployment with a frozen candidate and paired fresh conditions",
             )
@@ -444,7 +442,7 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "fresh_conditions",
                 "inapplicable",
-                f"one episode on declared seed {declarations.get('seed')!r}; no assignment of conditions",
+                "no condition assignment identified for the assessed episode",
                 codes.CONFIRMATION_MISSING,
                 "assigned fresh conditions with reference and candidate runs",
             )
@@ -465,9 +463,7 @@ def assess_inventory(inventory: dict) -> dict:
             row(
                 "intervention_validity",
                 "inapplicable",
-                "no intervention; the producer documents open-loop replay of recorded actions, "
-                "which is legitimate for its purpose and cannot validate a changed action against "
-                "the recorded future",
+                "execution mode is unknown. Recorded futures cannot validate changed actions.",
                 None,
                 "a full closed-loop rerun after any changed action",
             )
