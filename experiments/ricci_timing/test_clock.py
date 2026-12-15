@@ -169,3 +169,87 @@ def test_tie_does_not_win():
     assert decision(rows)["timing_criterion_met"]
     rows[0]["outcome"] = "unresolved"
     assert not decision(rows)["timing_criterion_met"]
+
+
+def test_two_missing_updates_and_no_single_loss():
+    from .loss import review
+    from .pins import LOSS
+
+    rows = review(checked(RECORDS / "loss.json.gz", LOSS))
+    assert [r["ticks"] for r in rows] == [800, 800, 800, 450] + [800] * 8
+    assert rows[3]["first_change"] == {
+        "issued": 134,
+        "applied": 135,
+        "drive": 135,
+        "physics": 135,
+        "sensor": 136,
+    }
+    assert [r["tick"] for r in rows[3]["diagnostics"][-3:]] == [447, 448, 449]
+
+
+@pytest.mark.parametrize("change", ["prefix", "delay", "assignment", "endpoint"])
+def test_reject_changed_loss_history(change):
+    from .loss import review
+    from .pins import LOSS
+
+    packet = checked(RECORDS / "loss.json.gz", LOSS)
+    block = packet["blocks"][0]
+    if change == "prefix":
+        block[1]["history"][133][1] = "f" * 64
+    elif change == "delay":
+        block[2]["history"][135][2] = "f" * 64
+    elif change == "assignment":
+        block[1], block[2] = block[2], block[1]
+    else:
+        block[-1]["history"][-1][3] = "f" * 64
+    with pytest.raises(ValueError):
+        review(packet)
+
+
+def test_reservations_and_matching_controls():
+    from .dispatch_review import review, verdict
+    from .pins import DISPATCH
+
+    report = review(RECORDS / "dispatch", DISPATCH)
+    assert report["matched_prefixes"] == [True] * 4
+    assert not report["advantage_over_both"]
+    rows = report["trials"]
+    for i in (1, 10):
+        assert rows[i]["window"][:4] == ["omitted", "accepted"] * 2
+        assert rows[i]["busy"] == [230, 231]
+        assert rows[i]["ticks"] == 232
+    assert rows[2]["pending"] == [226, 227]
+    assert rows[9]["expired"] == [226]
+    # A synthetic gain cannot survive a tie, a lost control or an unmatched history.
+    rows[1]["outcome"] = "supported"
+    assert verdict(rows)["advantage_over_both"]
+    for i, key, value in (
+        (2, "outcome", "supported"),
+        (4, "outcome", "unresolved"),
+        (10, "prefix", "x"),
+        (3, "at_225", None),
+    ):
+        altered = [dict(r) for r in rows]
+        altered[i][key] = value
+        assert not verdict(altered)["advantage_over_both"]
+
+
+@pytest.mark.parametrize("change", ["early", "expired", "omission", "arm"])
+def test_dispatch_is_reconstructed_from_clocks(change):
+    from .dispatch_review import inspect
+    from .pins import DISPATCH
+
+    folder = RECORDS / "dispatch"
+    index = checked(folder / "index.json", DISPATCH)
+    i = 1 if change == "omission" else 2
+    packet = checked(folder / f"{i:02}.json.gz", index["trials"][i])
+    if change == "arm":
+        i = 0
+    elif change == "omission":
+        packet["taken"][225] = packet["record"]["events"][225]["prepared"]
+    elif change == "early":
+        packet["taken"][226] = packet["record"]["events"][225]["job"]["ready"] - 1
+    else:
+        packet["taken"][226] = packet["record"]["origin"] + 227 * PERIOD
+    with pytest.raises(ValueError):
+        inspect(packet, index["plan"], i)

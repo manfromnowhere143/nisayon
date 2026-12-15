@@ -1,5 +1,15 @@
 # Ricci Brain · 15 December 2026
 
+Start with the [measured receiver study](../experiments/ricci_timing/README.md).
+The 39 timed histories and 12 diagnostic trajectories replayed.
+The fresh timing criterion failed. Immediate, pending and protected
+dispatch each completed both clear attempts and neither held attempt.
+Protection used both reservations, then the job at 229 occupied more
+than two periods. Compare controlled load and service times near 40 ms
+with false forecasts and the original guard. Keep command validation,
+worker availability and device application separate. No hardware
+qualification or change to the N117 gate.
+
 Use the [research API](../experiments/ricci_research/README.md) for
 G1 simulation, sensor histories, local branching and restart. Reproduce
 the [timing contrast](../experiments/ricci_research/RECOVERY.md) before

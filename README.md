@@ -107,6 +107,14 @@ pairs worked when a [busy worker](experiments/ricci_research/README.md#can-the-w
 had to skip the next call. The [replay comparison](experiments/ricci_research/BRANCH.md)
 checks each continuation against a new run from reset.
 
+The [measured Ricci follow-up](experiments/ricci_timing/README.md)
+runs the controller and simulator concurrently through withdrawal and
+inspection. A command can be usable while the worker is still busy.
+On one sensor seed, withholding a late reply and skipping the following
+update together reproduced a stop more than 300 releases later.
+Each change alone let the task finish. All 39 timed simulations replayed
+under their recorded schedules. No dispatch rule improved completion.
+
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
 count. A [writer session](#what-the-experiments-found) cut the cost of

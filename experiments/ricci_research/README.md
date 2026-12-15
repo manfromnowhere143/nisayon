@@ -11,6 +11,20 @@ Reserving 226 and 228 worked in the first model. In the second,
 the worker was still busy at 226 and the supervisor ended the run
 before 228. Neither model expedites a physical command.
 
+The [measured follow-up](../ricci_timing/README.md) runs the worker
+in a separate process. On the same reservations a delayed reply stopped
+both attempts. Delaying worker availability after acknowledgment let
+both finish, including withdrawal and inspection. These are local
+software timings with a simulated plant.
+
+The [contact study](CONTACTS.md) found that a fixed 60 mm finger with
+15 mm of repositioning covered both jobs. Under split feedback a return
+jaw completed 16 of 16 assignments, a contact-coordinated pair 8 of 16,
+and a pair with an ideal 3000 N/m link 16 of 16. A conservative wait
+tied the corresponding contact totals. The 2,160 rows comprise 1,728
+finger and 432 palm assignments with repeated numerical checks. They
+start at the fixture and leave mobility and final hand design open.
+
 [Use the API](#call-the-controller) · [Compare the futures](#change-a-decision)
 · [Worker availability](#can-the-worker-start) · [Timing records](evidence/recovery.json) · [Contact experiments](CONTACTS.md)
 · [Methods and prior work](DESIGN.md)
@@ -163,6 +177,9 @@ once. The separate recorded-command replay found zero maximum state
 error in each. The session-driven plant matched every original integration
 state at control boundaries. The [16 continuations](evidence/branches.json)
 matched their respective full executions, including the adverse outcomes.
+
+The 16 comparisons combine four cuts, two reconstruction methods
+and two treatments per cut. They test agreement across histories.
 
 The [recovery search](RECOVERY.md) evaluated all 22 schedules with up
 to two restored slots, then the all-timely control and two fresh reset
