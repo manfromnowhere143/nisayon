@@ -1,5 +1,13 @@
 # Research source and releases
 
+## Continuous hold reader · 15 December 2026
+
+[Source 0.3.0rc10](reviews/hold-2026-12-15/README.md) adds
+`python -m nisayon.instrumentation --kind hold` in the base package.
+It checks the resolution of a fixed plan and returns attainable peak
+bounds for a pinned scalar record. The physical decision stays open.
+The hosted v0.2.0 release and dependency versions are unchanged.
+
 ## Recorded state continuity · 15 December 2026
 
 [Source 0.3.0rc9](reviews/paired-states-2026-12-15/README.md) checks

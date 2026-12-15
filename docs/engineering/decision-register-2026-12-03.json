@@ -193,7 +193,7 @@
     {
       "id": "S05",
       "subsystem": "Temporal synchronization and clock estimation",
-      "reviewed_on": "2026-12-14",
+      "reviewed_on": "2026-12-15",
       "contemporary_alternatives": [
         "Hardware trigger / PTP with supported timestamp hardware",
         "Kalibr/iKalibr continuous-time spatial/temporal calibration",
@@ -219,7 +219,10 @@
         "latch-timing",
         "latch-intersample",
         "drive-monitor",
-        "drive-diagnosis"
+        "drive-diagnosis",
+        "hold-timestamps",
+        "hold-membership",
+        "n117-envelope"
       ],
       "comparative_evidence": [
         "Existing temporal_clocks is explicitly unit-rate; new physical fit leaves its historical semantics unchanged.",
@@ -231,7 +234,8 @@
         "On one host the causal interval crossed 20 ms eleven times. At an assumed 100 ppm, one prior exchange resolved ten, two resolved all eleven. Full history tied the shorter check.",
         "Charging arrival against the original edge put serial preparation outside two deadlines in both runs. Preparation and reply differ at the first release.",
         "The same 10 ms loss with the same first two time moments produced opposite task decisions at interval 333. All eight neighboring interventions completed.",
-        "Two symmetric clock markers with 100 ppm drift admit one, two or 31 schedules for eight midpoints at half widths of 999999, 1000000 or 1000001 ns. Constructed errors only."
+        "Two symmetric clock markers with 100 ppm drift admit one, two or 31 schedules for eight midpoints at half widths of 999999, 1000000 or 1000001 ns. Constructed errors only.",
+        "Use measured acquisition intervals inside a fixed plan. Assigning nominal times to the same five readings would have lowered the possible peak from 31 to 30 without evidence."
       ],
       "selected_technique": "Exact set-membership affine fit from independently bounded shared-event markers; no extrapolation outside calibration span.",
       "selection_rationale": "Retains all feasible offset/rate pairs, refuses contradictions and avoids epoch-scale float rounding. It is an offline fallback, not a substitute for supported hardware synchronization.",
@@ -246,7 +250,10 @@
         "src/nisayon/engine/pending_delivery.py",
         "examples/qualification/command_delivery",
         "src/nisayon/engine/actuator_receipt.py",
-        "examples/qualification/actuator_receipt"
+        "examples/qualification/actuator_receipt",
+        "src/nisayon/instrumentation/hold.py",
+        "tests/instrumentation/test_hold.py",
+        "docs/reviews/hold-2026-12-15/check.py"
       ],
       "verification_results": [
         {
@@ -298,6 +305,11 @@
           "status": "bounded_drive_observation",
           "reference": "docs/experiments/results/g1-observation-2026-12-14/balance.nisayon.zip",
           "scope": "Eleven new development simulations and offline review of nineteen exposed binary cases. No target drive acquisition."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/hold-2026-12-15/README.md",
+          "scope": "Worst distances and their witnesses agreed on 642 enumerated plans. One loss in the constructed 80 ms example makes sensor precision alone insufficient. No physical timing or rate bound was measured."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -368,7 +380,9 @@
         "planar-opencv5",
         "planar-violations",
         "coverage-noise",
-        "n117-envelope"
+        "n117-envelope",
+        "hold-timestamps",
+        "hold-membership"
       ],
       "comparative_evidence": [
         "GeoCalib provides CPU inference; LiteCalib v1 is dated 26 November 2026.",
@@ -382,7 +396,8 @@
         "OpenCV 5 center proposals rechecked on the original coordinates matched 45 exact integer cutoffs at both scales. Of 27 half-pixel image conflicts, 21 survived any one arbitrary corner residual. Conventional enumeration agreed on every omission.",
         "15 December 2026. Rank equal-denominator integer residual totals before opening fresh displacement references. Count losses and abstentions. Separate extrema over all joint reference completions can overturn a nominal improvement.",
         "15 December 2026. The authors identify only a subset of measurements as public. Both UR5 tables in their comparison workbook summarize model metrics. Neither matches a corrected reading to the earlier random target.",
-        "For a continuous scalar hold, use exact extremal histories only under simultaneous error bounds, known times and a validated rate. For an assigned sample predicate use the samples directly. Hold if continuous coverage is unjustified."
+        "For a continuous scalar hold, use exact extremal histories only under simultaneous error bounds, known times and a validated rate. For an assigned sample predicate use the samples directly. Hold if continuous coverage is unjustified.",
+        "Use measured acquisition intervals inside a fixed plan. Assigning nominal times to the same five readings would have lowered the possible peak from 31 to 30 without evidence."
       ],
       "selected_technique": "Task-specific calibration qualification through existing evidence interfaces. Compare Brown/rational geometric fits and mrcal uncertainty/flexible models; use independently measured scale/workspace/timing references. Learned models remain replaceable candidates. For a fixed planar frame use rational power distances with directly checkable support weights.",
       "selection_rationale": "Local development comparison supports an executable modest baseline and reveals overfitting/scale ambiguity; it does not select Braude optics or qualify a physical camera. Preserve modern learned/generic alternatives for the actual lens and task distribution. The support gives a lower bound an offline reader can verify without invoking the search.",
@@ -407,7 +422,10 @@
         "examples/qualification/decision_review/camera.py",
         "tests/qualification/test_camera_decisions.py",
         "docs/reviews/coverage-2026-12-15/workbook.json",
-        "docs/reviews/paired-states-2026-12-15/hold.py"
+        "docs/reviews/paired-states-2026-12-15/hold.py",
+        "src/nisayon/instrumentation/hold.py",
+        "tests/instrumentation/test_hold.py",
+        "docs/reviews/hold-2026-12-15/check.py"
       ],
       "verification_results": [
         {
@@ -459,6 +477,11 @@
           "status": "bounded_software_controls",
           "reference": "docs/reviews/paired-states-2026-12-15/HOLD.md",
           "scope": "Exact peak bounds matched a separate lattice enumeration on 4,220 constructed cases. No physical rate, uncertainty, corrected placement or owner decision is established."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/hold-2026-12-15/README.md",
+          "scope": "Worst distances and their witnesses agreed on 642 enumerated plans. One loss in the constructed 80 ms example makes sensor precision alone insufficient. No physical timing or rate bound was measured."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -1248,7 +1271,10 @@
         "paired116-spending",
         "paired116-induced",
         "paired116-horizon",
-        "n117-envelope"
+        "n117-envelope",
+        "hold-membership",
+        "hold-stochastic",
+        "hold-highs"
       ],
       "comparative_evidence": [
         "New clock fit retains feasible rate/offset sets; measured-limit checks use exact represented endpoint comparisons.",
@@ -1263,7 +1289,8 @@
         "15 December 2026. The authors identify only a subset of measurements as public. Both UR5 tables in their comparison workbook summarize model metrics. Neither matches a corrected reading to the earlier random target.",
         "15 December 2026. The modeled null screens passed. With 6% and 12% disagreement the new joint rule accepted 53.219% and 18.293% of good paths. Concealed fourfold replication produced 24.184% false acceptance. A quiet monitor cannot verify independence.",
         "15 December 2026. The 300-pair positive rule had worst boundary risk below 4.55427% under IID pairs. The fixed comparator accepted 84.690% of good paths at 6% disagreement and 45.807% at 12%. No tested method passed every interior quality gate.",
-        "For a continuous scalar hold, use exact extremal histories only under simultaneous error bounds, known times and a validated rate. For an assigned sample predicate use the samples directly. Hold if continuous coverage is unjustified."
+        "For a continuous scalar hold, use exact extremal histories only under simultaneous error bounds, known times and a validated rate. For an assigned sample predicate use the samples directly. Hold if continuous coverage is unjustified.",
+        "Use exact extrema for simultaneous hard bounds. A stochastic objective would require a different decision rule. Whole-path linear programs supply a separate check but binary64 erased a possible excess of 1/(2·10^18) over 1."
       ],
       "selected_technique": "Use explicit physically justified bounds for acquisition/measurement checks; preserve uncertainty crossing thresholds; keep population intervals separate. For a fixed planar frame use rational power distances with directly checkable support weights. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
       "selection_rationale": "Physical calibration uncertainty, model error and sample uncertainty have different premises. A learned confidence score cannot replace them. The support gives a lower bound an offline reader can verify without invoking the search. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
@@ -1311,7 +1338,10 @@
         "experiments/paired_inference/preflight.py",
         "experiments/paired_inference/rules.py",
         "experiments/paired_inference/simulate.py",
-        "docs/reviews/paired-states-2026-12-15/hold.py"
+        "docs/reviews/paired-states-2026-12-15/hold.py",
+        "src/nisayon/instrumentation/hold.py",
+        "tests/instrumentation/test_hold.py",
+        "docs/reviews/hold-2026-12-15/check.py"
       ],
       "verification_results": [
         {
@@ -1378,6 +1408,11 @@
           "status": "bounded_software_controls",
           "reference": "docs/reviews/paired-states-2026-12-15/HOLD.md",
           "scope": "Exact peak bounds matched a separate lattice enumeration on 4,220 constructed cases. No physical rate, uncertainty, corrected placement or owner decision is established."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/hold-2026-12-15/README.md",
+          "scope": "6,912 exact enumeration comparisons and 256 seeded whole-path linear program comparisons agreed on feasibility. The numerical extrema agreed within 1e-8 on the seeded cases. The rounding case was separate."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2275,7 +2310,11 @@
         "paired116-bernstein",
         "paired116-spending",
         "paired116-induced",
-        "paired116-horizon"
+        "paired116-horizon",
+        "hold-membership",
+        "hold-stochastic",
+        "hold-highs",
+        "n117-envelope"
       ],
       "comparative_evidence": [
         "Decimal plus rational-time parser is about 3.12x faster than the semantics-matched rational-only comparator on retained M1 measurements.",
@@ -2297,7 +2336,8 @@
         "14 December. On A every setting failed on one common reset. The ordinary optimization agreed at the checked endpoints. See the retained forward test and equal-budget controls for the independent role of deadlines.",
         "15 December 2026. Rank equal-denominator integer residual totals before opening fresh displacement references. Count losses and abstentions. Separate extrema over all joint reference completions can overturn a nominal improvement.",
         "15 December 2026. The modeled null screens passed. With 6% and 12% disagreement the new joint rule accepted 53.219% and 18.293% of good paths. Concealed fourfold replication produced 24.184% false acceptance. A quiet monitor cannot verify independence.",
-        "15 December 2026. The 300-pair positive rule had worst boundary risk below 4.55427% under IID pairs. The fixed comparator accepted 84.690% of good paths at 6% disagreement and 45.807% at 12%. No tested method passed every interior quality gate."
+        "15 December 2026. The 300-pair positive rule had worst boundary risk below 4.55427% under IID pairs. The fixed comparator accepted 84.690% of good paths at 6% disagreement and 45.807% at 12%. No tested method passed every interior quality gate.",
+        "Use exact extrema for simultaneous hard bounds. A stochastic objective would require a different decision rule. Whole-path linear programs supply a separate check but binary64 erased a possible excess of 1/(2·10^18) over 1."
       ],
       "selected_technique": "Exact decimal capture parsing, rational clock/threshold decisions, CPU binary64 for future geometric solves; independently validate solver residuals. Numerics04: Use independent original-unit KKT diagnostics and cross-solver objective checks to nominate numerical methods, followed by native control qualification. For a fixed planar frame use rational power distances with directly checkable support weights. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets.",
       "selection_rationale": "Evidence thresholds and epoch differences need deterministic rounding behavior. Accelerated numerical results cannot be accepted merely from a solver success code. PIQP alone passes all 1692 captured instances, but both native substitutions regress. Numerical fidelity and closed-loop adequacy require separate gates. The support gives a lower bound an offline reader can verify without invoking the search. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input.",
@@ -2369,7 +2409,10 @@
         "experiments/paired_inference/exact.py",
         "experiments/paired_inference/preflight.py",
         "experiments/paired_inference/rules.py",
-        "experiments/paired_inference/simulate.py"
+        "experiments/paired_inference/simulate.py",
+        "src/nisayon/instrumentation/hold.py",
+        "tests/instrumentation/test_hold.py",
+        "docs/reviews/hold-2026-12-15/check.py"
       ],
       "verification_results": [
         {
@@ -2471,6 +2514,11 @@
           "status": "bounded_software_controls",
           "reference": "docs/reviews/paired-2026-12-15/README.md",
           "scope": "Joint synthetic decision only. No selection of a winner or update to confirmation. The historical Wald and score labels at 18% are distinguished."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/hold-2026-12-15/README.md",
+          "scope": "6,912 exact enumeration comparisons and 256 seeded whole-path linear program comparisons agreed on feasibility. The numerical extrema agreed within 1e-8 on the seeded cases. The rounding case was separate."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2574,7 +2622,10 @@
         "paired116-cluster",
         "paired116-noise",
         "paired116-induced",
-        "n117-deequ"
+        "n117-deequ",
+        "hold-timestamps",
+        "hold-highs",
+        "planar-guard"
       ],
       "comparative_evidence": [
         "NV-03 retains a fabricated-measurement counterexample inside its trusted-runner boundary.",
@@ -2600,7 +2651,8 @@
         "15 December 2026. Two complete controls retained. All 11 damaged records were wrongly offered for comparison at intake. The new reader and direct scan caught all 11. The direct scan was faster. The full evaluator already withheld approval on all 11.",
         "15 December 2026. Fifteen installed failures came from checkout assumptions. Both failing files passed after the correction and an intentionally mismatched installation was refused. The replication command reproduced the certificate, finite and stochastic tables.",
         "15 December 2026. High discordance in 12 of 15 exposed forward changes was unavoidable at the observed marginals for nine. A 1% family alarm budget reduced false holds. Betting issued 30,684 early false approvals on 100,000 invalid paths under concealed fourfold copying.",
-        "An in-memory join and ordered state comparison tied the broader intake on 12 controls at lower cost. Use the full original store to detect coordinated changes. A summary cannot establish independence."
+        "An in-memory join and ordered state comparison tied the broader intake on 12 controls at lower cost. Use the full original store to detect coordinated changes. A summary cannot establish independence.",
+        "Recompute the report from separately pinned contract and packet bytes. Keep slot and assignment checks ahead of the peak solver. A matching digest alone cannot prove that a reading occurred."
       ],
       "selected_technique": "Reuse immutable captured-byte evidence and external pins; distinguish byte integrity, execution witnesses, measurement adequacy and task acceptance. Numerics04: Freeze capture source at entry, verify complete assignments and every retained solution, and publish the captured QP corpus with exact byte checks. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Another signature or archive format cannot authenticate physical truth. Provenance must identify transformations and their trusted premises. The excluded first capture exposed late source hashing. Entry-time copies, exact command reconstruction and independent result readback preserve a checkable record without claiming execution authenticity. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -2688,7 +2740,10 @@
         "experiments/paired_inference/report.py",
         "experiments/paired_inference/replicate.sh",
         "tests/test_paired_inference.py",
-        "docs/reviews/paired-states-2026-12-15/compare.py"
+        "docs/reviews/paired-states-2026-12-15/compare.py",
+        "src/nisayon/instrumentation/hold.py",
+        "tests/instrumentation/test_hold.py",
+        "docs/reviews/hold-2026-12-15/check.py"
       ],
       "verification_results": [
         {
@@ -2815,6 +2870,11 @@
           "status": "bounded_software_controls",
           "reference": "docs/reviews/paired-states-2026-12-15/README.md",
           "scope": "The rc9 screen withheld all ten damaged Lift controls and retained two intact controls. The full evaluator made identical decisions before and after, including a separate internally consistent edit detectable against the original execution."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/hold-2026-12-15/README.md",
+          "scope": "The installed hold reader passed 45 controls including repeated slices, changed identity, malformed evidence, infeasible times, output tampering and excess loss. The physical decision remains open."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",
@@ -2951,7 +3011,10 @@
         "paired116-cluster",
         "paired116-noise",
         "paired116-induced",
-        "n117-deequ"
+        "n117-deequ",
+        "hold-timestamps",
+        "hold-highs",
+        "planar-guard"
       ],
       "comparative_evidence": [
         "New controls test refusal behavior, semantic mismatches and a separately enumerated clock reference.",
@@ -2980,7 +3043,8 @@
         "15 December 2026. Two complete controls retained. All 11 damaged records were wrongly offered for comparison at intake. The new reader and direct scan caught all 11. The direct scan was faster. The full evaluator already withheld approval on all 11.",
         "15 December 2026. Fifteen installed failures came from checkout assumptions. Both failing files passed after the correction and an intentionally mismatched installation was refused. The replication command reproduced the certificate, finite and stochastic tables.",
         "15 December 2026. High discordance in 12 of 15 exposed forward changes was unavoidable at the observed marginals for nine. A 1% family alarm budget reduced false holds. Betting issued 30,684 early false approvals on 100,000 invalid paths under concealed fourfold copying.",
-        "An in-memory join and ordered state comparison tied the broader intake on 12 controls at lower cost. Use the full original store to detect coordinated changes. A summary cannot establish independence."
+        "An in-memory join and ordered state comparison tied the broader intake on 12 controls at lower cost. Use the full original store to detect coordinated changes. A summary cannot establish independence.",
+        "Recompute the report from separately pinned contract and packet bytes. Keep slot and assignment checks ahead of the peak solver. A matching digest alone cannot prove that a reading occurred."
       ],
       "selected_technique": "Add a small offline instrumentation package and workspace-wide decision/change audit; keep motor control, evidence and scientific acceptance separate. Numerics04: Keep the direct solver interface inside the research harness; retain the existing controller and qualification engine boundaries. Contribution memory: versioned case records and candidate procedures over existing append-only notes/source search, with source-byte verification, explicit time/family selection and no automatic promotion. For the frozen Lift sender, intersect the exact per-path threshold constraints and execute each new branch from reset. Choose a sender once from a bounded copy of the first proposal. Check every smaller ambiguity set and cover the full lattice at the first conflict. Fit a fixed finite menu on one Lift panel. Check separate assignments using closed-loop trajectories, exact rational intervals and shared command budgets. Expose typed qualification and review packages. Use a bounded format hint, the frozen full transport and a fixed selection of semantic readers.",
       "selection_rationale": "Interfaces permit stronger perception and transport backends without replacing historical evidence or granting a model control authority. A replaceable backend enables actual comparison without granting solver status physical authority. The original product/controller source is unchanged. Explicit selection solves the present retention task locally without a service or model dependency. Learned rankers can propose the same procedure IDs later; superiority requires chronological downstream decisions and full-cost comparison, not a retrieval leaderboard. A finite list of failed intervals rules out the family without assuming success is monotone or using the old future after an input changes. Repeating all required evidence distinguishes a missing observation from an inadequate set of settings even after the package record changes. Complete direct paths separate a missing action from a poor initial choice and from uncertainty on the choice input. Checking format and metadata separately makes unavailable inputs visible without treating a saved report as a verified claim.",
@@ -3098,7 +3162,11 @@
         "experiments/paired_inference/report.py",
         "experiments/paired_inference/replicate.sh",
         "tests/test_paired_inference.py",
-        "docs/reviews/paired-states-2026-12-15/compare.py"
+        "docs/reviews/paired-states-2026-12-15/compare.py",
+        "src/nisayon/instrumentation/hold.py",
+        "tests/instrumentation/test_hold.py",
+        "docs/reviews/hold-2026-12-15/check.py",
+        "src/nisayon/instrumentation/__main__.py"
       ],
       "verification_results": [
         {
@@ -3240,6 +3308,11 @@
           "status": "bounded_software_controls",
           "reference": "docs/reviews/paired-states-2026-12-15/README.md",
           "scope": "The rc9 screen withheld all ten damaged Lift controls and retained two intact controls. The full evaluator made identical decisions before and after, including a separate internally consistent edit detectable against the original execution."
+        },
+        {
+          "status": "bounded_software_controls",
+          "reference": "docs/reviews/hold-2026-12-15/README.md",
+          "scope": "The installed hold reader passed 45 controls including repeated slices, changed identity, malformed evidence, infeasible times, output tampering and excess loss. The physical decision remains open."
         }
       ],
       "independent_evaluation": "Published benchmarks and local adverse controls are distinguished. No independent physical replication on Braude is retained.",

@@ -12,7 +12,7 @@ executes bounded experiments, tests a frozen correction on fresh conditions and
 retains the regression. When the evidence cannot support a decision, the result
 stays unresolved.
 
-**[Python SDK and CLI](docs/QUICKSTART.md) · 0.3.0rc9 from source · 15 December 2026**
+**[Python SDK and CLI](docs/QUICKSTART.md) · 0.3.0rc10 from source · 15 December 2026**
 
 With Python 3.12 and uv, run `uv run --frozen nisayon discover confirmation`
 in this checkout. The [developer preview](docs/reviews/sdk-discovery-2026-12-14/README.md)
@@ -1593,6 +1593,13 @@ A single match can expose a defect. For a continuous hold, [even
 a perfect additional reading can leave two answers](docs/reviews/paired-states-2026-12-15/HOLD.md).
 Record the decision before seeing the reading. Confirmation and an
 independent owner comparison still need their own evidence.
+
+**Can the recorder settle the question?** In an [80 ms example](docs/reviews/hold-2026-12-15/README.md),
+four readings of 32 fit both a compliant peak of 30 and a violation
+of 55. Even a perfect sensor would leave the first 21 ms unobserved.
+The hold reader checks a proposed schedule before collection and
+bounds the peak afterwards, including missing readings and uncertainty
+about when each sample was acquired.
 
 The [N117 check](docs/reviews/paired-states-2026-12-15/README.md) found
 that two complete simulated traces could have incompatible starts.

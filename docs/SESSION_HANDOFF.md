@@ -1,3 +1,16 @@
+# N118 · Check the recording plan before acquisition · 15 December 2026
+
+[The hold reader](reviews/hold-2026-12-15/README.md) ships in source
+0.3.0rc10. Resume [N117](prompts/n117-external-decision.md) only with
+a permitted matched placement. Before viewing outcomes, record the
+owner's current action and change criterion. Establish which instants
+count. For a continuous scalar requirement, pin the plan and independently
+justify the rate, error, timing and loss bounds. Check plan resolution
+with `python -m nisayon.instrumentation --kind hold`. Audit actual
+acquisition times separately. Preserve recovery and the next operation.
+The illustrative numbers do not apply to a robot. Keep the reserve
+closed and the request unsent.
+
 # N117 · Waiting for a matched placement · 15 December 2026
 
 [Physical intake stopped](reviews/paired-states-2026-12-15/README.md)

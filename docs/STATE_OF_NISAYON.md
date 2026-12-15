@@ -6,6 +6,11 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+[N118](reviews/hold-2026-12-15/README.md) checks a recorder plan
+against a required resolution and bounds continuous peak error after
+collection. Source 0.3.0rc10 handles ordered uncertain sample times and
+lost readings. The examples use constructed bounds and histories.
+
 [N117](reviews/paired-states-2026-12-15/README.md) stopped physical
 intake at the missing corrected placement. The [hold calculation](reviews/paired-states-2026-12-15/HOLD.md)
 shows when even a perfect extra sample would leave the decision open.

@@ -1,12 +1,13 @@
 # What you can use
 
-**Current source, 15 December 2026 · 0.3.0rc9.** The [workstream map](STATE_OF_NISAYON.md)
+**Current source, 15 December 2026 · 0.3.0rc10.** The [workstream map](STATE_OF_NISAYON.md)
 separates implemented APIs, completed experiments and proposed products. The
 0.2.0 wheel retains its tagged scope. Use current source for the later contracts.
 
 Run `nisayon discover` from this checkout. [Reader discovery](reviews/sdk-discovery-2026-12-14/README.md)
 first appeared in the 0.3.0rc5 source build.
-Search with `nisayon discover lift` or `nisayon discover reuse`. Each
+Search with `nisayon discover lift`, `nisayon discover reuse` or
+`nisayon discover hold` for the [continuous hold reader](reviews/hold-2026-12-15/README.md). Each
 entry includes a command and the required installation or source data.
 The [confirmation example](QUICKSTART.md#run-a-change-that-fails-confirmation)
 runs in the base package. The Python interfaces `nisayon.qualification`

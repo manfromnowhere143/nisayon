@@ -1,5 +1,14 @@
 # Engineering progress
 
+## 15 December · what changes the recording requirement?
+
+I [compared two schedules](reviews/hold-2026-12-15/README.md) for
+the same 80 ms hold. With one loss and the stated uncertainty,
+five planned readings can hide a 25-unit difference in the peak.
+Nine reduce it to 15. The requested resolution was 16. This example
+shows what to check before collecting a record. A physical case
+still needs its own timing, error and rate evidence.
+
 ## 15 December · did the pair start together?
 
 I [compared the two recorded starts](reviews/paired-states-2026-12-15/README.md)
