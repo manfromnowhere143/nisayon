@@ -27,7 +27,7 @@ the output-path correction and the [measurement screen](../coverage-2026-12-15/R
 That 0.3.0rc7 tree is the installed baseline. The [inventory](requirements.json)
 indexes 11,689 blocks in 420 public Markdown files. Every assertion without
 its own assignment is unverified for this study. This is conservative
-text coverage, not an individual assessment of every historical sentence.
+text coverage. Individual historical assertions still require review.
 Existing findings retain their original scope.
 
 The [producer](../../../experiments/fixed_weight/capture.py) was committed
@@ -245,10 +245,12 @@ the recorded commit.
 bash experiments/fixed_weight/replicate.sh
 ```
 
-This regenerates the statistical tables, compares the 68 mutation reports,
+This regenerates the statistical tables, checks the 68 mutation reports,
 checks the finite ledger, certificate, diagnostic and comparator controls
 and checks the public inventory. It uses the [pilot](pilot/rows.jsonl.gz)
-and [development](development/rows.jsonl.gz) records. A separate live
+and [development](development/rows.jsonl.gz) records. A [second calculation](crosscheck.json) from the heights reproduces
+every earliest forced decision. It checks both sides of 183,000 integer
+thresholds used by the accelerated simulation. A separate live
 simulation would require the pinned policy and installed producer. The
 archives retain all height outcomes, assignments, per-run timing and trace
 digests. They contain neither the checkpoint nor full robot trajectories.

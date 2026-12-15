@@ -19,6 +19,8 @@ python_study="$d/study/bin/python"
 test "$(wc -l < "$d/mutations.jsonl" | tr -d ' ')" = 68
 "$python_study" -I "$code/review.py"
 "$python_study" -I "$code/diagnose.py"
+"$python_study" -I "$code/crosscheck.py" > "$d/arithmetic.json"
+cmp "$paper/crosscheck.json" "$d/arithmetic.json"
 # AnyRank has its own dependencies. Retrieve just the pinned package sources.
 git_source=${NISAYON_ANYRANK_GIT:-}
 if [ -z "$git_source" ]; then
