@@ -1,0 +1,5 @@
+"""Index identities in the reviewed source tree."""
+
+INDEX = "979f4058f32f665361bff328c67bbafcd0538465bcac6535b734107af8a57050"
+CARRY = "75054b92c091cd7c5bfb7370b38a00e02c12c2d3ffabd91cebcc534b0cc739e3"
+MESSAGES = "40871f0146351a7c54ee3749005a0e0c0e207ef12bcd1e5753c35d483d567673"

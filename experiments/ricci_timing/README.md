@@ -14,6 +14,11 @@ controller refusals ended it. Recomputing the two losses separately
 let that trajectory finish. Recomputing both together reproduced the
 stop. That interaction occurred on one of three exposed sensor seeds.
 
+The [next experiment](../ricci_boundary/README.md) varied measured
+worker return around 40 ms. With protected reservations and one
+pending observation, two comparable 41 ms interruptions became
+completions. No scheduling rule won the full set of controls.
+
 [Design and alternatives](DESIGN.md) · [Retained measurements](evidence)
 · [Reproduce](#reproduce) · [Prior one-worker model](../ricci_research/OCCUPANCY.md)
 

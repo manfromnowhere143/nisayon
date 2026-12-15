@@ -115,6 +115,14 @@ update together reproduced a stop more than 300 releases later.
 Each change alone let the task finish. All 39 timed simulations replayed
 under their recorded schedules. No dispatch rule improved completion.
 
+The [next comparison](experiments/ricci_boundary/README.md)
+found a specific recovery. With the worker busy for over 41 ms,
+one pending observation let the simulated robot finish twice where
+immediate dispatch stopped. The queue gave no general advantage.
+A [separate experiment](experiments/ricci_boundary/CARRY.md)
+isolated a later interruption that depended on which state the
+worker retained from two discarded replies.
+
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
 count. A [writer session](#what-the-experiments-found) cut the cost of
