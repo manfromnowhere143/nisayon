@@ -1,0 +1,42 @@
+{
+  "schema": "nisayon.fixed_weight.simulation.v1",
+  "date": "2026-12-15",
+  "baseline": "2e5dea2d4f4322b26961f3882e2b6d99b58db068",
+  "capture": "9b526fe35c5bd0c23dec6d9a183d673318d98a8f",
+  "lock_sha256": "68033c957f90a3e8039f8795a01e4ea17d3ac2e10474cf8e569c25862343f62b",
+  "policy_sha256": "3ee222cab41f78ba27afca7ef6f70f9f21bd3cc0a37bd79c0b2351dbede51605",
+  "vault_sha256": "5ad85e0aac58c00924945131553e2372a2baea2df28cda1b7dfdcfcdc3c7ff50",
+  "panel_sha256": "cfcfd0271fc3bca578f681de892ddff43093709530db4cc0d5e976dc1cfae4f5",
+  "development_seed_sha256": "792bc5ea9aa22370cad90d1e7374f26d4377ab5f5d0578b699e725984d1d0830",
+  "pilot_sha256": "37cfba2bbdb2b2d1e688c99243d5a450c580d1296057b268599e43fbca5c44e2",
+  "scope": "Fixed-weight simulation only. Exposed pilot and development. No hardware, personal safety, release, cost or population claim follows from a finite frame.",
+  "owner": "Daniel Wahnich, simulation parameters only",
+  "unit": "One independently reset seed block shared by all variants. No frame, dose, direction or mutated declaration supplies an extra independent trial.",
+  "population": "Frozen CPU Lift setup and seed law in DESIGN.md. Conditional mean bounds at every history required for rate inference. Finite-panel estimands use the 120 declared blocks only.",
+  "target_minimum": 0.9,
+  "noninferiority_loss": 0.05,
+  "secondary_loss": 0.1,
+  "alpha_accept": 0.05,
+  "alpha_reject": 0.05,
+  "cap": 300,
+  "claims": [
+    "final target success",
+    "paired difference by step 50",
+    "paired difference at higher height",
+    "paired difference on final hold"
+  ],
+  "positive": "One change only, intersection-union. All four positive e-processes must have reached 20. Target LR 0.97 vs 0.90. Retained factors 1 + 0.55*(candidate - reference + loss). No separate capability declarations.",
+  "negative": "First negative crossing at 80 vetoes before approval. Target LR 0.80 vs 0.90. Retained factors 1 - 0.45*(candidate - reference + loss). Bonferroni across four rejection routes. No family claim across changes.",
+  "monitor": "Fail closed on unknown or changing identities, repeated blocks, invalid labels, altered order, continuation after the first decision or a truncated unresolved log. At blocks 64,128,256,300 inspect target and three discordance indicators. Flag a split-half rate difference >=0.45 or at least eight of each label with at most 10% switch frequency. A flag forces unresolved. Diagnostic only.",
+  "stop": "Evaluate every block through the first terminal verdict, any monitor trip or the cap. Hold on unresolved and require a fresh authorized experiment. No moving thresholds or repeated peeking at a fixed-n p-value.",
+  "calibration": "PCG64 development seed 1152026. 100000 paths per scenario. Independent complementary pairs with P(win/loss)=(disagreement +/- difference)/2. Test target 0.90,0.97,0.99,0.80. Retention boundary -0.05, equality, harm -0.10. Disagreement 0.06,0.12,0.30 where feasible. Second tier 0.10 separately. Include common-block dependence and deliberate serial misuse. Report one-sided 95% Clopper-Pearson upper per null, no pooling. Power is descriptive. Count a monitor stop separately.",
+  "finite": "Pilot blocks 0..7 excluded. Development 8..127, final 32 always freshly assessed. All cases and reversals per DESIGN. Replay declarations capture, score and unaffected under every case. A0 exact counts and forced-completion baseline. A1 manifest propagation. A2 qualify pinned relative methods before use. A3 frozen SDK applicability plus fixed analysis. A4 exact paired residual bounds on 60 of 88 old rows, 32 fresh, otherwise all. Also require the sequential gate on fresh data for a rate verdict. A5 eight-row no-observed-shift heuristic. Count mandatory labels even on failed trials. No simulated accounting converted to owner cost.",
+  "gates": {
+    "G1": "Upper 95% binomial bound <= 0.055 in each registered null. Include separate false rejection check.",
+    "G2": "At most 5% missed medium-or-larger regressions, including declaration errors. Measure unresolved separately.",
+    "G3": "No loss in agreement with the exhaustive finite reference versus A0. Count abstentions as non-agreement.",
+    "G4": "At matched error complete cost per correct decision at most 0.50 times the better of A1 and A2. Ratio >= 0.90 withdraws that class cost claim. Missing costs block support.",
+    "G5": "Beat the qualified sequential alternative A2. If tied narrow to that method."
+  },
+  "withdraw": "Each class requires all five gates for support. A finite disagreement withdraws exact agreement for the affected class. Unidentified owner costs, absent eligible sequential arm or failed development controls block a reserved run. Keep negative results. Preserve existing confirmation and require separate independent reuse."
+}
