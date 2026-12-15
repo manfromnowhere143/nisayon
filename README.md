@@ -32,11 +32,18 @@ it occurred inside a single command. I can now ask [which reading
 would settle the decision](#which-reading-would-settle-it) and how
 accurately it must be timed.
 
-A [fixed-weight Lift study](docs/reviews/verification-2026-12-15/README.md)
+The [N115 fixed-weight Lift study](docs/reviews/verification-2026-12-15/README.md)
 exposed the risk of a quiet sample. Eight checks missed a change that
 cost seven early lifts over 120 resets. Simple early stopping matched
 all the finite decisions with fewer checks than guarded reuse.
 The additional rate test left 78 of 102 assignments unresolved.
+
+[N116](docs/reviews/paired-2026-12-15/README.md) asks how many
+independent resets can support a decision. The fixed rule accepted
+84.69% of good simulated changes at 6% disagreement and 45.81% at
+12%. Repeating the same reset under fresh labels invalidated the test.
+The [replication brief](docs/prompts/n116-paired-inference.md) includes
+the exact bounds and the decision gates.
 
 I also tested a deliberate hold. [Can one setting reduce updates across
 every lift?](#can-one-setting-work-on-every-reset) Three simulated resets

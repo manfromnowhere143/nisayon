@@ -1,3 +1,20 @@
+# N116 · Paired inference and reset identity · 15 December 2026
+
+The [N116 development comparison](reviews/paired-2026-12-15/README.md)
+reconstructs [N115](reviews/verification-2026-12-15/README.md) and bounds
+the 300-pair fixed score's worst false acceptance at 4.55427% under IID
+pairs. Twelve of fifteen forward changes had high retained disagreement.
+Nine had unequal margins that forced it. No tested method cleared all
+interior quality gates. A late alarm missed 30,684 early approvals on
+100,000 deliberately mislabelled paths. Check independent reset identity
+before the first irreversible decision.
+
+Keep the reserve closed, the original confirmation requirement and all
+prior negative findings. The [replication brief](prompts/n116-paired-inference.md)
+gives the exact gates. Qualification and owner costs remain open. The
+[corrected placement request](reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner)
+is unsent. No package version change or hosted software release.
+
 # Fixed-weight verification stopped on development · 15 December 2026
 
 [0.3.0rc8 verification](reviews/verification-2026-12-15/README.md)
