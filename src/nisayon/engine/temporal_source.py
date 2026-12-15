@@ -20,14 +20,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
+from nisayon.workspace import WorkspaceMissing
+
+from .identity import project_root
 from .io import digest, file_digest, write_json
 
 PARENT = "8e2a39444255d62869d2fd63ea4f8a157236a029"
 FIX = "6163daaaa4fa193d0e37468a94d90e07ef3c95ce"
-DEFAULT_SOURCES = (
-    Path(__file__).resolve().parents[3]
-    / "docs/experiments/results/temporal-integration-001/sources/historical-1117"
-)
+try:
+    DEFAULT_SOURCES = (
+        project_root() / "docs/experiments/results/temporal-integration-001/sources/historical-1117"
+    )
+except WorkspaceMissing:
+    DEFAULT_SOURCES = None
 RETRIEVAL_SHA256 = "c65722a38b4da71b6780b72c99357569239878bf094dbb57683d587e8537a2f4"
 VARIANTS = ("affected", "upstream_fix", "conventional_reset")
 
@@ -374,11 +379,13 @@ def reproduce(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, default=DEFAULT_SOURCES)
-    parser.add_argument(
-        "--inputs", type=Path, default=DEFAULT_SOURCES.parent.parent / "source-control-inputs.json"
-    )
+    parser.add_argument("--inputs", type=Path, default=None)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.sources is None:
+        parser.error("Supply --sources outside a matching checkout")
+    if args.inputs is None:
+        args.inputs = args.sources.parent.parent / "source-control-inputs.json"
     inputs = json.loads(args.inputs.read_text())
     if inputs.get("schema") != "nisayon.temporal.upstream-inputs.v1":
         raise ValueError("Unsupported source control input")

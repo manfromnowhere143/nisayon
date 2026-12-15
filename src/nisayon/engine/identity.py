@@ -15,11 +15,34 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
+from nisayon import workspace
+
 from .io import digest, file_digest
 
 
+def _python_sources(package: Path) -> dict[str, str]:
+    if not package.is_dir() or package.resolve() != package:
+        raise ValueError("Expected a local Python package directory")
+    files = {}
+    for path in package.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("Cannot bind a linked package member")
+        if path.suffix == ".py" and path.is_file():
+            files[path.relative_to(package).as_posix()] = file_digest(path)
+    if "__init__.py" not in files:
+        raise ValueError("Missing package identity")
+    return files
+
+
 def project_root() -> Path:
-    return Path(__file__).resolve().parents[3]
+    """A wheel has no repository parent. Bind it only to a matching checkout."""
+    package = Path(__file__).resolve().parents[1]
+    if package.parent.name == "src" and (package.parent.parent / "nisayon.json").is_file():
+        return package.parent.parent
+    root = workspace.project_root()
+    if _python_sources(package) != _python_sources(root / "src/nisayon"):
+        raise ValueError("Installed Nisayon Python sources differ from the current checkout")
+    return root
 
 
 def code_identity(root: Path | None = None) -> dict:
