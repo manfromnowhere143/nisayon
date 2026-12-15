@@ -1,5 +1,13 @@
 # Research source and releases
 
+## Check the last recorded step · 15 December 2026
+
+The [0.3.0rc7 source candidate](reviews/coverage-2026-12-15/README.md)
+accepts a native Lift bundle through `python -m nisayon.evaluation external`.
+It checks recorded field coverage and declared membership. Regenerate old
+native inventories from their source. A positive screen permits full review.
+Only the full evaluator can decide the change. The hosted release is unchanged.
+
 ## Read the whole change · 15 December 2026
 
 The [0.3.0rc6 source candidate](reviews/decision-2026-12-15/README.md)

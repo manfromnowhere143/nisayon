@@ -1,3 +1,20 @@
+# Measurement coverage and the missing UR5 placement · 15 December 2026
+
+The [0.3.0rc7 intake comparison](reviews/coverage-2026-12-15/README.md)
+checks each recorded Lift step. The old screen offered review on all 11
+damaged copies. An explicit traversal and the new screen caught all 11.
+A matching summary can still conceal a lost final row. Use the original
+execution store and full evaluator for the decision. The historical bundle
+alone returns unresolved. No new confirmation was run.
+
+The companion workbook reports model metrics. Do not repeat this intake.
+Resume with the [unsent request](reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner)
+for one permitted matched corrected placement, its active revision, frame,
+task limit, independent measurement bounds, reset or recovery and next
+operation. Use the [owner comparison](OWNER_COMPARISON.md) before seeing
+new outcomes. Reserve a different incident for reuse. No physical or
+economic result, enrollment, contact or hardware authority follows.
+
 # Whole-change review and the external measurement gate · 15 December 2026
 
 Use the [0.3.0rc6 source candidate](reviews/decision-2026-12-15/README.md).

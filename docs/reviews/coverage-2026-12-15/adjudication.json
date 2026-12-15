@@ -1,0 +1,191 @@
+{
+  "scope": "Historical simulation replay on temporary copies with the original execution store. Both versions gave identical full decisions and top-level reason codes for each case.",
+  "source": "bf79241b66d352c9f89b62ce44ce1edced77991affa8b9b0f225657d741d196b",
+  "manifest": "b75849c19230a0a7d131b4aebf8e12aebb1b8ccaeba69e84a2427bf92c4a32e9",
+  "versions": [
+    "0.3.0rc6",
+    "0.3.0rc7"
+  ],
+  "fixed_controls": 13,
+  "extra_adaptive_probes": 2,
+  "screen": "Structural applicability. A positive screen does not approve a change.",
+  "evaluator_time_unit": "local wall seconds measured inside evaluate_bundle, excluding writing temporary copies",
+  "cases": [
+    {
+      "test": "original",
+      "rc6_screen": true,
+      "rc7_screen": true,
+      "decision": "accepted",
+      "reasons": [],
+      "rc6_s": 8.949775,
+      "rc7_s": 8.955804
+    },
+    {
+      "test": "failure_last",
+      "rc6_screen": true,
+      "rc7_screen": true,
+      "decision": "accepted",
+      "reasons": [],
+      "rc6_s": 9.024483,
+      "rc7_s": 9.022578
+    },
+    {
+      "test": "last_outcome",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "unresolved",
+      "reasons": [
+        "assigned_outcome_missing"
+      ],
+      "rc6_s": 8.873083,
+      "rc7_s": 8.874207
+    },
+    {
+      "test": "middle_observation",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "raw_trace_mismatch",
+        "trace_chain_broken"
+      ],
+      "rc6_s": 8.966133,
+      "rc7_s": 8.909845
+    },
+    {
+      "test": "missing_reset",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "unresolved",
+      "reasons": [
+        "assigned_run_unresolved",
+        "reset_evidence_incomplete"
+      ],
+      "rc6_s": 9.215972,
+      "rc7_s": 8.949736
+    },
+    {
+      "test": "missing_stamp",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "unresolved",
+      "reasons": [
+        "assigned_outcome_missing"
+      ],
+      "rc6_s": 8.94075,
+      "rc7_s": 8.835236
+    },
+    {
+      "test": "missing_run",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "unresolved",
+      "reasons": [
+        "assigned_outcome_missing"
+      ],
+      "rc6_s": 8.95837,
+      "rc7_s": 8.980149
+    },
+    {
+      "test": "empty_trace",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "malformed_record",
+        "raw_trace_mismatch"
+      ],
+      "rc6_s": 9.072981,
+      "rc7_s": 8.993704
+    },
+    {
+      "test": "repeated_index",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "capture_stamps_inconsistent",
+        "malformed_record",
+        "raw_trace_mismatch",
+        "trace_chain_broken"
+      ],
+      "rc6_s": 8.978789,
+      "rc7_s": 8.875826
+    },
+    {
+      "test": "null_result",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "measurement_inconsistent"
+      ],
+      "rc6_s": 9.09821,
+      "rc7_s": 8.938271
+    },
+    {
+      "test": "boolean_height",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "malformed_record"
+      ],
+      "rc6_s": 9.080554,
+      "rc7_s": 8.973592
+    },
+    {
+      "test": "truncated_action",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "malformed_record",
+        "raw_trace_mismatch"
+      ],
+      "rc6_s": 9.014827,
+      "rc7_s": 9.018729
+    },
+    {
+      "test": "replaced_run",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "unresolved",
+      "reasons": [
+        "assigned_outcome_missing"
+      ],
+      "rc6_s": 9.079571,
+      "rc7_s": 9.169123
+    },
+    {
+      "test": "tail_removed_extra",
+      "rc6_screen": true,
+      "rc7_screen": false,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "raw_trace_mismatch"
+      ],
+      "rc6_s": 9.068049,
+      "rc7_s": 9.143783
+    },
+    {
+      "test": "tail_and_summary_extra",
+      "rc6_screen": true,
+      "rc7_screen": true,
+      "decision": "invalid",
+      "reasons": [
+        "assigned_run_invalid",
+        "raw_trace_mismatch"
+      ],
+      "rc6_s": 9.071341,
+      "rc7_s": 9.003725
+    }
+  ]
+}

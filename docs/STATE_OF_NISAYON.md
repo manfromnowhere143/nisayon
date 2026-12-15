@@ -6,6 +6,14 @@ execution and measurements that support it. Its research asks which experiments
 are worth running and which predicted consequences are sufficient for a decision.
 The laboratory makes those distinctions inspectable.
 
+The [measurement screen](reviews/coverage-2026-12-15/README.md) now checks
+each recorded Lift step and its assigned run. A direct scan and Nisayon
+caught the same 11 damaged controls. The full evaluator had already
+withheld acceptance on all 11. Only the original store exposed a missing
+row when the summary was changed to agree. The external UR5 workbook
+reports aggregate metrics. The corrected placement remains unmeasured
+in the permitted records inspected.
+
 The [whole-change reader](reviews/decision-2026-12-15/README.md) refused four
 damaged records that previously prompted software adoption. A comparison
 with unfamiliar engineers awaits enrollment. The [earlier SDK and CLI](reviews/sdk-discovery-2026-12-14/README.md)
