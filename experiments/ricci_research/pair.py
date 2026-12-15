@@ -80,6 +80,29 @@ def scene(case: PairTrial) -> str:
     </mujoco>"""
 
 
+def supported_scene(case: PairTrial, support: str):
+    xml = scene(case)
+    if support == "free":
+        return xml
+    if support in ("jaw", "ballast") and case.mode == "solo":
+        mask = 'contype="0" conaffinity="0"'
+        # Rigid yoke mass above the fixture. The pad can be disabled without changing inertia.
+        yoke = f"""<geom name="beam" type="box" pos=".0761 0 .04"
+                         size=".0761 .006 .003" mass=".06" {mask}/>
+          <geom name="jaw" type="box" pos=".1522 0 0"
+                size=".006 .02 .012" mass=".04" {mask if support == "ballast" else ""}/>"""
+        return xml.replace('<body name="digit0"', yoke + '<body name="digit0"')
+    if support in ("500", "3000") and case.mode in ("contact", "wait"):
+        for i in range(2):
+            marker = f'<body name="digit{i}"'
+            xml = xml.replace(marker, f'<site name="link{i}" size=".001"/>' + marker)
+        spring = f'''<tendon><spatial stiffness="{support}" damping="10" springlength=".224">
+          <site site="link0"/><site site="link1"/>
+          </spatial></tendon>'''
+        return xml.replace("<actuator>", spring + "<actuator>")
+    raise ValueError("incompatible palm support")
+
+
 class Servo:
     def __init__(self, gains):
         self.kp, self.kd, self.slow = GAINS[gains]
@@ -114,8 +137,8 @@ def _controls(ms, onset, partner_delay, encoders, servos):
     return commands
 
 
-def simulate(case: PairTrial, gains: str):
-    model = mujoco.MjModel.from_xml_string(scene(case))
+def simulate(case: PairTrial, gains: str, *, support="free"):
+    model = mujoco.MjModel.from_xml_string(supported_scene(case, support))
     data = mujoco.MjData(model)
     stride = 2000 // case.step_us
     count = 1_500_000 // case.step_us
@@ -158,7 +181,7 @@ def _longest(mask):
     return max(0, max((int(b - a - 1) for a, b in changes.reshape(-1, 2)), default=0))
 
 
-def score(case: PairTrial, rows, starts):
+def score(case: PairTrial, rows, starts, *, support="free"):
     n = case.palms
     nq = n * 5 + 2
     count = 1_500_000 // case.step_us
@@ -222,7 +245,7 @@ def score(case: PairTrial, rows, starts):
         "case": asdict(case),
         "operations": operations,
         "completed": all(op["completed"] for op in operations),
-        "scene_sha256": sha256(scene(case).encode()).hexdigest(),
+        "scene_sha256": sha256(supported_scene(case, support).encode()).hexdigest(),
         "trace_sha256": sha256(rows.tobytes()).hexdigest(),
     }
 

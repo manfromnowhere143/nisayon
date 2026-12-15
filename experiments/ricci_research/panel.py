@@ -13,18 +13,29 @@ from nisayon.engine.io import canonical_bytes, digest, file_digest, write_json
 from . import pair
 
 
-def run_panel(directory: Path, gains: str):
+def cases(support: str):
+    modes = {
+        "free": pair.MODES,
+        "500": ("wait", "contact"),
+        "3000": ("wait", "contact"),
+        "jaw": ("solo",),
+        "ballast": ("solo",),
+    }
+    return (case for case in pair.assignments() if case.mode in modes[support])
+
+
+def run_panel(directory: Path, gains: str, support: str = "free"):
     start = perf_counter()
     directory.mkdir(parents=True, exist_ok=False)
-    write_json(directory / "assignment.json", [asdict(c) for c in pair.assignments()])
+    write_json(directory / "assignment.json", [asdict(c) for c in cases(support)])
     records = []
     with (directory / "attempts.jsonl").open("xb") as log:
-        for case in pair.assignments():
+        for case in cases(support):
             begin = perf_counter()
-            rows, starts = pair.simulate(case, gains)
+            rows, starts = pair.simulate(case, gains, support=support)
             with (directory / (digest(asdict(case)) + ".npy")).open("xb") as stream:
                 np.save(stream, rows, allow_pickle=False)
-            result = pair.score(case, rows, starts)
+            result = pair.score(case, rows, starts, support=support)
             records.append(result)
             log.write(canonical_bytes({"wall_s": perf_counter() - begin, **result}) + b"\n")
             log.flush()
@@ -43,9 +54,11 @@ def run_panel(directory: Path, gains: str):
                                 "panel.py",
                                 "PAIR.md",
                                 "DELAY.md",
+                                "REACTION.md",
                             )
                         },
                         "controller": gains,
+                        "support": support,
                         "mujoco": mujoco.__version__,
                         "records": records,
                     }
