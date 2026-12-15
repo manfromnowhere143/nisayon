@@ -1,3 +1,39 @@
+# Next session · N117 · 15 December 2026
+
+**Start with [the N117 engineering brief](prompts/n117-external-decision.md).**
+Can one new, independently measured observation change a real decision
+about a robot after a correction? The nearest missing input is a
+[matched corrected UR5 placement](reviews/decision-2026-12-15/EXTERNAL.md#smallest-request-to-the-record-owner)
+with the applied revision, independent error bound, tolerance, recovery
+and next operation. The request is unsent. No owner is enrolled.
+
+1. Read the repository instructions, [voice](VOICE.md) and [memory index](../memory/INDEX.md).
+   Check Git identity, both heads and uncommitted changes. Run `nisayon start`
+   and `nisayon start --focus 'paired reset identity external placement clock complete cost'`.
+   Reconcile changes since [the illustrated review](https://github.com/manfromnowhere143/nisayon/commit/6cda52be686754e438fb9e4e86d02e7c91c82717).
+   Source is 0.3.0rc8. Hosted v0.2.0 has older functionality.
+2. Apply the [25-area standard](engineering/FRONTIER_2026-12-03.md) and
+   the [case-specific methods](prompts/n117-external-decision.md#choose-the-method-for-the-case).
+   Check primary research, simple alternatives and actual measurement
+   validity. Registration alone leaves qualification incomplete.
+3. Inspect at most one new permitted record. Use the [four-hour owner intake](OWNER_COMPARISON.md#intake-and-selection)
+   and [cost screen](COST_TARGET.md). If no record changes eligibility,
+   retain the precise missing field and stop. Keep the full comparison
+   and separate untouched incident open.
+
+[The evidence map](reviews/progress-2026-12-15/README.md) links the
+measurements and reproducible plots. [N115](reviews/verification-2026-12-15/README.md)
+withdrew the cost and agreement claim in all seven classes. In [N116](reviews/paired-2026-12-15/README.md)
+no tested method cleared every quality gate. [The power review](reviews/paired-limits-2026-12-15/README.md)
+rules out 80% acceptance at 300 pairs on the specified 12% and 18%
+independent models with the same information. The 750-pair example is
+exploratory. Check reset independence and whether the joint outcomes
+are possible under the actual task before another design.
+
+**Keep the reserve closed, the failed 31/32 and the fresh confirmation
+requirement.** No new hardware, spending, contact or release authority.
+The dated entries below preserve earlier decisions and their scopes.
+
 # N116 · Paired inference and reset identity · 15 December 2026
 
 The [N116 development comparison](reviews/paired-2026-12-15/README.md)
