@@ -13,7 +13,7 @@ from nisayon.engine.io import canonical_bytes, digest, file_digest, write_json
 from . import pair
 
 
-def run_panel(directory: Path):
+def run_panel(directory: Path, gains: str):
     start = perf_counter()
     directory.mkdir(parents=True, exist_ok=False)
     write_json(directory / "assignment.json", [asdict(c) for c in pair.assignments()])
@@ -21,7 +21,7 @@ def run_panel(directory: Path):
     with (directory / "attempts.jsonl").open("xb") as log:
         for case in pair.assignments():
             begin = perf_counter()
-            rows, starts = pair.simulate(case)
+            rows, starts = pair.simulate(case, gains)
             with (directory / (digest(asdict(case)) + ".npy")).open("xb") as stream:
                 np.save(stream, rows, allow_pickle=False)
             result = pair.score(case, rows, starts)
@@ -34,7 +34,18 @@ def run_panel(directory: Path):
             gzip.compress(
                 canonical_bytes(
                     {
-                        "model_source": file_digest(Path(pair.__file__)),
+                        "sources": {
+                            name: file_digest(Path(__file__).with_name(name))
+                            for name in (
+                                "pair.py",
+                                "finger.py",
+                                "delay.py",
+                                "panel.py",
+                                "PAIR.md",
+                                "DELAY.md",
+                            )
+                        },
+                        "controller": gains,
                         "mujoco": mujoco.__version__,
                         "records": records,
                     }

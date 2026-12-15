@@ -7,6 +7,7 @@ from itertools import product
 import mujoco
 import numpy as np
 
+from .delay import ALPHA, GAINS
 from .finger import _ramp
 
 MODES = ("solo", "stop", "nominal", "wait", "contact")
@@ -79,11 +80,19 @@ def scene(case: PairTrial) -> str:
     </mujoco>"""
 
 
-def _servo(stroke, lift, q, v):
-    return tuple(
-        max(-6.0, min(6.0, 3000 * (ref - pos) - 14 * vel))
-        for ref, pos, vel in zip((stroke, lift), q, v, strict=True)
-    )
+class Servo:
+    def __init__(self, gains):
+        self.kp, self.kd, self.slow = GAINS[gains]
+        self.memory = [0.0, 0.0]
+
+    def step(self, stroke, lift, q, v):
+        result = []
+        for i, (ref, pos, vel) in enumerate(zip((stroke, lift), q, v, strict=True)):
+            error = ref - pos
+            force = self.kp * error - self.kd * vel + self.slow * self.memory[i]
+            self.memory[i] += ALPHA * (error - self.memory[i])
+            result.append(max(-6.0, min(6.0, force)))
+        return tuple(result)
 
 
 def press_start(mode, ms, back_contact):
@@ -93,19 +102,19 @@ def press_start(mode, ms, back_contact):
     return ms >= (540 if mode == "wait" else 360)
 
 
-def _controls(ms, onset, partner_delay, q, v, palms):
+def _controls(ms, onset, partner_delay, encoders, servos):
     lift = 0.030 * (_ramp(ms - 100, 140) - _ramp(ms - 1150, 160))
     stroke = (
         0 if onset is None else 0.0156 * (_ramp(ms - onset, 120) - _ramp(ms - onset - 320, 120))
     )
-    commands = _servo(stroke, lift, q[3:5], v[3:5])
-    if palms == 2:
+    commands = servos[0].step(stroke, lift, *encoders[0])
+    if len(servos) == 2:
         brace = 0.00615 * (_ramp(ms - 260 - partner_delay, 100) - _ramp(ms - 1000, 110))
-        commands += _servo(brace, lift, q[8:10], v[8:10])
+        commands += servos[1].step(brace, lift, *encoders[1])
     return commands
 
 
-def simulate(case: PairTrial):
+def simulate(case: PairTrial, gains: str):
     model = mujoco.MjModel.from_xml_string(scene(case))
     data = mujoco.MjData(model)
     stride = 2000 // case.step_us
@@ -117,6 +126,8 @@ def simulate(case: PairTrial):
     tips = [model.geom(f"tip{i}").id for i in range(case.palms)]
     contacts = [{ground, tip} for tip in tips] + [{back, tips[-1]}]
     pending = (0.0,) * model.nu
+    servos = [Servo(gains) for _ in range(case.palms)]
+    encoders = [(data.qpos[i : i + 2], data.qvel[i : i + 2]) for i in range(3, model.nq - 2, 5)]
     starts = []
     for op in range(2):
         if op:
@@ -129,7 +140,7 @@ def simulate(case: PairTrial):
                 if onset is None and press_start(case.mode, ms, bool(rows[i, -1])):
                     onset = ms
                 data.ctrl[:] = pending
-                pending = _controls(ms, onset, op * case.delay_ms, data.qpos, data.qvel, case.palms)
+                pending = _controls(ms, onset, op * case.delay_ms, encoders, servos)
             mujoco.mj_step(model, data)
             pairs = [set(ids) for ids in data.contact.geom]
             rows[i + 1, : model.nq] = data.qpos
@@ -216,5 +227,5 @@ def score(case: PairTrial, rows, starts):
     }
 
 
-def acquire(case: PairTrial):
-    return score(case, *simulate(case))
+def acquire(case: PairTrial, gains: str):
+    return score(case, *simulate(case, gains))
