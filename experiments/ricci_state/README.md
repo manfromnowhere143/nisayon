@@ -78,6 +78,12 @@ numerical conditioning.
 
 ## What stopped the live runs
 
+![Measured tray services on each paired reset. At sole friction 0.65 with delays planned for 226 and 229, A and B stopped after 53 and 70 intervals. C, D and E finished.](services.svg)
+
+The headings identify the planned release numbers. A tick mark means the
+robot reached inspection. The [trial table](MEASUREMENTS.md#which-trials-completed)
+also identifies runs with unplanned timing losses.
+
 All eight [interruptions](MEASUREMENTS.md#eight-terminal-sequences)
 ended in three consecutive timing losses. None ended in three
 consecutive controller vetoes. All eight outcomes remain unresolved.
@@ -110,3 +116,8 @@ temporary storage after acquisition. The successful run split the model
 fixtures into separate groups and released temporary copies between
 them. No enrolled trial was restarted. The [247 selected base tests](../ricci_research/README.md#verification-on-15-december-2026)
 passed in the repository environment. These are software checks.
+
+After the storage failure I [changed how long each test keeps its model](REPRODUCE.md#temporary-storage-for-the-tests).
+The combined command passed 265 tests in one run. The two additional
+checks cover cleanup after a partial capture and reproduction of both
+figures from the retained evidence. No new trial entered the comparison.

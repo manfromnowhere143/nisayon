@@ -1,5 +1,20 @@
 # Engineering progress
 
+## 15 December · what does a rejected command leave behind?
+
+A late command never reached the simulated robot, but its solution
+could still initialize the next solve. On [one exposed reset](../experiments/ricci_state/DEVELOPMENT.md),
+restoring the earlier vector let Ricci finish the tray service.
+So did starting every solve cold.
+
+I [compared five policies](../experiments/ricci_state/README.md) on ten new
+resets. The worker had to receive the decision and resolve its state
+before taking another job. Restoration finished eight services. Feedback
+alone, clearing after rejection and always starting cold each finished
+nine. All five finished ten under the assigned timing alone. I kept the
+original controller. The [eight interruptions](../experiments/ricci_state/MEASUREMENTS.md#eight-terminal-sequences)
+show where to look for lost time.
+
 ## 15 December · what changes the recording requirement?
 
 I [compared two schedules](reviews/hold-2026-12-15/README.md) for

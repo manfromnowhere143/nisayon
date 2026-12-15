@@ -1,9 +1,10 @@
 """Retained measurements must remain checkable without a numerical runtime."""
 
 from collections import Counter
+from xml.etree import ElementTree
 
 from ..ricci_timing.review import checked
-from . import pins
+from . import figures, pins
 from .diagnostics import compare
 from .report import report
 from .study import COUNT, HERE, WIDTH, decide, treatment
@@ -40,3 +41,12 @@ def test_published_measurements_and_controlled_checksums():
         return [{r["arm"]: r[kind] for r in rows[i : i + WIDTH]} for i in range(0, COUNT, WIDTH)]
 
     assert decide(blocks("measured"), blocks("controlled")) == saved["decision"]
+
+
+def test_figures_match_the_pinned_report_and_receiver_logs():
+    for name, draw in [("services.svg", figures.services), ("deadlines.svg", figures.deadlines)]:
+        svg = (HERE / name).read_bytes()
+        assert svg == draw()
+        root = ElementTree.fromstring(svg)
+        for field in ("title", "desc"):
+            assert root.findtext(f"{{http://www.w3.org/2000/svg}}{field}")

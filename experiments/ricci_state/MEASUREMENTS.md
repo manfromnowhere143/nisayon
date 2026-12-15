@@ -136,6 +136,13 @@ scheduler, application or other process.
 | [14](evidence/panel/14.json.gz) | A | 618 | 48.5 | — | 23.6 |
 | [39](evidence/panel/39.json.gz) | C | 117 | 36.0 | 24.9 | 22.0 |
 
+![Time from release. Trial 05 returned at 18.84 ms and validated at 20.30 ms. Trial 14 entered the call at 22.97 ms, already beyond the 20 ms deadline.](deadlines.svg)
+
+The dark segment spans the controller call. The dot marks receiver
+validation. Thread CPU measures the worker's execution within the call.
+The difference between elapsed time and thread CPU does not identify
+the cause of the delay.
+
 Trial 00 began computation 0.9 ms after release 134 and returned at
 496.7 ms. The worker reported 3.7 ms of thread CPU during that call.
 In trial 05 the worker returned at 18.8 ms on release 67 and the

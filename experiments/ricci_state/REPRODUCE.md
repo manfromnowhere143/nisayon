@@ -19,7 +19,13 @@ export PYTHONPATH="$PWD/src:$PWD/experiments/ricci_brain01"
 export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
 M=experiments.ricci_state
 .venv/bin/python -m "$M.report"
+.venv/bin/python -m "$M.figures"
 ```
+
+The [figure check](figures.py) reads the pinned report and both original
+timing records. It compares the SVGs byte for byte. Use `--write` only
+when intentionally rebuilding them. The [trial table](MEASUREMENTS.md#which-trials-completed)
+lists the same outcomes in block order.
 
 ## Recompute the histories
 
@@ -49,6 +55,25 @@ runs all 50 assigned schedules from reset and compares both motion and
 solver records to the first pass. The two passes concern the same seeds.
 Neither reproduces host delays. Exact numerical results may be platform
 dependent. The index identifies the environment used.
+
+## Temporary storage for the tests
+
+The [Brain 01 evidence tests](../ricci_brain01/tests/test_evidence.py)
+capture a model and compress it for replay. Both copies briefly coexist.
+Each capture now owns a [temporary directory](https://docs.python.org/3.12/library/tempfile.html#tempfile.TemporaryDirectory)
+inside the test directory. It releases the files as soon as the test
+finishes with that episode, including when capture raises an exception.
+Relying solely on [pytest retention](https://docs.pytest.org/en/stable/how-to/tmp_path.html)
+left earlier copies in place while later tests ran.
+
+For a local comparison I ran the evidence test file alone before and
+after the change, each time under a new temporary root. I sampled the
+combined logical size of `*.mjb` and `*.mjb.gz` there at 5 ms intervals.
+The observed peak fell from 330 MiB to 122 MiB. At pytest exit the old
+run retained 250 MiB of models and the new one retained none. These
+are samples of two runs on one machine. They exclude the reference
+assets, environments and other test files. Allow extra space or set
+`TMPDIR` to a volume with room before running the suite.
 
 ## Collect a separate panel
 

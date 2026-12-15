@@ -1,5 +1,9 @@
+import itertools
 import json
+from contextlib import contextmanager
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import mujoco
 import numpy as np
@@ -72,11 +76,33 @@ def test_compound_and_missing_measurements_remain_unknown():
     )
 
 
-@pytest.fixture(scope="module")
-def evidence(tmp_path_factory):
-    root = tmp_path_factory.mktemp("evidence") / "episode"
-    run(root, duration=0.08)
-    return root
+@contextmanager
+def scratch_episode(tmp_path, name, **settings):
+    # The binary and its compressed copy coexist during capture. Limit their
+    # lifetime to one episode, including on a failed capture or assertion.
+    with TemporaryDirectory(dir=tmp_path) as folder:
+        root = Path(folder) / name
+        result = run(root, **settings)
+        yield root, result
+
+
+@pytest.fixture
+def evidence(tmp_path):
+    with scratch_episode(tmp_path, "episode", duration=0.08) as (root, _):
+        yield root
+
+
+def test_interrupted_capture_leaves_no_model(tmp_path, monkeypatch):
+    def interrupt(path, **settings):
+        path.mkdir()
+        (path / "model.mjb").write_bytes(b"partial")
+        raise OSError("interrupted capture")
+
+    monkeypatch.setattr(__name__ + ".run", interrupt)
+    with pytest.raises(OSError, match="interrupted capture"):
+        with scratch_episode(tmp_path, "interrupted"):
+            pytest.fail("the incomplete episode reached the caller")
+    assert not list(tmp_path.iterdir())
 
 
 def test_recorded_physics_sensors_and_verdict_reproduce(evidence):
@@ -86,21 +112,18 @@ def test_recorded_physics_sensors_and_verdict_reproduce(evidence):
     assert not result["evaluation"]["completed"]
 
 
-def test_sensor_tamper_rejected_even_if_bytes_are_resealed(evidence, tmp_path):
-    import shutil
-
-    copy = tmp_path / "tamper"
-    shutil.copytree(evidence, copy)
-    path = copy / "policy.jsonl"
+def test_sensor_tamper_rejected_even_if_bytes_are_resealed(evidence):
+    # The fixture belongs to this test, so tampering needs no second model.
+    path = evidence / "policy.jsonl"
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     rows[1]["observation"]["specific_force"][0] += 1
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
-    manifest = json.loads((copy / "manifest.json").read_text())
+    manifest = json.loads((evidence / "manifest.json").read_text())
     entry = next(e for e in manifest["files"] if e["path"] == "policy.jsonl")
     entry.update(bytes=path.stat().st_size, sha256=digest(path))
-    (copy / "manifest.json").write_text(json.dumps(manifest))
+    (evidence / "manifest.json").write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="sensor replay mismatch"):
-        replay(copy)
+        replay(evidence)
 
 
 @pytest.mark.parametrize("content", ['{"x":1,"x":2}', '{"x":NaN}', '{"x":1e-9999}'])
@@ -138,37 +161,41 @@ def test_classifier_time_is_not_effective_action_time():
 
 
 def test_scenario_seed_path_and_reset_do_not_enter_policy_stream(tmp_path, monkeypatch):
-    # A deterministic clock removes host scheduling as an alternate treatment.
-    monkeypatch.setattr("ricci_brain.policy.time.perf_counter", lambda: 0.0)
-    a = tmp_path / "nominal-seed-labelled"
-    b = tmp_path / "slip-private-label"
-    run(a, duration=0.08, scenario="nominal", sensor_seed=191)
-    import itertools
-
-    counter = itertools.count()
-    monkeypatch.setattr("ricci_brain.policy.time.perf_counter", lambda: float(next(counter)))
-    run(b, duration=0.08, scenario="slip", onset=4.5, sensor_seed=191)
-
     def inputs(path):
         return [
             {k: r[k] for k in ["tick", "t", "observation", "command", "applied_command"]}
             for r in map(json.loads, (path / "policy.jsonl").read_text().splitlines())
         ]
 
-    assert inputs(a) == inputs(b)
-    assert json.loads((b / "result.json").read_text())["timing"]["host_wall_deadline_misses"] > 0
+    # Keep the small input stream while discarding the first model.
+    monkeypatch.setattr("ricci_brain.policy.time.perf_counter", lambda: 0.0)
+    with scratch_episode(
+        tmp_path, "nominal-seed-labelled", duration=0.08, scenario="nominal", sensor_seed=191
+    ) as (a, _):
+        nominal = inputs(a)
+
+    counter = itertools.count()
+    monkeypatch.setattr("ricci_brain.policy.time.perf_counter", lambda: float(next(counter)))
+    with scratch_episode(
+        tmp_path, "slip-private-label", duration=0.08, scenario="slip", onset=4.5, sensor_seed=191
+    ) as (b, _):
+        assert nominal == inputs(b)
+        result = json.loads((b / "result.json").read_text())
+        assert result["timing"]["host_wall_deadline_misses"] > 0
 
 
 @pytest.mark.parametrize(
     "scenario,reason", [("deadline", "missed_deadline"), ("stale", "stale_packet")]
 )
 def test_modeled_runtime_faults_replay_and_remain_unqualified(tmp_path, scenario, reason):
-    root = tmp_path / scenario
-    result = run(root, scenario=scenario, onset=0.08, duration=0.3)
-    rows = [json.loads(line) for line in (root / "policy.jsonl").read_text().splitlines()]
-    assert any(reason in r["guard"]["reasons"] for r in rows)
-    assert result["censored"] and not result["protective_stop"]
-    assert replay(root)["sensor_replay"] == "matched"
+    with scratch_episode(tmp_path, scenario, scenario=scenario, onset=0.08, duration=0.3) as (
+        root,
+        result,
+    ):
+        rows = [json.loads(line) for line in (root / "policy.jsonl").read_text().splitlines()]
+        assert any(reason in r["guard"]["reasons"] for r in rows)
+        assert result["censored"] and not result["protective_stop"]
+        assert replay(root)["sensor_replay"] == "matched"
 
 
 def test_one_control_period_command_delivery(evidence):

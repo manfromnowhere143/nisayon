@@ -123,11 +123,11 @@ A [separate experiment](experiments/ricci_boundary/CARRY.md)
 isolated a later interruption that depended on which state the
 worker retained from two discarded replies.
 
-I then [tested that memory change](experiments/ricci_state/README.md)
-on ten new G1 resets. Restoring the previous optimizer solution finished
-eight tray services. Clearing it, always starting cold and keeping the update
-with feedback each finished nine. All eight interruptions across the
-five policies ended in timing losses. I kept the original controller.
+A late command can still influence the next one. I [tested whether to
+keep its solution](#should-ricci-reuse-a-late-solution) on ten new G1 resets.
+Restoring the earlier solution finished eight tray services. Keeping the
+new one with receiver feedback finished nine. The original controller
+remains in place.
 
 The intended advantage is the same defensible engineering decision with less
 complete work. Setup, failed attempts, rechecks, confirmation and review all
@@ -448,6 +448,46 @@ process. Both runs ended at the third refusal. Access to a current
 observation preserved the fallback. It could not finish the task.
 
 [Recompute the 28 simulations](#review-receiver-timing) · [Check the timing evidence](examples/qualification/actuator_receipt/README.md)
+
+## Should Ricci reuse a late solution?
+
+The [sensor experiment](#what-survives-a-missed-command) showed how one
+reading could change the next command. I left sensor processing unchanged.
+I changed what the optimizer remembered. By the time the receiver
+rejects a late command, the optimizer may already have saved its solution
+as the starting point for the next call.
+
+On [one development run](experiments/ricci_state/DEVELOPMENT.md), keeping it
+led to a stop after 330 intervals. Restoring the exact vector from just
+before the call let the robot finish all 800. Starting every solve without
+a previous solution worked too. The sensor updates stayed in place.
+
+I [tested five policies](experiments/ricci_state/README.md) on ten new resets.
+Each column below shares a sensor seed and a sole friction setting
+across all five policies. At the indicated intervals the worker had to
+wait until the job was at least 41 ms old before replying. The receiver
+allowed 20 ms. A full service required setting down the tray, withdrawing
+both hands and returning for inspection.
+
+![On ten paired G1 resets the original controller finished seven times. Feedback alone, clearing and always starting cold each finished nine. Restoration finished eight.](experiments/ricci_state/services.svg)
+
+Look at the column with delays at 226 and 229 and friction 0.65.
+Restoring and clearing both finished where feedback alone stopped.
+The feedback run ended after **70 intervals**. A different response to
+the planned delay at 226 cannot explain that win.
+
+Feedback alone was the control for the cost of the new protocol.
+To [advance](experiments/ricci_state/PLAN.md#evidence-and-decision), a change
+to solver memory had to beat it with measured costs and again with only
+the assigned delays. No change cleared the first comparison. In the
+second, all five policies finished all ten services.
+
+[All eight unresolved stops](experiments/ricci_state/MEASUREMENTS.md#eight-terminal-sequences)
+ended in three consecutive timing losses. In [one of those runs](experiments/ricci_state/deadlines.svg)
+the controller entered the call at 22.97 ms. Even an immediate answer
+would have missed the deadline.
+
+[Check the records and figures](#review-command-timing-and-controller-memory) · [Compare paired outcomes](experiments/ricci_state/MEASUREMENTS.md#sensitivity-to-the-ten-blocks)
 
 ## What reached the joints?
 
@@ -790,6 +830,13 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**15 December · after a missed deadline.**
+[One recovery](#should-ricci-reuse-a-late-solution) led to a comparison
+of five policies for the next solve. Clearing the solution, always starting
+cold and keeping it with feedback each finished nine of ten services.
+Under the assigned delays alone, starting cold took 76% more iterations
+than keeping the solution with feedback.
 
 **15 December · what 300 pairs can reveal.**
 An [analytical follow-up](#could-a-different-stopping-rule-rescue-300-pairs)
@@ -1502,6 +1549,18 @@ without the simulator. The next two check the 16 installed repeats and
 48 simulations isolating the inertial update. Add `--full` for individual misses, timing costs
 and touchdown coordinates. The [native instructions](examples/qualification/command_delivery/README.md#run-an-exposed-native-comparison)
 include a two-trial smoke run and the full experiment.
+
+For [Ricci's five policies](experiments/ricci_state/README.md), check the
+measured histories and compare both figures with the retained records.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_state.report
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_state.figures
+```
+
+The first check withholds the decision until [native replay](experiments/ricci_state/REPRODUCE.md#recompute-the-histories)
+recomputes the plant and observations. The second checks the published
+figures byte for byte.
 
 ### Review the contact change
 
