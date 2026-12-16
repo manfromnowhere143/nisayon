@@ -189,6 +189,40 @@ shows why even timely computation needs a valid input. The alternative
 decision can withhold qualification. The physical response in that
 case remains unspecified.
 
+## When is the next sample available?
+
+[N128](../experiments/ricci_schedule/README.md) follows the path
+from one release to the next. A selection on the current job and a
+fresh input for its successor are separate prerequisites. Solid arrows
+show the sequence of operations. Dashed arrows show the flow of data.
+
+```mermaid
+flowchart TB
+    start["Job j · latch prior input and retrieve observation"]
+    start --> source["Release observation to driver<br/>and direct backup path"]
+    source --> publish["Publish available commands<br/>under the port lock"]
+    start --> capture["Advance plant to substep 8<br/>Queue sample for job j + 1"]
+    capture --> finish["Finish integration and wait<br/>for the absolute edge"]
+    finish --> seal["Acquire lock and seal port"]
+    publish -. if present .-> seal
+    seal -->|Qualified| choose["Select worker or backup"]
+    seal -->|Empty| loss["Record loss and wait<br/>for diagnostic backup"]
+    choose --> check["Check guard and task"]
+    loss --> check
+    check -->|Continue| next["Job j + 1 · latch input<br/>and retrieve observation"]
+    check -->|Stop| stop["No next latch"]
+    capture -. queued sample .-> next
+    next --> command["Release input for next command"]
+```
+
+The receiver closes even when neither candidate has arrived. A late
+backup lets the simulator continue after losing coverage. The next
+sample can already be queued while the main thread is still integrating
+or waiting. Moving the seal alone leaves the read on that same
+thread. [Inspect the timestamps](../experiments/ricci_schedule/REPRODUCE.md)
+and [all starts](../experiments/ricci_schedule/MEASUREMENTS.md).
+The simulated latch has no measured device counterpart.
+
 ## Can the receiver act while the observation driver is late?
 
 The [N127 comparison](../experiments/ricci_receiver/README.md) changes

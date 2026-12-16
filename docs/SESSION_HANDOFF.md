@@ -1,5 +1,17 @@
 # Ricci Brain · 16 December 2026
 
+[N128](../experiments/ricci_schedule/README.md) retains all 40
+starts on exposed resets. 36 finished, 22 with continuous
+coverage, and four stopped unresolved. [Check all histories](../experiments/ricci_schedule/REPRODUCE.md).
+Read the scoring correction before interpreting the pairs. Keep the
+staged wait, OSQP A and N117 unchanged. The separate receiver did
+not meet its entry condition. Next test two release targets with
+the same source timer. The 15 ms targets used a different wait and
+returned after 20 ms. Require actual delivery inside the budget before
+comparing scheduling again. Preserve all stops and the N127 controls.
+
+### Previous receiver comparison
+
 [N127](../experiments/ricci_receiver/README.md) tested driver, worker
 and shared-source delay. [All 45 measured attempts](../experiments/ricci_receiver/MEASUREMENTS.md)
 reconstructed from reset through 29,084 releases. Thirty-one finished,
@@ -14,14 +26,9 @@ On trial 9 both 2 ms and 1 ms physics steps gave seven completions in
 eight controlled loss assignments. Different assignments stopped.
 Both completed at 0.5 and 0.25 ms. [Reproduce all four checks](../experiments/ricci_receiver/REPRODUCE.md).
 
-Next localize the interval from plant integration to receiver closure
-and the following release. Start with trials 7, 24 and 34 and the
-[earlier outage comparison](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md).
-Test separate scheduling against the same fresh input, a shared late
-source and the complete task. Capture time through suspend and CPU
-use inside each wait. The sample still comes from the plant. Do not
-invent an available input or hardware latch. All disclosed resets
-remain development only.
+[N128](../experiments/ricci_schedule/README.md) follows up the
+gap at trial 7. The [earlier outage comparison](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
+and all disclosed resets remain development evidence.
 
 # Ricci Brain · 15 December 2026
 

@@ -11,6 +11,10 @@ Reserving 226 and 228 worked in the first model. In the second,
 the worker was still busy at 226 and the supervisor ended the run
 before 228. Neither model expedites a physical command.
 
+The [N128 reader](../ricci_schedule/REPRODUCE.md) follows one more
+step. Inspect a wait, the port lock, the simulated sensor queue and
+the next command on one host clock. Unobserved probes stay absent.
+
 The [N127 receiver experiment](../ricci_receiver/README.md) follows
 a single velocity sample along three paths. Its [read-only interface](../ricci_receiver/reader.py)
 shows whether the receiver had a command at 20 ms, what the simulator

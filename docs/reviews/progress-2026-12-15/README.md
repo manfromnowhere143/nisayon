@@ -19,6 +19,12 @@ the receiver could prepare a fallback while the driver waited. The
 separate readiness at one release from completion with a command at every
 deadline. The controller stayed unchanged.
 
+The [next sample](../../../experiments/ricci_schedule/timing.svg)
+was sometimes in the simulation queue before a forced stall.
+[Timing the read](../../../experiments/ricci_schedule/README.md)
+showed why a fresh command still arrived late. Both schedules missed
+the following slot in all three deliberate holds.
+
 | Question | Source and limit |
 |---|---|
 | Did a learned policy transfer? | [A1](../../experiments/results/a1-runtime-001/README.md) completed one task against a requirement of eight in ten. [B2](../../experiments/results/b2-semantic-transfer-001/README.md) repaired a different policy on one runtime. |

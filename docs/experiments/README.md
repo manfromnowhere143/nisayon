@@ -1,5 +1,10 @@
 # Experiments
 
+[Ricci receiver scheduling](../../experiments/ricci_schedule/README.md)
+compares two waits and follows the next sample into the next command.
+The [40 starts](../../experiments/ricci_schedule/MEASUREMENTS.md)
+include a missed challenge and stops with command coverage.
+
 [Ricci receiver timing](../../experiments/ricci_receiver/README.md)
 compares 45 measured simulations. Giving the receiver the current
 encoder sample directly covered three imposed driver delays. Separate

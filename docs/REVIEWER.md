@@ -152,6 +152,16 @@ the simulator waited. Trial 17 could use the sample directly. Check the
 the pair. [Rebuild all histories](../experiments/ricci_receiver/REPRODUCE.md)
 in the original native environment.
 
+## Inspect the sample behind a late command
+
+[Compare jobs 489 and 490](../experiments/ricci_schedule/REPRODUCE.md).
+Check the next queue append, retrieval and publication against 40 ms
+from the first release. The [paired table](../experiments/ricci_schedule/MEASUREMENTS.md)
+uses the actual treatment order. The frozen calculation subtracted
+trials in chronological order even when the reference ran second.
+[Check both readings](../experiments/ricci_schedule/README.md)
+and the missed exposure before interpreting any gain.
+
 ## Review a contact change and the next operation
 
 Run `uv run --frozen python -m examples.qualification.contact_transition.review`.

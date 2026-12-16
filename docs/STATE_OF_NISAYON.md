@@ -123,6 +123,13 @@ same reset used by the three interrupted controls. Halving the integration step 
 landing corrections worked. The retained controller's one interruption
 in that screen preceded an available landing target.
 
+The [next-release study](../experiments/ricci_schedule/README.md)
+covered 40 measured G1 services. 36 finished and 22 had
+complete deadline coverage through inspection. A queued sample still
+had to pass through the loop before it could reach the receiver.
+Keep the staged wait. No independent receiver or device output
+was qualified.
+
 [Direct encoder access](../experiments/ricci_receiver/README.md)
 covered the imposed 22 ms driver delay on three exposed resets.
 Of 45 measured attempts, 31 finished and 17 also met every receiver

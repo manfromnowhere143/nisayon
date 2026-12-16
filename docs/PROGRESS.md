@@ -1,5 +1,19 @@
 # Engineering progress
 
+## 16 December · the next sample was already waiting
+
+I [timed the loop](../experiments/ricci_schedule/README.md) between
+two consecutive commands. I held the loop after it queued the next
+sample. The hold targeted 42 ms from release. The next deadline
+passed at 40 ms. Moving the hold before capture or to the return
+from the wait also cost the next command.
+All six simulations finished. The original stop remains unexplained.
+
+Of [40 starts](../experiments/ricci_schedule/MEASUREMENTS.md), 36
+finished and 22 also covered every deadline. One run stopped
+before the planned worker delay. I kept that attempt and corrected
+the signs for pairs that ran in reverse order. The staged wait stays in place.
+
 ## 16 December · a command before the driver read the sample
 
 I [delayed the input driver](../experiments/ricci_receiver/README.md)

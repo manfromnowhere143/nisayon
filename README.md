@@ -27,6 +27,7 @@ run offline after installation. The hosted v0.2.0 prerelease predates them.
 [Follow Ricci through a missed command](#how-early-did-ricci-have-to-act) ·
 [Check the fallback deadline](#was-the-fallback-ready) ·
 [Follow the encoder sample](#can-the-receiver-work-while-the-driver-waits) ·
+[Time the next sample](#when-can-the-next-command-arrive) ·
 [See the 120 paired resets](#when-eight-resets-agree) ·
 [Compare the stopping rules](#how-many-pairs-are-enough) ·
 [Reproduce the results](#reproduce) ·
@@ -641,6 +642,27 @@ the shared source left every route empty wherever the challenge was
 reached. Three unresolved attempts overlapped laptop sleep. I kept
 those records and the existing controller.
 
+### When can the next command arrive?
+
+In one of those stops the receiver already had both commands by
+5.627 ms. Integration ended at 7.494 ms. The port stayed open until
+42.061 ms. By then the **next** command was already late. The original
+record never said when the wait returned.
+
+I [instrumented the loop](experiments/ricci_schedule/README.md)
+and held it in three places. On one pair of runs the next sample
+was already in the simulator queue when the hold began. The controller
+still needed another turn of the loop to read it. Both waits missed
+the next deadline. The same thing happened when I held the loop
+before capture and at the return from the wait.
+
+![Time from the assigned release to the next sample, seal and backup publication in eight measured G1 runs.](experiments/ricci_schedule/timing.svg)
+
+Across [40 attempts](experiments/ricci_schedule/MEASUREMENTS.md),
+36 finished inspection and 22 also had a command at every
+deadline. The shorter wait lost one comparison and won none. The
+original delay remains unexplained. I kept the staged wait and OSQP A.
+
 ## What reached the joints?
 
 The receiver had checked the command. The simulator still held the
@@ -982,6 +1004,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**16 December · a sample waiting in the simulator.**
+The [receiver trace](experiments/ricci_schedule/README.md) follows
+a sample from capture through the next publication. Six forced stalls
+cost the next command under both schedules. All six tasks still finished.
+The earlier unexplained stop remains in the record.
 
 **16 December · when the driver had yet to read the sample.**
 [Direct access to joint velocity](#can-the-receiver-work-while-the-driver-waits)
@@ -1775,6 +1803,14 @@ PYTHONPATH=src .venv/bin/python -m experiments.ricci_warning.report
 
 The [native replay](experiments/ricci_warning/REPRODUCE.md) also
 regenerates the motion after each intervention.
+
+To [check the next release](experiments/ricci_schedule/REPRODUCE.md),
+follow the queued sample at job 489 into the empty slot at 490.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_schedule --trial 17 --tick 489
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_schedule --trial 17 --tick 490
+```
 
 To [check the driver comparison](experiments/ricci_receiver/REPRODUCE.md),
 inspect the same release on two routes. Compare the command available
