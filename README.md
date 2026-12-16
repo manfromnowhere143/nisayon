@@ -26,6 +26,7 @@ run offline after installation. The hosted v0.2.0 prerelease predates them.
 
 [Follow Ricci through a missed command](#how-early-did-ricci-have-to-act) ·
 [Check the fallback deadline](#was-the-fallback-ready) ·
+[Follow the encoder sample](#can-the-receiver-work-while-the-driver-waits) ·
 [See the 120 paired resets](#when-eight-resets-agree) ·
 [Compare the stopping rules](#how-many-pairs-are-enough) ·
 [Reproduce the results](#reproduce) ·
@@ -618,6 +619,28 @@ The retained controller stopped once, before the correction could
 change a target. I kept the controller and closed the warning study
 on these resets.
 
+### Can the receiver work while the driver waits?
+
+I held the observation driver past the 20 ms deadline and gave the
+receiver another way to read the same joint velocities. It could
+prepare the usual fallback without waiting for the driver. On three
+exposed resets it had the command ready within 2.22 ms. All three
+simulations finished with a command at every deadline.
+
+The [same tray motion](experiments/ricci_receiver/README.md) can
+conceal different timing. In one pair, both runs followed the same
+trajectory through inspection. One had its fallback at 2.215 ms.
+The other waited until 24.774 ms.
+
+![All 45 simulations. Direct access covered all three 22 ms driver delays. It also had stops in ordinary and worker-delay trials.](experiments/ricci_receiver/availability.svg)
+
+Across the [45 attempts](experiments/ricci_receiver/MEASUREMENTS.md),
+31 finished and **17 finished with a command at every deadline**.
+The direct route lost ordinary and worker-delay comparisons. Delaying
+the shared source left every route empty wherever the challenge was
+reached. Three unresolved attempts overlapped laptop sleep. I kept
+those records and the existing controller.
+
 ## What reached the joints?
 
 The receiver had checked the command. The simulator still held the
@@ -959,6 +982,12 @@ the learned-policy experiments and the next cumulative-learning test.
 | What remains unproved? | [Current research decision](docs/RESEARCH_PLAN.md) and [next value test](#what-would-justify-the-next-experiment). |
 
 ## Latest progress
+
+**16 December · when the driver had yet to read the sample.**
+[Direct access to joint velocity](#can-the-receiver-work-while-the-driver-waits)
+covered three imposed driver delays. A ready fallback still left one
+run exposed to three numerical vetoes. [Changing the integration step](experiments/ricci_receiver/README.md#which-late-replies-mattered)
+changed which schedule stopped.
 
 **15 December · what was ready at the deadline.**
 The [service reader](#was-the-fallback-ready) checked 99 simulated
@@ -1746,6 +1775,15 @@ PYTHONPATH=src .venv/bin/python -m experiments.ricci_warning.report
 
 The [native replay](experiments/ricci_warning/REPRODUCE.md) also
 regenerates the motion after each intervention.
+
+To [check the driver comparison](experiments/ricci_receiver/REPRODUCE.md),
+inspect the same release on two routes. Compare the command available
+at 20 ms with the one the simulator eventually used.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_receiver --trial 15 --tick 325
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_receiver --trial 17 --tick 325
+```
 
 For the [service study](experiments/ricci_service/REPRODUCE.md), compare
 the two measured histories at the first changed command. Then check

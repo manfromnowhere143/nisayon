@@ -1,5 +1,23 @@
 # Engineering progress
 
+## 16 December · a command before the driver read the sample
+
+I [delayed the input driver](../experiments/ricci_receiver/README.md)
+and measured when the receiver could actually choose the fallback.
+The same 29 torques were available before the driver's read on all
+three direct trials with the 22 ms hold. In one matched pair the
+entire tray motion agreed. The backup reached the receiver more than
+22 ms earlier on the direct path.
+
+[31 of 45 simulations](../experiments/ricci_receiver/MEASUREMENTS.md)
+finished inspection. Seventeen also had a command available at every
+edge. All 14 stops remain unresolved, including three overlapping
+system sleep. Direct access lost ordinary and worker-delay comparisons.
+I kept the existing controller. On one stop with uninterrupted backup
+coverage, the [three late replies](../experiments/ricci_receiver/LOSSES.md)
+changed the later numerical decisions. Two integration steps gave the
+same completion total and different failed schedules.
+
 ## 15 December · which command was ready
 
 I [followed the selected command](../experiments/ricci_service/README.md)

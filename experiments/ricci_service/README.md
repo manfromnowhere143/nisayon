@@ -259,5 +259,11 @@ sample as a negative control. Require a qualified command by the edge
 and complete service under measured cost. A second calculation that
 depends on the same late input cannot recover that edge.
 
+**16 December.** [The driver comparison](../ricci_receiver/README.md)
+has now run. Direct access covered the imposed 22 ms driver delay on
+all three resets. The receiver still depended on the common source.
+The [complete task results](../ricci_receiver/availability.svg) kept
+the change out of the default controller.
+
 [Reproduction, costs and prior work](REPRODUCE.md) ·
 [Source and evidence checks](verify.py) · [Machine-readable results](evidence/verification.json)

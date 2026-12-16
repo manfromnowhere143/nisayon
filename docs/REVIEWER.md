@@ -137,6 +137,21 @@ at 326 and sensing at 327. Check [all 99 records](../experiments/ricci_service/R
 and the [separate native reconstruction](../experiments/ricci_service/REPRODUCE.md).
 A later simulation latch cannot establish a timely physical command.
 
+## What if the driver has yet to read the sample?
+
+```sh
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_receiver --trial 15 --tick 325
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_receiver --trial 17 --tick 325
+PYTHONPATH=src .venv/bin/python -m experiments.ricci_receiver
+```
+
+Both simulations finished. Compare the publication time of the backup,
+the qualified command at 20 ms and the next simulated input. In trial 15
+the simulator waited. Trial 17 could use the sample directly. Check the
+[early stops](../experiments/ricci_receiver/README.md) before interpreting
+the pair. [Rebuild all histories](../experiments/ricci_receiver/REPRODUCE.md)
+in the original native environment.
+
 ## Review a contact change and the next operation
 
 Run `uv run --frozen python -m examples.qualification.contact_transition.review`.

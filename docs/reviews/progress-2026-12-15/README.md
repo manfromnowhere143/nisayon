@@ -13,6 +13,12 @@ shows why the fallback was available despite the late replies. At a
 finer physics step only one of the four controlled landing repairs
 still made the difference between a fall and a complete service.
 
+**16 December.** In the [next experiment](../../../experiments/ricci_receiver/README.md)
+the receiver could prepare a fallback while the driver waited. The
+[45 measured attempts](../../../experiments/ricci_receiver/availability.svg)
+separate readiness at one release from completion with a command at every
+deadline. The controller stayed unchanged.
+
 | Question | Source and limit |
 |---|---|
 | Did a learned policy transfer? | [A1](../../experiments/results/a1-runtime-001/README.md) completed one task against a requirement of eight in ten. [B2](../../experiments/results/b2-semantic-transfer-001/README.md) repaired a different policy on one runtime. |

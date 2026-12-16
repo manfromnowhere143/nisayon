@@ -189,6 +189,46 @@ shows why even timely computation needs a valid input. The alternative
 decision can withhold qualification. The physical response in that
 case remains unspecified.
 
+## Can the receiver act while the observation driver is late?
+
+The [N127 comparison](../experiments/ricci_receiver/README.md) changes
+how the fallback gets one velocity sample. All three routes use the
+same command law, one serial OSQP worker and the same 20 ms edge. One
+route runs per attempt. The source shares a process with the receiver
+and simulated plant. The driver and worker have separate processes.
+
+```mermaid
+flowchart TB
+    plant["G1 simulation<br/>Prior command latched"] --> sample["Current observation<br/>4 ms simulated sensor delay"]
+    sample --> driver["Observation driver"]
+    driver --> worker["Worker A<br/>Estimate, solve, guard"]
+    driver --> inline["Inline<br/>Driver sends torque"]
+    driver --> relay["Relay<br/>Receiver uses returned sample"]
+    sample --> direct["Direct<br/>Receiver uses source sample"]
+    inline --> backup["One backup candidate"]
+    relay --> backup
+    direct --> backup
+    worker --> guard["Validate response and job"]
+    guard --> port{"Available by 20 ms?"}
+    backup --> port
+    port -->|Worker first, then backup| input["Next simulated input"]
+    port -->|Neither| empty["Empty slot<br/>Service misses deadline"]
+    empty -.-> diagnostic["Wait for backup<br/>Continue simulation only"]
+    diagnostic -.-> input
+    input --> next["Advance one interval<br/>Recompute physics and sensors"]
+```
+
+The port records a complete, checked candidate under a lock. Closing
+the slot can happen after the edge. A candidate published late cannot
+change that decision. The original digest receipt still closes the
+worker job. A late computation can update its numerical memory. A job
+that never starts leaves that update absent.
+
+The [interval reader](../experiments/ricci_receiver/reader.py) keeps
+the qualified command, simulated continuation and later latch distinct.
+Joint success requires a command at all 800 edges and completion through
+withdrawal and inspection. No physical latch or motor torque is observed.
+
 ## From the held command to the simulated drive
 
 The [actuation adapter](../examples/qualification/g1_latch/README.md)

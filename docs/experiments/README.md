@@ -1,5 +1,11 @@
 # Experiments
 
+[Ricci receiver timing](../../experiments/ricci_receiver/README.md)
+compares 45 measured simulations. Giving the receiver the current
+encoder sample directly covered three imposed driver delays. Separate
+stops during ordinary operation and worker delays kept the controller
+unchanged. [Inspect one release or reconstruct the study](../../experiments/ricci_receiver/REPRODUCE.md).
+
 [Ricci service deadlines](../../experiments/ricci_service/README.md)
 separate a timely fallback from a completed tray task. The reader
 covers 99 recorded services. The [controlled comparison](../../experiments/ricci_service/SCREEN.md)

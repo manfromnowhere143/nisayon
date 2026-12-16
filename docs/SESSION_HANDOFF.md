@@ -1,3 +1,28 @@
+# Ricci Brain · 16 December 2026
+
+[N127](../experiments/ricci_receiver/README.md) tested driver, worker
+and shared-source delay. [All 45 measured attempts](../experiments/ricci_receiver/MEASUREMENTS.md)
+reconstructed from reset through 29,084 releases. Thirty-one finished,
+17 also met every receiver deadline and 14 stopped unresolved. Three
+stops overlapped system sleep. Preserve all starts. Direct access to
+the encoder covered all three imposed 22 ms driver delays. It lost
+joint comparisons on ordinary and worker-delay trials outside those
+windows. The development gate closed. Keep OSQP A and its fallback.
+No N117 change or fresh confirmation.
+
+On trial 9 both 2 ms and 1 ms physics steps gave seven completions in
+eight controlled loss assignments. Different assignments stopped.
+Both completed at 0.5 and 0.25 ms. [Reproduce all four checks](../experiments/ricci_receiver/REPRODUCE.md).
+
+Next localize the interval from plant integration to receiver closure
+and the following release. Start with trials 7, 24 and 34 and the
+[earlier outage comparison](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md).
+Test separate scheduling against the same fresh input, a shared late
+source and the complete task. Capture time through suspend and CPU
+use inside each wait. The sample still comes from the plant. Do not
+invent an available input or hardware latch. All disclosed resets
+remain development only.
+
 # Ricci Brain · 15 December 2026
 
 [N126](../experiments/ricci_service/README.md) completed the read-only
@@ -12,13 +37,6 @@ interruption on retained OSQP at a 1 ms physics step. Three ankle-row
 vetoes ended the run before any landing correction could act. A finished
 at 2, 0.5 and 0.25 ms. Keep A and its fallback. Stop warning development
 here. No fresh enrollment or change to N117. [Check the records](../experiments/ricci_service/REPRODUCE.md).
-
-Next isolate driver-only and worker-only delays. Reuse the earlier
-[outage comparison](experiments/results/actuator-receipt-2026-12-14/OUTAGE.md)
-but independently time valid encoder availability and receiver commitment.
-Include a shared late sample. Compare eligibility by the original edge
-and complete task outcomes under measured costs. Preserve every start.
-Exclude all disclosed resets from any independent confirmation.
 
 [N125](../experiments/ricci_warning/README.md) reproduced both N124
 falls after a single lost reply. The third exposed D reset also fell
